@@ -1,4 +1,5 @@
 ﻿using System;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Types;
 using NUnit.Framework;
 
@@ -64,28 +65,37 @@ namespace Units.Tests.Types
                 () => $"Converted {convertedTo2From1.Value} {convertedTo2From1.Unit} to {unitFrom} was not equal to expected value of {valueFrom}");
         }
 
-        [TestCase(10, "m", "+", 15, "cm", 10.15)]
-        [TestCase(10, "m", "-", 15, "cm", 9.85)]
-        [TestCase(1, "yd", "-", 91.44, "cm", 0)]
-        public void Length_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResultInSI)
+        [TestCase(10, "m", "+", 15, "cm", 10.15, "m")]
+        [TestCase(15, "cm", "+", 10, "m", 1015, "cm")]
+        [TestCase(10, "m", "-", 15, "cm", 9.85, "m")]
+        [TestCase(1, "yd", "-", 91.44, "cm", 0, "yd")]
+        [TestCase(1, "m", "*", 1, "m", 1, "m^2")]
+        public void Length_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
         {
             var a = new Length(valueA, unitA);
             var b = new Length(valueB, unitB);
 
-            Length result;
+            IValueWithUnit result;
             switch (@operator)
             {
                 case "+":
                     result = a + b;
                     break;
+
                 case "-":
                     result = a - b;
                     break;
+
+                case "*":
+                    result = a * b;
+                    break;
+
                 default:
                     throw new ArgumentOutOfRangeException(nameof(@operator));
             }
 
-            Assert.That(result.Value, Is.EqualTo(expectedResultInSI).Within(1).Ulps);
+            Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
+            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
         }
     }
 }

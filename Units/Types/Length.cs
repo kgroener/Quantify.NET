@@ -8,9 +8,8 @@ namespace Apocalibs.Units.Types
 {
     public readonly struct Length : IValueWithUnit<LengthMetadata>
     {
-        private static readonly LengthMetadata Metadata;
-        private readonly double _originalValue;
         private readonly string _originalUnit;
+        private readonly double _originalValue;
 
         static Length()
         {
@@ -19,7 +18,6 @@ namespace Apocalibs.Units.Types
 
         public Length(double value, string unit) : this(value, unit, value, unit)
         {
-
         }
 
         private Length(double originalValue, string originalUnit, double newValue, string newUnit)
@@ -36,10 +34,34 @@ namespace Apocalibs.Units.Types
         }
 
         public static string[] Units => Metadata.Units.Keys.ToArray();
-
         public string Unit { get; }
-
         public double Value { get; }
+        internal static LengthMetadata Metadata { get; }
+
+        public static implicit operator double(Length l)
+        {
+            return l.Value;
+        }
+
+        public static Length operator +(Length a, Length b)
+        {
+            return new Length(a.Value + b.AsUnit(a.Unit), a.Unit);
+        }
+
+        public static Length operator -(Length a, Length b)
+        {
+            return new Length(a.Value - b.AsUnit(a.Unit), a.Unit);
+        }
+
+        public static Area operator *(Length a, Length b)
+        {
+            return new Area(a.Value * b.AsUnit(a.Unit).Value, $"{a.Unit}^2");
+        }
+
+        public static double operator ^(Length l, double p)
+        {
+            return Math.Pow(l.Value, p);
+        }
 
         public Length AsSI()
         {
@@ -57,6 +79,11 @@ namespace Apocalibs.Units.Types
             if (string.IsNullOrWhiteSpace(unit))
             {
                 throw new ArgumentNullException(nameof(unit));
+            }
+
+            if (unit == Unit)
+            {
+                return this;
             }
 
             //Prevent loss of precision, due to converting to and from SI (or other units).
@@ -96,28 +123,14 @@ namespace Apocalibs.Units.Types
                 unit);
         }
 
-        public static implicit operator double(Length l)
+        public override string ToString()
         {
-            return l.Value;
+            return $"{Value} {Unit}";
         }
 
-        public static double operator ^(Length l, double p)
+        public string ToString(string format)
         {
-            return Math.Pow(l.Value, p);
-        }
-
-        public static Length operator +(Length a, Length b)
-        {
-            return a.Unit == b.Unit
-                ? new Length(a.Value + b.Value, a.Unit)
-                : new Length(a.AsSI().Value + b.AsSI().Value, Metadata.SI);
-        }
-
-        public static Length operator -(Length a, Length b)
-        {
-            return a.Unit == b.Unit
-                ? new Length(a.Value - b.Value, a.Unit)
-                : new Length(a.AsSI().Value - b.AsSI().Value, Metadata.SI);
+            return $"{Value.ToString(format)} {Unit}";
         }
     }
 }

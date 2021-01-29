@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Models;
 
@@ -6,6 +8,8 @@ namespace Apocalibs.Units.Helpers
 {
     internal static class PrefixHelper
     {
+        private static readonly Regex PowerRegex = new Regex(@"\^(-?\d+)");
+
         private static readonly IReadOnlyDictionary<string, PrefixData> Prefixes = new Dictionary<string, PrefixData>
         {
             {"Y", new PrefixData("Y", "yotta", 1E+24)},
@@ -60,6 +64,13 @@ namespace Apocalibs.Units.Helpers
                 if (metadata.Units.TryGetValue(remainderUnit, out var unitDefinition)
                     && unitDefinition.Flags.HasFlag(UnitMetadataFlags.PrefixesAllowed))
                 {
+                    var match = PowerRegex.Match(remainderUnit);
+                    if (match.Success)
+                    {
+                        var power = int.Parse(match.Groups[1].Value);
+                        prefix = new PrefixData(prefix.Symbol, prefix.Name, Math.Pow(prefix.Factor, power));
+                    }
+
                     baseUnit = remainderUnit;
                     return true;
                 }
@@ -79,9 +90,9 @@ namespace Apocalibs.Units.Helpers
                 Factor = factor;
             }
 
-            public string Symbol { get; }
-            public string Name { get; }
             public double Factor { get; }
+            public string Name { get; }
+            public string Symbol { get; }
         }
     }
 }

@@ -1,6 +1,7 @@
-﻿using Apocalibs.Units.Models;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq.Expressions;
+using Apocalibs.Units.Models;
 
 namespace Apocalibs.Units.Contracts
 {
@@ -10,6 +11,6 @@ namespace Apocalibs.Units.Contracts
 
         string SI { get; }
 
-        UnitDefinition[] Units { get; }
+        IReadOnlyDictionary<string, UnitDefinition> Units { get; }
     }
 }

@@ -1,70 +1,123 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
-using System;
-using System.Linq.Expressions;
+﻿using System;
+using System.Linq;
+using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Helpers;
+using Apocalibs.Units.Types.Metadata;
 
 namespace Apocalibs.Units.Types
 {
     public readonly struct Length : IValueWithUnit<LengthMetadata>
     {
-        public Length(double value, string unit)
+        private static readonly LengthMetadata Metadata;
+        private readonly double _originalValue;
+        private readonly string _originalUnit;
+
+        static Length()
         {
-            Value = value;
-            Unit = unit;
+            Metadata = new LengthMetadata();
         }
+
+        public Length(double value, string unit) : this(value, unit, value, unit)
+        {
+
+        }
+
+        private Length(double originalValue, string originalUnit, double newValue, string newUnit)
+        {
+            if (!Metadata.Units.ContainsKey(newUnit) && !PrefixHelper.TryGetPrefix(newUnit, Metadata, out _, out _))
+            {
+                throw new ArgumentException($"Unknown {nameof(Length)} unit: {newUnit}", nameof(newUnit));
+            }
+
+            _originalValue = originalValue;
+            _originalUnit = originalUnit;
+            Value = newValue;
+            Unit = newUnit;
+        }
+
+        public static string[] Units => Metadata.Units.Keys.ToArray();
 
         public string Unit { get; }
 
         public double Value { get; }
 
-        public static implicit operator double(Length l) => l.Value;
+        public Length AsSI()
+        {
+            if (!PrefixHelper.TryGetPrefix(Unit, Metadata, out var prefix, out var baseUnit))
+            {
+                return new Length(_originalValue, _originalUnit, Metadata.Units[Unit].ConvertToSI(Value), Metadata.SI);
+            }
 
-        public static double operator ^(Length l, double p) => Math.Pow(l.Value, p);
-    }
+            var valueWithoutPrefix = Value * prefix.Factor;
+            return new Length(_originalValue, _originalUnit, Metadata.Units[baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+        }
 
-    internal class LengthMetadata : IUnitMetadata
-    {
-        public Expression<Func<IUnitContainer, double>> CompoundExpression => (c) => c.UnitOf<Length>();
+        public Length AsUnit(string unit)
+        {
+            if (string.IsNullOrWhiteSpace(unit))
+            {
+                throw new ArgumentNullException(nameof(unit));
+            }
 
-        public string SI => "m";
+            //Prevent loss of precision, due to converting to and from SI (or other units).
+            if (unit == _originalUnit)
+            {
+                return new Length(_originalValue, _originalUnit);
+            }
 
-        //TODO make dictionary with symbol as key?
-        //TODO make use of expressions instead of Func<> to optimize conversions?
-        public UnitDefinition[] Units => new[] {
-            new UnitDefinition("m", "meter", UnitMetadataFlags.SI | UnitMetadataFlags.PrefixesAllowed,
-                (v) => v, (si) => si),
-            new UnitDefinition("Å", "ångström", UnitMetadataFlags.None,
-                (v) => v*10E-10, (si) => si/10E-10),
-            new UnitDefinition("mi", "mile", UnitMetadataFlags.Imperial,
-                (v) => v/0.00062137119, (si) => si*0.00062137119),
-            new UnitDefinition(null, "furlong", UnitMetadataFlags.Imperial,
-                (v) => v/0.004970960, (si) => si*0.004970960),
-            new UnitDefinition(null, "chain",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("rd", "rod",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition(null, "pole",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition(null, "perch",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition(null, "fathom",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("yd", "yard",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("ft", "foot",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("h", "hand",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("in", "inch",  UnitMetadataFlags.Imperial,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("nmi", "nautical mile",  UnitMetadataFlags.Maritime,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("pc", "parsec", UnitMetadataFlags.PrefixesAllowed,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("ly", "light-year", UnitMetadataFlags.PrefixesAllowed,
-                (v) => 0, (si) => 0),
-            new UnitDefinition("AU", "astronomical unit", UnitMetadataFlags.None,
-                (v) => v*1.495978707E11, (si) => si/1.495978707E11),
-        };
+            if (PrefixHelper.TryGetPrefix(unit, Metadata, out var prefix, out var baseUnit))
+            {
+                if (unit == baseUnit)
+                {
+                    return new Length(_originalValue, _originalUnit,
+                        Value / prefix.Factor,
+                        unit);
+                }
+
+                if (_originalUnit == baseUnit)
+                {
+                    return new Length(_originalValue, _originalUnit,
+                        _originalValue / prefix.Factor,
+                        unit);
+                }
+
+                return new Length(_originalValue, _originalUnit,
+                    Metadata.Units[baseUnit].ConvertFromSI(AsSI().Value) / prefix.Factor,
+                    unit);
+            }
+
+            if (!Metadata.Units.ContainsKey(unit))
+            {
+                throw new ArgumentException($"Unknown {nameof(Length)} unit: {unit}", nameof(unit));
+            }
+
+            return new Length(_originalValue, _originalUnit,
+                Metadata.Units[unit].ConvertFromSI(AsSI().Value),
+                unit);
+        }
+
+        public static implicit operator double(Length l)
+        {
+            return l.Value;
+        }
+
+        public static double operator ^(Length l, double p)
+        {
+            return Math.Pow(l.Value, p);
+        }
+
+        public static Length operator +(Length a, Length b)
+        {
+            return a.Unit == b.Unit
+                ? new Length(a.Value + b.Value, a.Unit)
+                : new Length(a.AsSI().Value + b.AsSI().Value, Metadata.SI);
+        }
+
+        public static Length operator -(Length a, Length b)
+        {
+            return a.Unit == b.Unit
+                ? new Length(a.Value - b.Value, a.Unit)
+                : new Length(a.AsSI().Value - b.AsSI().Value, Metadata.SI);
+        }
     }
 }

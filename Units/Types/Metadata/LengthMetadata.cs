@@ -81,6 +81,10 @@ namespace Apocalibs.Units.Types.Metadata
             {
                 "AU", new UnitDefinition("astronomical unit", UnitMetadataFlags.None,
                     v => v / 6.684578083e-12, si => si * 6.684578083e-12)
+            },
+            {
+                "planck", new UnitDefinition("planck length", UnitMetadataFlags.None,
+                    v => v * 1.616255E-35, si => si / 1.616255E-35)
             }
         };
     }

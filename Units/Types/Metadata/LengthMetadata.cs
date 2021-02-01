@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
 
 namespace Apocalibs.Units.Types.Metadata
 {
@@ -67,7 +67,7 @@ namespace Apocalibs.Units.Types.Metadata
                     v => v * 0.0254, si => si / 0.0254)
             },
             {
-                "nmi", new UnitDefinition("nautical mile", UnitMetadataFlags.Maritime,
+                "nmi", new UnitDefinition("nautical mile", UnitMetadataFlags.Maritime | UnitMetadataFlags.Imperial,
                     v => v / 0.0005399568035, si => si * 0.0005399568035)
             },
             {

@@ -1,7 +1,7 @@
-﻿using System;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Types;
 using NUnit.Framework;
+using System;
 
 namespace Units.Tests.Types
 {
@@ -70,6 +70,7 @@ namespace Units.Tests.Types
         [TestCase(10, "m", "-", 15, "cm", 9.85, "m")]
         [TestCase(1, "yd", "-", 91.44, "cm", 0, "yd")]
         [TestCase(1, "m", "*", 1, "m", 1, "m^2")]
+        [TestCase(1, "m", "*", 1, "mm", 0.001, "m^2")]
         public void Length_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
         {
             var a = new Length(valueA, unitA);

@@ -51,6 +51,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Types\AreaTests.cs" />
     <Compile Include="Types\LengthTests.cs" />
+    <Compile Include="Types\MassTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

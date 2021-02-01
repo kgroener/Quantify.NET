@@ -15,7 +15,7 @@ namespace Apocalibs.Units.Types.Metadata
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>
         {
             {
-                "m", new UnitDefinition("meter", UnitMetadataFlags.SI | UnitMetadataFlags.PrefixesAllowed,
+                "m", new UnitDefinition("meter", UnitMetadataFlags.SI,
                     v => v, si => si)
             },
             {
@@ -71,11 +71,11 @@ namespace Apocalibs.Units.Types.Metadata
                     v => v / 0.0005399568035, si => si * 0.0005399568035)
             },
             {
-                "pc", new UnitDefinition("parsec", UnitMetadataFlags.PrefixesAllowed,
+                "pc", new UnitDefinition("parsec", UnitMetadataFlags.None,
                     v => v / 3.24077885e-17, si => si * 3.24077885e-17)
             },
             {
-                "ly", new UnitDefinition("light-year", UnitMetadataFlags.PrefixesAllowed,
+                "ly", new UnitDefinition("light-year", UnitMetadataFlags.None,
                     v => v / 1.056998307e-16, si => si * 1.056998307e-16)
             },
             {

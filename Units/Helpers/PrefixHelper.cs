@@ -62,7 +62,7 @@ namespace Apocalibs.Units.Helpers
 
                 var remainderUnit = unit.Substring(i);
                 if (metadata.Units.TryGetValue(remainderUnit, out var unitDefinition)
-                    && unitDefinition.Flags.HasFlag(UnitMetadataFlags.PrefixesAllowed))
+                    && !unitDefinition.Flags.HasFlag(UnitMetadataFlags.Imperial))
                 {
                     var match = PowerRegex.Match(remainderUnit);
                     if (match.Success)

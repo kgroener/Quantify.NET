@@ -7,8 +7,7 @@ namespace Apocalibs.Units.Models
     {
         None = 0,
         SI = 1,
-        PrefixesAllowed = 2,
-        Imperial = 4,
-        Maritime = 4,
+        Imperial = 2,
+        Maritime = 4
     }
 }

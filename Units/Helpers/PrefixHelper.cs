@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Models;
 
 namespace Apocalibs.Units.Helpers
 {
@@ -34,7 +34,7 @@ namespace Apocalibs.Units.Helpers
             {"y", new PrefixData("y", "yocto", 1E-24)}
         };
 
-        public static bool TryGetPrefix<TMetadata>(string unit, TMetadata metadata, out PrefixData prefix, out string baseUnit) where TMetadata : IUnitMetadata, new()
+        public static bool TryGetPrefix(string unit, IUnitMetadata metadata, out PrefixData prefix, out string baseUnit)
         {
             if (metadata.Units.ContainsKey(unit))
             {

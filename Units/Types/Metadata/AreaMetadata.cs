@@ -1,16 +1,14 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
+using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Models;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class AreaMetadata : IUnitMetadata
     {
-        public Expression<Func<IUnitContainer, double>> CompoundExpression => (c) => c.UnitOf<Length>() ^ 2;
+        public string CompoundExpression => $"{nameof(Length)}^2";
+        public IUnitMetadata[] Compounds => new[] {Length.Metadata};
 
         public string SI => "m^2";
 

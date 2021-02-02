@@ -6,10 +6,12 @@ using Apocalibs.Units.Types.Metadata;
 
 namespace Apocalibs.Units.Types
 {
-    public readonly struct Mass : IValueWithUnit<MassMetadata>
+    public readonly struct Mass : IValueWithUnit<Mass, MassMetadata>
     {
         private readonly string _originalUnit;
         private readonly double _originalValue;
+        private readonly double _prefixFactor;
+        private readonly string _baseUnit;
 
         static Mass()
         {
@@ -22,10 +24,13 @@ namespace Apocalibs.Units.Types
 
         private Mass(double originalValue, string originalUnit, double newValue, string newUnit)
         {
-            if (!Metadata.Units.ContainsKey(newUnit) && !PrefixHelper.TryGetPrefix(newUnit, Metadata, out _, out _))
+            if (!UnitHelper.TryGetBaseUnit(newUnit, Metadata, out var prefixFactor, out var baseUnit))
             {
                 throw new ArgumentException($"Unknown {nameof(Mass)} unit: {newUnit}", nameof(newUnit));
             }
+
+            _prefixFactor = prefixFactor;
+            _baseUnit = baseUnit;
 
             _originalValue = originalValue;
             _originalUnit = originalUnit;
@@ -60,62 +65,14 @@ namespace Apocalibs.Units.Types
 
         public Mass AsSI()
         {
-            if (!PrefixHelper.TryGetPrefix(Unit, Metadata, out var prefix, out var baseUnit))
-            {
-                return new Mass(_originalValue, _originalUnit, Metadata.Units[Unit].ConvertToSI(Value), Metadata.SI);
-            }
-
-            var valueWithoutPrefix = Value * prefix.Factor;
-            return new Mass(_originalValue, _originalUnit, Metadata.Units[baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            var valueWithoutPrefix = Value * _prefixFactor;
+            return new Mass(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Mass AsUnit(string unit)
         {
-            if (string.IsNullOrWhiteSpace(unit))
-            {
-                throw new ArgumentNullException(nameof(unit));
-            }
-
-            if (unit == Unit)
-            {
-                return this;
-            }
-
-            //Prevent loss of precision, due to converting to and from SI (or other units).
-            if (unit == _originalUnit)
-            {
-                return new Mass(_originalValue, _originalUnit);
-            }
-
-            if (PrefixHelper.TryGetPrefix(unit, Metadata, out var prefix, out var baseUnit))
-            {
-                if (unit == baseUnit)
-                {
-                    return new Mass(_originalValue, _originalUnit,
-                        Value / prefix.Factor,
-                        unit);
-                }
-
-                if (_originalUnit == baseUnit)
-                {
-                    return new Mass(_originalValue, _originalUnit,
-                        _originalValue / prefix.Factor,
-                        unit);
-                }
-
-                return new Mass(_originalValue, _originalUnit,
-                    Metadata.Units[baseUnit].ConvertFromSI(AsSI().Value) / prefix.Factor,
-                    unit);
-            }
-
-            if (!Metadata.Units.ContainsKey(unit))
-            {
-                throw new ArgumentException($"Unknown {nameof(Mass)} unit: {unit}", nameof(unit));
-            }
-
-            return new Mass(_originalValue, _originalUnit,
-                Metadata.Units[unit].ConvertFromSI(AsSI().Value),
-                unit);
+            return this.AsUnit<Mass, MassMetadata>(unit, _originalValue, _originalUnit, _prefixFactor, _baseUnit, Metadata,
+                (ov, ou, nv, nu) => new Mass(ov, ou, nv, nu));
         }
 
         public override string ToString()

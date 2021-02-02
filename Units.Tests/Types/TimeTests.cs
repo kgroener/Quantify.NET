@@ -9,7 +9,7 @@ namespace Units.Tests.Types
         [TestCase(1, "ks", 1000, "s")]
         [TestCase(1, "s", 1000, "ms")]
         [TestCase(1, "wk", 7, "d")]
-        [TestCase(1, "m", 30.416666666666667, "d")]
+        [TestCase(1, "mo", 30.416666666666667, "d")]
         [TestCase(1, "yr", 365, "d")]
         public void Length_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {

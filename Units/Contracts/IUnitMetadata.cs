@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
+﻿using System.Collections.Generic;
 using Apocalibs.Units.Models;
 
 namespace Apocalibs.Units.Contracts
 {
     internal interface IUnitMetadata
     {
-        Expression<Func<IUnitContainer, double>> CompoundExpression { get; }
+        string CompoundExpression { get; }
+        IUnitMetadata[] Compounds { get; }
 
         string SI { get; }
 

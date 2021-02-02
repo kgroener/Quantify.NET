@@ -1,14 +1,13 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System.Collections.Generic;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class LengthMetadata : IUnitMetadata
     {
-        public Expression<Func<IUnitContainer, double>> CompoundExpression => c => c.UnitOf<Length>();
+        public string CompoundExpression => nameof(Length);
+        public IUnitMetadata[] Compounds => new[] {Length.Metadata};
 
         public string SI => "m";
 

@@ -1,22 +1,27 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System;
+using System.Linq;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata;
-using System;
-using System.Linq;
 
 namespace Apocalibs.Units.Types
 {
-    public readonly struct Time : IValueWithUnit<TimeMetadata>
+    public readonly struct Time : IValueWithUnit<Time, TimeMetadata>
     {
         private readonly string _originalUnit;
         private readonly double _originalValue;
+        private readonly double _prefixFactor;
+        private readonly string _baseUnit;
 
         private Time(double originalValue, string originalUnit, double newValue, string newUnit)
         {
-            if (!Metadata.Units.ContainsKey(newUnit) && !PrefixHelper.TryGetPrefix(newUnit, Metadata, out _, out _))
+            if (!UnitHelper.TryGetBaseUnit(newUnit, Metadata, out var prefixFactor, out var baseUnit))
             {
                 throw new ArgumentException($"Unknown {nameof(Time)} unit: {newUnit}", nameof(newUnit));
             }
+
+            _prefixFactor = prefixFactor;
+            _baseUnit = baseUnit;
 
             _originalValue = originalValue;
             _originalUnit = originalUnit;
@@ -58,68 +63,16 @@ namespace Apocalibs.Units.Types
             return new Time(a.Value + b.AsUnit(a.Unit), a.Unit);
         }
 
-        //public static [Unit] operator *(Time a, Time b)
-        //{
-        //    return new [Unit](a.Value * b.AsUnit(a.Unit).Value, $"{a.Unit}^2");
-        //}
         public Time AsSI()
         {
-            if (!PrefixHelper.TryGetPrefix(Unit, Metadata, out var prefix, out var baseUnit))
-            {
-                return new Time(_originalValue, _originalUnit, Metadata.Units[Unit].ConvertToSI(Value), Metadata.SI);
-            }
-
-            var valueWithoutPrefix = Value * prefix.Factor;
-            return new Time(_originalValue, _originalUnit, Metadata.Units[baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            var valueWithoutPrefix = Value * _prefixFactor;
+            return new Time(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Time AsUnit(string unit)
         {
-            if (string.IsNullOrWhiteSpace(unit))
-            {
-                throw new ArgumentNullException(nameof(unit));
-            }
-
-            if (unit == Unit)
-            {
-                return this;
-            }
-
-            //Prevent loss of precision, due to converting to and from SI (or other units).
-            if (unit == _originalUnit)
-            {
-                return new Time(_originalValue, _originalUnit);
-            }
-
-            if (PrefixHelper.TryGetPrefix(unit, Metadata, out var prefix, out var baseUnit))
-            {
-                if (unit == baseUnit)
-                {
-                    return new Time(_originalValue, _originalUnit,
-                        Value / prefix.Factor,
-                        unit);
-                }
-
-                if (_originalUnit == baseUnit)
-                {
-                    return new Time(_originalValue, _originalUnit,
-                        _originalValue / prefix.Factor,
-                        unit);
-                }
-
-                return new Time(_originalValue, _originalUnit,
-                    Metadata.Units[baseUnit].ConvertFromSI(AsSI().Value) / prefix.Factor,
-                    unit);
-            }
-
-            if (!Metadata.Units.ContainsKey(unit))
-            {
-                throw new ArgumentException($"Unknown {nameof(Time)} unit: {unit}", nameof(unit));
-            }
-
-            return new Time(_originalValue, _originalUnit,
-                Metadata.Units[unit].ConvertFromSI(AsSI().Value),
-                unit);
+            return this.AsUnit<Time, TimeMetadata>(unit, _originalValue, _originalUnit, _prefixFactor, _baseUnit, Metadata,
+                (ov, ou, nv, nu) => new Time(ov, ou, nv, nu));
         }
 
         public override string ToString()

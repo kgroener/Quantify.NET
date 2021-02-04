@@ -9,5 +9,6 @@ namespace Apocalibs.Units.Models
         SI = 1,
         Imperial = 2,
         Maritime = 4,
+        NoPrefixAllowed = 8
     }
 }

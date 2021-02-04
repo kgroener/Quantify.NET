@@ -13,9 +13,9 @@ namespace Apocalibs.Units.Types.Metadata
                 .SelectMany(l => Time.Metadata.Units.Select(t => new {Length = l, Time = t}))
                 .ToDictionary(
                     k => $"{k.Length.Key}.{k.Time.Key}^-1",
-                    v => new UnitDefinition($"{v.Length.Value.FullName} per {v.Time.Value.FullName}", v.Length.Value.Flags | v.Time.Value.Flags,
-                        u => ConvertUnitToSI(u, v.Length.Value, v.Time.Value),
-                        si => ConvertUnitFromSI(si, v.Length.Value, v.Time.Value)));
+                    v => new UnitDefinition($"{v.Length.Value.FullName} per {v.Time.Value.FullName}", u => ConvertUnitToSI(u, v.Length.Value, v.Time.Value),
+                        si => ConvertUnitFromSI(si, v.Length.Value, v.Time.Value),
+                        v.Length.Value.Flags | v.Time.Value.Flags));
 
             units.Add("mph", units["mi.h^-1"]);
 

@@ -14,9 +14,9 @@ namespace Apocalibs.Units.Types.Metadata
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => Length.Units.ToDictionary(
                 k => $"{k}^2",
-                k => new UnitDefinition($"{Length.Metadata.Units[k].FullName} squared", Length.Metadata.Units[k].Flags,
-                    (v) => Length.Metadata.Units[k].ConvertToSI(Length.Metadata.Units[k].ConvertToSI(v)),
-                    (si) => Length.Metadata.Units[k].ConvertFromSI(Length.Metadata.Units[k].ConvertFromSI(si)))
+                k => new UnitDefinition($"{Length.Metadata.Units[k].FullName} squared", (v) => Length.Metadata.Units[k].ConvertToSI(Length.Metadata.Units[k].ConvertToSI(v)),
+                    (si) => Length.Metadata.Units[k].ConvertFromSI(Length.Metadata.Units[k].ConvertFromSI(si)),
+                    Length.Metadata.Units[k].Flags)
             );
     }
 }

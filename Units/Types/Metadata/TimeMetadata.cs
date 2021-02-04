@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Models;
+using System.Collections.Generic;
 
 namespace Apocalibs.Units.Types.Metadata
 {
@@ -8,21 +8,21 @@ namespace Apocalibs.Units.Types.Metadata
     {
         public string CompoundExpression => nameof(Time);
 
-        public IUnitMetadata[] Compounds => new[] {Time.Metadata};
+        public IUnitMetadata[] Compounds => new[] { Time.Metadata };
         public string SI => "s";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>
         {
-            {"s", new UnitDefinition("seconds", UnitMetadataFlags.SI, v => v, si => si)},
-            {"min", new UnitDefinition("minutes", UnitMetadataFlags.SI, v => v * 60, si => si / 60)},
-            {"h", new UnitDefinition("hours", UnitMetadataFlags.SI, v => v * 3600, si => si / 3600)},
-            {"d", new UnitDefinition("days", UnitMetadataFlags.SI, v => v * 86400, si => si / 86400)},
-            {"wk", new UnitDefinition("weeks", UnitMetadataFlags.SI, v => v * 604800, si => si / 604800)},
-            {"mo", new UnitDefinition("months", UnitMetadataFlags.SI, v => v * 2628000, si => si / 2628000)},
-            {"yr", new UnitDefinition("years", UnitMetadataFlags.SI, v => v * 31536000, si => si / 31536000)},
-            {"fn", new UnitDefinition("fortnight", UnitMetadataFlags.SI, v => v * 1209600, si => si / 1209600)},
-            {"planck", new UnitDefinition("planck time", UnitMetadataFlags.SI, v => v / 5.391247E-44, si => si * 5.391247E-44)},
-            {"century", new UnitDefinition("century", UnitMetadataFlags.SI, v => v * 3153600000, si => si / 3153600000)}
+            {"s", new UnitDefinition("seconds", v => v, si => si, UnitMetadataFlags.SI)},
+            {"min", new UnitDefinition("minutes", v => v * 60, si => si / 60, UnitMetadataFlags.NoPrefixAllowed)},
+            {"h", new UnitDefinition("hours", v => v * 3600, si => si / 3600, UnitMetadataFlags.NoPrefixAllowed)},
+            {"d", new UnitDefinition("days", v => v * 86400, si => si / 86400, UnitMetadataFlags.NoPrefixAllowed)},
+            {"wk", new UnitDefinition("weeks", v => v * 604800, si => si / 604800, UnitMetadataFlags.NoPrefixAllowed)},
+            {"mo", new UnitDefinition("months", v => v * 2628000, si => si / 2628000, UnitMetadataFlags.NoPrefixAllowed)},
+            {"yr", new UnitDefinition("years", v => v * 31536000, si => si / 31536000, UnitMetadataFlags.NoPrefixAllowed)},
+            {"fn", new UnitDefinition("fortnight", v => v * 1209600, si => si / 1209600, UnitMetadataFlags.NoPrefixAllowed)},
+            {"planck", new UnitDefinition("planck time", v => v / 5.391247E-44, si => si * 5.391247E-44, UnitMetadataFlags.NoPrefixAllowed)},
+            {"century", new UnitDefinition("century", v => v * 3153600000, si => si / 3153600000, UnitMetadataFlags.NoPrefixAllowed)}
         };
     }
 }

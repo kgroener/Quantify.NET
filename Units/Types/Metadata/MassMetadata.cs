@@ -1,32 +1,32 @@
-﻿using System.Collections.Generic;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Models;
+using System.Collections.Generic;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class MassMetadata : IUnitMetadata
     {
         public string CompoundExpression => nameof(Mass);
-        public IUnitMetadata[] Compounds => new[] {Mass.Metadata};
+        public IUnitMetadata[] Compounds => new[] { Mass.Metadata };
         public string SI => "kg";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>
         {
             {
-                "g", new UnitDefinition("gram", UnitMetadataFlags.SI,
-                    v => v / 1000, si => si * 1000)
+                "g", new UnitDefinition("gram", v => v / 1000,
+                    si => si * 1000, UnitMetadataFlags.SI)
             },
             {
-                "t", new UnitDefinition("ton", UnitMetadataFlags.None,
-                    v => v * 1000, si => si / 1000)
+                "t", new UnitDefinition("ton", v => v * 1000,
+                    si => si / 1000)
             },
             {
-                "lb", new UnitDefinition("pound", UnitMetadataFlags.Imperial,
-                    v => v * 0.45359237, si => si / 0.45359237)
+                "lb", new UnitDefinition("pound", v => v * 0.45359237,
+                    si => si / 0.45359237, UnitMetadataFlags.Imperial)
             },
             {
-                "oz", new UnitDefinition("ounce", UnitMetadataFlags.Imperial,
-                    v => v * 0.02834952, si => si / 0.02834952)
+                "oz", new UnitDefinition("ounce", v => v * 0.02834952,
+                    si => si / 0.02834952, UnitMetadataFlags.Imperial)
             }
         };
     }

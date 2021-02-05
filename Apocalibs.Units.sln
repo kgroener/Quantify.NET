@@ -7,7 +7,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Units", "Units\Units.csproj
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{9496C3B5-1C16-497F-B84D-2D3EA72FACF8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Units.Tests", "Units.Tests\Units.Tests.csproj", "{C0CC5B7B-3FF6-4A69-8F08-3CC3CE658B85}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Units.Tests", "Units.Tests\Units.Tests.csproj", "{C0CC5B7B-3FF6-4A69-8F08-3CC3CE658B85}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

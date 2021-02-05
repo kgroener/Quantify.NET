@@ -20,9 +20,4 @@ namespace Apocalibs.Units.Types
 
         public static double operator ^($UnitName$ u, double p) => Math.Pow(u.Value, p);
     }
-
-    internal class $UnitName$Metadata : IUnitMetadata
-    {
-        public Expression<Func<IUnitContainer, double>> CompoundExpression => (c) => throw new NotImplementedException();
-    }
 }

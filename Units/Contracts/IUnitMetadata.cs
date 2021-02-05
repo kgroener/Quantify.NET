@@ -5,8 +5,8 @@ namespace Apocalibs.Units.Contracts
 {
     internal interface IUnitMetadata
     {
-        string CompoundExpression { get; }
-        IUnitMetadata[] Compounds { get; }
+        string Dimension { get; }
+        IUnitMetadata[] DimensionCompounds { get; }
 
         string SI { get; }
 

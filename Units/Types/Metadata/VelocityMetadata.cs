@@ -23,8 +23,8 @@ namespace Apocalibs.Units.Types.Metadata
             Units = units;
         }
 
-        public string CompoundExpression => $"{nameof(Length)}.{nameof(Time)}^-1";
-        public IUnitMetadata[] Compounds => new IUnitMetadata[] {Length.Metadata, Time.Metadata};
+        public string Dimension => $"{nameof(Length)}.{nameof(Time)}^-1";
+        public IUnitMetadata[] DimensionCompounds => new IUnitMetadata[] {Length.Metadata, Time.Metadata};
 
         public string SI => "m.s^-1";
 

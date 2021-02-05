@@ -6,9 +6,9 @@ namespace Apocalibs.Units.Types.Metadata
 {
     internal class TemperatureMetadata : IUnitMetadata
     {
-        public string CompoundExpression => $"{nameof(Temperature)}";
+        public string Dimension => $"{nameof(Temperature)}";
 
-        public IUnitMetadata[] Compounds => new IUnitMetadata[] { Temperature.Metadata };
+        public IUnitMetadata[] DimensionCompounds => new IUnitMetadata[] {Temperature.Metadata};
 
         public string SI => "K";
 

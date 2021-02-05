@@ -39,13 +39,13 @@ namespace Apocalibs.Units.Helpers
                         power *= -1;
                     }
 
-                    if (PrefixHelper.TryGetPrefix(unitPart, metadata.Compounds[compoundIndex], out var prefixPart, out var baseUnitPart))
+                    if (PrefixHelper.TryGetPrefix(unitPart, metadata.DimensionCompounds[compoundIndex], out var prefixPart, out var baseUnitPart))
                     {
                         prefixFactor *= Math.Pow(prefixPart.Factor, power);
                         unitPart = baseUnitPart;
                     }
 
-                    if (!metadata.Compounds[compoundIndex].Units.ContainsKey(unitPart))
+                    if (!metadata.DimensionCompounds[compoundIndex].Units.ContainsKey(unitPart))
                     {
                         throw new ArgumentException($"Unknown unit '{unitPart}'");
                     }

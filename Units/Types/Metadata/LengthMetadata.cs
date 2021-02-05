@@ -6,8 +6,8 @@ namespace Apocalibs.Units.Types.Metadata
 {
     internal class LengthMetadata : IUnitMetadata
     {
-        public string CompoundExpression => nameof(Length);
-        public IUnitMetadata[] Compounds => new[] { Length.Metadata };
+        public string Dimension => nameof(Length);
+        public IUnitMetadata[] DimensionCompounds => new[] {Length.Metadata};
 
         public string SI => "m";
 

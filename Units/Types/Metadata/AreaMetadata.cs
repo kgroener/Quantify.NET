@@ -7,8 +7,8 @@ namespace Apocalibs.Units.Types.Metadata
 {
     internal class AreaMetadata : IUnitMetadata
     {
-        public string CompoundExpression => $"{nameof(Length)}^2";
-        public IUnitMetadata[] Compounds => new[] {Length.Metadata};
+        public string Dimension => $"{nameof(Length)}^2";
+        public IUnitMetadata[] DimensionCompounds => new[] {Length.Metadata};
 
         public string SI => "m^2";
 

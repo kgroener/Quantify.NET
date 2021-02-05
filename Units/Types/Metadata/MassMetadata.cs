@@ -1,13 +1,13 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System.Collections.Generic;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Models;
-using System.Collections.Generic;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class MassMetadata : IUnitMetadata
     {
-        public string CompoundExpression => nameof(Mass);
-        public IUnitMetadata[] Compounds => new[] { Mass.Metadata };
+        public string Dimension => nameof(Mass);
+        public IUnitMetadata[] DimensionCompounds => new[] {Mass.Metadata};
         public string SI => "kg";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>

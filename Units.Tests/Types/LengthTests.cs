@@ -1,9 +1,9 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Types;
 using NUnit.Framework;
-using System;
 
-namespace Units.Tests.Types
+namespace Apocalibs.Units.Tests.Types
 {
     public class LengthTests
     {
@@ -12,7 +12,7 @@ namespace Units.Tests.Types
         [TestCase(1, "km", 1000, "m")]
         [TestCase(1, "cm", 10, "mm")]
         [TestCase(1, "dam", 10000, "mm")]
-        [TestCase(1, "ly", 9460753090875102D, "m")]
+        [TestCase(1, "ly", 9460730472580800, "m")]
         [TestCase(1, "yd", 91.44, "cm")]
         public void Length_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {

@@ -48,14 +48,14 @@ namespace Apocalibs.Units.Types
             return l.Value;
         }
 
-        public static Mass operator +(Mass a, Mass b)
-        {
-            return new Mass(a.Value + b.AsUnit(a.Unit), a.Unit);
-        }
-
         public static Mass operator -(Mass a, Mass b)
         {
-            return new Mass(a.Value - b.AsUnit(a.Unit), a.Unit);
+            return a.Subtract(b, Metadata, (v, u) => new Mass(v, u));
+        }
+
+        public static Mass operator +(Mass a, Mass b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Mass(v, u));
         }
 
         public static double operator ^(Mass l, double p)

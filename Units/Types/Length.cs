@@ -48,14 +48,14 @@ namespace Apocalibs.Units.Types
             return l.Value;
         }
 
-        public static Length operator +(Length a, Length b)
-        {
-            return new Length(a.Value + b.AsUnit(a.Unit), a.Unit);
-        }
-
         public static Length operator -(Length a, Length b)
         {
-            return new Length(a.Value - b.AsUnit(a.Unit), a.Unit);
+            return a.Subtract(b, Metadata, (v, u) => new Length(v, u));
+        }
+
+        public static Length operator +(Length a, Length b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Length(v, u));
         }
 
         public static Area operator *(Length a, Length b)

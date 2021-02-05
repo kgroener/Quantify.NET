@@ -1,9 +1,10 @@
-﻿using Apocalibs.Units.Helpers;
+﻿using System;
+using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types;
 using Apocalibs.Units.Types.Metadata;
 using NUnit.Framework;
 
-namespace Units.Tests.Types
+namespace Apocalibs.Units.Tests.Types
 {
     public class VelocityTests
     {
@@ -13,7 +14,7 @@ namespace Units.Tests.Types
         [TestCase(20, "m.s^-1", 72, "km.h^-1")]
         [TestCase(1, "ft/s", 0.68181817936319999, "mph")]
         [TestCase(1, "mph", 1, "mi/h")]
-        public void Length_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
+        public void Velocity_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
             var from = new Velocity(valueFrom, unitFrom);
             var convertedTo = from.AsUnit(unitTo);
@@ -52,6 +53,35 @@ namespace Units.Tests.Types
 
             Assert.AreEqual(velocity, v.Value);
             Assert.AreEqual(velocityUnit, v.Unit);
+        }
+
+        [TestCase(10, "m/s", "+", 15, "km/h", 14.166666666666668, "m/s")]
+        [TestCase(15, "km/h", "+", 10, "m/s", 51, "km/h")]
+        [TestCase(1, "km/d", "-", 41.66666666666666666, "m/h", 0, "km/d")]
+        [TestCase(1, "c", "-", 1, "ly/yr", 0, "c", 1E-3)]
+        public void Velocity_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit,
+            double? tolerance = 3E-16)
+        {
+            var a = new Velocity(valueA, unitA);
+            var b = new Velocity(valueB, unitB);
+
+            Velocity result;
+            switch (@operator)
+            {
+                case "+":
+                    result = a + b;
+                    break;
+
+                case "-":
+                    result = a - b;
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(@operator));
+            }
+
+            Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
+            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
         }
     }
 }

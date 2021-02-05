@@ -1,7 +1,8 @@
-﻿using Apocalibs.Units.Types;
+﻿using System;
+using Apocalibs.Units.Types;
 using NUnit.Framework;
 
-namespace Units.Tests.Types
+namespace Apocalibs.Units.Tests.Types
 {
     public class MassTests
     {
@@ -11,7 +12,7 @@ namespace Units.Tests.Types
         [TestCase(1, "oz", 0.02834952, "kg")]
         [TestCase(1, "lb", 0.45359237, "kg")]
         [TestCase(5, "oz", 14174.76, "cg")]
-        public void Length_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
+        public void Mass_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
             var from = new Mass(valueFrom, unitFrom);
             var convertedTo = from.AsUnit(unitTo);
@@ -21,6 +22,34 @@ namespace Units.Tests.Types
             var convertedBack = convertedTo.AsUnit(unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+        }
+
+        [TestCase(10, "kg", "+", 15, "g", 10.015, "kg")]
+        [TestCase(15, "g", "+", 10, "g", 25, "g")]
+        [TestCase(10, "kg", "-", 15, "g", 9.985, "kg")]
+        [TestCase(1, "Mg", "-", 1, "t", 0, "Mg")]
+        public void Mass_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
+        {
+            var a = new Mass(valueA, unitA);
+            var b = new Mass(valueB, unitB);
+
+            Mass result;
+            switch (@operator)
+            {
+                case "+":
+                    result = a + b;
+                    break;
+
+                case "-":
+                    result = a - b;
+                    break;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(@operator));
+            }
+
+            Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
+            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
         }
     }
 }

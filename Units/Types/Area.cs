@@ -50,16 +50,14 @@ namespace Apocalibs.Units.Types
             return l.Value;
         }
 
-        public static Area operator +(Area a, Area b)
-        {
-            return new Area(a.Value + b.AsUnit(a.Unit), a.Unit);
-        }
-
         public static Area operator -(Area a, Area b)
         {
-            return a.Unit == b.Unit
-                ? new Area(a.Value - b.Value, a.Unit)
-                : new Area(a.AsSI().Value - b.AsSI().Value, Metadata.SI);
+            return a.Subtract(b, Metadata, (v, u) => new Area(v, u));
+        }
+
+        public static Area operator +(Area a, Area b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Area(v, u));
         }
 
         public static double operator ^(Area l, double p)

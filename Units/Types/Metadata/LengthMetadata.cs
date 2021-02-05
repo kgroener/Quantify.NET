@@ -1,6 +1,6 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System.Collections.Generic;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Models;
-using System.Collections.Generic;
 
 namespace Apocalibs.Units.Types.Metadata
 {
@@ -90,8 +90,8 @@ namespace Apocalibs.Units.Types.Metadata
             },
             {
                 "ly", new UnitDefinition("light-year",
-                    v => v / 1.056998307e-16,
-                    si => si * 1.056998307e-16)
+                    v => v * 9460730472580800,
+                    si => si / 9460730472580800)
             },
             {
                 "AU", new UnitDefinition("astronomical unit",

@@ -8,7 +8,7 @@ namespace Apocalibs.Units.Helpers
 {
     internal static class UnitHelper
     {
-        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ]+)(?<POWER>\^-?\d+)?";
+        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ°]+)(?<POWER>\^-?\d+)?";
 
         public static bool TryGetBaseUnit(string unit, IUnitMetadata metadata, out double prefixFactor, out string baseUnit)
         {
@@ -43,6 +43,11 @@ namespace Apocalibs.Units.Helpers
                     {
                         prefixFactor *= Math.Pow(prefixPart.Factor, power);
                         unitPart = baseUnitPart;
+                    }
+
+                    if (!metadata.Compounds[compoundIndex].Units.ContainsKey(unitPart))
+                    {
+                        throw new ArgumentException($"Unknown unit '{unitPart}'");
                     }
 
                     baseUnitStringBuilder.Append(compoundIndex > 0 ? $".{unitPart}" : unitPart);

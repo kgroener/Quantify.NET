@@ -1,6 +1,6 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System.Collections.Generic;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Models;
-using System.Collections.Generic;
 
 namespace Apocalibs.Units.Types.Metadata
 {
@@ -14,6 +14,7 @@ namespace Apocalibs.Units.Types.Metadata
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>
         {
             {"s", new UnitDefinition("seconds", v => v, si => si, UnitMetadataFlags.SI)},
+            {"m", new UnitDefinition("minutes", v => v * 60, si => si / 60, UnitMetadataFlags.NoPrefixAllowed)},
             {"min", new UnitDefinition("minutes", v => v * 60, si => si / 60, UnitMetadataFlags.NoPrefixAllowed)},
             {"h", new UnitDefinition("hours", v => v * 3600, si => si / 3600, UnitMetadataFlags.NoPrefixAllowed)},
             {"d", new UnitDefinition("days", v => v * 86400, si => si / 86400, UnitMetadataFlags.NoPrefixAllowed)},

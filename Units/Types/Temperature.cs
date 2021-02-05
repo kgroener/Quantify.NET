@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System;
+using System.Linq;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata;
-using System;
-using System.Linq;
 
 namespace Apocalibs.Units.Types
 {
@@ -50,19 +50,17 @@ namespace Apocalibs.Units.Types
 
         public static Temperature operator -(Temperature a, Temperature b)
         {
-            var interval = b.Value * (Metadata.Units[a.Unit].Interval.Value / Metadata.Units[b.Unit].Interval.Value);
-            return new Temperature(a.Value - interval, a.Unit);
+            return a.Subtract(b, Metadata, (v, u) => new Temperature(v, u));
+        }
+
+        public static Temperature operator +(Temperature a, Temperature b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Temperature(v, u));
         }
 
         public static double operator ^(Temperature l, double p)
         {
             return Math.Pow(l.Value, p);
-        }
-
-        public static Temperature operator +(Temperature a, Temperature b)
-        {
-            var interval = b.Value * (Metadata.Units[a.Unit].Interval.Value / Metadata.Units[b.Unit].Interval.Value);
-            return new Temperature(a.Value + interval, a.Unit);
         }
 
         public Temperature AsSI()

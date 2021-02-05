@@ -4,7 +4,8 @@ namespace Apocalibs.Units.Models
 {
     internal class UnitDefinition
     {
-        public UnitDefinition(string fullName, Func<double, double> convertToSI, Func<double, double> convertFromSI, UnitMetadataFlags flags = UnitMetadataFlags.None, double? interval = 0)
+        public UnitDefinition(string fullName, Func<double, double> convertToSI, Func<double, double> convertFromSI, UnitMetadataFlags flags = UnitMetadataFlags.None,
+            double? interval = null)
         {
             FullName = fullName;
             ConvertToSI = convertToSI;

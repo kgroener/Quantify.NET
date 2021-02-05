@@ -50,7 +50,12 @@ namespace Apocalibs.Units.Types
 
         public static Velocity operator -(Velocity a, Velocity b)
         {
-            return new Velocity(a.Value - b.AsUnit(a.Unit), a.Unit);
+            return a.Subtract(b, Metadata, (v, u) => new Velocity(v, u));
+        }
+
+        public static Velocity operator +(Velocity a, Velocity b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Velocity(v, u));
         }
 
         public static double operator ^(Velocity l, double p)
@@ -58,9 +63,10 @@ namespace Apocalibs.Units.Types
             return Math.Pow(l.Value, p);
         }
 
-        public static Velocity operator +(Velocity a, Velocity b)
+
+        public static Length operator *(Velocity a, Time b)
         {
-            return new Velocity(a.Value + b.AsUnit(a.Unit), a.Unit);
+            return new Length(a.Value + b.AsUnit(a.Unit), a.Unit);
         }
 
         public Velocity AsSI()

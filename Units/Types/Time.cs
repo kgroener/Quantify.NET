@@ -48,9 +48,19 @@ namespace Apocalibs.Units.Types
             return l.Value;
         }
 
+        public static implicit operator TimeSpan(Time t)
+        {
+            return TimeSpan.FromSeconds(t.AsUnit("s"));
+        }
+
         public static Time operator -(Time a, Time b)
         {
-            return new Time(a.Value - b.AsUnit(a.Unit), a.Unit);
+            return a.Subtract(b, Metadata, (v, u) => new Time(v, u));
+        }
+
+        public static Time operator +(Time a, Time b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Time(v, u));
         }
 
         public static double operator ^(Time l, double p)
@@ -58,10 +68,6 @@ namespace Apocalibs.Units.Types
             return Math.Pow(l.Value, p);
         }
 
-        public static Time operator +(Time a, Time b)
-        {
-            return new Time(a.Value + b.AsUnit(a.Unit), a.Unit);
-        }
 
         public Time AsSI()
         {

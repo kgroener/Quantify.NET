@@ -2,6 +2,7 @@
 using Apocalibs.Units.Types;
 using Apocalibs.Units.Types.Metadata;
 using NUnit.Framework;
+using System;
 
 namespace Apocalibs.Units.Tests.Types
 {
@@ -11,6 +12,8 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "m/s^2", 1, "m.s^-2")]
         [TestCase(20, "m/s^2", 259200, "km/h^2")]
         [TestCase(20, "m.s^-2", 259200, "km.h^-2")]
+        [TestCase(2, "km/s^2", 25920000, "km/h^2")]
+        [TestCase(2, "km/h^2", 55.555555555555522, "cm/min^2")]
         public void Acceleration_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
             var from = new Acceleration(valueFrom, unitFrom);
@@ -38,32 +41,32 @@ namespace Apocalibs.Units.Tests.Types
             Assert.That(factor, Is.EqualTo(expectedFactor).Within(1).Ulps);
         }
 
-        //[TestCase(10, "m/s", "+", 15, "km/h", 14.166666666666668, "m/s")]
-        //[TestCase(15, "km/h", "+", 10, "m/s", 51, "km/h")]
-        //[TestCase(1, "km/d", "-", 41.66666666666666666, "m/h", 0, "km/d")]
-        //public void Acceleration_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit,
-        //    double? tolerance = 3E-26)
-        //{
-        //    var a = new Acceleration(valueA, unitA);
-        //    var b = new Acceleration(valueB, unitB);
+        [TestCase(10, "m/s^2", "+", 15, "km/h^2", 10.001157407407407, "m/s^2")]
+        [TestCase(15, "km/h^2", "+", 10, "m/s^2", 129614.99999999997, "km/h^2")]
+        [TestCase(1, "km/d^2", "-", 1.736, "m/h^2", 0, "km/d^2", 1E-4)]
+        public void Acceleration_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit,
+            double? tolerance = 3E-26)
+        {
+            var a = new Acceleration(valueA, unitA);
+            var b = new Acceleration(valueB, unitB);
 
-        //    Acceleration result;
-        //    switch (@operator)
-        //    {
-        //        case "+":
-        //            result = a + b;
-        //            break;
+            Acceleration result;
+            switch (@operator)
+            {
+                case "+":
+                    result = a + b;
+                    break;
 
-        //        case "-":
-        //            result = a - b;
-        //            break;
+                case "-":
+                    result = a - b;
+                    break;
 
-        //        default:
-        //            throw new ArgumentOutOfRangeException(nameof(@operator));
-        //    }
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(@operator));
+            }
 
-        //    Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
-        //    Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
-        //}
+            Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
+            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+        }
     }
 }

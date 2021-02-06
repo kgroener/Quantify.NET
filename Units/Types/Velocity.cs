@@ -63,12 +63,6 @@ namespace Apocalibs.Units.Types
             return Math.Pow(l.Value, p);
         }
 
-
-        public static Length operator *(Velocity a, Time b)
-        {
-            return new Length(a.Value + b.AsUnit(a.Unit), a.Unit);
-        }
-
         public Velocity AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;

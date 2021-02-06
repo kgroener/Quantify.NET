@@ -6,9 +6,9 @@ namespace Apocalibs.Units.Types.Metadata
 {
     internal class TimeMetadata : IUnitMetadata
     {
-        public string CompoundExpression => nameof(Time);
+        public string Dimension => nameof(Time);
 
-        public IUnitMetadata[] Compounds => new[] { Time.Metadata };
+        public IUnitMetadata[] DimensionCompounds => new[] {Time.Metadata};
         public string SI => "s";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>

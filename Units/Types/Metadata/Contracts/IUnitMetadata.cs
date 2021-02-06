@@ -1,12 +1,11 @@
 ﻿using System.Collections.Generic;
-using Apocalibs.Units.Models;
+using Apocalibs.Units.Types.Metadata.Models;
 
-namespace Apocalibs.Units.Contracts
+namespace Apocalibs.Units.Types.Metadata.Contracts
 {
     internal interface IUnitMetadata
     {
-        string Dimension { get; }
-        IUnitMetadata[] DimensionCompounds { get; }
+        SIDimensions Dimensions { get; }
 
         string SI { get; }
 

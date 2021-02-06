@@ -1,14 +1,18 @@
 ﻿using System;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Types;
+using Apocalibs.Units.Types.Metadata.Contracts;
 
 namespace Apocalibs.Units.Helpers
 {
     internal static class UnitHelper
     {
         private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ°]+)(?<POWER>\^-?\d+)?";
+
+        public delegate TUnit CreateUnit<out TUnit>(double originalValue, string originalUnit, double newValue, string newUnit) where TUnit : IValueWithUnit;
 
         public static bool TryGetBaseUnit(string unit, IUnitMetadata metadata, out double prefixFactor, out string baseUnit)
         {
@@ -24,7 +28,9 @@ namespace Apocalibs.Units.Helpers
             {
                 var baseUnitStringBuilder = new StringBuilder();
                 prefixFactor = 1;
-                var compoundIndex = 0;
+                var dimension = 0;
+                var dimensions = metadata.Dimensions.GetDimensionMetadatas().ToArray();
+
                 foreach (Match match in matches)
                 {
                     var unitOperatorMatch = match.Groups["OPERATOR"];
@@ -39,25 +45,25 @@ namespace Apocalibs.Units.Helpers
                         power *= -1;
                     }
 
-                    if (PrefixHelper.TryGetPrefix(unitPart, metadata.DimensionCompounds[compoundIndex], out var prefixPart, out var baseUnitPart))
+                    if (PrefixHelper.TryGetPrefix(unitPart, dimensions[dimension], out var prefixPart, out var baseUnitPart))
                     {
                         prefixFactor *= Math.Pow(prefixPart.Factor, power);
                         unitPart = baseUnitPart;
                     }
 
-                    if (!metadata.DimensionCompounds[compoundIndex].Units.ContainsKey(unitPart))
+                    if (!dimensions[dimension].Units.ContainsKey(unitPart))
                     {
                         throw new ArgumentException($"Unknown unit '{unitPart}'");
                     }
 
-                    baseUnitStringBuilder.Append(compoundIndex > 0 ? $".{unitPart}" : unitPart);
+                    baseUnitStringBuilder.Append(dimension > 0 ? $".{unitPart}" : unitPart);
 
                     if (power != 1)
                     {
                         baseUnitStringBuilder.Append($"^{power}");
                     }
 
-                    compoundIndex++;
+                    dimension++;
                 }
 
                 baseUnit = baseUnitStringBuilder.ToString();
@@ -74,8 +80,6 @@ namespace Apocalibs.Units.Helpers
             baseUnit = string.Empty;
             return false;
         }
-
-        public delegate TUnit CreateUnit<out TUnit>(double originalValue, string originalUnit, double newValue, string newUnit) where TUnit : IValueWithUnit;
 
         public static TUnit AsUnit<TUnit, TUnitMetadata>(
             this TUnit currentUnit,

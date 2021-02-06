@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
+using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Types.Metadata
 {
@@ -10,7 +10,7 @@ namespace Apocalibs.Units.Types.Metadata
         public VelocityMetadata()
         {
             var units = Length.Metadata.Units
-                .SelectMany(l => Time.Metadata.Units.Select(t => new {Length = l, Time = t}))
+                .SelectMany(l => Time.Metadata.Units.Select(t => new { Length = l, Time = t }))
                 .ToDictionary(
                     k => $"{k.Length.Key}.{k.Time.Key}^-1",
                     v => new UnitDefinition($"{v.Length.Value.FullName} per {v.Time.Value.FullName}", u => ConvertUnitToSI(u, v.Length.Value, v.Time.Value),
@@ -23,12 +23,11 @@ namespace Apocalibs.Units.Types.Metadata
             Units = units;
         }
 
-        public string Dimension => $"{nameof(Length)}.{nameof(Time)}^-1";
-        public IUnitMetadata[] DimensionCompounds => new IUnitMetadata[] {Length.Metadata, Time.Metadata};
-
         public string SI => "m.s^-1";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units { get; }
+
+        public SIDimensions Dimensions => new SIDimensions() { Length = 1, Time = -1 };
 
         private double ConvertUnitToSI(double value, UnitDefinition lengthUnitPart, UnitDefinition timeUnitPart)
         {

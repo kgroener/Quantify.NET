@@ -1,15 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
+using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class AccelerationMetadata : IUnitMetadata
     {
-        public string Dimension => $"{nameof(Length)}.{nameof(Time)}^-2";
-        public IUnitMetadata[] DimensionCompounds => new IUnitMetadata[] { Length.Metadata, Time.Metadata };
         public string SI => "m.s^-2";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => Length.Metadata.Units
@@ -19,6 +17,8 @@ namespace Apocalibs.Units.Types.Metadata
                 v => new UnitDefinition($"{v.Length.Value.FullName} per {v.Time.Value.FullName} squared", u => ConvertUnitToSI(u, v.Length.Value, v.Time.Value),
                     si => ConvertUnitFromSI(si, v.Length.Value, v.Time.Value),
                     v.Length.Value.Flags | v.Time.Value.Flags));
+
+        public SIDimensions Dimensions => new SIDimensions() { Length = 1, Time = -2 };
 
         private double ConvertUnitToSI(double value, UnitDefinition lengthUnitPart, UnitDefinition timeUnitPart)
         {

@@ -1,15 +1,11 @@
 ﻿using System.Collections.Generic;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
+using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class TemperatureMetadata : IUnitMetadata
     {
-        public string Dimension => $"{nameof(Temperature)}";
-
-        public IUnitMetadata[] DimensionCompounds => new IUnitMetadata[] {Temperature.Metadata};
-
         public string SI => "K";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>
@@ -35,5 +31,7 @@ namespace Apocalibs.Units.Types.Metadata
                     UnitMetadataFlags.NoPrefixAllowed, 9d / 5d)
             }
         };
+
+        public SIDimensions Dimensions => new SIDimensions() { Temperature = 1 };
     }
 }

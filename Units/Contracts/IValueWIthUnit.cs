@@ -1,4 +1,6 @@
-﻿namespace Apocalibs.Units.Contracts
+﻿using Apocalibs.Units.Types.Metadata.Contracts;
+
+namespace Apocalibs.Units.Contracts
 {
     internal interface IValueWithUnit<TUnit, TMetadata> : IValueWithUnit
         where TUnit : IValueWithUnit<TUnit, TMetadata>

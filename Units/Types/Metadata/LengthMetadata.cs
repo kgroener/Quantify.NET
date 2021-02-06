@@ -1,14 +1,11 @@
 ﻿using System.Collections.Generic;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
+using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class LengthMetadata : IUnitMetadata
     {
-        public string Dimension => nameof(Length);
-        public IUnitMetadata[] DimensionCompounds => new[] {Length.Metadata};
-
         public string SI => "m";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>
@@ -104,5 +101,7 @@ namespace Apocalibs.Units.Types.Metadata
                     si => si / 1.616255E-35)
             }
         };
+
+        public SIDimensions Dimensions => new SIDimensions() { Length = 1 };
     }
 }

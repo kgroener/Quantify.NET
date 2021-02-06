@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Apocalibs.Units.Models;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Contracts
 {

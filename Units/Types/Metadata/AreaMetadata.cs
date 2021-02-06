@@ -1,14 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class AreaMetadata : IUnitMetadata
     {
         public string Dimension => $"{nameof(Length)}^2";
-        public IUnitMetadata[] DimensionCompounds => new[] {Length.Metadata};
+        public IUnitMetadata[] DimensionCompounds => new[] { Length.Metadata };
 
         public string SI => "m^2";
 

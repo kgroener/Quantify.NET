@@ -1,13 +1,13 @@
 ﻿using System.Collections.Generic;
 using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Models;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Types.Metadata
 {
     internal class LengthMetadata : IUnitMetadata
     {
         public string Dimension => nameof(Length);
-        public IUnitMetadata[] DimensionCompounds => new[] {Length.Metadata};
+        public IUnitMetadata[] DimensionCompounds => new[] { Length.Metadata };
 
         public string SI => "m";
 

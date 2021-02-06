@@ -43,8 +43,7 @@ namespace Apocalibs.Units.Types.Metadata.Models
 
             if (AmountOfSubstance != 0)
             {
-                //yield return Types.AmountOfSubstance.Metadata;
-                throw new NotImplementedException("AmountOfSubstance support is not yet implemented");
+                yield return Types.AmountOfSubstance.Metadata;
             }
 
             if (Luminosity != 0)

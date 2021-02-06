@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Apocalibs.Units.Types.Metadata.Models;
 
-namespace Apocalibs.Units.Contracts
+namespace Apocalibs.Units.Types.Metadata.Contracts
 {
     internal interface IUnitMetadata
     {

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Types;
+using Apocalibs.Units.Types.Metadata.Contracts;
 
 namespace Apocalibs.Units.Helpers
 {

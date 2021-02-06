@@ -6,10 +6,6 @@ namespace Apocalibs.Units.Types.Metadata
 {
     internal class TemperatureMetadata : IUnitMetadata
     {
-        public string Dimension => $"{nameof(Temperature)}";
-
-        public IUnitMetadata[] DimensionCompounds => new IUnitMetadata[] {Temperature.Metadata};
-
         public string SI => "K";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>
@@ -35,5 +31,7 @@ namespace Apocalibs.Units.Types.Metadata
                     UnitMetadataFlags.NoPrefixAllowed, 9d / 5d)
             }
         };
+
+        public SIDimensions Dimensions => new SIDimensions() { Temperature = 1 };
     }
 }

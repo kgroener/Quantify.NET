@@ -6,9 +6,6 @@ namespace Apocalibs.Units.Types.Metadata
 {
     internal class TimeMetadata : IUnitMetadata
     {
-        public string Dimension => nameof(Time);
-
-        public IUnitMetadata[] DimensionCompounds => new[] {Time.Metadata};
         public string SI => "s";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>
@@ -25,5 +22,7 @@ namespace Apocalibs.Units.Types.Metadata
             {"planck", new UnitDefinition("planck time", v => v / 5.391247E-44, si => si * 5.391247E-44, UnitMetadataFlags.NoPrefixAllowed)},
             {"century", new UnitDefinition("century", v => v * 3153600000, si => si / 3153600000, UnitMetadataFlags.NoPrefixAllowed)}
         };
+
+        public SIDimensions Dimensions => new SIDimensions() { Time = 1 };
     }
 }

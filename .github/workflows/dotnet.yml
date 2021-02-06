@@ -9,7 +9,7 @@ on:
 jobs:
   build:
 
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
     - uses: actions/checkout@v2
@@ -20,20 +20,16 @@ jobs:
     - name: Restore dependencies
       run: dotnet restore
     - name: Git Version
-      # You may pin to the exact commit or the version.
-      # uses: codacy/git-version@fa06788276d7492a2af01662649696d249ecf4cb
       uses: codacy/git-version@2.4.0
       with:
-        # The name of the release branch
         release-branch: master
-        # The name of the dev branch
         dev-branch: development
     - name: Build
       run: dotnet build --no-restore
     - name: Test
       run: dotnet test --no-build --verbosity normal
-    - name: Publish  
-      uses: brandedoutcast/publish-nuget@v2.5.2  
-      with:   
-        PROJECT_FILE_PATH: Units/Units.csproj  
-        NUGET_KEY: ${{secrets.NUGET_API_KEY}} 
+#    - name: Publish  
+#     uses: brandedoutcast/publish-nuget@v2.5.2  
+#      with:   
+#        PROJECT_FILE_PATH: Units/Units.csproj  
+#        NUGET_KEY: ${{secrets.NUGET_API_KEY}} 

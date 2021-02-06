@@ -1,19 +1,18 @@
 ﻿using Apocalibs.Units.Types.Metadata.Contracts;
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace Apocalibs.Units.Types.Metadata.Models
 {
     internal class SIDimensions
     {
-        public int Time { get; set; }
+        public int AmountOfSubstance { get; set; }
+        public int ElectricalCurrent { get; set; }
         public int Length { get; set; }
+        public int Luminosity { get; set; }
         public int Mass { get; set; }
         public int Temperature { get; set; }
-        public int Luminosity { get; set; }
-        public int Current { get; set; }
-        public int AmountOfSubstance { get; set; }
+        public int Time { get; set; }
 
         public IEnumerable<IUnitMetadata> GetDimensionMetadatas()
         {
@@ -37,10 +36,9 @@ namespace Apocalibs.Units.Types.Metadata.Models
                 yield return Types.Temperature.Metadata;
             }
 
-            if (Current != 0)
+            if (ElectricalCurrent != 0)
             {
-                //yield return Types.Current.Metadata;
-                throw new NotImplementedException("Current support is not yet implemented");
+                yield return Types.ElectricalCurrent.Metadata;
             }
 
             if (AmountOfSubstance != 0)

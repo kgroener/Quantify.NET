@@ -10,7 +10,7 @@ namespace Apocalibs.Units.Helpers
 {
     internal static class UnitHelper
     {
-        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ°]+)(?<POWER>\^-?\d+)?";
+        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ° ()]+)(?<POWER>\^-?\d+)?";
 
         public delegate TUnit CreateUnit<out TUnit>(double originalValue, string originalUnit, double newValue, string newUnit) where TUnit : IValueWithUnit;
 

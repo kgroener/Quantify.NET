@@ -9,7 +9,7 @@ namespace Apocalibs.Units.Types.Metadata.Models
         public int AmountOfSubstance { get; set; }
         public int ElectricalCurrent { get; set; }
         public int Length { get; set; }
-        public int Luminosity { get; set; }
+        public int LuminousIntensity { get; set; }
         public int Mass { get; set; }
         public int Temperature { get; set; }
         public int Time { get; set; }
@@ -46,10 +46,9 @@ namespace Apocalibs.Units.Types.Metadata.Models
                 yield return Types.AmountOfSubstance.Metadata;
             }
 
-            if (Luminosity != 0)
+            if (LuminousIntensity != 0)
             {
-                //yield return Types.Luminosity.Metadata;
-                throw new NotImplementedException("Luminosity support is not yet implemented");
+                yield return Types.LuminousIntensity.Metadata;
             }
         }
     }

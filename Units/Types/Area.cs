@@ -1,33 +1,24 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types
 {
     public readonly struct Area : IValueWithUnit<Area, AreaMetadata>
     {
         private static readonly AreaMetadata Metadata;
+        private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
         private readonly double _prefixFactor;
-        private readonly string _baseUnit;
-
-        static Area()
-        {
-            Metadata = new AreaMetadata();
-        }
-
-        public Area(double value, string unit) : this(value, unit, value, unit)
-        {
-        }
 
         private Area(double originalValue, string originalUnit, double newValue, string newUnit)
         {
             if (!UnitHelper.TryGetBaseUnit(newUnit, Metadata, out var prefixFactor, out var baseUnit))
             {
-                throw new ArgumentException($"Unknown {nameof(Mass)} unit: {newUnit}", nameof(newUnit));
+                throw new ArgumentException($"Unknown {nameof(Area)} unit: {newUnit}", nameof(newUnit));
             }
 
             _prefixFactor = prefixFactor;
@@ -37,6 +28,15 @@ namespace Apocalibs.Units.Types
             _originalUnit = originalUnit;
             Value = newValue;
             Unit = newUnit;
+        }
+
+        static Area()
+        {
+            Metadata = new AreaMetadata();
+        }
+
+        public Area(double value, string unit) : this(value, unit, value, unit)
+        {
         }
 
         public static string[] Units => Metadata.Units.Keys.ToArray();
@@ -55,9 +55,10 @@ namespace Apocalibs.Units.Types
             return a.Subtract(b, Metadata, (v, u) => new Area(v, u));
         }
 
-        public static Area operator +(Area a, Area b)
+        public static Length operator /(Area a, Length b)
         {
-            return a.Add(b, Metadata, (v, u) => new Area(v, u));
+            var lengthUnit = a.Unit.Replace("^2", string.Empty);
+            return new Length(a.Value / b.AsUnit(lengthUnit).Value, lengthUnit);
         }
 
         public static double operator ^(Area l, double p)
@@ -65,10 +66,9 @@ namespace Apocalibs.Units.Types
             return Math.Pow(l.Value, p);
         }
 
-        public static Length operator /(Area a, Length b)
+        public static Area operator +(Area a, Area b)
         {
-            var lengthUnit = a.Unit.Replace("^2", string.Empty);
-            return new Length(a.Value / b.AsUnit(lengthUnit).Value, lengthUnit);
+            return a.Add(b, Metadata, (v, u) => new Area(v, u));
         }
 
         public Area AsSI()

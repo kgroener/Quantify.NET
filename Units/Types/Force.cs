@@ -1,32 +1,23 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types
 {
     public readonly struct Force : IValueWithUnit<Force, ForceMetadata>
     {
+        private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
         private readonly double _prefixFactor;
-        private readonly string _baseUnit;
-
-        static Force()
-        {
-            Metadata = new ForceMetadata();
-        }
-
-        public Force(double value, string unit) : this(value, unit, value, unit)
-        {
-        }
 
         private Force(double originalValue, string originalUnit, double newValue, string newUnit)
         {
             if (!UnitHelper.TryGetBaseUnit(newUnit, Metadata, out var prefixFactor, out var baseUnit))
             {
-                throw new ArgumentException($"Unknown {nameof(Mass)} unit: {newUnit}", nameof(newUnit));
+                throw new ArgumentException($"Unknown {nameof(Force)} unit: {newUnit}", nameof(newUnit));
             }
 
             _prefixFactor = prefixFactor;
@@ -38,10 +29,19 @@ namespace Apocalibs.Units.Types
             Unit = newUnit;
         }
 
+        static Force()
+        {
+            Metadata = new ForceMetadata();
+        }
+
+        public Force(double value, string unit) : this(value, unit, value, unit)
+        {
+        }
+
+        internal static ForceMetadata Metadata { get; }
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }
-        internal static ForceMetadata Metadata { get; }
 
         public static implicit operator double(Force l)
         {
@@ -53,14 +53,14 @@ namespace Apocalibs.Units.Types
             return a.Subtract(b, Metadata, (v, u) => new Force(v, u));
         }
 
-        public static Force operator +(Force a, Force b)
-        {
-            return a.Add(b, Metadata, (v, u) => new Force(v, u));
-        }
-
         public static double operator ^(Force l, double p)
         {
             return Math.Pow(l.Value, p);
+        }
+
+        public static Force operator +(Force a, Force b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Force(v, u));
         }
 
         public Force AsSI()

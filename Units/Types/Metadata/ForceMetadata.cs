@@ -16,7 +16,7 @@ namespace Apocalibs.Units.Types.Metadata
                         $"{u.Mass.Value.FullName} times {u.Acceleration.Value.FullName}",
                         v => ConvertToSI(v, u.Mass.Value, u.Acceleration.Value),
                         si => ConvertFromSI(si, u.Mass.Value, u.Acceleration.Value),
-                        u.Mass.Value.Flags | u.Acceleration.Value.Flags));
+                        u.Mass.Value.Flags | u.Acceleration.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits));
 
             units.Add("N", new UnitDefinition("newton", v => v, si => si, UnitMetadataFlags.SI));
             units.Add("dyn", new UnitDefinition("dyne", v => v * 1E-5, si => si / 1E-5));

@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Types.Metadata.Contracts;
-using Apocalibs.Units.Types.Metadata.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
@@ -38,9 +38,9 @@ namespace Apocalibs.Units.Helpers
         {
             if (metadata.Units.ContainsKey(unit))
             {
-                prefix = null;
+                prefix = new PrefixData(string.Empty, string.Empty, 1);
                 baseUnit = unit;
-                return false;
+                return true;
             }
 
             const int MAXIMUM_PREFIX_CHARACTER_LENGTH = 2;

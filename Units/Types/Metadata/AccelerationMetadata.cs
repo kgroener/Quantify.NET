@@ -11,12 +11,12 @@ namespace Apocalibs.Units.Types.Metadata
         public string SI => "m.s^-2";
 
         public IReadOnlyDictionary<string, UnitDefinition> Units => Length.Metadata.Units
-            .SelectMany(l => Time.Metadata.Units.Select(t => new { Length = l, Time = t }))
+            .SelectMany(l => Time.Metadata.Units.Select(t => new {Length = l, Time = t}))
             .ToDictionary(
                 k => $"{k.Length.Key}.{k.Time.Key}^-2",
                 v => new UnitDefinition($"{v.Length.Value.FullName} per {v.Time.Value.FullName} squared", u => ConvertUnitToSI(u, v.Length.Value, v.Time.Value),
                     si => ConvertUnitFromSI(si, v.Length.Value, v.Time.Value),
-                    v.Length.Value.Flags | v.Time.Value.Flags));
+                    v.Length.Value.Flags | v.Time.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits));
 
         public SIDimensions Dimensions => new SIDimensions() { Length = 1, Time = -2 };
 

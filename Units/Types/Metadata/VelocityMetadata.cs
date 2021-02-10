@@ -10,12 +10,12 @@ namespace Apocalibs.Units.Types.Metadata
         public VelocityMetadata()
         {
             var units = Length.Metadata.Units
-                .SelectMany(l => Time.Metadata.Units.Select(t => new { Length = l, Time = t }))
+                .SelectMany(l => Time.Metadata.Units.Select(t => new {Length = l, Time = t}))
                 .ToDictionary(
                     k => $"{k.Length.Key}.{k.Time.Key}^-1",
                     v => new UnitDefinition($"{v.Length.Value.FullName} per {v.Time.Value.FullName}", u => ConvertUnitToSI(u, v.Length.Value, v.Time.Value),
                         si => ConvertUnitFromSI(si, v.Length.Value, v.Time.Value),
-                        v.Length.Value.Flags | v.Time.Value.Flags));
+                        v.Length.Value.Flags | v.Time.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits));
 
             units.Add("mph", units["mi.h^-1"]);
             units.Add("c", new UnitDefinition("speed of light", v => v * 299792458, si => si / 299792458));

@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Types;
 using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
@@ -16,6 +17,32 @@ namespace Apocalibs.Units.Helpers
 
         public static bool TryGetBaseUnit(string unit, IUnitMetadata metadata, out double prefixFactor, out string baseUnit)
         {
+            bool TryExtractUnitMetadataFromDimension(SIDimensions dimensionSubset, string unitPart, out IUnitMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
+                out string baseUnitPart)
+            {
+                subMetadata = null;
+                prefixPart = null;
+                baseUnitPart = string.Empty;
+
+                return UnitMetadataHelper.TryGetUnitMetadataFromDimensions(dimensionSubset, out subMetadata)
+                       && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
+            }
+
+            bool TryExtractUnitMetadataFromBaseDimension(SIDimensions dimensionSubset, string unitPart, out IUnitMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
+                out string baseUnitPart)
+            {
+                subMetadata = null;
+                prefixPart = null;
+                baseUnitPart = string.Empty;
+
+                var baseDimension = dimensionSubset.AsBaseDimensions();
+
+                return !baseDimension.Equals(dimensionSubset)
+                       && UnitMetadataHelper.TryGetUnitMetadataFromDimensions(baseDimension, out subMetadata)
+                       && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
+            }
+
+            //Is it a base unit?
             if (metadata.Units.ContainsKey(unit))
             {
                 prefixFactor = 1;
@@ -23,13 +50,23 @@ namespace Apocalibs.Units.Helpers
                 return true;
             }
 
+            //Is it a unit composed of multiple sub-units or is it of a different magnitude?
             var matches = Regex.Matches(unit, UNIT_REGEX);
             if (matches.Count > 0)
             {
+                var dimensions = metadata.Dimensions.GetDimensionParts().ToArray();
+
+                if (matches.Count > dimensions.Length)
+                {
+                    throw new ArgumentException($"Found more dimensions for '{unit}' than expected.");
+                }
+
+                var dimensionSubsets = UnitMetadataHelper.GetDimensionSubsets(metadata.Dimensions).ToArray();
+
+
                 var baseUnitStringBuilder = new StringBuilder();
                 prefixFactor = 1;
                 var dimension = 0;
-                var dimensions = metadata.Dimensions.GetDimensionMetadatas().ToArray();
 
                 foreach (Match match in matches)
                 {
@@ -45,31 +82,39 @@ namespace Apocalibs.Units.Helpers
                         power *= -1;
                     }
 
-                    if (PrefixHelper.TryGetPrefix(unitPart, dimensions[dimension], out var prefixPart, out var baseUnitPart))
+                    var dimensionToSearch = dimensions[dimension];
+
+                    var found = false;
+                    foreach (var dimensionSubset in dimensionSubsets.Where(d => d.Contains(dimensionToSearch)))
                     {
-                        prefixFactor *= Math.Pow(prefixPart.Factor, power);
-                        unitPart = baseUnitPart;
+                        if (TryExtractUnitMetadataFromDimension(dimensionSubset, unitPart, out var subMetadata, out var prefixPart, out var baseUnitPart) ||
+                            TryExtractUnitMetadataFromBaseDimension(dimensionSubset, unitPart, out subMetadata, out prefixPart, out baseUnitPart))
+                        {
+                            prefixFactor *= Math.Pow(prefixPart.Factor, power);
+                            unitPart = baseUnitPart;
+                            baseUnitStringBuilder.Append(dimension > 0 ? $".{unitPart}" : unitPart);
+                            dimension += subMetadata.Dimensions.GetDimensionMetadatas().Count();
+                            found = true;
+                            break;
+                        }
                     }
 
-                    if (!dimensions[dimension].Units.ContainsKey(unitPart))
+                    if (!found)
                     {
                         throw new ArgumentException($"Unknown unit '{unitPart}'");
                     }
-
-                    baseUnitStringBuilder.Append(dimension > 0 ? $".{unitPart}" : unitPart);
 
                     if (power != 1)
                     {
                         baseUnitStringBuilder.Append($"^{power}");
                     }
-
-                    dimension++;
                 }
 
                 baseUnit = baseUnitStringBuilder.ToString();
                 return true;
             }
 
+            //Is it a base unit with a prefix?
             if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefix, out baseUnit))
             {
                 prefixFactor = prefix.Factor;

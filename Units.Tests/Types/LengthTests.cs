@@ -24,6 +24,11 @@ namespace Apocalibs.Units.Tests.Types
             var convertedBack = convertedTo.AsUnit(unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+
+            var to = new Length(expectedValue, unitTo);
+            var convertedFrom = to.AsUnit(unitFrom);
+
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
         [TestCase(1, "m", 1000, "mm", 0.001, "km")]

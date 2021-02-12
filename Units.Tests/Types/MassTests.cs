@@ -22,6 +22,11 @@ namespace Apocalibs.Units.Tests.Types
             var convertedBack = convertedTo.AsUnit(unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+
+            var to = new Mass(expectedValue, unitTo);
+            var convertedFrom = to.AsUnit(unitFrom);
+
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
         [TestCase(10, "kg", "+", 15, "g", 10.015, "kg")]

@@ -23,6 +23,11 @@ namespace Apocalibs.Units.Tests.Types
             var convertedBack = convertedTo.AsUnit(unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+
+            var to = new Area(expectedValue, unitTo);
+            var convertedFrom = to.AsUnit(unitFrom);
+
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
         [TestCase(10, "m^2", "+", 15, "cm^2", 10.0015, "m^2")]

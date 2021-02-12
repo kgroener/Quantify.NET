@@ -5,7 +5,7 @@ using Apocalibs.Units.Types.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Models;
 using Apocalibs.Units.Types.SI;
 
-namespace Apocalibs.Units.Types.Metadata
+namespace Apocalibs.Units.Types.Metadata.Mechanics
 {
     internal class ForceMetadata : IUnitMetadata
     {

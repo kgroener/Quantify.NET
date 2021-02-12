@@ -1,9 +1,8 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System;
+using System.Linq;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Apocalibs.Units.Types
 {

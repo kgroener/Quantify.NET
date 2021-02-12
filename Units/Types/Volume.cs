@@ -27,7 +27,7 @@ namespace Apocalibs.Units.Types
         {
             if (!UnitHelper.TryGetBaseUnit(newUnit, Metadata, out var prefixFactor, out var baseUnit))
             {
-                throw new ArgumentException($"Unknown {nameof(Mass)} unit: {newUnit}", nameof(newUnit));
+                throw new ArgumentException($"Unknown {nameof(Volume)} unit: {newUnit}", nameof(newUnit));
             }
 
             _prefixFactor = prefixFactor;
@@ -63,12 +63,6 @@ namespace Apocalibs.Units.Types
         public static double operator ^(Volume l, double p)
         {
             return Math.Pow(l.Value, p);
-        }
-
-        public static Length operator /(Volume a, Length b)
-        {
-            var lengthUnit = a.Unit.Replace("^2", string.Empty);
-            return new Length(a.Value / b.AsUnit(lengthUnit).Value, lengthUnit);
         }
 
         public Volume AsSI()

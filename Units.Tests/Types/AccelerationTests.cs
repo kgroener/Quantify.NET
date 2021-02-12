@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Helpers;
+﻿using System;
+using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types;
 using Apocalibs.Units.Types.Metadata;
 using NUnit.Framework;
-using System;
 
 namespace Apocalibs.Units.Tests.Types
 {
@@ -24,6 +24,11 @@ namespace Apocalibs.Units.Tests.Types
             var convertedBack = convertedTo.AsUnit(unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+
+            var to = new Acceleration(expectedValue, unitTo);
+            var convertedFrom = to.AsUnit(unitFrom);
+
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(5).Ulps);
         }
 
         [TestCase("m.s^-2", "m.s^-2", 1)]

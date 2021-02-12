@@ -1,4 +1,4 @@
-﻿using Apocalibs.Units.Types;
+﻿using Apocalibs.Units.Types.Mechanics;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Types

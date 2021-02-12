@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Apocalibs.Units.Types.Mechanics.Kinematics;
 using Apocalibs.Units.Types.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Models;
+using Apocalibs.Units.Types.SI;
 
 namespace Apocalibs.Units.Types.Metadata
 {

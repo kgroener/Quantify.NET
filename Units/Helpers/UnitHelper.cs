@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Types;
+using Apocalibs.Units.Types.Mechanics.Kinematics;
 using Apocalibs.Units.Types.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Models;
 
@@ -111,7 +111,8 @@ namespace Apocalibs.Units.Helpers
                 }
 
                 baseUnit = baseUnitStringBuilder.ToString();
-                return true;
+
+                return metadata.Units.ContainsKey(baseUnit);
             }
 
             //Is it a base unit with a prefix?

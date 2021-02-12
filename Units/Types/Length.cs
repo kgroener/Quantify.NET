@@ -1,32 +1,23 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types
 {
     public readonly struct Length : IValueWithUnit<Length, LengthMetadata>
     {
+        private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
         private readonly double _prefixFactor;
-        private readonly string _baseUnit;
-
-        static Length()
-        {
-            Metadata = new LengthMetadata();
-        }
-
-        public Length(double value, string unit) : this(value, unit, value, unit)
-        {
-        }
 
         private Length(double originalValue, string originalUnit, double newValue, string newUnit)
         {
             if (!UnitHelper.TryGetBaseUnit(newUnit, Metadata, out var prefixFactor, out var baseUnit))
             {
-                throw new ArgumentException($"Unknown {nameof(Mass)} unit: {newUnit}", nameof(newUnit));
+                throw new ArgumentException($"Unknown {nameof(Length)} unit: {newUnit}", nameof(newUnit));
             }
 
             _prefixFactor = prefixFactor;
@@ -38,10 +29,19 @@ namespace Apocalibs.Units.Types
             Unit = newUnit;
         }
 
+        static Length()
+        {
+            Metadata = new LengthMetadata();
+        }
+
+        public Length(double value, string unit) : this(value, unit, value, unit)
+        {
+        }
+
+        internal static LengthMetadata Metadata { get; }
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }
-        internal static LengthMetadata Metadata { get; }
 
         public static implicit operator double(Length l)
         {
@@ -51,11 +51,6 @@ namespace Apocalibs.Units.Types
         public static Length operator -(Length a, Length b)
         {
             return a.Subtract(b, Metadata, (v, u) => new Length(v, u));
-        }
-
-        public static Length operator +(Length a, Length b)
-        {
-            return a.Add(b, Metadata, (v, u) => new Length(v, u));
         }
 
         public static Area operator *(Length a, Length b)
@@ -71,6 +66,11 @@ namespace Apocalibs.Units.Types
         public static double operator ^(Length l, double p)
         {
             return Math.Pow(l.Value, p);
+        }
+
+        public static Length operator +(Length a, Length b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Length(v, u));
         }
 
         public Length AsSI()

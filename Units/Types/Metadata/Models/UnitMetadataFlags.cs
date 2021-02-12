@@ -9,6 +9,7 @@ namespace Apocalibs.Units.Types.Metadata.Models
         SI = 1,
         Imperial = 2,
         Maritime = 4,
-        NoPrefixAllowed = 8
+        NoPrefixAllowed = 8,
+        IsComposedOfMultipleBaseUnits = 16
     }
 }

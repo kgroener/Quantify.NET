@@ -1,6 +1,6 @@
 ﻿using System;
 using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Types;
+using Apocalibs.Units.Types.SI;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Types

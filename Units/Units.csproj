@@ -6,4 +6,10 @@
     <RootNamespace>Apocalibs.Units</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Kinematics\**" />
+    <EmbeddedResource Remove="Kinematics\**" />
+    <None Remove="Kinematics\**" />
+  </ItemGroup>
+
 </Project>

@@ -1,15 +1,14 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata.Geometry;
 using Apocalibs.Units.Types.SI;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.Geometry
 {
     public readonly struct Area : IValueWithUnit<Area, AreaMetadata>
     {
-        private static readonly AreaMetadata Metadata;
         private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
@@ -40,6 +39,7 @@ namespace Apocalibs.Units.Types.Geometry
         {
         }
 
+        internal static AreaMetadata Metadata { get; }
         public static string[] Units => Metadata.Units.Keys.ToArray();
 
         public string Unit { get; }

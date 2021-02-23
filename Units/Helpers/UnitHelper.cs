@@ -1,131 +1,18 @@
-﻿using System;
+﻿using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Types.Metadata.Models;
+using System;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Types.Mechanics.Kinematics;
-using Apocalibs.Units.Types.Metadata.Contracts;
-using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
     internal static class UnitHelper
     {
-        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ° ()]+)(?<POWER>\^-?\d+)?";
+        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>\^-?\d+)?";
 
         public delegate TUnit CreateUnit<out TUnit>(double originalValue, string originalUnit, double newValue, string newUnit) where TUnit : IValueWithUnit;
-
-        public static bool TryGetBaseUnit(string unit, IUnitMetadata metadata, out double prefixFactor, out string baseUnit)
-        {
-            bool TryExtractUnitMetadataFromDimension(SIDimensions dimensionSubset, string unitPart, out IUnitMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
-                out string baseUnitPart)
-            {
-                subMetadata = null;
-                prefixPart = null;
-                baseUnitPart = string.Empty;
-
-                return UnitMetadataHelper.TryGetUnitMetadataFromDimensions(dimensionSubset, out subMetadata)
-                       && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
-            }
-
-            bool TryExtractUnitMetadataFromBaseDimension(SIDimensions dimensionSubset, string unitPart, out IUnitMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
-                out string baseUnitPart)
-            {
-                subMetadata = null;
-                prefixPart = null;
-                baseUnitPart = string.Empty;
-
-                var baseDimension = dimensionSubset.AsBaseDimensions();
-
-                return !baseDimension.Equals(dimensionSubset)
-                       && UnitMetadataHelper.TryGetUnitMetadataFromDimensions(baseDimension, out subMetadata)
-                       && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
-            }
-
-            //Is it a base unit?
-            if (metadata.Units.ContainsKey(unit))
-            {
-                prefixFactor = 1;
-                baseUnit = unit;
-                return true;
-            }
-
-            //Is it a unit composed of multiple sub-units or is it of a different magnitude?
-            var matches = Regex.Matches(unit, UNIT_REGEX);
-            if (matches.Count > 0)
-            {
-                var dimensions = metadata.Dimensions.GetDimensionParts().ToArray();
-
-                if (matches.Count > dimensions.Length)
-                {
-                    throw new ArgumentException($"Found more dimensions for '{unit}' than expected.");
-                }
-
-                var dimensionSubsets = UnitMetadataHelper.GetDimensionSubsets(metadata.Dimensions).ToArray();
-
-
-                var baseUnitStringBuilder = new StringBuilder();
-                prefixFactor = 1;
-                var dimension = 0;
-
-                foreach (Match match in matches)
-                {
-                    var unitOperatorMatch = match.Groups["OPERATOR"];
-                    var unitPowerMatch = match.Groups["POWER"];
-
-                    var unitPart = match.Groups["UNIT"].Value;
-
-                    var power = unitPowerMatch.Success ? int.Parse(unitPowerMatch.Value.TrimStart('^')) : 1;
-
-                    if (unitOperatorMatch.Success && unitOperatorMatch.Value == "/")
-                    {
-                        power *= -1;
-                    }
-
-                    var dimensionToSearch = dimensions[dimension];
-
-                    var found = false;
-                    foreach (var dimensionSubset in dimensionSubsets.Where(d => d.Contains(dimensionToSearch)))
-                    {
-                        if (TryExtractUnitMetadataFromDimension(dimensionSubset, unitPart, out var subMetadata, out var prefixPart, out var baseUnitPart) ||
-                            TryExtractUnitMetadataFromBaseDimension(dimensionSubset, unitPart, out subMetadata, out prefixPart, out baseUnitPart))
-                        {
-                            prefixFactor *= Math.Pow(prefixPart.Factor, power);
-                            unitPart = baseUnitPart;
-                            baseUnitStringBuilder.Append(dimension > 0 ? $".{unitPart}" : unitPart);
-                            dimension += subMetadata.Dimensions.GetDimensionMetadatas().Count();
-                            found = true;
-                            break;
-                        }
-                    }
-
-                    if (!found)
-                    {
-                        throw new ArgumentException($"Unknown unit '{unitPart}'");
-                    }
-
-                    if (power != 1)
-                    {
-                        baseUnitStringBuilder.Append($"^{power}");
-                    }
-                }
-
-                baseUnit = baseUnitStringBuilder.ToString();
-
-                return metadata.Units.ContainsKey(baseUnit);
-            }
-
-            //Is it a base unit with a prefix?
-            if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefix, out baseUnit))
-            {
-                prefixFactor = prefix.Factor;
-                return true;
-            }
-
-            prefixFactor = 0;
-            baseUnit = string.Empty;
-            return false;
-        }
 
         public static TUnit AsUnit<TUnit, TUnitMetadata>(
             this TUnit currentUnit,
@@ -177,12 +64,123 @@ namespace Apocalibs.Units.Helpers
 
             if (!metadata.Units.ContainsKey(newUnit))
             {
-                throw new ArgumentException($"Unknown {nameof(Velocity)} newUnit: {newUnit}", nameof(newUnit));
+                throw new ArgumentException($"Unknown {typeof(TUnit).Name} newUnit: {newUnit}", nameof(newUnit));
             }
 
             return createUnit(originalValue, originalUnit,
                 metadata.Units[newUnit].ConvertFromSI(currentUnit.AsSI().Value),
                 newUnit);
+        }
+
+        public static bool TryGetBaseUnit(string unit, IUnitMetadata metadata, out double prefixFactor, out string baseUnit)
+        {
+            bool TryExtractUnitMetadataFromDimension(SIDimensions dimensionSubset, string unitPart, out IUnitMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
+                out string baseUnitPart)
+            {
+                subMetadata = null;
+                prefixPart = null;
+                baseUnitPart = string.Empty;
+
+                return UnitMetadataHelper.TryGetUnitMetadataFromDimensions(dimensionSubset, out subMetadata)
+                       && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
+            }
+
+            bool TryExtractUnitMetadataFromBaseDimension(SIDimensions dimensionSubset, string unitPart, out IUnitMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
+                out string baseUnitPart)
+            {
+                subMetadata = null;
+                prefixPart = null;
+                baseUnitPart = string.Empty;
+
+                var baseDimension = dimensionSubset.AsBaseDimensions();
+
+                return !baseDimension.Equals(dimensionSubset)
+                       && UnitMetadataHelper.TryGetUnitMetadataFromDimensions(baseDimension, out subMetadata)
+                       && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
+            }
+
+            //Is it a base unit?
+            if (metadata.Units.ContainsKey(unit))
+            {
+                prefixFactor = 1;
+                baseUnit = unit;
+                return true;
+            }
+
+            //Is it a unit composed of multiple sub-units or is it of a different magnitude?
+            var matches = Regex.Matches(unit, UNIT_REGEX);
+            if (matches.Count > 1)
+            {
+                var dimensions = metadata.Dimensions.GetDimensionParts().ToArray();
+
+                if (matches.Count > dimensions.Length)
+                {
+                    throw new ArgumentException($"Found more dimensions for '{unit}' than expected.");
+                }
+
+                var dimensionSubsets = UnitMetadataHelper.GetDimensionSubsets(metadata.Dimensions).ToArray();
+
+                var baseUnitStringBuilder = new StringBuilder();
+                prefixFactor = 1;
+                var dimension = 0;
+
+                foreach (Match match in matches)
+                {
+                    var unitOperatorMatch = match.Groups["OPERATOR"];
+                    var unitPowerMatch = match.Groups["POWER"];
+
+                    var unitPart = match.Groups["UNIT"].Value;
+
+                    var power = unitPowerMatch.Success ? int.Parse(unitPowerMatch.Value.TrimStart('^')) : 1;
+
+                    if (unitOperatorMatch.Success && unitOperatorMatch.Value == "/")
+                    {
+                        power *= -1;
+                    }
+
+                    var dimensionToSearch = dimensions[dimension];
+
+                    var found = false;
+                    foreach (var dimensionSubset in dimensionSubsets.Where(d => d.Contains(dimensionToSearch)))
+                    {
+                        if (TryExtractUnitMetadataFromDimension(dimensionSubset, unitPart, out var subMetadata, out var prefixPart, out var baseUnitPart) ||
+                            TryExtractUnitMetadataFromBaseDimension(dimensionSubset, unitPart, out subMetadata, out prefixPart, out baseUnitPart))
+                        {
+                            prefixFactor *= Math.Pow(prefixPart.Factor, power);
+                            unitPart = baseUnitPart;
+                            baseUnitStringBuilder.Append(dimension > 0 ? $".{unitPart}" : unitPart);
+                            dimension += subMetadata.Dimensions.GetDimensionMetadatas().Count();
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (!found)
+                    {
+                        throw new ArgumentException($"Unknown unit {unitPart}");
+                    }
+
+                    if (power != 1)
+                    {
+                        baseUnitStringBuilder.Append($"^{power}");
+                    }
+                }
+
+                baseUnit = baseUnitStringBuilder.ToString();
+
+                return metadata.Units.ContainsKey(baseUnit);
+            }
+
+            //Is it a base unit with a prefix?
+            if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefix, out baseUnit))
+            {
+                prefixFactor = prefix.Factor;
+                return true;
+            }
+
+            prefixFactor = 0;
+            baseUnit = string.Empty;
+            return false;
         }
     }
 }

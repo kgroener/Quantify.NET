@@ -4,7 +4,7 @@ using Apocalibs.Units.Types.Metadata.Mechanics;
 using System;
 using System.Linq;
 
-namespace Apocalibs.Units.Types.Mechanics
+namespace Apocalibs.Units.Types.Mechanics.Pressures
 {
     public readonly struct Pressure : IValueWithUnit<Pressure, PressureMetadata>
     {

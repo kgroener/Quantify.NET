@@ -1,0 +1,96 @@
+﻿using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Helpers;
+using Apocalibs.Units.Types.Metadata.Mechanics;
+using Apocalibs.Units.Types.Metadata.Mechanics.Pressures.Offsets.Contract;
+using System;
+using System.Linq;
+
+namespace Apocalibs.Units.Types.Mechanics.Pressures
+{
+    public readonly struct Pressure<TOffset> : IValueWithUnit<Pressure<TOffset>, PressureMetadata<TOffset>> where TOffset : struct, IPressureOffset
+    {
+        private readonly string _baseUnit;
+        private readonly string _originalUnit;
+        private readonly double _originalValue;
+        private readonly double _prefixFactor;
+
+        private Pressure(double originalValue, string originalUnit, double newValue, string newUnit)
+        {
+            if (!UnitHelper.TryGetBaseUnit(newUnit, Metadata, out var prefixFactor, out var baseUnit))
+            {
+                throw new ArgumentException($"Unknown {nameof(Pressure<TOffset>)} unit: {newUnit}", nameof(newUnit));
+            }
+
+            _prefixFactor = prefixFactor; _baseUnit = baseUnit;
+
+            _originalValue = originalValue; _originalUnit = originalUnit; Value = newValue; Unit = newUnit;
+        }
+
+        static Pressure()
+        {
+            Metadata = new PressureMetadata<TOffset>();
+            Offset = new TOffset();
+        }
+
+        public Pressure(double value, string unit) : this(value, unit, value, unit)
+        {
+        }
+
+        public Pressure(Pressure p) : this(p.Value + Offset.Value.AsUnit(p.Unit).Value, $"{p.Unit} {Offset.Postfix}")
+        {
+        }
+
+        internal static PressureMetadata<TOffset> Metadata { get; }
+        public static TOffset Offset { get; }
+        public static string[] Units => Metadata.Units.Keys.ToArray();
+        public string Unit { get; }
+        public double Value { get; }
+
+        public static implicit operator double(Pressure<TOffset> l)
+        {
+            return l.Value;
+        }
+
+        public static implicit operator Pressure(Pressure<TOffset> p)
+        {
+            var unitWithoutPostfix = p.Unit.Replace(Offset.Postfix, string.Empty).Trim();
+
+            return new Pressure(p.Value, unitWithoutPostfix) - Offset.Value;
+        }
+
+        public static Pressure<TOffset> operator -(Pressure<TOffset> a, Pressure b)
+        {
+            return new Pressure<TOffset>(((Pressure)a) - b);
+        }
+
+        public static double operator ^(Pressure<TOffset> l, double p)
+        {
+            return Math.Pow(l.Value, p);
+        }
+
+        public static Pressure<TOffset> operator +(Pressure<TOffset> a, Pressure b)
+        {
+            return new Pressure<TOffset>(((Pressure)a) + b);
+        }
+
+        public Pressure<TOffset> AsSI()
+        {
+            var valueWithoutPrefix = Value * _prefixFactor; return new Pressure<TOffset>(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+        }
+
+        public Pressure<TOffset> AsUnit(string unit)
+        {
+            return this.AsUnit<Pressure<TOffset>, PressureMetadata<TOffset>>(unit, _originalValue, _originalUnit, _prefixFactor, _baseUnit, Metadata, (ov, ou, nv, nu) => new Pressure<TOffset>(ov, ou, nv, nu));
+        }
+
+        public override string ToString()
+        {
+            return $"{Value} {Unit}";
+        }
+
+        public string ToString(string format)
+        {
+            return $"{Value.ToString(format)} {Unit}";
+        }
+    }
+}

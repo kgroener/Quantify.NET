@@ -1,4 +1,4 @@
-﻿using Apocalibs.Units.Types.Mechanics;
+﻿using Apocalibs.Units.Types.Mechanics.Pressures;
 using Apocalibs.Units.Types.Metadata.Mechanics.Pressures.Offsets.Contract;
 
 namespace Apocalibs.Units.Types.Metadata.Mechanics.Pressures.Offsets

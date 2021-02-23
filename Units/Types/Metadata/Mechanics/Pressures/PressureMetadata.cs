@@ -1,15 +1,15 @@
 ﻿using Apocalibs.Units.Types.Geometry;
 using Apocalibs.Units.Types.Mechanics;
+using Apocalibs.Units.Types.Mechanics.Pressures;
 using Apocalibs.Units.Types.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Mechanics.Pressures.Offsets.Contract;
 using Apocalibs.Units.Types.Metadata.Models;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Apocalibs.Units.Types.Metadata.Mechanics
 {
-    internal class PressureMetadata<TOffset> : IUnitMetadata where TOffset : struct, IPressureOffset
+    internal class PressureMetadata<TOffset> : IUnitMetadata where TOffset : IPressureOffset, new()
     {
         private readonly TOffset _offset;
 
@@ -48,7 +48,6 @@ namespace Apocalibs.Units.Types.Metadata.Mechanics
     {
         public PressureMetadata()
         {
-            //var units = //force / area
             var units = Force.Metadata.Units.Zip(Area.Metadata.Units, (f, a) => new { Force = f, Area = a })
                 .ToDictionary(
                     v => $"{v.Force.Key}/{v.Area.Key}",
@@ -61,21 +60,26 @@ namespace Apocalibs.Units.Types.Metadata.Mechanics
 
             units.Add("Pa", new UnitDefinition("pascal", (v) => v, (si) => si, UnitMetadataFlags.SI));
             units.Add("bar", new UnitDefinition("bar", (v) => v / 1E-5, (si) => si * 1E-5));
-            units.Add("psi", new UnitDefinition("pound per square inch", (v) => v * 6894.7572932, (si) => si / 6894.7572932));
-            units.Add("atm", new UnitDefinition("atmosphere", (v) => v * 101325.0, (si) => si / 101325.0));
-            units.Add("Torr", new UnitDefinition("torr", (v) => v * (101325.0 / 760.0), (si) => si / (101325.0 / 760.0)));
-            units.Add("mHg", new UnitDefinition("meter mercury", (v) => v * 133322, (si) => si / 133322));
+            units.Add("psi", new UnitDefinition("pound per square inch", (v) => v * 6894.7572932, (si) => si / 6894.7572932, UnitMetadataFlags.Imperial));
+            units.Add("atm", new UnitDefinition("atmosphere", (v) => v * 101325.0, (si) => si / 101325.0, UnitMetadataFlags.NoPrefixAllowed));
+            units.Add("Torr", new UnitDefinition("torr", (v) => v * (101325.0 / 760.0), (si) => si / (101325.0 / 760.0), UnitMetadataFlags.NoPrefixAllowed));
             units.Add("mH2O", new UnitDefinition("meter water", (v) => v * 9806.38, (si) => si / 9806.38));
             units.Add("\"H2O", new UnitDefinition("inch water", (v) => v * 249.08890833333, (si) => si / 249.08890833333, UnitMetadataFlags.Imperial));
-            units.Add("ft H2O", new UnitDefinition("foot water", (v) => v * 2989.0669, (si) => si / 2989.0669, UnitMetadataFlags.Imperial));
+            units.Add("inH2O", new UnitDefinition("inch water", (v) => v * 249.08890833333, (si) => si / 249.08890833333, UnitMetadataFlags.Imperial));
+            units.Add("inAq", new UnitDefinition("inch water", (v) => v * 249.08890833333, (si) => si / 249.08890833333, UnitMetadataFlags.Imperial));
+            units.Add("ftH2O", new UnitDefinition("foot water", (v) => v * 2989.0669, (si) => si / 2989.0669, UnitMetadataFlags.Imperial));
+            units.Add("mHg", new UnitDefinition("meter mercury", (v) => v * 133322, (si) => si / 133322));
             units.Add("\"Hg", new UnitDefinition("inch mercury", (v) => v * 3386.3886666667, (si) => si / 3386.3886666667, UnitMetadataFlags.Imperial));
+            units.Add("inHg", new UnitDefinition("inch mercury", (v) => v * 3386.3886666667, (si) => si / 3386.3886666667, UnitMetadataFlags.Imperial));
+
+            Units = units;
         }
 
         public SIDimensions Dimensions => new SIDimensions() { Mass = 1, Length = -1, Time = 2 };
 
         public string SI => "Pa";
 
-        public IReadOnlyDictionary<string, UnitDefinition> Units => throw new NotImplementedException();
+        public IReadOnlyDictionary<string, UnitDefinition> Units { get; }
 
         private double ConvertFromSI(double si, UnitDefinition force, UnitDefinition area)
         {

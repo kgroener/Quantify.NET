@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace Apocalibs.Units.Types.Mechanics.Pressures
 {
-    public readonly struct Pressure<TOffset> : IValueWithUnit<Pressure<TOffset>, PressureMetadata<TOffset>> where TOffset : struct, IPressureOffset
+    public readonly struct Pressure<TOffset> : IValueWithUnit<Pressure<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
     {
         private readonly string _baseUnit;
         private readonly string _originalUnit;
@@ -36,7 +36,7 @@ namespace Apocalibs.Units.Types.Mechanics.Pressures
         {
         }
 
-        public Pressure(Pressure p) : this(p.Value + Offset.Value.AsUnit(p.Unit).Value, $"{p.Unit} {Offset.Postfix}")
+        public Pressure(Pressure p) : this(p.Value - Offset.Value.AsUnit(p.Unit).Value, $"{p.Unit} {Offset.Postfix}")
         {
         }
 
@@ -55,7 +55,7 @@ namespace Apocalibs.Units.Types.Mechanics.Pressures
         {
             var unitWithoutPostfix = p.Unit.Replace(Offset.Postfix, string.Empty).Trim();
 
-            return new Pressure(p.Value, unitWithoutPostfix) - Offset.Value;
+            return new Pressure(p.Value, unitWithoutPostfix) + Offset.Value;
         }
 
         public static Pressure<TOffset> operator -(Pressure<TOffset> a, Pressure b)
@@ -81,6 +81,12 @@ namespace Apocalibs.Units.Types.Mechanics.Pressures
         public Pressure<TOffset> AsUnit(string unit)
         {
             return this.AsUnit<Pressure<TOffset>, PressureMetadata<TOffset>>(unit, _originalValue, _originalUnit, _prefixFactor, _baseUnit, Metadata, (ov, ou, nv, nu) => new Pressure<TOffset>(ov, ou, nv, nu));
+        }
+
+        public Pressure<TOffsetOther> AsUnit<TOffsetOther>(string unit) where TOffsetOther : IPressureOffset, new()
+        {
+            var pressureInOtherOffset = new Pressure<TOffsetOther>(this);
+            return pressureInOtherOffset.AsUnit(unit);
         }
 
         public override string ToString()

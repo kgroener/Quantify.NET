@@ -1,19 +1,77 @@
-﻿using System;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Types.Mechanics.Kinematics;
 using Apocalibs.Units.Types.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Models;
+using System;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Apocalibs.Units.Helpers
 {
     internal static class UnitHelper
     {
-        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ° ()]+)(?<POWER>\^-?\d+)?";
+        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>\^-?\d+)?";
 
         public delegate TUnit CreateUnit<out TUnit>(double originalValue, string originalUnit, double newValue, string newUnit) where TUnit : IValueWithUnit;
+
+        public static TUnit AsUnit<TUnit, TUnitMetadata>(
+            this TUnit currentUnit,
+            string newUnit,
+            double originalValue,
+            string originalUnit,
+            double factorToBaseUnit,
+            string baseUnit,
+            IUnitMetadata metadata,
+            CreateUnit<TUnit> createUnit)
+            where TUnit : IValueWithUnit<TUnit, TUnitMetadata>
+            where TUnitMetadata : IUnitMetadata, new()
+        {
+            if (string.IsNullOrWhiteSpace(newUnit))
+            {
+                throw new ArgumentNullException(nameof(newUnit));
+            }
+
+            if (newUnit == currentUnit.Unit)
+            {
+                return currentUnit;
+            }
+
+            //Prevent loss of precision, due to converting to and from SI (or other units).
+            if (newUnit == originalUnit)
+            {
+                return createUnit(originalValue, originalUnit, originalValue, originalUnit);
+            }
+
+            if (TryGetBaseUnit(newUnit, metadata, out var prefixFactor, out var newBaseUnit))
+            {
+                double newValue;
+
+                if (baseUnit == newBaseUnit)
+                {
+                    newValue = (currentUnit.Value / prefixFactor) * factorToBaseUnit;
+                }
+                else if (originalUnit == newBaseUnit)
+                {
+                    newValue = originalValue / prefixFactor;
+                }
+                else
+                {
+                    newValue = metadata.Units[newBaseUnit].ConvertFromSI(currentUnit.AsSI().Value) / prefixFactor;
+                }
+
+                return createUnit(originalValue, originalUnit, newValue, newUnit);
+            }
+
+            if (!metadata.Units.ContainsKey(newUnit))
+            {
+                throw new ArgumentException($"Unknown {nameof(Velocity)} newUnit: {newUnit}", nameof(newUnit));
+            }
+
+            return createUnit(originalValue, originalUnit,
+                metadata.Units[newUnit].ConvertFromSI(currentUnit.AsSI().Value),
+                newUnit);
+        }
 
         public static bool TryGetBaseUnit(string unit, IUnitMetadata metadata, out double prefixFactor, out string baseUnit)
         {
@@ -62,7 +120,6 @@ namespace Apocalibs.Units.Helpers
                 }
 
                 var dimensionSubsets = UnitMetadataHelper.GetDimensionSubsets(metadata.Dimensions).ToArray();
-
 
                 var baseUnitStringBuilder = new StringBuilder();
                 prefixFactor = 1;
@@ -125,64 +182,6 @@ namespace Apocalibs.Units.Helpers
             prefixFactor = 0;
             baseUnit = string.Empty;
             return false;
-        }
-
-        public static TUnit AsUnit<TUnit, TUnitMetadata>(
-            this TUnit currentUnit,
-            string newUnit,
-            double originalValue,
-            string originalUnit,
-            double factorToBaseUnit,
-            string baseUnit,
-            IUnitMetadata metadata,
-            CreateUnit<TUnit> createUnit)
-            where TUnit : IValueWithUnit<TUnit, TUnitMetadata>
-            where TUnitMetadata : IUnitMetadata, new()
-        {
-            if (string.IsNullOrWhiteSpace(newUnit))
-            {
-                throw new ArgumentNullException(nameof(newUnit));
-            }
-
-            if (newUnit == currentUnit.Unit)
-            {
-                return currentUnit;
-            }
-
-            //Prevent loss of precision, due to converting to and from SI (or other units).
-            if (newUnit == originalUnit)
-            {
-                return createUnit(originalValue, originalUnit, originalValue, originalUnit);
-            }
-
-            if (TryGetBaseUnit(newUnit, metadata, out var prefixFactor, out var newBaseUnit))
-            {
-                double newValue;
-
-                if (baseUnit == newBaseUnit)
-                {
-                    newValue = (currentUnit.Value / prefixFactor) * factorToBaseUnit;
-                }
-                else if (originalUnit == newBaseUnit)
-                {
-                    newValue = originalValue / prefixFactor;
-                }
-                else
-                {
-                    newValue = metadata.Units[newBaseUnit].ConvertFromSI(currentUnit.AsSI().Value) / prefixFactor;
-                }
-
-                return createUnit(originalValue, originalUnit, newValue, newUnit);
-            }
-
-            if (!metadata.Units.ContainsKey(newUnit))
-            {
-                throw new ArgumentException($"Unknown {nameof(Velocity)} newUnit: {newUnit}", nameof(newUnit));
-            }
-
-            return createUnit(originalValue, originalUnit,
-                metadata.Units[newUnit].ConvertFromSI(currentUnit.AsSI().Value),
-                newUnit);
         }
     }
 }

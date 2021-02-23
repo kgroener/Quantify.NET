@@ -1,5 +1,4 @@
 ﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Types.Mechanics.Kinematics;
 using Apocalibs.Units.Types.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Models;
 using System;
@@ -65,7 +64,7 @@ namespace Apocalibs.Units.Helpers
 
             if (!metadata.Units.ContainsKey(newUnit))
             {
-                throw new ArgumentException($"Unknown {nameof(Velocity)} newUnit: {newUnit}", nameof(newUnit));
+                throw new ArgumentException($"Unknown {typeof(TUnit).Name} newUnit: {newUnit}", nameof(newUnit));
             }
 
             return createUnit(originalValue, originalUnit,
@@ -110,7 +109,7 @@ namespace Apocalibs.Units.Helpers
 
             //Is it a unit composed of multiple sub-units or is it of a different magnitude?
             var matches = Regex.Matches(unit, UNIT_REGEX);
-            if (matches.Count > 0)
+            if (matches.Count > 1)
             {
                 var dimensions = metadata.Dimensions.GetDimensionParts().ToArray();
 
@@ -158,7 +157,7 @@ namespace Apocalibs.Units.Helpers
 
                     if (!found)
                     {
-                        throw new ArgumentException($"Unknown unit '{unitPart}'");
+                        throw new ArgumentException($"Unknown unit {unitPart}");
                     }
 
                     if (power != 1)

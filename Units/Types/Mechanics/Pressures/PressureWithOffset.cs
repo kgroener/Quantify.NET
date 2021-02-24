@@ -1,7 +1,7 @@
 ﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Mechanics;
-using Apocalibs.Units.Types.Metadata.Mechanics.Pressures.Offsets.Contract;
+using Apocalibs.Units.Metadata.Mechanics.Pressures;
+using Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets.Contract;
 using System;
 using System.Linq;
 

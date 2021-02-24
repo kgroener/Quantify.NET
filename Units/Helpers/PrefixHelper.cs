@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers

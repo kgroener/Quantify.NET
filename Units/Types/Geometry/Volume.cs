@@ -2,7 +2,7 @@
 using System.Linq;
 using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Geometry;
+using Apocalibs.Units.Metadata.Geometry;
 
 namespace Apocalibs.Units.Types.Geometry
 {

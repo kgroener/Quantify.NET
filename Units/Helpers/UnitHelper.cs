@@ -1,5 +1,5 @@
 ﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Types.Metadata.Contracts;
+using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Models;
 using System;
 using System.Linq;

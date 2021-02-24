@@ -1,6 +1,6 @@
 ﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Geometry;
+using Apocalibs.Units.Metadata.Geometry;
 using Apocalibs.Units.Types.SI;
 using System;
 using System.Linq;

@@ -2,7 +2,7 @@
 using System.Linq;
 using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Mechanics;
+using Apocalibs.Units.Metadata.Mechanics;
 
 namespace Apocalibs.Units.Types.Mechanics
 {

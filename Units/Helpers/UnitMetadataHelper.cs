@@ -61,6 +61,10 @@ namespace Apocalibs.Units.Helpers
                     }
 
                     var unitToDefinition = metadata.Units[attribute.UnitTo].Value;
+                    if (attribute.IsAlias)
+                    {
+                        return unitToDefinition;
+                    }
 
                     return new UnitDefinition(
                         attribute.FullName,

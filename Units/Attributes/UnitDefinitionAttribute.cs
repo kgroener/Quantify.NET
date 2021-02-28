@@ -9,8 +9,16 @@ namespace Apocalibs.Units.Attributes
         public UnitDefinitionAttribute(
             Type unitType,
             string unit,
-            string fullName,
+            string equivalentUnit) : this(unitType, unit, equivalentUnit, null)
+        {
+            IsAlias = true;
+        }
+
+        public UnitDefinitionAttribute(
+            Type unitType,
+            string unit,
             string equivalentUnit,
+            string fullName,
             double factorToEquivalentUnit = 1,
             double preFactorOffset = 0,
             double postFactorOffset = 0,
@@ -35,18 +43,20 @@ namespace Apocalibs.Units.Attributes
             Type unitType,
             string unit,
             string fullName,
-            double factorToSI = 1,
+            double factorToSI,
             double preFactorOffset = 0,
             double postFactorOffset = 0,
             bool allowPrefixes = false)
-            : this(unitType, unit, fullName, null, factorToSI, preFactorOffset, postFactorOffset, allowPrefixes)
+            : this(unitType, unit, null, fullName, factorToSI, preFactorOffset, postFactorOffset, allowPrefixes)
         {
+            IsConversionToSI = true;
         }
 
         public bool AllowPrefixes { get; }
         public double Factor { get; }
         public string FullName { get; }
-        public bool IsConversionToSI => string.IsNullOrEmpty(UnitTo);
+        public bool IsAlias { get; }
+        public bool IsConversionToSI { get; }
         public double PostOffset { get; }
         public double PreOffset { get; }
         public string Unit { get; }

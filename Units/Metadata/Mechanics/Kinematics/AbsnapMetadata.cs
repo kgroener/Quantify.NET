@@ -1,6 +1,8 @@
-﻿namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
+﻿using Apocalibs.Units.Types.Mechanics.Kinematics;
+
+namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal class AbsnapMetadata : KinematicsMetadataBase
+    internal class AbsnapMetadata : KinematicsMetadataBase<Absnap, AbsnapMetadata>
     {
         public AbsnapMetadata() : base(5)
         {

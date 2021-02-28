@@ -1,4 +1,5 @@
 ﻿using Apocalibs.Units.Types.Metadata.Models;
+using System;
 using System.Collections.Generic;
 
 namespace Apocalibs.Units.Metadata.Contracts
@@ -9,6 +10,6 @@ namespace Apocalibs.Units.Metadata.Contracts
 
         string SI { get; }
 
-        IReadOnlyDictionary<string, UnitDefinition> Units { get; }
+        IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units { get; }
     }
 }

@@ -1,18 +1,23 @@
-﻿using System.Collections.Generic;
-using Apocalibs.Units.Metadata.Contracts;
+﻿using Apocalibs.Units.Metadata;
 using Apocalibs.Units.Types.Metadata.Models;
+using Apocalibs.Units.Types.SI;
+using System;
+using System.Collections.Generic;
 
 namespace Apocalibs.Units.Types.Metadata.SI
 {
-    internal class LuminousIntensityMetadata : IUnitMetadata
+    internal class LuminousIntensityMetadata : UnitMetadataBase<LuminousIntensity, LuminousIntensityMetadata>
     {
-        public SIDimensions Dimensions => new SIDimensions() { LuminousIntensity = 1 };
+        public override SIDimensions Dimensions => new SIDimensions() { LuminousIntensity = 1 };
 
-        public string SI => "cd";
+        public override string SI => "cd";
 
-        public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>()
+        protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
         {
-            {"cd", new UnitDefinition("candela", (v) => v, (si) => si, UnitMetadataFlags.SI) }
-        };
+            return new Dictionary<string, Lazy<UnitDefinition>>()
+            {
+                {"cd", new Lazy<UnitDefinition>(() => new UnitDefinition("candela", (v) => v, (si) => si, UnitMetadataFlags.SI)) }
+            };
+        }
     }
 }

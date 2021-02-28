@@ -1,9 +1,10 @@
-﻿using Apocalibs.Units.Types.Metadata.Models;
+﻿using Apocalibs.Units.Types.Mechanics.Kinematics;
+using Apocalibs.Units.Types.Metadata.Models;
 using System.Collections.Generic;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal class VelocityMetadata : KinematicsMetadataBase
+    internal class VelocityMetadata : KinematicsMetadataBase<Velocity, VelocityMetadata>
     {
         public VelocityMetadata() : base(-1)
         {

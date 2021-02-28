@@ -1,4 +1,5 @@
-﻿using Apocalibs.Units.Metadata.Contracts;
+﻿using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Types.Metadata.Models;
 using Apocalibs.Units.Types.SI;
 using System;
@@ -7,16 +8,41 @@ using System.Linq;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal abstract class KinematicsMetadataBase : IUnitMetadata
+    internal abstract class KinematicsMetadataBase<TValueWithUnit, TUnitMetadata> : UnitMetadataBase<TValueWithUnit, TUnitMetadata>
+        where TValueWithUnit : struct, IValueWithUnit<TValueWithUnit, TUnitMetadata>
+        where TUnitMetadata : IUnitMetadata, new()
     {
         private readonly int _timePower;
 
         protected KinematicsMetadataBase(int timePower)
         {
-            _timePower = timePower;
+            SI = timePower == 1 ? "m.s" : $"m.s^{timePower}";
+        }
 
+        public override SIDimensions Dimensions => new SIDimensions { Length = 1, Time = _timePower };
+
+        public override string SI { get; }
+
+        private double ConvertUnitFromSI(double value, UnitDefinition lengthUnitPart, UnitDefinition timeUnitPart)
+        {
+            var valueAsLengthSI = lengthUnitPart.ConvertFromSI(value);
+
+            var valueAsTimeSI = timeUnitPart.ConvertFromSI(1);
+            return valueAsLengthSI * Math.Pow(valueAsTimeSI, _timePower);
+        }
+
+        private double ConvertUnitToSI(double value, UnitDefinition lengthUnitPart, UnitDefinition timeUnitPart)
+        {
+            var valueAsLengthSI = lengthUnitPart.ConvertToSI(value);
+
+            var valueAsTimeSI = timeUnitPart.ConvertToSI(1);
+            return valueAsLengthSI * Math.Pow(valueAsTimeSI, _timePower);
+        }
+
+        protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
+        {
             string fullNameTimePart;
-            switch (timePower)
+            switch (_timePower)
             {
                 case -3:
                     fullNameTimePart = "per {0} cubed";
@@ -47,49 +73,18 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
                     break;
 
                 default:
-                    fullNameTimePart = timePower < 0 ? $"per {{0}} to the {timePower}th" : $"{{0}} to the {timePower}th";
+                    fullNameTimePart = _timePower < 0 ? $"per {{0}} to the {_timePower}th" : $"{{0}} to the {_timePower}th";
                     break;
             }
 
-            SI = timePower == 1 ? "m.s" : $"m.s^{timePower}";
-            var units = Length.Metadata.Units
+            return Length.Metadata.Units
                 .SelectMany(l => Time.Metadata.Units.Select(t => new { Length = l, Time = t }))
                 .ToDictionary(
-                    k => timePower == 1 ? $"{k.Length.Key}.{k.Time.Key}" : $"{k.Length.Key}.{k.Time.Key}^{timePower}",
-                    v => new UnitDefinition($"{v.Length.Value.FullName} {string.Format(fullNameTimePart, v.Time.Value.FullName)}",
-                        u => ConvertUnitToSI(u, v.Length.Value, v.Time.Value),
-                        si => ConvertUnitFromSI(si, v.Length.Value, v.Time.Value),
-                        v.Length.Value.Flags | v.Time.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits));
-
-            ConfigureUnits(units);
-
-            Units = units;
-        }
-
-        public SIDimensions Dimensions => new SIDimensions { Length = 1, Time = _timePower };
-
-        public string SI { get; }
-
-        public IReadOnlyDictionary<string, UnitDefinition> Units { get; }
-
-        private double ConvertUnitFromSI(double value, UnitDefinition lengthUnitPart, UnitDefinition timeUnitPart)
-        {
-            var valueAsLengthSI = lengthUnitPart.ConvertFromSI(value);
-
-            var valueAsTimeSI = timeUnitPart.ConvertFromSI(1);
-            return valueAsLengthSI * Math.Pow(valueAsTimeSI, _timePower);
-        }
-
-        private double ConvertUnitToSI(double value, UnitDefinition lengthUnitPart, UnitDefinition timeUnitPart)
-        {
-            var valueAsLengthSI = lengthUnitPart.ConvertToSI(value);
-
-            var valueAsTimeSI = timeUnitPart.ConvertToSI(1);
-            return valueAsLengthSI * Math.Pow(valueAsTimeSI, _timePower);
-        }
-
-        protected virtual void ConfigureUnits(Dictionary<string, UnitDefinition> units)
-        {
+                    k => _timePower == 1 ? $"{k.Length.Key}.{k.Time.Key}" : $"{k.Length.Key}.{k.Time.Key}^{_timePower}",
+                    v => new Lazy<UnitDefinition>(() => new UnitDefinition($"{v.Length.Value.Value.FullName} {string.Format(fullNameTimePart, v.Time.Value.Value.FullName)}",
+                        u => ConvertUnitToSI(u, v.Length.Value.Value, v.Time.Value.Value),
+                        si => ConvertUnitFromSI(si, v.Length.Value.Value, v.Time.Value.Value),
+                        v.Length.Value.Value.Flags | v.Time.Value.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits)));
         }
     }
 }

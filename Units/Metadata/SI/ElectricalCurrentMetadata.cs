@@ -1,18 +1,23 @@
-﻿using System.Collections.Generic;
-using Apocalibs.Units.Metadata.Contracts;
+﻿using Apocalibs.Units.Metadata;
 using Apocalibs.Units.Types.Metadata.Models;
+using Apocalibs.Units.Types.SI;
+using System;
+using System.Collections.Generic;
 
 namespace Apocalibs.Units.Types.Metadata.SI
 {
-    internal class ElectricalCurrentMetadata : IUnitMetadata
+    internal class ElectricalCurrentMetadata : UnitMetadataBase<ElectricalCurrent, ElectricalCurrentMetadata>
     {
-        public SIDimensions Dimensions => new SIDimensions() { ElectricalCurrent = 1 };
+        public override SIDimensions Dimensions => new SIDimensions() { ElectricalCurrent = 1 };
 
-        public string SI => "A";
+        public override string SI => "A";
 
-        public IReadOnlyDictionary<string, UnitDefinition> Units => new Dictionary<string, UnitDefinition>()
+        protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
         {
-            { "A", new UnitDefinition("ampere", (v) => v, (si) => si, UnitMetadataFlags.SI) }
+            return new Dictionary<string, Lazy<UnitDefinition>>()
+        {
+            { "A", new Lazy<UnitDefinition>(() => new UnitDefinition("ampere", (v) => v, (si) => si, UnitMetadataFlags.SI)) }
         };
+        }
     }
 }

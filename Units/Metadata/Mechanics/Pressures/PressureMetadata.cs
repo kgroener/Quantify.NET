@@ -1,4 +1,5 @@
-﻿using Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets.Contract;
+﻿using Apocalibs.Units.Attributes;
+using Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets.Contract;
 using Apocalibs.Units.Types.Geometry;
 using Apocalibs.Units.Types.Mechanics;
 using Apocalibs.Units.Types.Mechanics.Pressures;
@@ -6,6 +7,9 @@ using Apocalibs.Units.Types.Metadata.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
+[assembly: UnitDefinition(typeof(Pressure), "\"H2O", "inH2O")]
+[assembly: UnitDefinition(typeof(Pressure), "inAq", "inH2O")]
 
 namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 {

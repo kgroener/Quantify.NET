@@ -1,4 +1,8 @@
-﻿using Apocalibs.Units.Types.Mechanics.Kinematics;
+﻿using Apocalibs.Units.Attributes;
+using Apocalibs.Units.Types.Mechanics.Kinematics;
+
+[assembly: UnitDefinition(typeof(Velocity), "mph", "mi.h^-1")]
+[assembly: UnitDefinition(typeof(Velocity), "c", "speed of light", 299792458)]
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
@@ -7,11 +11,5 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public VelocityMetadata() : base(-1)
         {
         }
-
-        //protected override void ConfigureUnits(Dictionary<string, UnitDefinition> units)
-        //{
-        //    units.Add("mph", units["mi.h^-1"]);
-        //    units.Add("c", new UnitDefinition("speed of light", v => v * 299792458, si => si / 299792458));
-        //}
     }
 }

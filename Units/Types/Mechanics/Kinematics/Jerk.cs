@@ -1,8 +1,8 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Mechanics.Kinematics;
+using Apocalibs.Units.Metadata.Mechanics.Kinematics;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.Mechanics.Kinematics
 {
@@ -66,7 +66,7 @@ namespace Apocalibs.Units.Types.Mechanics.Kinematics
         public Jerk AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Jerk(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Jerk(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Jerk AsUnit(string unit)

@@ -1,17 +1,17 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Mechanics.Kinematics;
+using Apocalibs.Units.Metadata.Mechanics.Kinematics;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.Mechanics.Kinematics
 {
     public readonly struct Velocity : IValueWithUnit<Velocity, VelocityMetadata>
     {
+        private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
         private readonly double _prefixFactor;
-        private readonly string _baseUnit;
 
         private Velocity(double originalValue, string originalUnit, double newValue, string newUnit)
         {
@@ -53,20 +53,20 @@ namespace Apocalibs.Units.Types.Mechanics.Kinematics
             return a.Subtract(b, Metadata, (v, u) => new Velocity(v, u));
         }
 
-        public static Velocity operator +(Velocity a, Velocity b)
-        {
-            return a.Add(b, Metadata, (v, u) => new Velocity(v, u));
-        }
-
         public static double operator ^(Velocity l, double p)
         {
             return Math.Pow(l.Value, p);
         }
 
+        public static Velocity operator +(Velocity a, Velocity b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Velocity(v, u));
+        }
+
         public Velocity AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Velocity(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Velocity(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Velocity AsUnit(string unit)

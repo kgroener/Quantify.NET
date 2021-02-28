@@ -1,8 +1,8 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata.SI;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.SI
 {
@@ -12,15 +12,6 @@ namespace Apocalibs.Units.Types.SI
         private readonly string _originalUnit;
         private readonly double _originalValue;
         private readonly double _prefixFactor;
-
-        static LuminousIntensity()
-        {
-            Metadata = new LuminousIntensityMetadata();
-        }
-
-        public LuminousIntensity(double value, string unit) : this(value, unit, value, unit)
-        {
-        }
 
         private LuminousIntensity(double originalValue, string originalUnit, double newValue, string newUnit)
         {
@@ -38,10 +29,19 @@ namespace Apocalibs.Units.Types.SI
             Unit = newUnit;
         }
 
+        static LuminousIntensity()
+        {
+            Metadata = new LuminousIntensityMetadata();
+        }
+
+        public LuminousIntensity(double value, string unit) : this(value, unit, value, unit)
+        {
+        }
+
+        internal static LuminousIntensityMetadata Metadata { get; }
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }
-        internal static LuminousIntensityMetadata Metadata { get; }
 
         public static implicit operator double(LuminousIntensity l)
         {
@@ -66,7 +66,7 @@ namespace Apocalibs.Units.Types.SI
         public LuminousIntensity AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new LuminousIntensity(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new LuminousIntensity(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public LuminousIntensity AsUnit(string unit)

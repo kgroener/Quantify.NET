@@ -1,10 +1,10 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Geometry;
 using Apocalibs.Units.Types.Mechanics.Kinematics;
 using Apocalibs.Units.Types.Metadata.SI;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.SI
 {
@@ -78,7 +78,7 @@ namespace Apocalibs.Units.Types.SI
         public Length AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Length(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Length(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Length AsUnit(string unit)

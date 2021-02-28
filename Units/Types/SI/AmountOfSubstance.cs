@@ -1,8 +1,8 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata.SI;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.SI
 {
@@ -66,7 +66,7 @@ namespace Apocalibs.Units.Types.SI
         public AmountOfSubstance AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new AmountOfSubstance(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new AmountOfSubstance(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public AmountOfSubstance AsUnit(string unit)

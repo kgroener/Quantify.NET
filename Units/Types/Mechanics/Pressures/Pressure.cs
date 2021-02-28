@@ -1,6 +1,6 @@
 ﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Mechanics;
+using Apocalibs.Units.Metadata.Mechanics.Pressures;
 using System;
 using System.Linq;
 
@@ -60,7 +60,7 @@ namespace Apocalibs.Units.Types.Mechanics.Pressures
 
         public Pressure AsSI()
         {
-            var valueWithoutPrefix = Value * _prefixFactor; return new Pressure(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            var valueWithoutPrefix = Value * _prefixFactor; return new Pressure(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Pressure AsUnit(string unit)

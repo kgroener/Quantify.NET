@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Apocalibs.Units.Metadata.Contracts;
+using Apocalibs.Units.Types.Metadata.Models;
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Apocalibs.Units.Types.Metadata.Contracts;
-using Apocalibs.Units.Types.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
@@ -62,8 +62,8 @@ namespace Apocalibs.Units.Helpers
 
                 var remainderUnit = unit.Substring(i);
                 if (metadata.Units.TryGetValue(remainderUnit, out var unitDefinition)
-                    && !unitDefinition.Flags.HasFlag(UnitMetadataFlags.Imperial)
-                    && !unitDefinition.Flags.HasFlag(UnitMetadataFlags.NoPrefixAllowed))
+                    && !unitDefinition.Value.Flags.HasFlag(UnitMetadataFlags.Imperial)
+                    && !unitDefinition.Value.Flags.HasFlag(UnitMetadataFlags.NoPrefixAllowed))
                 {
                     var match = PowerRegex.Match(remainderUnit);
                     if (match.Success)

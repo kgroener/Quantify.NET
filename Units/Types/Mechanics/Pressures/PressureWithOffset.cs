@@ -1,7 +1,7 @@
 ﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Mechanics;
-using Apocalibs.Units.Types.Metadata.Mechanics.Pressures.Offsets.Contract;
+using Apocalibs.Units.Metadata.Mechanics.Pressures;
+using Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets.Contract;
 using System;
 using System.Linq;
 
@@ -75,7 +75,7 @@ namespace Apocalibs.Units.Types.Mechanics.Pressures
 
         public Pressure<TOffset> AsSI()
         {
-            var valueWithoutPrefix = Value * _prefixFactor; return new Pressure<TOffset>(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            var valueWithoutPrefix = Value * _prefixFactor; return new Pressure<TOffset>(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Pressure<TOffset> AsUnit(string unit)

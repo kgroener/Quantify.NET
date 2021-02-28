@@ -1,27 +1,18 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Geometry;
+using Apocalibs.Units.Metadata.Geometry;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.Geometry
 {
     public readonly struct Volume : IValueWithUnit<Volume, VolumeMetadata>
     {
         private static readonly VolumeMetadata Metadata;
+        private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
         private readonly double _prefixFactor;
-        private readonly string _baseUnit;
-
-        static Volume()
-        {
-            Metadata = new VolumeMetadata();
-        }
-
-        public Volume(double value, string unit) : this(value, unit, value, unit)
-        {
-        }
 
         private Volume(double originalValue, string originalUnit, double newValue, string newUnit)
         {
@@ -37,6 +28,15 @@ namespace Apocalibs.Units.Types.Geometry
             _originalUnit = originalUnit;
             Value = newValue;
             Unit = newUnit;
+        }
+
+        static Volume()
+        {
+            Metadata = new VolumeMetadata();
+        }
+
+        public Volume(double value, string unit) : this(value, unit, value, unit)
+        {
         }
 
         public static string[] Units => Metadata.Units.Keys.ToArray();
@@ -55,20 +55,20 @@ namespace Apocalibs.Units.Types.Geometry
             return a.Subtract(b, Metadata, (v, u) => new Volume(v, u));
         }
 
-        public static Volume operator +(Volume a, Volume b)
-        {
-            return a.Add(b, Metadata, (v, u) => new Volume(v, u));
-        }
-
         public static double operator ^(Volume l, double p)
         {
             return Math.Pow(l.Value, p);
         }
 
+        public static Volume operator +(Volume a, Volume b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Volume(v, u));
+        }
+
         public Volume AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Volume(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Volume(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Volume AsUnit(string unit)

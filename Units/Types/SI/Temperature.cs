@@ -1,8 +1,8 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata.SI;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.SI
 {
@@ -53,20 +53,20 @@ namespace Apocalibs.Units.Types.SI
             return a.Subtract(b, Metadata, (v, u) => new Temperature(v, u));
         }
 
-        public static Temperature operator +(Temperature a, Temperature b)
-        {
-            return a.Add(b, Metadata, (v, u) => new Temperature(v, u));
-        }
-
         public static double operator ^(Temperature l, double p)
         {
             return Math.Pow(l.Value, p);
         }
 
+        public static Temperature operator +(Temperature a, Temperature b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Temperature(v, u));
+        }
+
         public Temperature AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Temperature(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Temperature(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Temperature AsUnit(string unit)

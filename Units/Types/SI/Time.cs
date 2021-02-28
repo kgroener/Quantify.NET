@@ -1,17 +1,17 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata.SI;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.SI
 {
     public readonly struct Time : IValueWithUnit<Time, TimeMetadata>
     {
+        private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
         private readonly double _prefixFactor;
-        private readonly string _baseUnit;
 
         private Time(double originalValue, string originalUnit, double newValue, string newUnit)
         {
@@ -58,21 +58,20 @@ namespace Apocalibs.Units.Types.SI
             return a.Subtract(b, Metadata, (v, u) => new Time(v, u));
         }
 
-        public static Time operator +(Time a, Time b)
-        {
-            return a.Add(b, Metadata, (v, u) => new Time(v, u));
-        }
-
         public static double operator ^(Time l, double p)
         {
             return Math.Pow(l.Value, p);
         }
 
+        public static Time operator +(Time a, Time b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Time(v, u));
+        }
 
         public Time AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Time(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Time(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Time AsUnit(string unit)

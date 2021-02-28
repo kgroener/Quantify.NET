@@ -1,8 +1,8 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Types.Metadata.Mechanics;
+using Apocalibs.Units.Metadata.Mechanics;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.Mechanics
 {
@@ -66,7 +66,7 @@ namespace Apocalibs.Units.Types.Mechanics
         public Force AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Force(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Force(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Force AsUnit(string unit)

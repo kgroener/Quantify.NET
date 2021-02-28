@@ -17,6 +17,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         protected KinematicsMetadataBase(int timePower)
         {
             SI = timePower == 1 ? "m.s" : $"m.s^{timePower}";
+            _timePower = timePower;
         }
 
         public override SIDimensions Dimensions => new SIDimensions { Length = 1, Time = _timePower };

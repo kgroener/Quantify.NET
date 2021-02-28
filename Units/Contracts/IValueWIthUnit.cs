@@ -3,10 +3,11 @@
 namespace Apocalibs.Units.Contracts
 {
     internal interface IValueWithUnit<TUnit, TMetadata> : IValueWithUnit
-        where TUnit : IValueWithUnit<TUnit, TMetadata>
+        where TUnit : struct, IValueWithUnit<TUnit, TMetadata>
         where TMetadata : IUnitMetadata, new()
     {
         TUnit AsSI();
+
         TUnit AsUnit(string unit);
     }
 

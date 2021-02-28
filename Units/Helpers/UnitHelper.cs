@@ -23,7 +23,7 @@ namespace Apocalibs.Units.Helpers
             string baseUnit,
             IUnitMetadata metadata,
             CreateUnit<TUnit> createUnit)
-            where TUnit : IValueWithUnit<TUnit, TUnitMetadata>
+            where TUnit : struct, IValueWithUnit<TUnit, TUnitMetadata>
             where TUnitMetadata : IUnitMetadata, new()
         {
             if (string.IsNullOrWhiteSpace(newUnit))
@@ -48,7 +48,7 @@ namespace Apocalibs.Units.Helpers
 
                 if (baseUnit == newBaseUnit)
                 {
-                    newValue = (currentUnit.Value / prefixFactor) * factorToBaseUnit;
+                    newValue = currentUnit.Value / prefixFactor * factorToBaseUnit;
                 }
                 else if (originalUnit == newBaseUnit)
                 {
@@ -56,7 +56,7 @@ namespace Apocalibs.Units.Helpers
                 }
                 else
                 {
-                    newValue = metadata.Units[newBaseUnit].ConvertFromSI(currentUnit.AsSI().Value) / prefixFactor;
+                    newValue = metadata.Units[newBaseUnit].Value.ConvertFromSI(currentUnit.AsSI().Value) / prefixFactor;
                 }
 
                 return createUnit(originalValue, originalUnit, newValue, newUnit);
@@ -68,7 +68,7 @@ namespace Apocalibs.Units.Helpers
             }
 
             return createUnit(originalValue, originalUnit,
-                metadata.Units[newUnit].ConvertFromSI(currentUnit.AsSI().Value),
+                metadata.Units[newUnit].Value.ConvertFromSI(currentUnit.AsSI().Value),
                 newUnit);
         }
 

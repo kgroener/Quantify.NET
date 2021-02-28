@@ -75,7 +75,7 @@ namespace Apocalibs.Units.Types.Geometry
         public Area AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Area(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Area(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Area AsUnit(string unit)

@@ -1,26 +1,17 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Types.Metadata.SI;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Types.SI
 {
     public readonly struct Mass : IValueWithUnit<Mass, MassMetadata>
     {
+        private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
         private readonly double _prefixFactor;
-        private readonly string _baseUnit;
-
-        static Mass()
-        {
-            Metadata = new MassMetadata();
-        }
-
-        public Mass(double value, string unit) : this(value, unit, value, unit)
-        {
-        }
 
         private Mass(double originalValue, string originalUnit, double newValue, string newUnit)
         {
@@ -38,10 +29,19 @@ namespace Apocalibs.Units.Types.SI
             Unit = newUnit;
         }
 
+        static Mass()
+        {
+            Metadata = new MassMetadata();
+        }
+
+        public Mass(double value, string unit) : this(value, unit, value, unit)
+        {
+        }
+
+        internal static MassMetadata Metadata { get; }
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }
-        internal static MassMetadata Metadata { get; }
 
         public static implicit operator double(Mass l)
         {
@@ -53,20 +53,20 @@ namespace Apocalibs.Units.Types.SI
             return a.Subtract(b, Metadata, (v, u) => new Mass(v, u));
         }
 
-        public static Mass operator +(Mass a, Mass b)
-        {
-            return a.Add(b, Metadata, (v, u) => new Mass(v, u));
-        }
-
         public static double operator ^(Mass l, double p)
         {
             return Math.Pow(l.Value, p);
         }
 
+        public static Mass operator +(Mass a, Mass b)
+        {
+            return a.Add(b, Metadata, (v, u) => new Mass(v, u));
+        }
+
         public Mass AsSI()
         {
             var valueWithoutPrefix = Value * _prefixFactor;
-            return new Mass(_originalValue, _originalUnit, Metadata.Units[_baseUnit].ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return new Mass(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
         }
 
         public Mass AsUnit(string unit)

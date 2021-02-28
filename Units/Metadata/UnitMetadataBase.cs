@@ -11,22 +11,27 @@ namespace Apocalibs.Units.Metadata
         where TValueWithUnit : struct, IValueWithUnit<TValueWithUnit, TUnitMetadata>
         where TUnitMetadata : IUnitMetadata, new()
     {
+        private readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
+
         public UnitMetadataBase()
         {
-            var units = ConfigureUnits();
-
-            foreach (var unit in UnitMetadataHelper.GetUnitDefinitions<TValueWithUnit, TUnitMetadata>())
+            LazyUnits = new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
             {
-                units[unit.Key] = unit.Value;
-            }
+                var units = ConfigureUnits();
 
-            Units = units;
+                foreach (var unit in UnitMetadataHelper.GetUnitDefinitions<TValueWithUnit, TUnitMetadata>())
+                {
+                    units[unit.Key] = unit.Value;
+                }
+
+                return units;
+            });
         }
 
         public abstract SIDimensions Dimensions { get; }
         public abstract string SI { get; }
 
-        public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units { get; }
+        public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits.Value;
 
         protected abstract Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits();
     }

@@ -1,8 +1,8 @@
-﻿using System;
-using Apocalibs.Units.Helpers;
+﻿using Apocalibs.Units.Helpers;
+using Apocalibs.Units.Metadata.Mechanics.Kinematics;
 using Apocalibs.Units.Types.Mechanics.Kinematics;
-using Apocalibs.Units.Types.Metadata.Mechanics.Kinematics;
 using NUnit.Framework;
+using System;
 
 namespace Apocalibs.Units.Tests.Types
 {
@@ -31,21 +31,6 @@ namespace Apocalibs.Units.Tests.Types
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
-        [TestCase("m.s^-2", "m.s^-2", 1)]
-        [TestCase("m/s^2", "m.s^-2", 1)]
-        [TestCase("km/h^2", "m.h^-2", 1000)]
-        [TestCase("m/ms^2", "m.s^-2", 1000000)]
-        [TestCase("m/ks^2", "m.s^-2", 0.000001)]
-        [TestCase("km/ms^2", "m.s^-2", 1000000000)]
-        [TestCase("km/ks^2", "m.s^-2", 0.001)]
-        public void TryGetBaseUnit_ExpectedBaseUnitAndFactor(string unit, string expectedBaseUnit, double expectedFactor)
-        {
-            Assert.IsTrue(UnitHelper.TryGetBaseUnit(unit, new AccelerationMetadata(), out var factor, out var baseUnit));
-
-            Assert.That(baseUnit, Is.EqualTo(expectedBaseUnit));
-            Assert.That(factor, Is.EqualTo(expectedFactor).Within(1).Ulps);
-        }
-
         [TestCase(10, "m/s^2", "+", 15, "km/h^2", 10.001157407407407, "m/s^2")]
         [TestCase(15, "km/h^2", "+", 10, "m/s^2", 129615.0, "km/h^2")]
         [TestCase(1, "km/d^2", "-", 1.736, "m/h^2", 0, "km/d^2", 1E-4)]
@@ -72,6 +57,21 @@ namespace Apocalibs.Units.Tests.Types
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
             Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+        }
+
+        [TestCase("m.s^-2", "m.s^-2", 1)]
+        [TestCase("m/s^2", "m.s^-2", 1)]
+        [TestCase("km/h^2", "m.h^-2", 1000)]
+        [TestCase("m/ms^2", "m.s^-2", 1000000)]
+        [TestCase("m/ks^2", "m.s^-2", 0.000001)]
+        [TestCase("km/ms^2", "m.s^-2", 1000000000)]
+        [TestCase("km/ks^2", "m.s^-2", 0.001)]
+        public void TryGetBaseUnit_ExpectedBaseUnitAndFactor(string unit, string expectedBaseUnit, double expectedFactor)
+        {
+            Assert.IsTrue(UnitHelper.TryGetBaseUnit(unit, new AccelerationMetadata(), out var factor, out var baseUnit));
+
+            Assert.That(baseUnit, Is.EqualTo(expectedBaseUnit));
+            Assert.That(factor, Is.EqualTo(expectedFactor).Within(1).Ulps);
         }
     }
 }

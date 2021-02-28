@@ -10,6 +10,7 @@ using System.Linq;
 
 [assembly: UnitDefinition(typeof(Pressure), "\"H2O", "inH2O")]
 [assembly: UnitDefinition(typeof(Pressure), "inAq", "inH2O")]
+[assembly: UnitDefinition(typeof(Pressure), "\"Hg", "inHg")]
 
 namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 {
@@ -99,12 +100,9 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
             units.Add("atm", new Lazy<UnitDefinition>(() => new UnitDefinition("atmosphere", (v) => v * 101325.0, (si) => si / 101325.0, UnitMetadataFlags.NoPrefixAllowed)));
             units.Add("Torr", new Lazy<UnitDefinition>(() => new UnitDefinition("torr", (v) => v * (101325.0 / 760.0), (si) => si / (101325.0 / 760.0), UnitMetadataFlags.NoPrefixAllowed)));
             units.Add("mH2O", new Lazy<UnitDefinition>(() => new UnitDefinition("meter water", (v) => v * 9806.38, (si) => si / 9806.38)));
-            //units.Add("\"H2O", new UnitDefinition("inch water", (v) => v * 249.08890833333, (si) => si / 249.08890833333, UnitMetadataFlags.Imperial));
             units.Add("inH2O", new Lazy<UnitDefinition>(() => new UnitDefinition("inch water", (v) => v * 249.08890833333, (si) => si / 249.08890833333, UnitMetadataFlags.Imperial)));
-            //units.Add("inAq", new UnitDefinition("inch water", (v) => v * 249.08890833333, (si) => si / 249.08890833333, UnitMetadataFlags.Imperial));
             units.Add("ftH2O", new Lazy<UnitDefinition>(() => new UnitDefinition("foot water", (v) => v * 2989.0669, (si) => si / 2989.0669, UnitMetadataFlags.Imperial)));
             units.Add("mHg", new Lazy<UnitDefinition>(() => new UnitDefinition("meter mercury", (v) => v * 133322, (si) => si / 133322)));
-            units.Add("\"Hg", new Lazy<UnitDefinition>(() => new UnitDefinition("inch mercury", (v) => v * 3386.3886666667, (si) => si / 3386.3886666667, UnitMetadataFlags.Imperial)));
             units.Add("inHg", new Lazy<UnitDefinition>(() => new UnitDefinition("inch mercury", (v) => v * 3386.3886666667, (si) => si / 3386.3886666667, UnitMetadataFlags.Imperial)));
 
             return units;

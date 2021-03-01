@@ -183,5 +183,50 @@ namespace Apocalibs.Units.Helpers
             baseUnit = string.Empty;
             return false;
         }
+
+        private static string GetFullname(IQuantity quantity, IQuantityMetadata metadata)
+        {
+            return !PrefixHelper.TryGetPrefix(quantity.Unit, metadata, out var prefix, out var baseUnit)
+                ? metadata.Units[quantity.Unit].Value.FullName
+                : $"{prefix.Name}{metadata.Units[baseUnit].Value.FullName}";
+        }
+
+        public static string ToString(this IQuantity quantity, IQuantityMetadata metadata, string format, IFormatProvider formatProvider)
+        {
+            var formats = format?.Split(':') ?? Array.Empty<string>();
+
+            if (formats.Length > 2)
+            {
+                throw new ArgumentException($"Invalid format '{format}' specified. ':' is used to split between value and unit formatting, only one of such separators is allowed");
+            }
+
+            var valueFormat = formats.Length > 0 ? formats[0] : null;
+            var unitFormat = formats.Length > 1 ? formats[1] : null;
+
+            const string UNIT_SHORT_FORMAT = "S";
+            const string UNIT_LONG_FORMAT = "L";
+
+            if (unitFormat == null && (valueFormat == UNIT_SHORT_FORMAT || valueFormat == UNIT_LONG_FORMAT))
+            {
+                unitFormat = valueFormat;
+                valueFormat = null;
+            }
+
+            string formattedUnit;
+            switch (unitFormat)
+            {
+                case null:
+                case UNIT_SHORT_FORMAT:
+                    formattedUnit = quantity.Unit;
+                    break;
+                case UNIT_LONG_FORMAT:
+                    formattedUnit = GetFullname(quantity, metadata);
+                    break;
+                default:
+                    throw new ArgumentException($"Unknown unit format specified: '{unitFormat}'", nameof(format));
+            }
+
+            return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnit}";
+        }
     }
 }

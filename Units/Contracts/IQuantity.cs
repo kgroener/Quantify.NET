@@ -1,8 +1,9 @@
-﻿using Apocalibs.Units.Metadata.Contracts;
+﻿using System;
+using Apocalibs.Units.Metadata.Contracts;
 
 namespace Apocalibs.Units.Contracts
 {
-    internal interface IQuantity<out TQuantity, TMetadata> : IQuantity
+    internal interface IQuantity<TQuantity, TMetadata> : IQuantity, IEquatable<TQuantity>, IComparable<TQuantity>
         where TQuantity : struct, IQuantity<TQuantity, TMetadata>
         where TMetadata : IQuantityMetadata, new()
     {
@@ -11,9 +12,12 @@ namespace Apocalibs.Units.Contracts
         TQuantity AsUnit(string unit);
     }
 
-    public interface IQuantity
+    public interface IQuantity : IComparable, IFormattable
     {
         string Unit { get; }
         double Value { get; }
+
+        string ToString(string format);
+        string ToString(IFormatProvider formatProvider);
     }
 }

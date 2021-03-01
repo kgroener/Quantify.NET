@@ -1,6 +1,6 @@
-﻿using System;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Metadata.Contracts;
+using System;
 
 namespace Apocalibs.Units.Helpers
 {

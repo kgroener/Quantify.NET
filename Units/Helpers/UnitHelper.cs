@@ -226,6 +226,16 @@ namespace Apocalibs.Units.Helpers
                     throw new ArgumentException($"Unknown unit format specified: '{unitFormat}'", nameof(format));
             }
 
+            if (!string.IsNullOrEmpty(valueFormat))
+            {
+                switch (valueFormat[0])
+                {
+                    case 'C':
+                    case 'P':
+                        throw new ArgumentException($"Format '{valueFormat}' is invalid for a {nameof(IQuantity)}");
+                }
+            }
+
             return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnit}";
         }
     }

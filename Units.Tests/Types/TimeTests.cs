@@ -6,6 +6,30 @@ namespace Apocalibs.Units.Tests.Types
 {
     public class TimeTests
     {
+        [TestCase(1, "s", null, "1 s")]
+        [TestCase(1, "ms", null, "1 ms")]
+        [TestCase(1, "ms", "L", "1 milliseconds")]
+        [TestCase(1, "s", "S", "1 s")]
+        [TestCase(1, "s", "L", "1 seconds")]
+        [TestCase(1, "s", "0.00:S", "1.00 s")]
+        [TestCase(1, "s", "0.00:L", "1.00 seconds")]
+        [TestCase(1, "ms", "0.00:L", "1.00 milliseconds")]
+        public void Time_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)
+        {
+            var quantity = new Time(value, unit);
+            Assert.AreEqual(expectedResult, quantity.ToString(format));
+        }
+
+        [Test]
+        public void Time_ToString_InlineFormatting()
+        {
+            var quantity = new Time(1.123456789, "s");
+            Assert.AreEqual("1.123 s", $"{quantity:G4:S}");
+            Assert.AreEqual("1.123 seconds", $"{quantity:G4:L}");
+            Assert.AreEqual("1.123456789 s", $"{quantity:S}");
+            Assert.AreEqual("01.12 seconds", $"{quantity:#00.00:L}");
+        }
+
         [TestCase(1, "s", 1, "s")]
         [TestCase(1, "ks", 1000, "s")]
         [TestCase(1, "s", 1000, "ms")]

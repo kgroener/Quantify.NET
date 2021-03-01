@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.SI
             Unit = newUnit;
         }
 
-        static Mass()
-        {
-            Metadata = new MassMetadata();
-        }
-
         public Mass(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static MassMetadata Metadata { get; }
+        internal static MassMetadata Metadata => QuantityMetadataHelper.GetMetadata<Mass, MassMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

@@ -12,19 +12,19 @@ namespace Apocalibs.Units.Helpers
     {
         private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>\^-?\d+)?";
 
-        public delegate TUnit CreateUnit<out TUnit>(double originalValue, string originalUnit, double newValue, string newUnit) where TUnit : IQuantity;
+        public delegate TQuantity CreateUnit<out TQuantity>(double originalValue, string originalUnit, double newValue, string newUnit) where TQuantity : IQuantity;
 
-        public static TUnit AsUnit<TUnit, TUnitMetadata>(
-            this TUnit currentUnit,
+        public static TQuantity AsUnit<TQuantity, TQuantityMetadata>(
+            this TQuantity currentUnit,
             string newUnit,
             double originalValue,
             string originalUnit,
             double factorToBaseUnit,
             string baseUnit,
             IQuantityMetadata metadata,
-            CreateUnit<TUnit> createUnit)
-            where TUnit : struct, IQuantity<TUnit, TUnitMetadata>
-            where TUnitMetadata : IQuantityMetadata, new()
+            CreateUnit<TQuantity> createUnit)
+            where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
+            where TQuantityMetadata : IQuantityMetadata, new()
         {
             if (string.IsNullOrWhiteSpace(newUnit))
             {
@@ -64,7 +64,7 @@ namespace Apocalibs.Units.Helpers
 
             if (!metadata.Units.ContainsKey(newUnit))
             {
-                throw new ArgumentException($"Unknown {typeof(TUnit).Name} newUnit: {newUnit}", nameof(newUnit));
+                throw new ArgumentException($"Unknown {typeof(TQuantity).Name} newUnit: {newUnit}", nameof(newUnit));
             }
 
             return createUnit(originalValue, originalUnit,
@@ -74,18 +74,19 @@ namespace Apocalibs.Units.Helpers
 
         public static bool TryGetBaseUnit(string unit, IQuantityMetadata metadata, out double prefixFactor, out string baseUnit)
         {
-            bool TryExtractUnitMetadataFromDimension(SIDimensions dimensionSubset, string unitPart, out IQuantityMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
+            bool TryExtracTQuantityMetadataFromDimension(SIDimensions dimensionSubset, string unitPart, out IQuantityMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
                 out string baseUnitPart)
             {
                 subMetadata = null;
                 prefixPart = null;
                 baseUnitPart = string.Empty;
 
-                return UnitMetadataHelper.TryGetUnitMetadataFromDimensions(dimensionSubset, out subMetadata)
+                return QuantityMetadataHelper.TryGetQuantityMetadataFromDimensions(dimensionSubset, out subMetadata)
                        && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
             }
 
-            bool TryExtractUnitMetadataFromBaseDimension(SIDimensions dimensionSubset, string unitPart, out IQuantityMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
+            bool TryExtracTQuantityMetadataFromBaseDimension(SIDimensions dimensionSubset, string unitPart, out IQuantityMetadata subMetadata,
+                out PrefixHelper.PrefixData prefixPart,
                 out string baseUnitPart)
             {
                 subMetadata = null;
@@ -95,7 +96,7 @@ namespace Apocalibs.Units.Helpers
                 var baseDimension = dimensionSubset.AsBaseDimensions();
 
                 return !baseDimension.Equals(dimensionSubset)
-                       && UnitMetadataHelper.TryGetUnitMetadataFromDimensions(baseDimension, out subMetadata)
+                       && QuantityMetadataHelper.TryGetQuantityMetadataFromDimensions(baseDimension, out subMetadata)
                        && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
             }
 
@@ -118,7 +119,7 @@ namespace Apocalibs.Units.Helpers
                     throw new ArgumentException($"Found more dimensions for '{unit}' than expected.");
                 }
 
-                var dimensionSubsets = UnitMetadataHelper.GetDimensionSubsets(metadata.Dimensions).ToArray();
+                var dimensionSubsets = QuantityMetadataHelper.GetDimensionSubsets(metadata.Dimensions).ToArray();
 
                 var baseUnitStringBuilder = new StringBuilder();
                 prefixFactor = 1;
@@ -143,8 +144,8 @@ namespace Apocalibs.Units.Helpers
                     var found = false;
                     foreach (var dimensionSubset in dimensionSubsets.Where(d => d.Contains(dimensionToSearch)))
                     {
-                        if (TryExtractUnitMetadataFromDimension(dimensionSubset, unitPart, out var subMetadata, out var prefixPart, out var baseUnitPart) ||
-                            TryExtractUnitMetadataFromBaseDimension(dimensionSubset, unitPart, out subMetadata, out prefixPart, out baseUnitPart))
+                        if (TryExtracTQuantityMetadataFromDimension(dimensionSubset, unitPart, out var subMetadata, out var prefixPart, out var baseUnitPart) ||
+                            TryExtracTQuantityMetadataFromBaseDimension(dimensionSubset, unitPart, out subMetadata, out prefixPart, out baseUnitPart))
                         {
                             prefixFactor *= Math.Pow(prefixPart.Factor, power);
                             unitPart = baseUnitPart;

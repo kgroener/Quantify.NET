@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.SI
             Unit = newUnit;
         }
 
-        static AmountOfSubstance()
-        {
-            Metadata = new AmountOfSubstanceMetadata();
-        }
-
         public AmountOfSubstance(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static AmountOfSubstanceMetadata Metadata { get; }
+        internal static AmountOfSubstanceMetadata Metadata => QuantityMetadataHelper.GetMetadata<AmountOfSubstance, AmountOfSubstanceMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

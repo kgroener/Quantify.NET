@@ -10,14 +10,14 @@ using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
-    internal static class UnitMetadataHelper
+    internal static class QuantityMetadataHelper
     {
-        private static readonly IReadOnlyDictionary<SIDimensions, IQuantityMetadata> DimensionMetadata;
-        private static readonly ConcurrentDictionary<Type, IQuantityMetadata> UnitMetadataCache = new ConcurrentDictionary<Type, IQuantityMetadata>();
+        private static readonly Lazy<IReadOnlyDictionary<SIDimensions, IQuantityMetadata>> DimensionMetadata;
+        private static readonly ConcurrentDictionary<Type, IQuantityMetadata> QuantityMetadataCache = new ConcurrentDictionary<Type, IQuantityMetadata>();
 
         public static readonly IReadOnlyDictionary<Type, Dictionary<string, UnitDefinitionAttribute>> Units;
 
-        static UnitMetadataHelper()
+        static QuantityMetadataHelper()
         {
             Units = Assembly.GetExecutingAssembly()
                 .GetCustomAttributes<UnitDefinitionAttribute>()
@@ -26,19 +26,19 @@ namespace Apocalibs.Units.Helpers
                     a => a.Key,
                     a => a.ToDictionary(k => k.Unit, v => v));
 
-            DimensionMetadata = Assembly.GetExecutingAssembly()
+            DimensionMetadata = new Lazy<IReadOnlyDictionary<SIDimensions, IQuantityMetadata>>(() => Assembly.GetExecutingAssembly()
                 .GetTypes()
                 .Where(t => typeof(IQuantityMetadata).IsAssignableFrom(t)
                             && t.IsClass
                             && !t.IsAbstract
                             && !t.IsGenericType)
-                .Select(t => (IQuantityMetadata) Activator.CreateInstance(t))
-                .ToDictionary(k => k.Dimensions, v => v);
+                .Select(t => QuantityMetadataCache.Select(c => c.Value).SingleOrDefault(c => c.GetType() == t) ?? (IQuantityMetadata) Activator.CreateInstance(t))
+                .ToDictionary(k => k.Dimensions, v => v));
         }
 
-        private static Lazy<UnitDefinition> CreateUnitDefinition<TUnit, TUnitMetadata>(UnitDefinitionAttribute attribute)
-            where TUnitMetadata : IQuantityMetadata, new()
-            where TUnit : struct, IQuantity<TUnit, TUnitMetadata>
+        private static Lazy<UnitDefinition> CreateUnitDefinition<TQuantity, TQuantityMetadata>(UnitDefinitionAttribute attribute)
+            where TQuantityMetadata : IQuantityMetadata, new()
+            where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
         {
             if (attribute.IsConversionToSI)
             {
@@ -53,10 +53,10 @@ namespace Apocalibs.Units.Helpers
 
             return new Lazy<UnitDefinition>(() =>
             {
-                var metadata = UnitMetadataCache.GetOrAdd(typeof(TUnit), k => new TUnitMetadata());
+                var metadata = QuantityMetadataCache.GetOrAdd(typeof(TQuantity), k => new TQuantityMetadata());
                 if (!metadata.Units.ContainsKey(attribute.UnitTo))
                 {
-                    throw new ArgumentException($"The {typeof(TUnit).Name} unit '{attribute.UnitTo}' refered to in an {nameof(UnitDefinitionAttribute)} does not exist.");
+                    throw new ArgumentException($"The {typeof(TQuantity).Name} unit '{attribute.UnitTo}' refered to in an {nameof(UnitDefinitionAttribute)} does not exist.");
                 }
 
                 var unitToDefinition = metadata.Units[attribute.UnitTo].Value;
@@ -106,11 +106,11 @@ namespace Apocalibs.Units.Helpers
             return Subsets(dimensions.GetDimensionParts()).Select(s => s.Aggregate((a, b) => a + b));
         }
 
-        public static IReadOnlyDictionary<string, Lazy<UnitDefinition>> GetUnitDefinitions<TUnit, TUnitMetadata>()
-            where TUnitMetadata : IQuantityMetadata, new()
-            where TUnit : struct, IQuantity<TUnit, TUnitMetadata>
+        public static IReadOnlyDictionary<string, Lazy<UnitDefinition>> GetUnitDefinitions<TQuantity, TQuantityMetadata>()
+            where TQuantityMetadata : IQuantityMetadata, new()
+            where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
         {
-            var type = typeof(TUnit);
+            var type = typeof(TQuantity);
             if (!Units.ContainsKey(type))
             {
                 return new Dictionary<string, Lazy<UnitDefinition>>();
@@ -118,12 +118,19 @@ namespace Apocalibs.Units.Helpers
 
             return Units[type].ToDictionary(
                 k => k.Key,
-                v => CreateUnitDefinition<TUnit, TUnitMetadata>(v.Value));
+                v => CreateUnitDefinition<TQuantity, TQuantityMetadata>(v.Value));
         }
 
-        public static bool TryGetUnitMetadataFromDimensions(SIDimensions dimensions, out IQuantityMetadata metadata)
+        public static bool TryGetQuantityMetadataFromDimensions(SIDimensions dimensions, out IQuantityMetadata metadata)
         {
-            return DimensionMetadata.TryGetValue(dimensions, out metadata);
+            return DimensionMetadata.Value.TryGetValue(dimensions, out metadata);
+        }
+
+        public static TQuantityMetadata GetMetadata<TQuantity, TQuantityMetadata>()
+            where TQuantityMetadata : IQuantityMetadata, new()
+            where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
+        {
+            return (TQuantityMetadata) QuantityMetadataCache.GetOrAdd(typeof(TQuantity), t => new TQuantityMetadata());
         }
     }
 }

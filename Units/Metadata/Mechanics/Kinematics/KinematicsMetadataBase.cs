@@ -8,9 +8,9 @@ using Apocalibs.Units.Quantities.SI;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal abstract class KinematicsMetadataBase<TValueWithUnit, TUnitMetadata> : QuantityMetadataBase<TValueWithUnit, TUnitMetadata>
-        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnitMetadata>
-        where TUnitMetadata : IQuantityMetadata, new()
+    internal abstract class KinematicsMetadataBase<TValueWithUnit, TQuantityMetadata> : QuantityMetadataBase<TValueWithUnit, TQuantityMetadata>
+        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TQuantityMetadata>
+        where TQuantityMetadata : IQuantityMetadata, new()
     {
         private readonly int _timePower;
 

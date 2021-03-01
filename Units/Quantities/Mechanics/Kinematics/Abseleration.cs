@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
             Unit = newUnit;
         }
 
-        static Abseleration()
-        {
-            Metadata = new AbselerationMetadata();
-        }
-
         public Abseleration(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static AbselerationMetadata Metadata { get; }
+        internal static AbselerationMetadata Metadata => QuantityMetadataHelper.GetMetadata<Abseleration, AbselerationMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

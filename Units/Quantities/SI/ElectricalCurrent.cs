@@ -31,14 +31,13 @@ namespace Apocalibs.Units.Quantities.SI
 
         static ElectricalCurrent()
         {
-            Metadata = new ElectricalCurrentMetadata();
         }
 
         public ElectricalCurrent(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static ElectricalCurrentMetadata Metadata { get; }
+        internal static ElectricalCurrentMetadata Metadata => QuantityMetadataHelper.GetMetadata<ElectricalCurrent, ElectricalCurrentMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

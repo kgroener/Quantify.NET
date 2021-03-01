@@ -32,7 +32,6 @@ namespace Apocalibs.Units.Quantities.Mechanics.Pressures
 
         static Pressure()
         {
-            Metadata = new PressureMetadata<TOffset>();
             Offset = new TOffset();
         }
 
@@ -44,7 +43,7 @@ namespace Apocalibs.Units.Quantities.Mechanics.Pressures
         {
         }
 
-        internal static PressureMetadata<TOffset> Metadata { get; }
+        internal static PressureMetadata<TOffset> Metadata => QuantityMetadataHelper.GetMetadata<Pressure<TOffset>, PressureMetadata<TOffset>>();
         public static TOffset Offset { get; }
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }

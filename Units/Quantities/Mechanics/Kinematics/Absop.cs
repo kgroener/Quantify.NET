@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
             Unit = newUnit;
         }
 
-        static Absop()
-        {
-            Metadata = new AbsopMetadata();
-        }
-
         public Absop(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static AbsopMetadata Metadata { get; }
+        internal static AbsopMetadata Metadata => QuantityMetadataHelper.GetMetadata<Absop, AbsopMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

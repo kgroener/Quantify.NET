@@ -31,16 +31,11 @@ namespace Apocalibs.Units.Quantities.SI
             Unit = newUnit;
         }
 
-        static Length()
-        {
-            Metadata = new LengthMetadata();
-        }
-
         public Length(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static LengthMetadata Metadata { get; }
+        internal static LengthMetadata Metadata => QuantityMetadataHelper.GetMetadata<Length, LengthMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

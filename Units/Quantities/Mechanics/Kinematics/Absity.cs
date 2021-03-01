@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
             Unit = newUnit;
         }
 
-        static Absity()
-        {
-            Metadata = new AbsityMetadata();
-        }
-
         public Absity(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static AbsityMetadata Metadata { get; }
+        internal static AbsityMetadata Metadata => QuantityMetadataHelper.GetMetadata<Absity, AbsityMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

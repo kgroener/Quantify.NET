@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
             Unit = newUnit;
         }
 
-        static Snap()
-        {
-            Metadata = new SnapMetadata();
-        }
-
         public Snap(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static SnapMetadata Metadata { get; }
+        internal static SnapMetadata Metadata => QuantityMetadataHelper.GetMetadata<Snap, SnapMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

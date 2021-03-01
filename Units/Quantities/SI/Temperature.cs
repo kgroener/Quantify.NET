@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.SI
             Unit = newUnit;
         }
 
-        static Temperature()
-        {
-            Metadata = new TemperatureMetadata();
-        }
-
         public Temperature(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static TemperatureMetadata Metadata { get; }
+        internal static TemperatureMetadata Metadata => QuantityMetadataHelper.GetMetadata<Temperature, TemperatureMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

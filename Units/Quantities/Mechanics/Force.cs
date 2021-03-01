@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics
             Unit = newUnit;
         }
 
-        static Force()
-        {
-            Metadata = new ForceMetadata();
-        }
-
         public Force(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static ForceMetadata Metadata { get; }
+        internal static ForceMetadata Metadata => QuantityMetadataHelper.GetMetadata<Force, ForceMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

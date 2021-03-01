@@ -30,16 +30,11 @@ namespace Apocalibs.Units.Quantities.Geometry
             Unit = newUnit;
         }
 
-        static Area()
-        {
-            Metadata = new AreaMetadata();
-        }
-
         public Area(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static AreaMetadata Metadata { get; }
+        internal static AreaMetadata Metadata => QuantityMetadataHelper.GetMetadata<Area, AreaMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
 
         public string Unit { get; }

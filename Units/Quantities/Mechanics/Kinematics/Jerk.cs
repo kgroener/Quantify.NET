@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
             Unit = newUnit;
         }
 
-        static Jerk()
-        {
-            Metadata = new JerkMetadata();
-        }
-
         public Jerk(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static JerkMetadata Metadata { get; }
+        internal static JerkMetadata Metadata => QuantityMetadataHelper.GetMetadata<Jerk, JerkMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

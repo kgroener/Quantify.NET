@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
             Unit = newUnit;
         }
 
-        static Abserk()
-        {
-            Metadata = new AbserkMetadata();
-        }
-
         public Abserk(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static AbserkMetadata Metadata { get; }
+        internal static AbserkMetadata Metadata => QuantityMetadataHelper.GetMetadata<Abserk, AbserkMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

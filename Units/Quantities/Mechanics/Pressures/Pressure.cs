@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Pressures
             Unit = newUnit;
         }
 
-        static Pressure()
-        {
-            Metadata = new PressureMetadata();
-        }
-
         public Pressure(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static PressureMetadata Metadata { get; }
+        internal static PressureMetadata Metadata => QuantityMetadataHelper.GetMetadata<Pressure, PressureMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

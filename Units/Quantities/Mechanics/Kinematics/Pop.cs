@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
             Unit = newUnit;
         }
 
-        static Pop()
-        {
-            Metadata = new PopMetadata();
-        }
-
         public Pop(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static PopMetadata Metadata { get; }
+        internal static PopMetadata Metadata => QuantityMetadataHelper.GetMetadata<Pop, PopMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

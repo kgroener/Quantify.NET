@@ -7,9 +7,9 @@ using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Metadata
 {
-    internal abstract class QuantityMetadataBase<TValueWithUnit, TUnitMetadata> : IQuantityMetadata
-        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnitMetadata>
-        where TUnitMetadata : IQuantityMetadata, new()
+    internal abstract class QuantityMetadataBase<TValueWithUnit, TQuantityMetadata> : IQuantityMetadata
+        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TQuantityMetadata>
+        where TQuantityMetadata : IQuantityMetadata, new()
     {
         private readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
 
@@ -19,7 +19,7 @@ namespace Apocalibs.Units.Metadata
             {
                 var units = ConfigureUnits();
 
-                foreach (var unit in UnitMetadataHelper.GetUnitDefinitions<TValueWithUnit, TUnitMetadata>())
+                foreach (var unit in QuantityMetadataHelper.GetUnitDefinitions<TValueWithUnit, TQuantityMetadata>())
                 {
                     units[unit.Key] = unit.Value;
                 }

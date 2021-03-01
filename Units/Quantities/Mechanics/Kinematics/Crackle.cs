@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
             Unit = newUnit;
         }
 
-        static Crackle()
-        {
-            Metadata = new CrackleMetadata();
-        }
-
         public Crackle(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static CrackleMetadata Metadata { get; }
+        internal static CrackleMetadata Metadata => QuantityMetadataHelper.GetMetadata<Crackle, CrackleMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

@@ -29,16 +29,11 @@ namespace Apocalibs.Units.Quantities.SI
             Unit = newUnit;
         }
 
-        static LuminousIntensity()
-        {
-            Metadata = new LuminousIntensityMetadata();
-        }
-
         public LuminousIntensity(double value, string unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static LuminousIntensityMetadata Metadata { get; }
+        internal static LuminousIntensityMetadata Metadata => QuantityMetadataHelper.GetMetadata<LuminousIntensity, LuminousIntensityMetadata>();
         public static string[] Units => Metadata.Units.Keys.ToArray();
         public string Unit { get; }
         public double Value { get; }

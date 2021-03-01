@@ -94,14 +94,54 @@ namespace Apocalibs.Units.Quantities.Mechanics.Pressures
             return pressureInOtherOffset.AsUnit(unit);
         }
 
+        public bool Equals(Pressure<TOffset> other)
+        {
+            if (Unit == other.Unit)
+            {
+                return Value.Equals(other.Value);
+            }
+
+            return Value.Equals(other.AsUnit(Unit));
+        }
+
+        public int CompareTo(Pressure<TOffset> other)
+        {
+            if (Unit == other.Unit)
+            {
+                return Value.CompareTo(other.Value);
+            }
+
+            return Value.CompareTo(other.AsUnit(Unit));
+        }
+
+        public int CompareTo(object obj)
+        {
+            if (!(obj is Pressure<TOffset> other))
+            {
+                return 1;
+            }
+
+            return CompareTo(other);
+        }
+
         public override string ToString()
         {
-            return $"{Value} {Unit}";
+            return ToString(null, null);
         }
 
         public string ToString(string format)
         {
-            return $"{Value.ToString(format)} {Unit}";
+            return ToString(format, null);
+        }
+
+        public string ToString(IFormatProvider formatProvider)
+        {
+            return ToString(null, formatProvider);
+        }
+
+        public string ToString(string format, IFormatProvider formatProvider)
+        {
+            return this.ToString(Metadata, format, formatProvider);
         }
     }
 }

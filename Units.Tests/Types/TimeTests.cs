@@ -1,6 +1,6 @@
-﻿using System;
-using Apocalibs.Units.Quantities.SI;
+﻿using Apocalibs.Units.Quantities.SI;
 using NUnit.Framework;
+using System;
 
 namespace Apocalibs.Units.Tests.Types
 {
@@ -55,6 +55,30 @@ namespace Apocalibs.Units.Tests.Types
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
             Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+        }
+
+        [TestCase(1, "s", null, "1 s")]
+        [TestCase(1, "ms", null, "1 ms")]
+        [TestCase(1, "ms", "L", "1 millisecond")]
+        [TestCase(1, "s", "S", "1 s")]
+        [TestCase(1, "s", "L", "1 second")]
+        [TestCase(1, "s", "0.00:S", "1.00 s")]
+        [TestCase(1, "s", "0.00:L", "1.00 second")]
+        [TestCase(1, "ms", "0.00:L", "1.00 millisecond")]
+        public void Time_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)
+        {
+            var quantity = new Time(value, unit);
+            Assert.AreEqual(expectedResult, quantity.ToString(format));
+        }
+
+        [Test]
+        public void Time_ToString_InlineFormatting()
+        {
+            var quantity = new Time(1.123456789, "s");
+            Assert.AreEqual("1.123 s", $"{quantity:G4:S}");
+            Assert.AreEqual("1.123 second", $"{quantity:G4:L}");
+            Assert.AreEqual("1.123456789 s", $"{quantity:S}");
+            Assert.AreEqual("01.12 second", $"{quantity:#00.00:L}");
         }
     }
 }

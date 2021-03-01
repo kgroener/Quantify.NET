@@ -1,8 +1,8 @@
-﻿using System;
-using Apocalibs.Units.Helpers;
+﻿using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Metadata.Mechanics.Kinematics;
 using Apocalibs.Units.Quantities.Mechanics.Kinematics;
 using NUnit.Framework;
+using System;
 
 namespace Apocalibs.Units.Tests.Types
 {
@@ -57,6 +57,20 @@ namespace Apocalibs.Units.Tests.Types
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
             Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+        }
+
+        [TestCase(1, "m/s^2", null, "1 m/s^2")]
+        [TestCase(1, "m.s^-2", null, "1 m.s^-2")]
+        [TestCase(1, "m/s^2", "L", "1 meter per second squared")]
+        [TestCase(1, "km/s^2", "S", "1 km/s^2")]
+        [TestCase(1, "km/s^2", "L", "1 kilometer per second squared")]
+        [TestCase(1, "m/min^2", "0.00:S", "1.00 m/min^2")]
+        [TestCase(1, "ft/s^2", "0.00:L", "1.00 foot per second squared")]
+        [TestCase(1, "m/ms^2", "0.00:L", "1.00 meter per millisecond squared")]
+        public void Acceleration_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)
+        {
+            var quantity = new Acceleration(value, unit);
+            Assert.AreEqual(expectedResult, quantity.ToString(format));
         }
 
         [TestCase("m.s^-2", "m.s^-2", 1)]

@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Apocalibs.Units.Metadata.Contracts;
+using Apocalibs.Units.Metadata.Models;
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
@@ -81,19 +81,19 @@ namespace Apocalibs.Units.Helpers
             baseUnit = unit;
             return false;
         }
+    }
 
-        internal class PrefixData
+    internal class PrefixData
+    {
+        public PrefixData(string symbol, string name, double factor)
         {
-            public PrefixData(string symbol, string name, double factor)
-            {
-                Symbol = symbol;
-                Name = name;
-                Factor = factor;
-            }
-
-            public double Factor { get; }
-            public string Name { get; }
-            public string Symbol { get; }
+            Symbol = symbol;
+            Name = name;
+            Factor = factor;
         }
+
+        public double Factor { get; }
+        public string Name { get; }
+        public string Symbol { get; }
     }
 }

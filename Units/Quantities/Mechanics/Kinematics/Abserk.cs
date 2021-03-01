@@ -70,14 +70,54 @@ namespace Apocalibs.Units.Quantities.Mechanics.Kinematics
                 (ov, ou, nv, nu) => new Abserk(ov, ou, nv, nu));
         }
 
+        public bool Equals(Abserk other)
+        {
+            if (Unit == other.Unit)
+            {
+                return Value.Equals(other.Value);
+            }
+
+            return Value.Equals(other.AsUnit(Unit));
+        }
+
+        public int CompareTo(Abserk other)
+        {
+            if (Unit == other.Unit)
+            {
+                return Value.CompareTo(other.Value);
+            }
+
+            return Value.CompareTo(other.AsUnit(Unit));
+        }
+
+        public int CompareTo(object obj)
+        {
+            if (!(obj is Abserk other))
+            {
+                return 1;
+            }
+
+            return CompareTo(other);
+        }
+
         public override string ToString()
         {
-            return $"{Value} {Unit}";
+            return ToString(null, null);
         }
 
         public string ToString(string format)
         {
-            return $"{Value.ToString(format)} {Unit}";
+            return ToString(format, null);
+        }
+
+        public string ToString(IFormatProvider formatProvider)
+        {
+            return ToString(null, formatProvider);
+        }
+
+        public string ToString(string format, IFormatProvider formatProvider)
+        {
+            return this.ToString(Metadata, format, formatProvider);
         }
     }
 }

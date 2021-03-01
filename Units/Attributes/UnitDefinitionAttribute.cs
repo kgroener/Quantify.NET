@@ -1,5 +1,5 @@
-﻿using Apocalibs.Units.Contracts;
-using System;
+﻿using System;
+using Apocalibs.Units.Contracts;
 
 namespace Apocalibs.Units.Attributes
 {
@@ -24,7 +24,7 @@ namespace Apocalibs.Units.Attributes
             double postFactorOffset = 0,
             bool allowPrefixes = false)
         {
-            if (!typeof(IValueWithUnit).IsAssignableFrom(unitType))
+            if (!typeof(IQuantity).IsAssignableFrom(unitType))
             {
                 throw new ArgumentException("Unit type is not a valid IValueWithUnit", nameof(unitType));
             }

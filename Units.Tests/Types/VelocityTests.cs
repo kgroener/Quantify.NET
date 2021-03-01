@@ -1,9 +1,9 @@
-﻿using Apocalibs.Units.Helpers;
+﻿using System;
+using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Metadata.Mechanics.Kinematics;
-using Apocalibs.Units.Types.Mechanics.Kinematics;
-using Apocalibs.Units.Types.SI;
+using Apocalibs.Units.Quantities.Mechanics.Kinematics;
+using Apocalibs.Units.Quantities.SI;
 using NUnit.Framework;
-using System;
 
 namespace Apocalibs.Units.Tests.Types
 {

@@ -1,6 +1,6 @@
 ﻿using System;
 using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Types.SI;
+using Apocalibs.Units.Quantities.SI;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Types
@@ -81,7 +81,7 @@ namespace Apocalibs.Units.Tests.Types
             var a = new Length(valueA, unitA);
             var b = new Length(valueB, unitB);
 
-            IValueWithUnit result;
+            IQuantity result;
             switch (@operator)
             {
                 case "+":

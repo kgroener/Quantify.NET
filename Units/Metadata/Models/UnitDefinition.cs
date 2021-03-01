@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Apocalibs.Units.Types.Metadata.Models
+namespace Apocalibs.Units.Metadata.Models
 {
     internal class UnitDefinition
     {

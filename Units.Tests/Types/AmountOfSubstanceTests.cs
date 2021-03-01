@@ -1,4 +1,4 @@
-﻿using Apocalibs.Units.Types.SI;
+﻿using Apocalibs.Units.Quantities.SI;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Types

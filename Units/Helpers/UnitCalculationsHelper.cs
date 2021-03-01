@@ -1,16 +1,16 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using System;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Metadata.Contracts;
-using System;
 
 namespace Apocalibs.Units.Helpers
 {
     internal static class UnitCalculationsHelper
     {
-        public delegate TUnit CreateUnit<out TUnit>(double newValue, string newUnit) where TUnit : IValueWithUnit;
+        public delegate TUnit CreateUnit<out TUnit>(double newValue, string newUnit) where TUnit : IQuantity;
 
         private static double GetInterval<TUnit, TMetadata>(TUnit a, TUnit b, TMetadata metadata)
-            where TUnit : struct, IValueWithUnit<TUnit, TMetadata>
-            where TMetadata : IUnitMetadata, new()
+            where TUnit : struct, IQuantity<TUnit, TMetadata>
+            where TMetadata : IQuantityMetadata, new()
         {
             if (a.Unit == b.Unit)
             {
@@ -44,15 +44,15 @@ namespace Apocalibs.Units.Helpers
         }
 
         public static TUnit Add<TUnit, TMetadata>(this TUnit a, TUnit b, TMetadata metadata, CreateUnit<TUnit> createUnit)
-                    where TUnit : struct, IValueWithUnit<TUnit, TMetadata>
-            where TMetadata : IUnitMetadata, new()
+            where TUnit : struct, IQuantity<TUnit, TMetadata>
+            where TMetadata : IQuantityMetadata, new()
         {
             return createUnit(a.Value + GetInterval(a, b, metadata), a.Unit);
         }
 
         public static TUnit Subtract<TUnit, TMetadata>(this TUnit a, TUnit b, TMetadata metadata, CreateUnit<TUnit> createUnit)
-            where TUnit : struct, IValueWithUnit<TUnit, TMetadata>
-            where TMetadata : IUnitMetadata, new()
+            where TUnit : struct, IQuantity<TUnit, TMetadata>
+            where TMetadata : IQuantityMetadata, new()
         {
             return createUnit(a.Value - GetInterval(a, b, metadata), a.Unit);
         }

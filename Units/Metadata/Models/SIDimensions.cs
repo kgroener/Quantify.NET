@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Apocalibs.Units.Metadata.Contracts;
 
-namespace Apocalibs.Units.Types.Metadata.Models
+namespace Apocalibs.Units.Metadata.Models
 {
     internal struct SIDimensions
     {
@@ -107,41 +107,41 @@ namespace Apocalibs.Units.Types.Metadata.Models
         }
 
 
-        public IEnumerable<IUnitMetadata> GetDimensionMetadatas()
+        public IEnumerable<IQuantityMetadata> GetDimensionMetadatas()
         {
             if (Mass != 0)
             {
-                yield return Types.SI.Mass.Metadata;
+                yield return Quantities.SI.Mass.Metadata;
             }
 
             if (Length != 0)
             {
-                yield return Types.SI.Length.Metadata;
+                yield return Quantities.SI.Length.Metadata;
             }
 
             if (Time != 0)
             {
-                yield return Types.SI.Time.Metadata;
+                yield return Quantities.SI.Time.Metadata;
             }
 
             if (Temperature != 0)
             {
-                yield return Types.SI.Temperature.Metadata;
+                yield return Quantities.SI.Temperature.Metadata;
             }
 
             if (ElectricalCurrent != 0)
             {
-                yield return Types.SI.ElectricalCurrent.Metadata;
+                yield return Quantities.SI.ElectricalCurrent.Metadata;
             }
 
             if (AmountOfSubstance != 0)
             {
-                yield return Types.SI.AmountOfSubstance.Metadata;
+                yield return Quantities.SI.AmountOfSubstance.Metadata;
             }
 
             if (LuminousIntensity != 0)
             {
-                yield return Types.SI.LuminousIntensity.Metadata;
+                yield return Quantities.SI.LuminousIntensity.Metadata;
             }
         }
     }

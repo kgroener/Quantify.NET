@@ -1,19 +1,19 @@
-﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Types.Metadata.Models;
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Apocalibs.Units.Attributes;
+using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Metadata.Contracts;
+using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
     internal static class UnitMetadataHelper
     {
-        private static readonly IReadOnlyDictionary<SIDimensions, IUnitMetadata> DimensionMetadata;
-        private static readonly ConcurrentDictionary<Type, IUnitMetadata> UnitMetadataCache = new ConcurrentDictionary<Type, IUnitMetadata>();
+        private static readonly IReadOnlyDictionary<SIDimensions, IQuantityMetadata> DimensionMetadata;
+        private static readonly ConcurrentDictionary<Type, IQuantityMetadata> UnitMetadataCache = new ConcurrentDictionary<Type, IQuantityMetadata>();
 
         public static readonly IReadOnlyDictionary<Type, Dictionary<string, UnitDefinitionAttribute>> Units;
 
@@ -28,59 +28,57 @@ namespace Apocalibs.Units.Helpers
 
             DimensionMetadata = Assembly.GetExecutingAssembly()
                 .GetTypes()
-                .Where(t => typeof(IUnitMetadata).IsAssignableFrom(t)
+                .Where(t => typeof(IQuantityMetadata).IsAssignableFrom(t)
                             && t.IsClass
                             && !t.IsAbstract
                             && !t.IsGenericType)
-                .Select(t => (IUnitMetadata)Activator.CreateInstance(t))
+                .Select(t => (IQuantityMetadata) Activator.CreateInstance(t))
                 .ToDictionary(k => k.Dimensions, v => v);
         }
 
         private static Lazy<UnitDefinition> CreateUnitDefinition<TUnit, TUnitMetadata>(UnitDefinitionAttribute attribute)
-            where TUnitMetadata : IUnitMetadata, new()
-            where TUnit : struct, IValueWithUnit<TUnit, TUnitMetadata>
+            where TUnitMetadata : IQuantityMetadata, new()
+            where TUnit : struct, IQuantity<TUnit, TUnitMetadata>
         {
             if (attribute.IsConversionToSI)
             {
                 return new Lazy<UnitDefinition>(
                     () => new UnitDefinition(
-                    attribute.FullName,
-                    (v) => ((v + attribute.PreOffset) * attribute.Factor) + attribute.PostOffset,
-                    (si) => ((si - attribute.PostOffset) / attribute.Factor) - attribute.PreOffset,
-                    attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed,
-                    attribute.PreOffset != 0 || attribute.PostOffset != 0 ? attribute.Factor : default(double?)));
-            }
-            else
-            {
-                return new Lazy<UnitDefinition>(() =>
-                {
-                    var metadata = UnitMetadataCache.GetOrAdd(typeof(TUnit), (k) => new TUnitMetadata());
-                    if (!metadata.Units.ContainsKey(attribute.UnitTo))
-                    {
-                        throw new ArgumentException($"The {typeof(TUnit).Name} unit '{attribute.UnitTo}' refered to in an {nameof(UnitDefinitionAttribute)} does not exist.");
-                    }
-
-                    var unitToDefinition = metadata.Units[attribute.UnitTo].Value;
-                    if (attribute.IsAlias)
-                    {
-                        return unitToDefinition;
-                    }
-
-                    return new UnitDefinition(
                         attribute.FullName,
-                        (v) => unitToDefinition.ConvertToSI(((v + attribute.PreOffset) * attribute.Factor) + attribute.PostOffset),
-                        (si) => ((unitToDefinition.ConvertFromSI(si) - attribute.PostOffset) / attribute.Factor) - attribute.PreOffset,
+                        v => ((v + attribute.PreOffset) * attribute.Factor) + attribute.PostOffset,
+                        si => ((si - attribute.PostOffset) / attribute.Factor) - attribute.PreOffset,
                         attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed,
-                        attribute.PreOffset != 0 || attribute.PostOffset != 0 ? attribute.Factor : default(double?));
-                });
+                        attribute.PreOffset != 0 || attribute.PostOffset != 0 ? attribute.Factor : default(double?)));
             }
+
+            return new Lazy<UnitDefinition>(() =>
+            {
+                var metadata = UnitMetadataCache.GetOrAdd(typeof(TUnit), k => new TUnitMetadata());
+                if (!metadata.Units.ContainsKey(attribute.UnitTo))
+                {
+                    throw new ArgumentException($"The {typeof(TUnit).Name} unit '{attribute.UnitTo}' refered to in an {nameof(UnitDefinitionAttribute)} does not exist.");
+                }
+
+                var unitToDefinition = metadata.Units[attribute.UnitTo].Value;
+                if (attribute.IsAlias)
+                {
+                    return unitToDefinition;
+                }
+
+                return new UnitDefinition(
+                    attribute.FullName,
+                    v => unitToDefinition.ConvertToSI(((v + attribute.PreOffset) * attribute.Factor) + attribute.PostOffset),
+                    si => ((unitToDefinition.ConvertFromSI(si) - attribute.PostOffset) / attribute.Factor) - attribute.PreOffset,
+                    attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed,
+                    attribute.PreOffset != 0 || attribute.PostOffset != 0 ? attribute.Factor : default(double?));
+            });
         }
 
         private static IEnumerable<IEnumerable<T>> Subsets<T>(IEnumerable<T> source)
         {
             var list = source.ToList();
             var length = list.Count;
-            var max = (int)Math.Pow(2, list.Count);
+            var max = (int) Math.Pow(2, list.Count);
 
             for (var count = 0; count < max; count++)
             {
@@ -88,9 +86,9 @@ namespace Apocalibs.Units.Helpers
                 uint rs = 0;
                 while (rs < length)
                 {
-                    if ((count & (1u << (int)rs)) > 0)
+                    if ((count & (1u << (int) rs)) > 0)
                     {
-                        subset.Add(list[(int)rs]);
+                        subset.Add(list[(int) rs]);
                     }
 
                     rs++;
@@ -109,8 +107,8 @@ namespace Apocalibs.Units.Helpers
         }
 
         public static IReadOnlyDictionary<string, Lazy<UnitDefinition>> GetUnitDefinitions<TUnit, TUnitMetadata>()
-            where TUnitMetadata : IUnitMetadata, new()
-            where TUnit : struct, IValueWithUnit<TUnit, TUnitMetadata>
+            where TUnitMetadata : IQuantityMetadata, new()
+            where TUnit : struct, IQuantity<TUnit, TUnitMetadata>
         {
             var type = typeof(TUnit);
             if (!Units.ContainsKey(type))
@@ -123,7 +121,7 @@ namespace Apocalibs.Units.Helpers
                 v => CreateUnitDefinition<TUnit, TUnitMetadata>(v.Value));
         }
 
-        public static bool TryGetUnitMetadataFromDimensions(SIDimensions dimensions, out IUnitMetadata metadata)
+        public static bool TryGetUnitMetadataFromDimensions(SIDimensions dimensions, out IQuantityMetadata metadata)
         {
             return DimensionMetadata.TryGetValue(dimensions, out metadata);
         }

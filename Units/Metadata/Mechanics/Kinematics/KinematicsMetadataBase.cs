@@ -1,16 +1,16 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Types.Metadata.Models;
-using Apocalibs.Units.Types.SI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Metadata.Contracts;
+using Apocalibs.Units.Metadata.Models;
+using Apocalibs.Units.Quantities.SI;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal abstract class KinematicsMetadataBase<TValueWithUnit, TUnitMetadata> : UnitMetadataBase<TValueWithUnit, TUnitMetadata>
-        where TValueWithUnit : struct, IValueWithUnit<TValueWithUnit, TUnitMetadata>
-        where TUnitMetadata : IUnitMetadata, new()
+    internal abstract class KinematicsMetadataBase<TValueWithUnit, TUnitMetadata> : QuantityMetadataBase<TValueWithUnit, TUnitMetadata>
+        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnitMetadata>
+        where TUnitMetadata : IQuantityMetadata, new()
     {
         private readonly int _timePower;
 
@@ -20,7 +20,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
             _timePower = timePower;
         }
 
-        public override SIDimensions Dimensions => new SIDimensions { Length = 1, Time = _timePower };
+        public override SIDimensions Dimensions => new SIDimensions {Length = 1, Time = _timePower};
 
         public override string SI { get; }
 
@@ -79,7 +79,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
             }
 
             return Length.Metadata.Units
-                .SelectMany(l => Time.Metadata.Units.Select(t => new { Length = l, Time = t }))
+                .SelectMany(l => Time.Metadata.Units.Select(t => new {Length = l, Time = t}))
                 .ToDictionary(
                     k => _timePower == 1 ? $"{k.Length.Key}.{k.Time.Key}" : $"{k.Length.Key}.{k.Time.Key}^{_timePower}",
                     v => new Lazy<UnitDefinition>(() => new UnitDefinition($"{v.Length.Value.Value.FullName} {string.Format(fullNameTimePart, v.Time.Value.Value.FullName)}",

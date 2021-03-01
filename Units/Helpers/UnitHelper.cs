@@ -1,10 +1,10 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Types.Metadata.Models;
-using System;
+﻿using System;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Metadata.Contracts;
+using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Helpers
     {
         private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>\^-?\d+)?";
 
-        public delegate TUnit CreateUnit<out TUnit>(double originalValue, string originalUnit, double newValue, string newUnit) where TUnit : IValueWithUnit;
+        public delegate TUnit CreateUnit<out TUnit>(double originalValue, string originalUnit, double newValue, string newUnit) where TUnit : IQuantity;
 
         public static TUnit AsUnit<TUnit, TUnitMetadata>(
             this TUnit currentUnit,
@@ -21,10 +21,10 @@ namespace Apocalibs.Units.Helpers
             string originalUnit,
             double factorToBaseUnit,
             string baseUnit,
-            IUnitMetadata metadata,
+            IQuantityMetadata metadata,
             CreateUnit<TUnit> createUnit)
-            where TUnit : struct, IValueWithUnit<TUnit, TUnitMetadata>
-            where TUnitMetadata : IUnitMetadata, new()
+            where TUnit : struct, IQuantity<TUnit, TUnitMetadata>
+            where TUnitMetadata : IQuantityMetadata, new()
         {
             if (string.IsNullOrWhiteSpace(newUnit))
             {
@@ -72,9 +72,9 @@ namespace Apocalibs.Units.Helpers
                 newUnit);
         }
 
-        public static bool TryGetBaseUnit(string unit, IUnitMetadata metadata, out double prefixFactor, out string baseUnit)
+        public static bool TryGetBaseUnit(string unit, IQuantityMetadata metadata, out double prefixFactor, out string baseUnit)
         {
-            bool TryExtractUnitMetadataFromDimension(SIDimensions dimensionSubset, string unitPart, out IUnitMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
+            bool TryExtractUnitMetadataFromDimension(SIDimensions dimensionSubset, string unitPart, out IQuantityMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
                 out string baseUnitPart)
             {
                 subMetadata = null;
@@ -85,7 +85,7 @@ namespace Apocalibs.Units.Helpers
                        && PrefixHelper.TryGetPrefix(unitPart, subMetadata, out prefixPart, out baseUnitPart);
             }
 
-            bool TryExtractUnitMetadataFromBaseDimension(SIDimensions dimensionSubset, string unitPart, out IUnitMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
+            bool TryExtractUnitMetadataFromBaseDimension(SIDimensions dimensionSubset, string unitPart, out IQuantityMetadata subMetadata, out PrefixHelper.PrefixData prefixPart,
                 out string baseUnitPart)
             {
                 subMetadata = null;

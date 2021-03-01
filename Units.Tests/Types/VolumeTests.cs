@@ -1,4 +1,4 @@
-﻿using Apocalibs.Units.Types.Geometry;
+﻿using Apocalibs.Units.Quantities.Geometry;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Types

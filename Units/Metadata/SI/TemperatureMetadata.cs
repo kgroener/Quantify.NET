@@ -1,14 +1,13 @@
-﻿using Apocalibs.Units.Metadata;
-using Apocalibs.Units.Types.Metadata.Models;
-using Apocalibs.Units.Types.SI;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Apocalibs.Units.Metadata.Models;
+using Apocalibs.Units.Quantities.SI;
 
-namespace Apocalibs.Units.Types.Metadata.SI
+namespace Apocalibs.Units.Metadata.SI
 {
-    internal class TemperatureMetadata : UnitMetadataBase<Temperature, TemperatureMetadata>
+    internal class TemperatureMetadata : QuantityMetadataBase<Temperature, TemperatureMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions() { Temperature = 1 };
+        public override SIDimensions Dimensions => new SIDimensions {Temperature = 1};
         public override string SI => "K";
 
         protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
@@ -26,12 +25,12 @@ namespace Apocalibs.Units.Types.Metadata.SI
                         UnitMetadataFlags.NoPrefixAllowed, 1))
                 },
                 {
-                    "°F",new Lazy<UnitDefinition>(() =>  new UnitDefinition("degree Fahrenheit",
+                    "°F", new Lazy<UnitDefinition>(() => new UnitDefinition("degree Fahrenheit",
                         v => ((v - 32) * (5d / 9d)) + 273.15, si => ((si - 273.15) * (9d / 5d)) + 32,
                         UnitMetadataFlags.NoPrefixAllowed, 9d / 5d))
                 },
                 {
-                    "°R",new Lazy<UnitDefinition>(() =>  new UnitDefinition("degree Rankine",
+                    "°R", new Lazy<UnitDefinition>(() => new UnitDefinition("degree Rankine",
                         v => v * (5d / 9d), si => si * (9d / 5d),
                         UnitMetadataFlags.NoPrefixAllowed, 9d / 5d))
                 }

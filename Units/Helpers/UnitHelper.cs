@@ -2,6 +2,7 @@
 using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Metadata.Models;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -10,9 +11,56 @@ namespace Apocalibs.Units.Helpers
 {
     internal static class UnitHelper
     {
-        private const string UNIT_REGEX = @"(?<OPERATOR>/)?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>\^-?\d+)?";
+        private const string UNIT_REGEX = @"(?<OPERATOR>[\.·×*/])?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>(\^-?\d+)|(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?";
+
+        private static readonly IReadOnlyDictionary<char, char> SuperscriptDigitMapping = new Dictionary<char, char>()
+        {
+            {'-', '⁻'},
+            {'0', '⁰'},
+            {'1', '¹'},
+            {'2', '²'},
+            {'3', '³'},
+            {'4', '⁴'},
+            {'5', '⁵'},
+            {'6', '⁶'},
+            {'7', '⁷'},
+            {'8', '⁸'},
+            {'9', '⁹'},
+        };
 
         public delegate TQuantity CreateUnit<out TQuantity>(double originalValue, string originalUnit, double newValue, string newUnit) where TQuantity : IQuantity;
+
+        private static string ConvertUnitPowerNotation(string unit, bool superscript, bool reciprocal)
+        {
+            var unitBuilder = new StringBuilder();
+            var matches = Regex.Matches(unit, UNIT_REGEX);
+            foreach (Match match in matches)
+            {
+                var unitOperatorMatch = match.Groups["OPERATOR"];
+                var unitPowerMatch = match.Groups["POWER"];
+
+                var unitPart = match.Groups["UNIT"].Value;
+                var power = GetPowerValue(unitPowerMatch);
+
+                string unitOperator = unitOperatorMatch.Success ? unitOperatorMatch.Value : string.Empty;
+                if (reciprocal && unitOperator == "/")
+                {
+                    power *= -1;
+                    unitOperator = ".";
+                }
+
+                if (!string.IsNullOrEmpty(unitOperator) && unitOperator != "/" && superscript)
+                {
+                    unitOperator = "·";
+                }
+
+                unitBuilder.Append(unitOperator);
+                var unitPowerNotation = GetUnitPowerNotation(unitPart, power, superscript);
+                unitBuilder.Append(unitPowerNotation);
+            }
+
+            return unitBuilder.ToString();
+        }
 
         private static string GetFullname(IQuantity quantity, IQuantityMetadata metadata)
         {
@@ -24,7 +72,7 @@ namespace Apocalibs.Units.Helpers
             return fullName;
         }
 
-        private static string GetPowerNotation(string unit, int power)
+        private static string GetPowerDescription(string unit, int power)
         {
             switch (power)
             {
@@ -54,8 +102,31 @@ namespace Apocalibs.Units.Helpers
             }
         }
 
+        private static int GetPowerValue(Group unitPowerMatch)
+        {
+            if (!unitPowerMatch.Success)
+            {
+                return 1;
+            }
+
+            if (unitPowerMatch.Value.StartsWith("^"))
+            {
+                return int.Parse(unitPowerMatch.Value.TrimStart('^'));
+            }
+
+            bool isNegative = unitPowerMatch.Value[0] == SuperscriptDigitMapping['-'];
+            var power = 0;
+            foreach (var c in unitPowerMatch.Value.Skip(isNegative ? 1 : 0))
+            {
+                power *= 10;
+                power += SuperscriptDigitMapping.SingleOrDefault(m => m.Value == c).Key - '0';
+            }
+
+            return isNegative ? -power : power;
+        }
+
         public static TQuantity AsUnit<TQuantity, TQuantityMetadata>(
-                            this TQuantity currentUnit,
+            this TQuantity currentUnit,
             string newUnit,
             double originalValue,
             string originalUnit,
@@ -113,6 +184,44 @@ namespace Apocalibs.Units.Helpers
                 newUnit);
         }
 
+        public static string GetUnitPowerNotation(string unit, int power, bool superscript = false)
+        {
+            if (power == 0)
+            {
+                return string.Empty;
+            }
+
+            if (power == 1)
+            {
+                return unit;
+            }
+
+            if (superscript)
+            {
+                var powerString = new string(power.ToString().Select(c => SuperscriptDigitMapping[c]).ToArray());
+                return $"{unit}{powerString}";
+            }
+
+            return $"{unit}^{power}";
+        }
+
+        /// <summary>
+        /// Formats a quantity to a readable string notation.
+        /// A format can be specified to format both the value and the unit part in the following manner: "[VALUE_FORMAT]:[UNIT_FORMAT]"
+        /// The value part can use the same formatting as any double value (Except for the 'C' & 'P' format)
+        /// The unit part can be formatted using the following formats:
+        /// "D" - default formatting (using abbreviation as specified in current instance of the quantity)
+        /// "s" - Unit is formatted in its (short) abbreviation form like: unit[^power]
+        /// "S" - Unit is formatted in its (short) abbreviation form with the use of superscript digits for powers.
+        /// "Rs" - Unit is formatted in its (short) reciprocal form (Unit does not contain division symbols)
+        /// "RS" - Unit is formatted in its (short) reciprocal form (Unit does not contain division symbols) with superscript digits for powers.
+        /// "L" - Unit is formatted in its full (long) name
+        /// </summary>
+        /// <param name="quantity">The quantity to format</param>
+        /// <param name="metadata">The metadata of the quantity</param>
+        /// <param name="format">The format string in the form of "[VALUE_FORMAT]:[UNIT_FORMAT]" the value or unit format can be ommitted causing it to use its default formatting</param>
+        /// <param name="formatProvider">An optional format provider</param>
+        /// <returns>Formatted quantity</returns>
         public static string ToString(this IQuantity quantity, IQuantityMetadata metadata, string format, IFormatProvider formatProvider)
         {
             var formats = format?.Split(':') ?? Array.Empty<string>();
@@ -125,10 +234,15 @@ namespace Apocalibs.Units.Helpers
             var valueFormat = formats.Length > 0 ? formats[0] : null;
             var unitFormat = formats.Length > 1 ? formats[1] : null;
 
+            const string UNIT_RECIPROCAL_FORMAT = "RS";
+            const string UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT = "Rs";
             const string UNIT_SHORT_FORMAT = "S";
+            const string UNIT_SHORT_SUPERSCRIPT_FORMAT = "s";
+            const string UNIT_DEFAULT_FORMAT = "D";
             const string UNIT_LONG_FORMAT = "L";
 
-            if (unitFormat == null && (valueFormat == UNIT_SHORT_FORMAT || valueFormat == UNIT_LONG_FORMAT))
+            var unitFormatOptions = new[] { UNIT_DEFAULT_FORMAT, UNIT_SHORT_FORMAT, UNIT_SHORT_SUPERSCRIPT_FORMAT, UNIT_LONG_FORMAT, UNIT_RECIPROCAL_FORMAT, UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT };
+            if (unitFormat == null && unitFormatOptions.Contains(valueFormat))
             {
                 unitFormat = valueFormat;
                 valueFormat = null;
@@ -138,8 +252,18 @@ namespace Apocalibs.Units.Helpers
             switch (unitFormat)
             {
                 case null:
-                case UNIT_SHORT_FORMAT:
+                case UNIT_DEFAULT_FORMAT:
                     formattedUnit = quantity.Unit;
+                    break;
+
+                case UNIT_SHORT_FORMAT:
+                case UNIT_RECIPROCAL_FORMAT:
+                    formattedUnit = ConvertUnitPowerNotation(quantity.Unit, false, unitFormat.StartsWith("R"));
+                    break;
+
+                case UNIT_SHORT_SUPERSCRIPT_FORMAT:
+                case UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT:
+                    formattedUnit = ConvertUnitPowerNotation(quantity.Unit, true, unitFormat.StartsWith("R"));
                     break;
 
                 case UNIT_LONG_FORMAT:
@@ -207,6 +331,7 @@ namespace Apocalibs.Units.Helpers
 
             //Is it a unit composed of multiple sub-units or is it of a different magnitude?
             var matches = Regex.Matches(unit, UNIT_REGEX);
+
             if (matches.Count > 1)
             {
                 var dimensions = metadata.Dimensions.GetDimensionParts().ToArray();
@@ -229,8 +354,7 @@ namespace Apocalibs.Units.Helpers
                     var unitPowerMatch = match.Groups["POWER"];
 
                     var unitPart = match.Groups["UNIT"].Value;
-
-                    var power = unitPowerMatch.Success ? int.Parse(unitPowerMatch.Value.TrimStart('^')) : 1;
+                    var power = GetPowerValue(unitPowerMatch);
 
                     if (unitOperatorMatch.Success && unitOperatorMatch.Value == "/")
                     {
@@ -254,7 +378,7 @@ namespace Apocalibs.Units.Helpers
                                 baseUnitStringBuilder.Append($"^{power}");
                             }
 
-                            var fullNamePart = GetPowerNotation($"{prefixPart.Name}{subMetadata.Units[baseUnitPart].Value.FullName}", power);
+                            var fullNamePart = GetPowerDescription($"{prefixPart.Name}{subMetadata.Units[baseUnitPart].Value.FullName}", power);
                             var suffix = power < 0 ? " per " : " ";
                             fullNameStringBuilder.Append(dimension > 0 ? $"{suffix}{fullNamePart}" : fullNamePart);
                             dimension += subMetadata.Dimensions.GetDimensionMetadatas().Count();
@@ -274,6 +398,14 @@ namespace Apocalibs.Units.Helpers
                 fullName = fullNameStringBuilder.ToString();
 
                 return metadata.Units.ContainsKey(baseUnit);
+            }
+
+            //If unit contains a superscript formatted power, change it
+            if (matches.Count == 1 && matches[0].Groups["POWER"].Success)
+            {
+                var unitPart = matches[0].Groups["UNIT"].Value;
+                var power = GetPowerValue(matches[0].Groups["POWER"]);
+                unit = GetUnitPowerNotation(unitPart, power);
             }
 
             //Is it a base unit with a prefix?

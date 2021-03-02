@@ -1,16 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Apocalibs.Units.Metadata.Models;
+﻿using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities.Mechanics;
 using Apocalibs.Units.Quantities.Mechanics.Kinematics;
 using Apocalibs.Units.Quantities.SI;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Apocalibs.Units.Metadata.Mechanics
 {
     internal class ForceMetadata : QuantityMetadataBase<Force, ForceMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions {Mass = 1, Length = 1, Time = -2};
+        public override SIDimensions Dimensions => new SIDimensions { Mass = 1, Length = 1, Time = -2 };
 
         public override string SI => "N";
 
@@ -32,11 +32,11 @@ namespace Apocalibs.Units.Metadata.Mechanics
 
         protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
         {
-            var units = Mass.Metadata.Units.SelectMany(m => Acceleration.Metadata.Units.Select(a => new {Mass = m, Acceleration = a}))
+            var units = Mass.Metadata.Units.SelectMany(m => Acceleration.Metadata.Units.Select(a => new { Mass = m, Acceleration = a }))
                 .ToDictionary(
                     u => $"{u.Mass.Key}.{u.Acceleration.Key}",
                     u => new Lazy<UnitDefinition>(() => new UnitDefinition(
-                        $"{u.Mass.Value.Value.FullName} times {u.Acceleration.Value.Value.FullName}",
+                        $"{u.Mass.Value.Value.FullName} {u.Acceleration.Value.Value.FullName}",
                         v => ConvertToSI(v, u.Mass.Value.Value, u.Acceleration.Value.Value),
                         si => ConvertFromSI(si, u.Mass.Value.Value, u.Acceleration.Value.Value),
                         u.Mass.Value.Value.Flags | u.Acceleration.Value.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits)));

@@ -1,11 +1,12 @@
-﻿using System;
-using Apocalibs.Units.Quantities.Geometry;
+﻿using Apocalibs.Units.Quantities.Geometry;
 using NUnit.Framework;
+using System;
 
 namespace Apocalibs.Units.Tests.Types
 {
     public class AreaTests
     {
+        [TestCase(1, "m^2", 1, "m²")]
         [TestCase(1, "m^2", 1, "m^2")]
         [TestCase(1, "m^2", 1000000, "mm^2")]
         [TestCase(1, "km^2", 1000000, "m^2")]

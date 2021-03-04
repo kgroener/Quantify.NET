@@ -12,6 +12,8 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "bar", 1E5, "Pa")]
         [TestCase(1, "inH2O", 1, "\"H2O")]
         [TestCase(1, "inH2O", 1, "inAq")]
+        [TestCase(1, "N/m^2", 1, "N.m^-2")]
+        [TestCase(1, "N/m^2", 1, "kg.m/s^2.m^-2")]
         public void Pressure_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
             var from = new Pressure(valueFrom, unitFrom);

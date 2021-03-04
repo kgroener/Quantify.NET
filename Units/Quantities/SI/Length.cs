@@ -1,10 +1,10 @@
-﻿using System;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Metadata.SI;
 using Apocalibs.Units.Quantities.Geometry;
 using Apocalibs.Units.Quantities.Mechanics.Kinematics;
+using System;
+using System.Linq;
 
 namespace Apocalibs.Units.Quantities.SI
 {
@@ -82,16 +82,6 @@ namespace Apocalibs.Units.Quantities.SI
                 (ov, ou, nv, nu) => new Length(ov, ou, nv, nu));
         }
 
-        public bool Equals(Length other)
-        {
-            if (Unit == other.Unit)
-            {
-                return Value.Equals(other.Value);
-            }
-
-            return Value.Equals(other.AsUnit(Unit));
-        }
-
         public int CompareTo(Length other)
         {
             if (Unit == other.Unit)
@@ -110,6 +100,16 @@ namespace Apocalibs.Units.Quantities.SI
             }
 
             return CompareTo(other);
+        }
+
+        public bool Equals(Length other)
+        {
+            if (Unit == other.Unit)
+            {
+                return Value.Equals(other.Value);
+            }
+
+            return Value.AreAlmostEqual(other.AsUnit(Unit));
         }
 
         public override string ToString()

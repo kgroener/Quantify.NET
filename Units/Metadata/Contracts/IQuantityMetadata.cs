@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Apocalibs.Units.Metadata.Models;
+using System;
 using System.Collections.Generic;
-using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Metadata.Contracts
 {

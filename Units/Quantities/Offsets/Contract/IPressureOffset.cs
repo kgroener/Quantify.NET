@@ -1,6 +1,4 @@
-﻿using Apocalibs.Units.Quantities;
-
-namespace Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets.Contract
+﻿namespace Apocalibs.Units.Quantities.Offsets.Contract
 {
     public interface IPressureOffset
     {

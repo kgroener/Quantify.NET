@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Apocalibs.Units.Attributes;
+﻿using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets.Contract;
 using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.Geometry;
-using Apocalibs.Units.Quantities.Mechanics;
-using Apocalibs.Units.Quantities.Mechanics.Pressures;
+using Apocalibs.Units.Quantities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 [assembly: UnitDefinition(typeof(Pressure), "\"H2O", "inH2O")]
 [assembly: UnitDefinition(typeof(Pressure), "inAq", "inH2O")]
@@ -54,7 +52,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
     internal class PressureMetadata : QuantityMetadataBase<Pressure, PressureMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions {Mass = 1, Length = -1, Time = 2};
+        public override SIDimensions Dimensions => new SIDimensions { Mass = 1, Length = -1, Time = 2 };
 
         public override string SI => "Pa";
 
@@ -84,7 +82,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
         {
-            var units = Force.Metadata.Units.Zip(Area.Metadata.Units, (f, a) => new {Force = f, Area = a})
+            var units = Force.Metadata.Units.Zip(Area.Metadata.Units, (f, a) => new { Force = f, Area = a })
                 .ToDictionary(
                     v => $"{v.Force.Key}/{v.Area.Key}",
                     v => CreatePressureUnitMetadataFromForceAndArea(v.Force.Value.Value, v.Area.Value.Value));

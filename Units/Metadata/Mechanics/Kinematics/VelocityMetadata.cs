@@ -1,5 +1,5 @@
 ﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Quantities.Mechanics.Kinematics;
+using Apocalibs.Units.Quantities;
 
 [assembly: UnitDefinition(typeof(Velocity), "mph", "mi.h^-1")]
 [assembly: UnitDefinition(typeof(Velocity), "c", "speed of light", 299792458)]

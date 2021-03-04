@@ -1,6 +1,6 @@
-﻿using System;
-using Apocalibs.Units.Quantities.SI;
+﻿using Apocalibs.Units.Quantities;
 using NUnit.Framework;
+using System;
 
 namespace Apocalibs.Units.Tests.Types
 {

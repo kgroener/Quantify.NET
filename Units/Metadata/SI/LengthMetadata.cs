@@ -1,13 +1,13 @@
-﻿using System;
+﻿using Apocalibs.Units.Metadata.Models;
+using Apocalibs.Units.Quantities;
+using System;
 using System.Collections.Generic;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.SI;
 
 namespace Apocalibs.Units.Metadata.SI
 {
     internal class LengthMetadata : QuantityMetadataBase<Length, LengthMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions {Length = 1};
+        public override SIDimensions Dimensions => new SIDimensions { Length = 1 };
         public override string SI => "m";
 
         protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()

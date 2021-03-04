@@ -1,15 +1,14 @@
-﻿using System;
+﻿using Apocalibs.Units.Metadata.Models;
+using Apocalibs.Units.Quantities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.Geometry;
-using Apocalibs.Units.Quantities.SI;
 
 namespace Apocalibs.Units.Metadata.Geometry
 {
     internal class VolumeMetadata : QuantityMetadataBase<Volume, VolumeMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions {Length = 3};
+        public override SIDimensions Dimensions => new SIDimensions { Length = 3 };
 
         public override string SI => "m^3";
 

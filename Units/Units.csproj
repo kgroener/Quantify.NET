@@ -4,12 +4,17 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>ApocalibsUnits</AssemblyName>
     <RootNamespace>Apocalibs.Units</RootNamespace>
+    <Configurations>Debug;Release;Debug Source Generation</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="Kinematics\**" />
     <EmbeddedResource Remove="Kinematics\**" />
     <None Remove="Kinematics\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SourceGenerators\Units.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

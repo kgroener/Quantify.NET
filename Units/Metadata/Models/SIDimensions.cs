@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using Apocalibs.Units.Metadata.Contracts;
+﻿using Apocalibs.Units.Metadata.Contracts;
+using System.Collections.Generic;
 
 namespace Apocalibs.Units.Metadata.Models
 {
@@ -13,17 +13,18 @@ namespace Apocalibs.Units.Metadata.Models
         public int Temperature { get; set; }
         public int Time { get; set; }
 
-        public bool Contains(SIDimensions other)
+        public static SIDimensions operator -(SIDimensions a, SIDimensions b)
         {
-            var a = other.AmountOfSubstance == 0 || other.AmountOfSubstance == AmountOfSubstance;
-            var e = other.ElectricalCurrent == 0 || other.ElectricalCurrent == ElectricalCurrent;
-            var le = other.Length == 0 || other.Length == Length;
-            var lu = other.LuminousIntensity == 0 || other.LuminousIntensity == LuminousIntensity;
-            var m = other.Mass == 0 || other.Mass == Mass;
-            var te = other.Temperature == 0 || other.Temperature == Temperature;
-            var ti = other.Time == 0 || other.Time == Time;
-
-            return a && e && le && lu && m && te && ti;
+            return new SIDimensions
+            {
+                AmountOfSubstance = a.AmountOfSubstance - b.AmountOfSubstance,
+                ElectricalCurrent = a.ElectricalCurrent - b.ElectricalCurrent,
+                Length = a.Length - b.Length,
+                LuminousIntensity = a.LuminousIntensity - b.LuminousIntensity,
+                Mass = a.Mass - b.Mass,
+                Temperature = a.Temperature - b.Temperature,
+                Time = a.Time - b.Time
+            };
         }
 
         public static SIDimensions operator +(SIDimensions a, SIDimensions b)
@@ -37,20 +38,6 @@ namespace Apocalibs.Units.Metadata.Models
                 Mass = a.Mass + b.Mass,
                 Temperature = a.Temperature + b.Temperature,
                 Time = a.Time + b.Time
-            };
-        }
-
-        public static SIDimensions operator -(SIDimensions a, SIDimensions b)
-        {
-            return new SIDimensions
-            {
-                AmountOfSubstance = a.AmountOfSubstance - b.AmountOfSubstance,
-                ElectricalCurrent = a.ElectricalCurrent - b.ElectricalCurrent,
-                Length = a.Length - b.Length,
-                LuminousIntensity = a.LuminousIntensity - b.LuminousIntensity,
-                Mass = a.Mass - b.Mass,
-                Temperature = a.Temperature - b.Temperature,
-                Time = a.Time - b.Time
             };
         }
 
@@ -68,80 +55,92 @@ namespace Apocalibs.Units.Metadata.Models
             };
         }
 
-        public IEnumerable<SIDimensions> GetDimensionParts()
+        public bool Contains(SIDimensions other)
         {
-            if (Mass != 0)
-            {
-                yield return new SIDimensions {Mass = Mass};
-            }
+            var a = other.AmountOfSubstance == 0 || other.AmountOfSubstance == AmountOfSubstance;
+            var e = other.ElectricalCurrent == 0 || other.ElectricalCurrent == ElectricalCurrent;
+            var le = other.Length == 0 || other.Length == Length;
+            var lu = other.LuminousIntensity == 0 || other.LuminousIntensity == LuminousIntensity;
+            var m = other.Mass == 0 || other.Mass == Mass;
+            var te = other.Temperature == 0 || other.Temperature == Temperature;
+            var ti = other.Time == 0 || other.Time == Time;
 
-            if (Length != 0)
-            {
-                yield return new SIDimensions {Length = Length};
-            }
-
-            if (Time != 0)
-            {
-                yield return new SIDimensions {Time = Time};
-            }
-
-            if (Temperature != 0)
-            {
-                yield return new SIDimensions {Temperature = Temperature};
-            }
-
-            if (ElectricalCurrent != 0)
-            {
-                yield return new SIDimensions {ElectricalCurrent = ElectricalCurrent};
-            }
-
-            if (AmountOfSubstance != 0)
-            {
-                yield return new SIDimensions {AmountOfSubstance = AmountOfSubstance};
-            }
-
-            if (LuminousIntensity != 0)
-            {
-                yield return new SIDimensions {LuminousIntensity = LuminousIntensity};
-            }
+            return a && e && le && lu && m && te && ti;
         }
-
 
         public IEnumerable<IQuantityMetadata> GetDimensionMetadatas()
         {
             if (Mass != 0)
             {
-                yield return Quantities.SI.Mass.Metadata;
+                yield return Quantities.Mass.Metadata;
             }
 
             if (Length != 0)
             {
-                yield return Quantities.SI.Length.Metadata;
+                yield return Quantities.Length.Metadata;
             }
 
             if (Time != 0)
             {
-                yield return Quantities.SI.Time.Metadata;
+                yield return Quantities.Time.Metadata;
             }
 
             if (Temperature != 0)
             {
-                yield return Quantities.SI.Temperature.Metadata;
+                yield return Quantities.Temperature.Metadata;
             }
 
             if (ElectricalCurrent != 0)
             {
-                yield return Quantities.SI.ElectricalCurrent.Metadata;
+                yield return Quantities.ElectricalCurrent.Metadata;
             }
 
             if (AmountOfSubstance != 0)
             {
-                yield return Quantities.SI.AmountOfSubstance.Metadata;
+                yield return Quantities.AmountOfSubstance.Metadata;
             }
 
             if (LuminousIntensity != 0)
             {
-                yield return Quantities.SI.LuminousIntensity.Metadata;
+                yield return Quantities.LuminousIntensity.Metadata;
+            }
+        }
+
+        public IEnumerable<SIDimensions> GetDimensionParts()
+        {
+            if (Mass != 0)
+            {
+                yield return new SIDimensions { Mass = Mass };
+            }
+
+            if (Length != 0)
+            {
+                yield return new SIDimensions { Length = Length };
+            }
+
+            if (Time != 0)
+            {
+                yield return new SIDimensions { Time = Time };
+            }
+
+            if (Temperature != 0)
+            {
+                yield return new SIDimensions { Temperature = Temperature };
+            }
+
+            if (ElectricalCurrent != 0)
+            {
+                yield return new SIDimensions { ElectricalCurrent = ElectricalCurrent };
+            }
+
+            if (AmountOfSubstance != 0)
+            {
+                yield return new SIDimensions { AmountOfSubstance = AmountOfSubstance };
+            }
+
+            if (LuminousIntensity != 0)
+            {
+                yield return new SIDimensions { LuminousIntensity = LuminousIntensity };
             }
         }
     }

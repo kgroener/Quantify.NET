@@ -1,5 +1,5 @@
-﻿using Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets;
-using Apocalibs.Units.Quantities;
+﻿using Apocalibs.Units.Quantities;
+using Apocalibs.Units.Quantities.Offsets;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Types

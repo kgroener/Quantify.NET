@@ -1,7 +1,6 @@
-﻿using Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets.Contract;
-using Apocalibs.Units.Quantities;
+﻿using Apocalibs.Units.Quantities.Offsets.Contract;
 
-namespace Apocalibs.Units.Metadata.Mechanics.Pressures.Offsets
+namespace Apocalibs.Units.Quantities.Offsets
 {
     public readonly struct Gauge : IPressureOffset
     {

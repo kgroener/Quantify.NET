@@ -1,15 +1,14 @@
-﻿using System;
+﻿using Apocalibs.Units.Metadata.Models;
+using Apocalibs.Units.Quantities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.Geometry;
-using Apocalibs.Units.Quantities.SI;
 
 namespace Apocalibs.Units.Metadata.Geometry
 {
     internal class AreaMetadata : QuantityMetadataBase<Area, AreaMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions {Length = 2};
+        public override SIDimensions Dimensions => new SIDimensions { Length = 2 };
 
         public override string SI => "m^2";
 

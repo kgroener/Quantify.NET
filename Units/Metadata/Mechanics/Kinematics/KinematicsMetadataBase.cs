@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.SI;
+using Apocalibs.Units.Quantities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
@@ -20,7 +20,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
             _timePower = timePower;
         }
 
-        public override SIDimensions Dimensions => new SIDimensions {Length = 1, Time = _timePower};
+        public override SIDimensions Dimensions => new SIDimensions { Length = 1, Time = _timePower };
 
         public override string SI { get; }
 
@@ -79,7 +79,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
             }
 
             return Length.Metadata.Units
-                .SelectMany(l => Time.Metadata.Units.Select(t => new {Length = l, Time = t}))
+                .SelectMany(l => Time.Metadata.Units.Select(t => new { Length = l, Time = t }))
                 .ToDictionary(
                     k => _timePower == 1 ? $"{k.Length.Key}.{k.Time.Key}" : $"{k.Length.Key}.{k.Time.Key}^{_timePower}",
                     v => new Lazy<UnitDefinition>(() => new UnitDefinition($"{v.Length.Value.Value.FullName} {string.Format(fullNameTimePart, v.Time.Value.Value.FullName)}",

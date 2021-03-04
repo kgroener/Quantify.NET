@@ -1,7 +1,6 @@
 ﻿using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Metadata.Mechanics.Kinematics;
-using Apocalibs.Units.Quantities.Mechanics.Kinematics;
-using Apocalibs.Units.Quantities.SI;
+using Apocalibs.Units.Quantities;
 using NUnit.Framework;
 using System;
 

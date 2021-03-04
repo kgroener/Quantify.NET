@@ -1,4 +1,4 @@
-﻿using Apocalibs.Units.Quantities.Mechanics.Kinematics;
+﻿using Apocalibs.Units.Quantities;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {

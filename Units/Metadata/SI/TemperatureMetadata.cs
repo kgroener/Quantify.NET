@@ -1,13 +1,13 @@
-﻿using System;
+﻿using Apocalibs.Units.Metadata.Models;
+using Apocalibs.Units.Quantities;
+using System;
 using System.Collections.Generic;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.SI;
 
 namespace Apocalibs.Units.Metadata.SI
 {
     internal class TemperatureMetadata : QuantityMetadataBase<Temperature, TemperatureMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions {Temperature = 1};
+        public override SIDimensions Dimensions => new SIDimensions { Temperature = 1 };
         public override string SI => "K";
 
         protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()

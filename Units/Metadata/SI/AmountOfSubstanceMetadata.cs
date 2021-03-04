@@ -1,13 +1,13 @@
-﻿using System;
+﻿using Apocalibs.Units.Metadata.Models;
+using Apocalibs.Units.Quantities;
+using System;
 using System.Collections.Generic;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.SI;
 
 namespace Apocalibs.Units.Metadata.SI
 {
     internal class AmountOfSubstanceMetadata : QuantityMetadataBase<AmountOfSubstance, AmountOfSubstanceMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions {AmountOfSubstance = 1};
+        public override SIDimensions Dimensions => new SIDimensions { AmountOfSubstance = 1 };
 
         public override string SI => "mol";
 

@@ -1,4 +1,4 @@
-﻿using Apocalibs.Units.Quantities.Geometry;
+﻿using Apocalibs.Units.Quantities;
 using NUnit.Framework;
 using System;
 

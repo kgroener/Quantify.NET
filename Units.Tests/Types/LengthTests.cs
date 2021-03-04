@@ -1,7 +1,7 @@
-﻿using System;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Quantities.SI;
+﻿using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Quantities;
 using NUnit.Framework;
+using System;
 
 namespace Apocalibs.Units.Tests.Types
 {

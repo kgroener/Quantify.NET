@@ -5,6 +5,8 @@
     <AssemblyName>ApocalibsUnits</AssemblyName>
     <RootNamespace>Apocalibs.Units</RootNamespace>
     <Configurations>Debug;Release;Debug Source Generation</Configurations>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
   </PropertyGroup>
 
   <ItemGroup>

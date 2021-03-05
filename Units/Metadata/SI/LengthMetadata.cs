@@ -2,11 +2,17 @@
 using Apocalibs.Units.Quantities;
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.SI
 {
     internal class LengthMetadata : QuantityMetadataBase<Length, LengthMetadata>
     {
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Length
+        };
+
         public override SIDimensions Dimensions => new SIDimensions { Length = 1 };
         public override string SI => "m";
 

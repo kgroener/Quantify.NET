@@ -5,6 +5,7 @@ using Apocalibs.Units.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
@@ -19,6 +20,11 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
             SI = timePower == 1 ? "m.s" : $"m.s^{timePower}";
             _timePower = timePower;
         }
+
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Length*(c.Time^_timePower)
+        };
 
         public override SIDimensions Dimensions => new SIDimensions { Length = 1, Time = _timePower };
 

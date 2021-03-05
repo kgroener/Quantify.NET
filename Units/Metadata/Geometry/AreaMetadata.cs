@@ -3,11 +3,17 @@ using Apocalibs.Units.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Geometry
 {
     internal class AreaMetadata : QuantityMetadataBase<Area, AreaMetadata>
     {
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Length^2
+        };
+
         public override SIDimensions Dimensions => new SIDimensions { Length = 2 };
 
         public override string SI => "m^2";

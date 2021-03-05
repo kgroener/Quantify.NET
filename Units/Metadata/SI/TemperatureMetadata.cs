@@ -2,11 +2,17 @@
 using Apocalibs.Units.Quantities;
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.SI
 {
     internal class TemperatureMetadata : QuantityMetadataBase<Temperature, TemperatureMetadata>
     {
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Temperature
+        };
+
         public override SIDimensions Dimensions => new SIDimensions { Temperature = 1 };
         public override string SI => "K";
 

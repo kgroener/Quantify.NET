@@ -3,11 +3,17 @@ using Apocalibs.Units.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Mechanics
 {
     internal class ForceMetadata : QuantityMetadataBase<Force, ForceMetadata>
     {
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Mass*c.Acceleration
+        };
+
         public override SIDimensions Dimensions => new SIDimensions { Mass = 1, Length = 1, Time = -2 };
 
         public override string SI => "N";

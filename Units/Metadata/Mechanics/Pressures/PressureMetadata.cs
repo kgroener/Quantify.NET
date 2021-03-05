@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+
 //using Apocalibs.Units.Models;
 
 [assembly: UnitDefinition(typeof(Pressure), "\"H2O", "inH2O")]
@@ -22,6 +23,12 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
         {
             _offset = new TOffset();
         }
+
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Force / c.Area,
+            (c) => c.Mass / (c.Length * (c.Time^2)),
+        };
 
         public override SIDimensions Dimensions => Pressure.Metadata.Dimensions;
 
@@ -54,15 +61,15 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
     internal class PressureMetadata : QuantityMetadataBase<Pressure, PressureMetadata>
     {
-        public override SIDimensions Dimensions => new SIDimensions { Mass = 1, Length = -1, Time = 2 };
-
-        public override string SI => "Pa";
-
-        public IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
             (c) => c.Force / c.Area,
             (c) => c.Mass / (c.Length * (c.Time^2)),
         };
+
+        public override SIDimensions Dimensions => new SIDimensions { Mass = 1, Length = -1, Time = 2 };
+
+        public override string SI => "Pa";
 
         private double ConvertFromSI(double si, UnitDefinition force, UnitDefinition area)
         {

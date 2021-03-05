@@ -175,6 +175,7 @@ namespace Apocalibs.Units.Quantities
                 }
 
                 definitionBuilder.Append(typeParameter.Name);
+                addComma = true;
             }
             definitionBuilder.Append(">");
 

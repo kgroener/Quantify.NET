@@ -5,6 +5,8 @@ using Apocalibs.Units.Quantities.Offsets.Contract;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
+//using Apocalibs.Units.Models;
 
 [assembly: UnitDefinition(typeof(Pressure), "\"H2O", "inH2O")]
 [assembly: UnitDefinition(typeof(Pressure), "inAq", "inH2O")]
@@ -55,6 +57,12 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
         public override SIDimensions Dimensions => new SIDimensions { Mass = 1, Length = -1, Time = 2 };
 
         public override string SI => "Pa";
+
+        public IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Force / c.Area,
+            (c) => c.Mass / (c.Length * (c.Time^2)),
+        };
 
         private double ConvertFromSI(double si, UnitDefinition force, UnitDefinition area)
         {

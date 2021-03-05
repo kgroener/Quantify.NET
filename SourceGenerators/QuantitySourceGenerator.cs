@@ -27,8 +27,6 @@ namespace Apocalibs.Units.SourceGenerators
             //            }
             //#endif
 
-            Debug.WriteLine($"Hello World");
-
             var classSymbol = context.SemanticModel.GetDeclaredSymbol(classDeclarationSyntax) as INamedTypeSymbol;
 
             if (!classSymbol.IsAbstract && classSymbol.AllInterfaces.Any(i => i.ToDisplayString() == "Apocalibs.Units.Metadata.Contracts.IQuantityMetadata"))
@@ -94,6 +92,11 @@ namespace Apocalibs.Units.Quantities
         public static ##TYPE## operator +(##TYPE## a, ##TYPE## b)
         {
             return a.Add(b, Metadata, (v, u) => new ##TYPE##(v, u));
+        }
+
+        public static double operator ^(##TYPE## a, int b)
+        {
+            return Math.Pow(a.Value, b);
         }
 
         public ##TYPE## AsSI()
@@ -265,6 +268,15 @@ namespace Apocalibs.Units.Quantities
                 return;
             }
 
+            StringBuilder quantityContainerBuilder = new StringBuilder();
+            quantityContainerBuilder
+                .AppendLine("using Apocalibs.Units.Quantities;")
+                .AppendLine()
+                .AppendLine("namespace Apocalibs.Units.Metadata.Models")
+                .AppendLine("{")
+                .AppendLine("\tinternal class QuantityContainer")
+                .AppendLine("\t{");
+
             foreach (var metadataSymbol in quantitySyntax.Classes)
             {
                 StringBuilder quantityFileNameBuilder = new StringBuilder();
@@ -287,6 +299,11 @@ namespace Apocalibs.Units.Quantities
                 var quantityTypeName = GetQuantityTypeName(simpleQuantityName, metadataSymbol);
                 var quantityFileName = quantityFileNameBuilder.ToString();
 
+                if (!metadataSymbol.IsGenericType)
+                {
+                    quantityContainerBuilder.Append($"\t\tpublic {quantityTypeName} {quantityFileName} ").AppendLine("{ get; }");
+                }
+
                 Debug.WriteLine($"Adding {quantityFileName}.cs");
 
                 var sourceCode = QuantitySourceCode
@@ -297,6 +314,12 @@ namespace Apocalibs.Units.Quantities
 
                 context.AddSource($"{quantityFileName}.cs", SourceText.From(sourceCode, Encoding.UTF8));
             }
+
+            quantityContainerBuilder
+                .AppendLine("\t}")
+                .AppendLine("}");
+
+            context.AddSource("QuantityContainer.cs", SourceText.From(quantityContainerBuilder.ToString(), Encoding.UTF8));
         }
 
         public void Initialize(GeneratorInitializationContext context)

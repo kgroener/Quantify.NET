@@ -1,9 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Metadata.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata
 {
@@ -28,6 +29,7 @@ namespace Apocalibs.Units.Metadata
             });
         }
 
+        public abstract IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions { get; }
         public abstract SIDimensions Dimensions { get; }
         public abstract string SI { get; }
 

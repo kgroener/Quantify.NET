@@ -17,30 +17,17 @@ namespace Apocalibs.Units.Helpers
                 return b.Value;
             }
 
-            if (!UnitHelper.TryGetBaseUnit(a.Unit, metadata, out var prefixA, out var baseUnitA))
+            if (!QuantityConversionHelper.TryGetUnitDefinition(a.Unit, metadata, out var unitDefinitionA))
             {
                 throw new ArgumentException(nameof(a));
             }
 
-            if (!UnitHelper.TryGetBaseUnit(b.Unit, metadata, out var prefixB, out var baseUnitB))
+            if (!QuantityConversionHelper.TryGetUnitDefinition(b.Unit, metadata, out var unitDefinitionB))
             {
                 throw new ArgumentException(nameof(b));
             }
 
-            if (baseUnitA == baseUnitB)
-            {
-                return b.Value * (prefixB / prefixA);
-            }
-
-            var metadataA = metadata.Units[baseUnitA].Value;
-            var metadataB = metadata.Units[baseUnitB].Value;
-
-            if (metadataA.Interval.HasValue || metadataB.Interval.HasValue)
-            {
-                return b.Value * (prefixB / prefixA) * ((metadataA.Interval ?? 1) / (metadataB.Interval ?? 1));
-            }
-
-            return b.AsUnit(a.Unit).Value;
+            return b.Value * (unitDefinitionB.FactorToSI / unitDefinitionA.FactorToSI);
         }
 
         public static TQuantity Add<TQuantity, TMetadata>(this TQuantity a, TQuantity b, TMetadata metadata, CreateUnit<TQuantity> createUnit)

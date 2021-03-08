@@ -5,12 +5,18 @@
     <AssemblyName>ApocalibsUnits</AssemblyName>
     <RootNamespace>Apocalibs.Units</RootNamespace>
     <Configurations>Debug;Release;Debug Source Generation</Configurations>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="Kinematics\**" />
     <EmbeddedResource Remove="Kinematics\**" />
     <None Remove="Kinematics\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Collections.Concurrent" Version="4.3.0" />
   </ItemGroup>
 
   <ItemGroup>

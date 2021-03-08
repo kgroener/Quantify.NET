@@ -2,11 +2,14 @@
 using Apocalibs.Units.Quantities;
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.SI
 {
     internal class LuminousIntensityMetadata : QuantityMetadataBase<LuminousIntensity, LuminousIntensityMetadata>
     {
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
+
         public override SIDimensions Dimensions => new SIDimensions { LuminousIntensity = 1 };
 
         public override string SI => "cd";
@@ -15,7 +18,7 @@ namespace Apocalibs.Units.Metadata.SI
         {
             return new Dictionary<string, Lazy<UnitDefinition>>
             {
-                {"cd", new Lazy<UnitDefinition>(() => new UnitDefinition("candela", v => v, si => si, UnitMetadataFlags.SI))}
+                {"cd", new Lazy<UnitDefinition>(() => new UnitDefinition("candela", 1, flags: UnitMetadataFlags.SI))}
             };
         }
     }

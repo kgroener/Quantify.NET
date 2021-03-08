@@ -8,10 +8,7 @@ namespace Apocalibs.Units.Metadata.SI
 {
     internal class ElectricalCurrentMetadata : QuantityMetadataBase<ElectricalCurrent, ElectricalCurrentMetadata>
     {
-        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
-        {
-            (c) => c.ElectricalCurrent
-        };
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
 
         public override SIDimensions Dimensions => new SIDimensions { ElectricalCurrent = 1 };
 
@@ -21,7 +18,7 @@ namespace Apocalibs.Units.Metadata.SI
         {
             return new Dictionary<string, Lazy<UnitDefinition>>
             {
-                {"A", new Lazy<UnitDefinition>(() => new UnitDefinition("ampere", v => v, si => si, UnitMetadataFlags.SI))}
+                {"A", new Lazy<UnitDefinition>(() => new UnitDefinition("ampere", 1, flags: UnitMetadataFlags.SI))}
             };
         }
     }

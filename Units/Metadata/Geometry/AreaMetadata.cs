@@ -24,9 +24,8 @@ namespace Apocalibs.Units.Metadata.Geometry
                 k => $"{k}^2",
                 k => new Lazy<UnitDefinition>(() => new UnitDefinition(
                     $"{Length.Metadata.Units[k].Value.FullName} squared",
-                    v => Length.Metadata.Units[k].Value.ConvertToSI(Length.Metadata.Units[k].Value.ConvertToSI(v)),
-                    si => Length.Metadata.Units[k].Value.ConvertFromSI(Length.Metadata.Units[k].Value.ConvertFromSI(si)),
-                    Length.Metadata.Units[k].Value.Flags))
+                    Math.Pow(Length.Metadata.Units[k].Value.FactorToSI, 2),
+                    flags: Length.Metadata.Units[k].Value.Flags))
             );
         }
     }

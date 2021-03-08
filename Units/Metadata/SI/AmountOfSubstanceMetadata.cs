@@ -8,10 +8,7 @@ namespace Apocalibs.Units.Metadata.SI
 {
     internal class AmountOfSubstanceMetadata : QuantityMetadataBase<AmountOfSubstance, AmountOfSubstanceMetadata>
     {
-        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
-        {
-            (c) => c.AmountOfSubstance
-        };
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
 
         public override SIDimensions Dimensions => new SIDimensions { AmountOfSubstance = 1 };
 
@@ -21,12 +18,9 @@ namespace Apocalibs.Units.Metadata.SI
         {
             return new Dictionary<string, Lazy<UnitDefinition>>
             {
-                {"mol", new Lazy<UnitDefinition>(() => new UnitDefinition("mole", v => v, si => si, UnitMetadataFlags.SI))},
-                {
-                    "particles",
-                    new Lazy<UnitDefinition>(() => new UnitDefinition("particles", v => v / 6.02214076E+23, si => si * 6.02214076E+23, UnitMetadataFlags.NoPrefixAllowed))
-                },
-                {"lb-mol", new Lazy<UnitDefinition>(() => new UnitDefinition("pound-mole", v => v * 453.59237, si => si / 453.59237, UnitMetadataFlags.Imperial))}
+                {"mol", new Lazy<UnitDefinition>(() => new UnitDefinition("mole", 1, flags: UnitMetadataFlags.SI))},
+                {"particles", new Lazy<UnitDefinition>(() => new UnitDefinition("particles", 1 / 6.02214076E+23, flags: UnitMetadataFlags.NoPrefixAllowed))                },
+                {"lb-mol", new Lazy<UnitDefinition>(() => new UnitDefinition("pound-mole", 453.59237, flags: UnitMetadataFlags.Imperial))}
             };
         }
     }

@@ -16,7 +16,7 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "l", 1000, "cc")]
         [TestCase(1, "tbs", 3, "tsp")]
         [TestCase(1, "tbs", 15, "ml")]
-        [TestCase(1, "pt (UK)", 1.2009499255048637, "pt (US)")]
+        [TestCase(1, "pt (UK)", 1.2009499255048548, "pt (US)")]
         [TestCase(1, "kl", 1E-6, "hm^3")]
         public void Volume_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {

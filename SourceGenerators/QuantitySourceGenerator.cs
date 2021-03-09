@@ -27,8 +27,6 @@ namespace Apocalibs.Units.SourceGenerators
             //            }
             //#endif
 
-            Debug.WriteLine($"Hello World");
-
             var classSymbol = context.SemanticModel.GetDeclaredSymbol(classDeclarationSyntax) as INamedTypeSymbol;
 
             if (!classSymbol.IsAbstract && classSymbol.AllInterfaces.Any(i => i.ToDisplayString() == "Apocalibs.Units.Metadata.Contracts.IQuantityMetadata"))
@@ -51,20 +49,15 @@ namespace Apocalibs.Units.Quantities
 {
     ##DEFINITION##
     {
-        private readonly string _baseUnit;
         private readonly string _originalUnit;
         private readonly double _originalValue;
-        private readonly double _prefixFactor;
 
         private ##NAME##(double originalValue, string originalUnit, double newValue, string newUnit)
         {
-            if (!UnitHelper.TryGetBaseUnit(newUnit, Metadata, out var prefixFactor, out var baseUnit))
+            if (!QuantityConversionHelper.TryGetUnitDefinition(newUnit, Metadata, out _))
             {
                 throw new ArgumentException($""Unknown {nameof(##TYPE##)} unit: {newUnit}"", nameof(newUnit));
             }
-
-            _prefixFactor = prefixFactor;
-            _baseUnit = baseUnit;
 
             _originalValue = originalValue;
             _originalUnit = originalUnit;
@@ -96,15 +89,19 @@ namespace Apocalibs.Units.Quantities
             return a.Add(b, Metadata, (v, u) => new ##TYPE##(v, u));
         }
 
+        public static double operator ^(##TYPE## a, int b)
+        {
+            return Math.Pow(a.Value, b);
+        }
+
         public ##TYPE## AsSI()
         {
-            var valueWithoutPrefix = Value * _prefixFactor;
-            return new ##TYPE##(_originalValue, _originalUnit, Metadata.Units[_baseUnit].Value.ConvertToSI(valueWithoutPrefix), Metadata.SI);
+            return AsUnit(Metadata.SI);
         }
 
         public ##TYPE## AsUnit(string unit)
         {
-            return this.AsUnit<##TYPE##, ##METADATA##>(unit, _originalValue, _originalUnit, _prefixFactor, _baseUnit, Metadata,
+            return this.AsUnit<##TYPE##, ##METADATA##>(unit, _originalValue, _originalUnit, Metadata,
                 (ov, ou, nv, nu) => new ##TYPE##(ov, ou, nv, nu));
         }
 
@@ -175,6 +172,7 @@ namespace Apocalibs.Units.Quantities
                 }
 
                 definitionBuilder.Append(typeParameter.Name);
+                addComma = true;
             }
             definitionBuilder.Append(">");
 
@@ -264,6 +262,15 @@ namespace Apocalibs.Units.Quantities
                 return;
             }
 
+            StringBuilder quantityContainerBuilder = new StringBuilder();
+            quantityContainerBuilder
+                .AppendLine("using Apocalibs.Units.Quantities;")
+                .AppendLine()
+                .AppendLine("namespace Apocalibs.Units.Metadata.Models")
+                .AppendLine("{")
+                .AppendLine("\tinternal class QuantityContainer")
+                .AppendLine("\t{");
+
             foreach (var metadataSymbol in quantitySyntax.Classes)
             {
                 StringBuilder quantityFileNameBuilder = new StringBuilder();
@@ -286,6 +293,11 @@ namespace Apocalibs.Units.Quantities
                 var quantityTypeName = GetQuantityTypeName(simpleQuantityName, metadataSymbol);
                 var quantityFileName = quantityFileNameBuilder.ToString();
 
+                if (!metadataSymbol.IsGenericType)
+                {
+                    quantityContainerBuilder.Append($"\t\tpublic {quantityTypeName} {quantityFileName} ").AppendLine("{ get; set; }");
+                }
+
                 Debug.WriteLine($"Adding {quantityFileName}.cs");
 
                 var sourceCode = QuantitySourceCode
@@ -296,6 +308,12 @@ namespace Apocalibs.Units.Quantities
 
                 context.AddSource($"{quantityFileName}.cs", SourceText.From(sourceCode, Encoding.UTF8));
             }
+
+            quantityContainerBuilder
+                .AppendLine("\t}")
+                .AppendLine("}");
+
+            context.AddSource("QuantityContainer.cs", SourceText.From(quantityContainerBuilder.ToString(), Encoding.UTF8));
         }
 
         public void Initialize(GeneratorInitializationContext context)

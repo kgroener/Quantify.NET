@@ -1,12 +1,13 @@
-﻿using System;
+﻿using Apocalibs.Units.Attributes;
+using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Extensions;
+using Apocalibs.Units.Metadata.Contracts;
+using Apocalibs.Units.Metadata.Models;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Helpers
 {
@@ -32,7 +33,7 @@ namespace Apocalibs.Units.Helpers
                             && t.IsClass
                             && !t.IsAbstract
                             && !t.IsGenericType)
-                .Select(t => QuantityMetadataCache.Select(c => c.Value).SingleOrDefault(c => c.GetType() == t) ?? (IQuantityMetadata) Activator.CreateInstance(t))
+                .Select(t => QuantityMetadataCache.Select(c => c.Value).SingleOrDefault(c => c.GetType() == t) ?? (IQuantityMetadata)Activator.CreateInstance(t))
                 .ToDictionary(k => k.Dimensions, v => v));
         }
 
@@ -45,10 +46,10 @@ namespace Apocalibs.Units.Helpers
                 return new Lazy<UnitDefinition>(
                     () => new UnitDefinition(
                         attribute.FullName,
-                        v => ((v + attribute.PreOffset) * attribute.Factor) + attribute.PostOffset,
-                        si => ((si - attribute.PostOffset) / attribute.Factor) - attribute.PreOffset,
-                        attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed,
-                        attribute.PreOffset != 0 || attribute.PostOffset != 0 ? attribute.Factor : default(double?)));
+                        attribute.Factor,
+                        attribute.PreOffset,
+                        attribute.PostOffset,
+                        attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed));
             }
 
             return new Lazy<UnitDefinition>(() =>
@@ -65,49 +66,41 @@ namespace Apocalibs.Units.Helpers
                     return unitToDefinition;
                 }
 
+                var f1 = attribute.Factor;
+                var a1 = attribute.PreOffset;
+                var b1 = attribute.PostOffset;
+
+                var f2 = unitToDefinition.FactorToSI;
+                var a2 = unitToDefinition.PreFactorOffset;
+                var b2 = unitToDefinition.PostFactorOffset;
+
+                var f = f1 * f2;
+                var a = a2;
+                var b = ((b2 + a1) * f1) + b1;
+
                 return new UnitDefinition(
-                    attribute.FullName,
-                    v => unitToDefinition.ConvertToSI(((v + attribute.PreOffset) * attribute.Factor) + attribute.PostOffset),
-                    si => ((unitToDefinition.ConvertFromSI(si) - attribute.PostOffset) / attribute.Factor) - attribute.PreOffset,
-                    attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed,
-                    attribute.PreOffset != 0 || attribute.PostOffset != 0 ? attribute.Factor : default(double?));
+                        attribute.FullName,
+                        f,
+                        a,
+                        b,
+                        attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed);
             });
-        }
-
-        private static IEnumerable<IEnumerable<T>> Subsets<T>(IEnumerable<T> source)
-        {
-            var list = source.ToList();
-            var length = list.Count;
-            var max = (int) Math.Pow(2, list.Count);
-
-            for (var count = 0; count < max; count++)
-            {
-                var subset = new List<T>();
-                uint rs = 0;
-                while (rs < length)
-                {
-                    if ((count & (1u << (int) rs)) > 0)
-                    {
-                        subset.Add(list[(int) rs]);
-                    }
-
-                    rs++;
-                }
-
-                if (subset.Any())
-                {
-                    yield return subset;
-                }
-            }
         }
 
         public static IEnumerable<SIDimensions> GetDimensionSubsets(SIDimensions dimensions)
         {
-            return Subsets(dimensions.GetDimensionParts()).Select(s => s.Aggregate((a, b) => a + b));
+            return dimensions.GetDimensionParts().Subsets().Select(s => s.Aggregate((a, b) => a + b));
+        }
+
+        public static TQuantityMetadata GetMetadata<TQuantity, TQuantityMetadata>()
+            where TQuantityMetadata : IQuantityMetadata, new()
+            where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
+        {
+            return (TQuantityMetadata)QuantityMetadataCache.GetOrAdd(typeof(TQuantity), t => new TQuantityMetadata());
         }
 
         public static IReadOnlyDictionary<string, Lazy<UnitDefinition>> GetUnitDefinitions<TQuantity, TQuantityMetadata>()
-            where TQuantityMetadata : IQuantityMetadata, new()
+                    where TQuantityMetadata : IQuantityMetadata, new()
             where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
         {
             var type = typeof(TQuantity);
@@ -124,13 +117,6 @@ namespace Apocalibs.Units.Helpers
         public static bool TryGetQuantityMetadataFromDimensions(SIDimensions dimensions, out IQuantityMetadata metadata)
         {
             return DimensionMetadata.Value.TryGetValue(dimensions, out metadata);
-        }
-
-        public static TQuantityMetadata GetMetadata<TQuantity, TQuantityMetadata>()
-            where TQuantityMetadata : IQuantityMetadata, new()
-            where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
-        {
-            return (TQuantityMetadata) QuantityMetadataCache.GetOrAdd(typeof(TQuantity), t => new TQuantityMetadata());
         }
     }
 }

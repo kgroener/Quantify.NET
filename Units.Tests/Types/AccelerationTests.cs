@@ -1,6 +1,4 @@
-﻿using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Metadata.Mechanics.Kinematics;
-using Apocalibs.Units.Quantities;
+﻿using Apocalibs.Units.Quantities;
 using NUnit.Framework;
 using System;
 
@@ -74,21 +72,6 @@ namespace Apocalibs.Units.Tests.Types
         {
             var quantity = new Acceleration(value, unit);
             Assert.AreEqual(expectedResult, quantity.ToString(format));
-        }
-
-        [TestCase("m.s^-2", "m.s^-2", 1)]
-        [TestCase("m/s^2", "m.s^-2", 1)]
-        [TestCase("km/h^2", "m.h^-2", 1000)]
-        [TestCase("m/ms^2", "m.s^-2", 1000000)]
-        [TestCase("m/ks^2", "m.s^-2", 0.000001)]
-        [TestCase("km/ms^2", "m.s^-2", 1000000000)]
-        [TestCase("km/ks^2", "m.s^-2", 0.001)]
-        public void TryGetBaseUnit_ExpectedBaseUnitAndFactor(string unit, string expectedBaseUnit, double expectedFactor)
-        {
-            Assert.IsTrue(UnitHelper.TryGetBaseUnit(unit, new AccelerationMetadata(), out var factor, out var baseUnit));
-
-            Assert.That(baseUnit, Is.EqualTo(expectedBaseUnit));
-            Assert.That(factor, Is.EqualTo(expectedFactor).Within(1).Ulps);
         }
     }
 }

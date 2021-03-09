@@ -5,6 +5,7 @@ using Apocalibs.Units.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
@@ -20,25 +21,14 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
             _timePower = timePower;
         }
 
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Length*(c.Time^_timePower)
+        };
+
         public override SIDimensions Dimensions => new SIDimensions { Length = 1, Time = _timePower };
 
         public override string SI { get; }
-
-        private double ConvertUnitFromSI(double value, UnitDefinition lengthUnitPart, UnitDefinition timeUnitPart)
-        {
-            var valueAsLengthSI = lengthUnitPart.ConvertFromSI(value);
-
-            var valueAsTimeSI = timeUnitPart.ConvertFromSI(1);
-            return valueAsLengthSI * Math.Pow(valueAsTimeSI, _timePower);
-        }
-
-        private double ConvertUnitToSI(double value, UnitDefinition lengthUnitPart, UnitDefinition timeUnitPart)
-        {
-            var valueAsLengthSI = lengthUnitPart.ConvertToSI(value);
-
-            var valueAsTimeSI = timeUnitPart.ConvertToSI(1);
-            return valueAsLengthSI * Math.Pow(valueAsTimeSI, _timePower);
-        }
 
         protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
         {
@@ -83,9 +73,8 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
                 .ToDictionary(
                     k => _timePower == 1 ? $"{k.Length.Key}.{k.Time.Key}" : $"{k.Length.Key}.{k.Time.Key}^{_timePower}",
                     v => new Lazy<UnitDefinition>(() => new UnitDefinition($"{v.Length.Value.Value.FullName} {string.Format(fullNameTimePart, v.Time.Value.Value.FullName)}",
-                        u => ConvertUnitToSI(u, v.Length.Value.Value, v.Time.Value.Value),
-                        si => ConvertUnitFromSI(si, v.Length.Value.Value, v.Time.Value.Value),
-                        v.Length.Value.Value.Flags | v.Time.Value.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits)));
+                        v.Length.Value.Value.FactorToSI * Math.Pow(v.Time.Value.Value.FactorToSI, _timePower),
+                        flags: v.Length.Value.Value.Flags | v.Time.Value.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits)));
         }
     }
 }

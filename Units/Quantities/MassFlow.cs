@@ -16,7 +16,7 @@ namespace Apocalibs.Units.Quantities
 
         public VolumeFlow<TFluidWithConditions, TFluidConditions> AsVolumeFlow<TFluidWithConditions, TFluidConditions>() 
             where TFluidWithConditions : Fluid<TFluidConditions>, TFluid, new()
-            where TFluidConditions : FluidConditions
+            where TFluidConditions : FluidConditions, new()
         {
             return new VolumeFlow<TFluidWithConditions, TFluidConditions>(AsSI() / Fluid.Density.AsSI(), Metadata.SI);
         }

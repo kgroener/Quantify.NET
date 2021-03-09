@@ -11,7 +11,7 @@ namespace Apocalibs.Units.Helpers
 {
     internal static class UnitHelper
     {
-        private const string UNIT_REGEX = @"(?<OPERATOR>[\.·×*/])?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>(\^-?\d+)|(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?";
+        internal const string UNIT_REGEX = @"(?<OPERATOR>[\.·×*/])?(?<UNIT>[a-zA-Z0-9µ° ()""']+)((?<POWER>(\^-?\d+)|(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))(?<UNIT_EXTENSION>[a-zA-Z]+)?)?";
 
         internal static readonly IReadOnlyDictionary<char, char> SuperscriptDigitMapping = new Dictionary<char, char>()
         {
@@ -183,13 +183,17 @@ namespace Apocalibs.Units.Helpers
                     throw new ArgumentException($"Unknown unit format specified: '{unitFormat}'", nameof(format));
             }
 
-            var formattedUnitWithExtensions = new StringBuilder(formattedUnit);
+            if (!QuantityConversionHelper.TryGetUnitDefinition(quantity.Unit, metadata, out var unitDefinition))
+            {
+                throw new ArgumentException();
+            }
+
             var quantityType = quantity.GetType();
             foreach (var propertyInfo in quantityType.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance)
                 .Where(p => typeof(IUnitFormatExtension).IsAssignableFrom(p.PropertyType)))
             {
                 var value = (IUnitFormatExtension) propertyInfo.GetValue(propertyInfo.GetGetMethod().IsStatic ? null : quantity);
-                formattedUnitWithExtensions.Append(value.GetUnitExtension(unitFormat));
+                formattedUnit = value.FormatUnit(formattedUnit, unitDefinition.Flags, unitFormat);
             }
 
             if (!string.IsNullOrEmpty(valueFormat))
@@ -202,7 +206,7 @@ namespace Apocalibs.Units.Helpers
                 }
             }
 
-            return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnitWithExtensions}";
+            return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnit}";
         }
     }
 }

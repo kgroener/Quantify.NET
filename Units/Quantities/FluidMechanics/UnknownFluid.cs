@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Quantities.FluidMechanics
 {
@@ -16,7 +17,7 @@ namespace Apocalibs.Units.Quantities.FluidMechanics
         public override Density Density => throw new NotSupportedException("Unknown fluid.");
         public override UnknownFluidConditions FluidConditions { get; }
 
-        public override string GetUnitExtension(string format)
+        public override string FormatUnit(string unit, UnitMetadataFlags flags, string format)
         {
             return string.Empty;
         }

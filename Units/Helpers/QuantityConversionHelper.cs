@@ -131,9 +131,30 @@ namespace Apocalibs.Units.Helpers
 
                         return new[] { new QuantityCompositionPart(quantityMetadata) };
                     }
+                case MethodCallExpression methodCallExpression:
+                {
+                    var quantityMetadata = GetQuantityMetadataFromMethodCallExpression(methodCallExpression);
+                    return new[] { new QuantityCompositionPart(quantityMetadata) };
+                }
             }
 
             return Array.Empty<QuantityCompositionPart>();
+        }
+
+        private static IQuantityMetadata GetQuantityMetadataFromMethodCallExpression(MethodCallExpression methodCallExpression)
+        {
+            if (!typeof(IQuantity).IsAssignableFrom(methodCallExpression.Method.ReturnType))
+            {
+                throw new InvalidOperationException($"Expected a return type of type {nameof(IQuantity)}.");
+            }
+
+            var metadataProperty = methodCallExpression.Method.ReturnType.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic);
+            if (metadataProperty == null)
+            {
+                throw new InvalidOperationException($"No Metadata property found on type {methodCallExpression.Method.ReturnType}");
+            }
+
+            return (IQuantityMetadata)metadataProperty.GetValue(null);
         }
 
         private static QuantityCompositionPart GetQuantityPowerCompositionPart(Expression rightBody, Expression leftBody, object metadata)
@@ -299,9 +320,7 @@ namespace Apocalibs.Units.Helpers
 
         public static bool TryGetUnitDefinition(string unit, IQuantityMetadata metadata, out UnitDefinition result)
         {
-            const string UNIT_REGEX = @"(?<OPERATOR>[\.·×*/])?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>(\^-?\d+)|(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?";
-
-            var matches = Regex.Matches(unit, UNIT_REGEX);
+            var matches = Regex.Matches(unit, UnitHelper.UNIT_REGEX);
 
             var unitParts = matches.Cast<Match>().Select(m =>
             {
@@ -310,8 +329,6 @@ namespace Apocalibs.Units.Helpers
 
                 var unitPart = m.Groups["UNIT"].Value;
                 var power = GetPowerValue(unitPowerMatch);
-
-                var fullUnit = $"{unitPart}{(power == 1 ? string.Empty : $"^{power}")}";
 
                 string @operator = unitOperatorMatch.Value;
                 if (@operator == "/")
@@ -339,10 +356,9 @@ namespace Apocalibs.Units.Helpers
                 foreach (var unitPart in unitParts)
                 {
                     var compositionPart = compositionParts[compositionPartIndex];
-                    var fullUnit = $"{unitPart.Unit}{(unitPart.Power * compositionPart.Power == 1 ? string.Empty : $"^{unitPart.Power * compositionPart.Power}")}";
 
                     if ((compositionPart.Power == unitPart.Power && PrefixHelper.TryGetPrefix(unitPart.Unit, compositionPart.Metadata, out var prefix, out var baseUnit))
-                        || PrefixHelper.TryGetPrefix(fullUnit, compositionPart.Metadata, out prefix, out baseUnit))
+                        || PrefixHelper.TryGetPrefix(unitPart.Unit, compositionPart.Metadata, out prefix, out baseUnit))
                     {
                         var prefixFactor = Math.Pow(prefix.Factor, compositionPart.Power);
                         var unitDefinition = compositionPart.Metadata.Units[baseUnit].Value;
@@ -354,9 +370,9 @@ namespace Apocalibs.Units.Helpers
                             fullNameBuilder.Append(compositionPart.Power > 0 ? " " : " per ");
                         }
 
-                        var fullName = $"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.FullName}";
+                        var fullName = AddPowerDescription($"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.FullName}", compositionPart.Power);
 
-                        fullNameBuilder.Append(AddPowerDescription(fullName, compositionPart.Power));
+                        fullNameBuilder.Append(fullName);
                     }
                     else
                     {
@@ -379,7 +395,10 @@ namespace Apocalibs.Units.Helpers
                         break;
                     }
 
-                    compositionPartIndex++;
+                    if (++compositionPartIndex == compositionParts.Length)
+                    {
+                        break;
+                    }
                 }
 
                 if (!found)

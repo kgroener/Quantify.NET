@@ -4,9 +4,53 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Quantities.FluidMechanics;
 
 namespace Apocalibs.Units.Metadata.Geometry
 {
+    internal class VolumeMetadata<TFluidConditions> : QuantityMetadataBase<Volume<TFluidConditions>, VolumeMetadata<TFluidConditions>>
+        where TFluidConditions : FluidConditions, new()
+    {
+        private readonly IUnitFormatExtension _unitFormatter;
+
+        public VolumeMetadata()
+        {
+            _unitFormatter = new TFluidConditions();
+            SI = _unitFormatter.FormatUnit("m^3", UnitMetadataFlags.SI);
+        }
+
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            (c) => c.Length^3
+        };
+
+        public override SIDimensions Dimensions => new SIDimensions { Length = 3 };
+        public override string SI { get; }
+
+        protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
+        {
+            var units = Length.Metadata.Units.ToDictionary(
+                k => _unitFormatter.FormatUnit($"{k.Key}^3", k.Value.Value.Flags),
+                k => new Lazy<UnitDefinition>(() => 
+                    new UnitDefinition(
+                        _unitFormatter.FormatUnit($"cubic {k.Value.Value.FullName}", k.Value.Value.Flags, "L"),
+                        Math.Pow(k.Value.Value.FactorToSI, 3),
+                        flags: k.Value.Value.Flags)));
+
+            units.Add(_unitFormatter.FormatUnit("l", UnitMetadataFlags.None), new Lazy<UnitDefinition>(() => 
+                new UnitDefinition(_unitFormatter.FormatUnit("liter", UnitMetadataFlags.None, "L"), 1E-3)));
+            units.Add(_unitFormatter.FormatUnit("cc", UnitMetadataFlags.None), new Lazy<UnitDefinition>(() => 
+                new UnitDefinition(_unitFormatter.FormatUnit("cubic centimeter", UnitMetadataFlags.None, "L"), 1E-6, flags: UnitMetadataFlags.NoPrefixAllowed)));
+            units.Add(_unitFormatter.FormatUnit("l", UnitMetadataFlags.AmericanNotation), new Lazy<UnitDefinition>(() => 
+                new UnitDefinition(_unitFormatter.FormatUnit("liter", UnitMetadataFlags.AmericanNotation, "L"), 1E-3, flags: UnitMetadataFlags.NoPrefixAllowed | UnitMetadataFlags.AmericanNotation)));
+            units.Add(_unitFormatter.FormatUnit("cf", UnitMetadataFlags.AmericanNotation), new Lazy<UnitDefinition>(() => 
+                new UnitDefinition(_unitFormatter.FormatUnit("cubic foot", UnitMetadataFlags.AmericanNotation, "L"), 1E-6, flags: UnitMetadataFlags.NoPrefixAllowed | UnitMetadataFlags.AmericanNotation)));
+
+            return units;
+        }
+    }
+
     internal class VolumeMetadata : QuantityMetadataBase<Volume, VolumeMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]

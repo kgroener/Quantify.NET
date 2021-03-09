@@ -1,4 +1,5 @@
 ﻿using Apocalibs.Units.Quantities;
+using Apocalibs.Units.Quantities.FluidMechanics.Conditions;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Types
@@ -30,6 +31,26 @@ namespace Apocalibs.Units.Tests.Types
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
             var to = new Volume(expectedValue, unitTo);
+            var convertedFrom = to.AsUnit(unitFrom);
+
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
+        }
+
+        [TestCase(1, "m^3n", 1, "m^3n")]
+        [TestCase(1, "km^3n", 1000000000, "m^3n")]
+        [TestCase(1, "ln", 1E-3, "m^3n")]
+        public void NormalVolume_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
+        {
+            var from = new Volume<NormalConditions>(valueFrom, unitFrom);
+            var convertedTo = from.AsUnit(unitTo);
+
+            Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
+
+            var convertedBack = convertedTo.AsUnit(unitFrom);
+
+            Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+
+            var to = new Volume<NormalConditions>(expectedValue, unitTo);
             var convertedFrom = to.AsUnit(unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);

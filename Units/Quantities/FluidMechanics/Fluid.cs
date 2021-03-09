@@ -1,4 +1,5 @@
 ﻿using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Quantities.FluidMechanics
 {
@@ -7,7 +8,7 @@ namespace Apocalibs.Units.Quantities.FluidMechanics
         public abstract string StructureFormula { get; }
         public abstract string Name { get; }
         public abstract Density Density { get; }
-        public virtual string GetUnitExtension(string format)
+        public virtual string FormatUnit(string unit, UnitMetadataFlags flags, string format)
         {
             bool longFormat = format.StartsWith("L");
 
@@ -19,7 +20,7 @@ namespace Apocalibs.Units.Quantities.FluidMechanics
     {
         public abstract TFluidConditions FluidConditions { get; }
 
-        public override string GetUnitExtension(string format)
+        public override string FormatUnit(string unit, UnitMetadataFlags flags, string format)
         {
             bool longFormat = format.StartsWith("L");
 

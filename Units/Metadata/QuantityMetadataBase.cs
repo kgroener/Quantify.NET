@@ -35,6 +35,9 @@ namespace Apocalibs.Units.Metadata
 
         public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits.Value;
 
-        protected abstract Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits();
+        protected virtual Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
+        {
+            return new Dictionary<string, Lazy<UnitDefinition>>();
+        }
     }
 }

@@ -9,10 +9,7 @@ namespace Apocalibs.Units.Quantities
         static VolumeFlow()
         {
             Fluid = new TFluid();
-            Conditions = Fluid.FluidConditions;
         }
-
-        public static TFluidConditions Conditions { get; }
 
         public static TFluid Fluid { get; }
 

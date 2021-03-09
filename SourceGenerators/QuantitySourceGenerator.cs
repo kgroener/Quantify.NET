@@ -160,6 +160,11 @@ namespace Apocalibs.Units.Quantities
 
         private static string GetGenericTypeDefinitions(INamedTypeSymbol symbol)
         {
+            if (!symbol.IsGenericType)
+            {
+                return string.Empty;
+            }
+
             var definitionBuilder = new StringBuilder();
 
             definitionBuilder.Append("<");
@@ -181,11 +186,7 @@ namespace Apocalibs.Units.Quantities
 
         private static string GetQuantityTypeName(string quantityName, INamedTypeSymbol symbol)
         {
-            if (symbol.IsGenericType)
-            {
-                return $"{quantityName}{GetGenericTypeDefinitions(symbol)}";
-            }
-            return quantityName;
+            return $"{quantityName}{GetGenericTypeDefinitions(symbol)}";
         }
 
         private string GetQuantityDefinition(string quantityName, INamedTypeSymbol metadataSymbol)
@@ -196,48 +197,52 @@ namespace Apocalibs.Units.Quantities
 
             definitionBuilder.Append($"public readonly partial struct {quantityTypeName}");
             definitionBuilder.AppendLine($" : IQuantity<{quantityTypeName}, {metadataSymbol.ToDisplayString()}>");
+            definitionBuilder.AppendLine(GetTypeConstraints(metadataSymbol));
 
-            if (metadataSymbol.IsGenericType)
+            return definitionBuilder.ToString();
+        }
+
+        private string GetTypeConstraints(INamedTypeSymbol metadataSymbol)
+        {
+            StringBuilder definitionBuilder = new StringBuilder();
+            foreach (var typeParameter in metadataSymbol.TypeParameters)
             {
-                foreach (var typeParameter in metadataSymbol.TypeParameters)
+                if (HasTypeConstraints(typeParameter))
                 {
-                    if (HasTypeConstraints(typeParameter))
+                    definitionBuilder.Append($"\t\twhere {typeParameter.Name} :");
+                    var constraints = new List<string>();
+
+                    if (typeParameter.HasValueTypeConstraint)
                     {
-                        definitionBuilder.Append($"\t\twhere {typeParameter.Name} :");
-                        var constraints = new List<string>();
-
-                        if (typeParameter.HasValueTypeConstraint)
-                        {
-                            constraints.Add("struct");
-                        }
-
-                        if (typeParameter.HasReferenceTypeConstraint)
-                        {
-                            constraints.Add("class");
-                        }
-
-                        if (typeParameter.HasUnmanagedTypeConstraint)
-                        {
-                            constraints.Add("unmanaged");
-                        }
-
-                        if (typeParameter.HasNotNullConstraint)
-                        {
-                            constraints.Add("notnull");
-                        }
-
-                        foreach (var typeConstraint in typeParameter.ConstraintTypes)
-                        {
-                            constraints.Add($" {typeConstraint.ToDisplayString()}");
-                        }
-
-                        if (typeParameter.HasConstructorConstraint)
-                        {
-                            constraints.Add("new()");
-                        }
-
-                        definitionBuilder.AppendLine(string.Join(", ", constraints));
+                        constraints.Add("struct");
                     }
+
+                    if (typeParameter.HasReferenceTypeConstraint)
+                    {
+                        constraints.Add("class");
+                    }
+
+                    if (typeParameter.HasUnmanagedTypeConstraint)
+                    {
+                        constraints.Add("unmanaged");
+                    }
+
+                    if (typeParameter.HasNotNullConstraint)
+                    {
+                        constraints.Add("notnull");
+                    }
+
+                    foreach (var typeConstraint in typeParameter.ConstraintTypes)
+                    {
+                        constraints.Add($" {typeConstraint.ToDisplayString()}");
+                    }
+
+                    if (typeParameter.HasConstructorConstraint)
+                    {
+                        constraints.Add("new()");
+                    }
+
+                    definitionBuilder.AppendLine(string.Join(", ", constraints));
                 }
             }
 
@@ -293,10 +298,22 @@ namespace Apocalibs.Units.Quantities
                 var quantityTypeName = GetQuantityTypeName(simpleQuantityName, metadataSymbol);
                 var quantityFileName = quantityFileNameBuilder.ToString();
 
-                if (!metadataSymbol.IsGenericType)
+                if (metadataSymbol.IsGenericType)
                 {
-                    quantityContainerBuilder.Append($"\t\tpublic {quantityTypeName} {quantityFileName} ").AppendLine("{ get; set; }");
+                    quantityContainerBuilder
+                        .AppendLine($"\t\tpublic {quantityTypeName} {simpleQuantityName}Of{GetGenericTypeDefinitions(metadataSymbol)}()")
+                        .Append(GetTypeConstraints(metadataSymbol))
+                        .AppendLine($"\t\t\t => default({quantityTypeName});")
+                        .AppendLine();
                 }
+                else
+                {
+                    quantityContainerBuilder
+                        .Append($"\t\tpublic {quantityTypeName} {simpleQuantityName} ").AppendLine("{ get; set; }")
+                        .AppendLine();
+                }
+
+               
 
                 Debug.WriteLine($"Adding {quantityFileName}.cs");
 

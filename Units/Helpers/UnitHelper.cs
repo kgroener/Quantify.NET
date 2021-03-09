@@ -4,6 +4,7 @@ using Apocalibs.Units.Metadata.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -274,6 +275,15 @@ namespace Apocalibs.Units.Helpers
                     throw new ArgumentException($"Unknown unit format specified: '{unitFormat}'", nameof(format));
             }
 
+            var formattedUnitWithExtensions = new StringBuilder(formattedUnit);
+            var quantityType = quantity.GetType();
+            foreach (var propertyInfo in quantityType.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance)
+                .Where(p => typeof(IUnitFormatExtension).IsAssignableFrom(p.PropertyType)))
+            {
+                var value = (IUnitFormatExtension) propertyInfo.GetValue(propertyInfo.GetGetMethod().IsStatic ? null : quantity);
+                formattedUnitWithExtensions.Append(value.GetUnitExtension(unitFormat));
+            }
+
             if (!string.IsNullOrEmpty(valueFormat))
             {
                 switch (valueFormat[0])
@@ -284,7 +294,7 @@ namespace Apocalibs.Units.Helpers
                 }
             }
 
-            return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnit}";
+            return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnitWithExtensions}";
         }
 
         public static bool TryGetBaseUnit(string unit, IQuantityMetadata metadata, out double prefixFactor, out string baseUnit)

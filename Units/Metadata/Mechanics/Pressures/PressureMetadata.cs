@@ -1,10 +1,10 @@
 ﻿using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.Offsets.Contract;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Apocalibs.Units.Quantities.Offsets.Contracts;
 
 [assembly: UnitDefinition(typeof(Pressure), "\"H2O", "inH2O")]
 [assembly: UnitDefinition(typeof(Pressure), "inAq", "inH2O")]

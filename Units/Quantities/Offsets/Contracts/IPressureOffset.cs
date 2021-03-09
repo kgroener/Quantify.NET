@@ -1,4 +1,4 @@
-﻿namespace Apocalibs.Units.Quantities.Offsets.Contract
+﻿namespace Apocalibs.Units.Quantities.Offsets.Contracts
 {
     public interface IPressureOffset
     {

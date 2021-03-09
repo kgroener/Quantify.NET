@@ -1,4 +1,4 @@
-﻿using Apocalibs.Units.Quantities.Offsets.Contract;
+﻿using Apocalibs.Units.Quantities.Offsets.Contracts;
 
 namespace Apocalibs.Units.Quantities
 {

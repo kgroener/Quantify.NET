@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Contracts
 {
     public interface IUnitFormatExtension
     {
-        string GetUnitExtension(string format);
+        string FormatUnit(string unit, UnitMetadataFlags flags, string format = "S");
     }
 }

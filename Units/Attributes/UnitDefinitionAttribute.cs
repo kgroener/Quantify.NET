@@ -36,7 +36,7 @@ namespace Apocalibs.Units.Attributes
         public bool AllowPrefixes { get; set; }
         public double Factor { get; set; }
         public bool IsAlias => !string.IsNullOrEmpty(Alias) /*!string.IsNullOrEmpty(UnitTo) && Factor == 1 && PreOffset == 0 && PostOffset == 0*/;
-        public bool IsConversionToSI { get; set; }
+        public bool IsConversionToSI => string.IsNullOrEmpty(UnitTo) && !IsAlias;
         public string Name { get; }
         public double PostOffset { get; set; }
         public double PreOffset { get; set; }

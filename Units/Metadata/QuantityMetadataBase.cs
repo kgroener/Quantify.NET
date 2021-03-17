@@ -1,5 +1,6 @@
 ﻿using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Metadata.Models;
 using System;
@@ -20,7 +21,7 @@ namespace Apocalibs.Units.Metadata
 
         static QuantityMetadataBase()
         {
-            var unitDefinitions = typeof(QuantityMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata>).GetCustomAttributes<UnitDefinitionAttribute>(true);
+            var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true);
             LazyUnits = unitDefinitions
                 .ToDictionary(
                     (k) => k.Abbreviation,
@@ -52,7 +53,10 @@ namespace Apocalibs.Units.Metadata
 
             if (attribute.IsAlias)
             {
-                var alias = LazyUnits[attribute.Alias].Value;
+                if (!QuantityConversionHelper.TryGetUnitDefinition(attribute.Alias, QuantityMetadataHelper.GetMetadata<TValueWithUnit, TUnit, TQuantityMetadata>(), out var alias))
+                {
+                    throw new ArgumentException($"No alias unit found matching '{attribute.Alias}'");
+                }
 
                 if (string.IsNullOrWhiteSpace(attribute.Name))
                 {

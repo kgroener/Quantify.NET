@@ -8,7 +8,7 @@ using System.Linq.Expressions;
 namespace Apocalibs.Units.Metadata.SI
 {
     [UnitDefinition("mol", "mole", AllowPrefixes = true)]
-    [UnitDefinition("lb-mol", "pound-mole")]
+    [UnitDefinition("lb-mol", "pound-mole", Factor = 453.59237)]
     internal class AmountOfSubstanceMetadata : QuantityMetadataBase<AmountOfSubstance, AmountOfSubstanceUnit, AmountOfSubstanceMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();

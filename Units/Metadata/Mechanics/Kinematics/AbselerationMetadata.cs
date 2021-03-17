@@ -2,7 +2,7 @@
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal class AbselerationMetadata : KinematicsMetadataBase<Abseleration, AbselerationMetadata>
+    internal class AbselerationMetadata : KinematicsMetadataBase<Abseleration, AbselerationUnit, AbselerationMetadata>
     {
         public AbselerationMetadata() : base(3)
         {

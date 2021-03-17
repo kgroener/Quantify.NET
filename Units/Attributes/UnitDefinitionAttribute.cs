@@ -1,38 +1,22 @@
 ﻿using System;
-using Apocalibs.Units.Contracts;
 
 namespace Apocalibs.Units.Attributes
 {
-    [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
     public class UnitDefinitionAttribute : Attribute
     {
-        public UnitDefinitionAttribute(
-            Type unitType,
-            string unit,
-            string equivalentUnit) : this(unitType, unit, equivalentUnit, null)
-        {
-            IsAlias = true;
-        }
-
-        public UnitDefinitionAttribute(
-            Type unitType,
-            string unit,
-            string equivalentUnit,
-            string fullName,
+        private UnitDefinitionAttribute(
+            string abbreviation,
+            string name,
+            string equivalentAbbreviation,
             double factorToEquivalentUnit = 1,
             double preFactorOffset = 0,
             double postFactorOffset = 0,
             bool allowPrefixes = false)
         {
-            if (!typeof(IQuantity).IsAssignableFrom(unitType))
-            {
-                throw new ArgumentException("Unit type is not a valid IValueWithUnit", nameof(unitType));
-            }
-
-            UnitType = unitType;
-            Unit = unit;
-            FullName = fullName;
-            UnitTo = equivalentUnit;
+            Abbreviation = abbreviation;
+            Name = name;
+            UnitTo = equivalentAbbreviation;
             Factor = factorToEquivalentUnit;
             PreOffset = preFactorOffset;
             PostOffset = postFactorOffset;
@@ -40,27 +24,22 @@ namespace Apocalibs.Units.Attributes
         }
 
         public UnitDefinitionAttribute(
-            Type unitType,
-            string unit,
-            string fullName,
-            double factorToSI,
-            double preFactorOffset = 0,
-            double postFactorOffset = 0,
-            bool allowPrefixes = false)
-            : this(unitType, unit, null, fullName, factorToSI, preFactorOffset, postFactorOffset, allowPrefixes)
+            string abbreviation,
+            string name) : this(abbreviation, name, null)
         {
-            IsConversionToSI = true;
+            Abbreviation = abbreviation;
+            Name = name;
         }
 
-        public bool AllowPrefixes { get; }
-        public double Factor { get; }
-        public string FullName { get; }
-        public bool IsAlias { get; }
-        public bool IsConversionToSI { get; }
-        public double PostOffset { get; }
-        public double PreOffset { get; }
-        public string Unit { get; }
-        public string UnitTo { get; }
-        public Type UnitType { get; }
+        public string Abbreviation { get; }
+        public string Alias { get; set; }
+        public bool AllowPrefixes { get; set; }
+        public double Factor { get; set; }
+        public bool IsAlias => !string.IsNullOrEmpty(Alias) /*!string.IsNullOrEmpty(UnitTo) && Factor == 1 && PreOffset == 0 && PostOffset == 0*/;
+        public bool IsConversionToSI { get; set; }
+        public string Name { get; }
+        public double PostOffset { get; set; }
+        public double PreOffset { get; set; }
+        public string UnitTo { get; set; }
     }
 }

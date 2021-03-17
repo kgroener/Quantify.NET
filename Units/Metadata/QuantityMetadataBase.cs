@@ -1,40 +1,85 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Helpers;
+﻿using Apocalibs.Units.Attributes;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Metadata.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 
 namespace Apocalibs.Units.Metadata
 {
-    internal abstract class QuantityMetadataBase<TValueWithUnit, TQuantityMetadata> : IQuantityMetadata
-        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TQuantityMetadata>
+    internal abstract class QuantityMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata> : IQuantityMetadata
+        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnit, TQuantityMetadata>
         where TQuantityMetadata : IQuantityMetadata, new()
+        where TUnit : struct
     {
-        private readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
+        private static readonly Lazy<TQuantityMetadata> _lazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
+        private static readonly IReadOnlyDictionary<string, Lazy<UnitDefinition>> LazyUnits;
 
-        public QuantityMetadataBase()
+        static QuantityMetadataBase()
         {
-            LazyUnits = new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
-            {
-                var units = ConfigureUnits();
-
-                foreach (var unit in QuantityMetadataHelper.GetUnitDefinitions<TValueWithUnit, TQuantityMetadata>())
-                {
-                    units[unit.Key] = unit.Value;
-                }
-
-                return units;
-            });
+            var unitDefinitions = typeof(QuantityMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata>).GetCustomAttributes<UnitDefinitionAttribute>(true);
+            LazyUnits = unitDefinitions
+                .ToDictionary(
+                    (k) => k.Abbreviation,
+                    (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v)));
         }
 
+        public static TQuantityMetadata Instance => _lazyInstance.Value;
         public abstract IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions { get; }
+
         public abstract SIDimensions Dimensions { get; }
+
         public abstract string SI { get; }
 
-        public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits.Value;
+        public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits;
 
-        protected abstract Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits();
+        private static UnitDefinition CreateUnitDefinition(UnitDefinitionAttribute attribute)
+        {
+            var prefixAllowedFlag = attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed;
+
+            if (attribute.Abbreviation == Instance.SI)
+            {
+                return new UnitDefinition(attribute.Name, 1, flags: UnitMetadataFlags.SI | prefixAllowedFlag);
+            }
+
+            if (attribute.IsConversionToSI)
+            {
+                return new UnitDefinition(attribute.Name, attribute.Factor, attribute.PreOffset, attribute.PostOffset, prefixAllowedFlag);
+            }
+
+            if (attribute.IsAlias)
+            {
+                var alias = LazyUnits[attribute.Alias].Value;
+
+                if (string.IsNullOrWhiteSpace(attribute.Name))
+                {
+                    return alias;
+                }
+
+                return new UnitDefinition(attribute.Name, alias.FactorToSI, alias.PreFactorOffset, alias.PostFactorOffset, prefixAllowedFlag);
+            }
+
+            var otherUnit = LazyUnits[attribute.UnitTo].Value;
+
+            var f1 = attribute.Factor;
+            var a1 = attribute.PreOffset;
+            var b1 = attribute.PostOffset;
+
+            var f2 = otherUnit.FactorToSI;
+            var a2 = otherUnit.PreFactorOffset;
+            var b2 = otherUnit.PostFactorOffset;
+
+            var f = f1 * f2;
+            var a = a2;
+            var b = ((b2 + a1) * f1) + b1;
+
+            return new UnitDefinition(
+                    attribute.Name,
+                    f, a, b,
+                    prefixAllowedFlag);
+        }
     }
 }

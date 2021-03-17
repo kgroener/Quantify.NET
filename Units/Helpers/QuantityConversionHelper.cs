@@ -184,15 +184,16 @@ namespace Apocalibs.Units.Helpers
             return binaryExpression.NodeType == ExpressionType.ExclusiveOr || binaryExpression.NodeType == ExpressionType.Power;
         }
 
-        public static TQuantity AsUnit<TQuantity, TQuantityMetadata>(
+        public static TQuantity AsUnit<TQuantity, TUnit, TQuantityMetadata>(
                      this TQuantity currentUnit,
              string newUnit,
              double originalValue,
              string originalUnit,
              IQuantityMetadata metadata,
              CreateUnit<TQuantity> createUnit)
-             where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
+             where TQuantity : struct, IQuantity<TQuantity, TUnit, TQuantityMetadata>
              where TQuantityMetadata : IQuantityMetadata, new()
+             where TUnit : struct
         {
             if (string.IsNullOrWhiteSpace(newUnit))
             {

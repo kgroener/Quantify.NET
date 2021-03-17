@@ -2,7 +2,7 @@
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal class PopMetadata : KinematicsMetadataBase<Pop, PopMetadata>
+    internal class PopMetadata : KinematicsMetadataBase<Pop, PopUnit, PopMetadata>
     {
         public PopMetadata() : base(-6)
         {

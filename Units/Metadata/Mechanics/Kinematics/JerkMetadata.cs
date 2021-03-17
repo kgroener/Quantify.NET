@@ -2,7 +2,7 @@
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal class JerkMetadata : KinematicsMetadataBase<Jerk, JerkMetadata>
+    internal class JerkMetadata : KinematicsMetadataBase<Jerk, JerkUnit, JerkMetadata>
     {
         public JerkMetadata() : base(-3)
         {

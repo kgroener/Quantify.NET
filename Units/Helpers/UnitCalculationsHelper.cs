@@ -8,9 +8,10 @@ namespace Apocalibs.Units.Helpers
     {
         public delegate TQuantity CreateUnit<out TQuantity>(double newValue, string newUnit) where TQuantity : IQuantity;
 
-        private static double GetInterval<TQuantity, TMetadata>(TQuantity a, TQuantity b, TMetadata metadata)
-            where TQuantity : struct, IQuantity<TQuantity, TMetadata>
+        private static double GetInterval<TQuantity, TUnit, TMetadata>(TQuantity a, TQuantity b, TMetadata metadata)
+            where TQuantity : struct, IQuantity<TQuantity, TUnit, TMetadata>
             where TMetadata : IQuantityMetadata, new()
+            where TUnit : struct
         {
             if (a.Unit == b.Unit)
             {
@@ -30,18 +31,20 @@ namespace Apocalibs.Units.Helpers
             return b.Value * (unitDefinitionB.FactorToSI / unitDefinitionA.FactorToSI);
         }
 
-        public static TQuantity Add<TQuantity, TMetadata>(this TQuantity a, TQuantity b, TMetadata metadata, CreateUnit<TQuantity> createUnit)
-            where TQuantity : struct, IQuantity<TQuantity, TMetadata>
+        public static TQuantity Add<TQuantity, TUnit, TMetadata>(this TQuantity a, TQuantity b, TMetadata metadata, CreateUnit<TQuantity> createUnit)
+            where TQuantity : struct, IQuantity<TQuantity, TUnit, TMetadata>
             where TMetadata : IQuantityMetadata, new()
+            where TUnit : struct
         {
-            return createUnit(a.Value + GetInterval(a, b, metadata), a.Unit);
+            return createUnit(a.Value + GetInterval<TQuantity, TUnit, TMetadata>(a, b, metadata), a.Unit);
         }
 
-        public static TQuantity Subtract<TQuantity, TMetadata>(this TQuantity a, TQuantity b, TMetadata metadata, CreateUnit<TQuantity> createUnit)
-            where TQuantity : struct, IQuantity<TQuantity, TMetadata>
+        public static TQuantity Subtract<TQuantity, TUnit, TMetadata>(this TQuantity a, TQuantity b, TMetadata metadata, CreateUnit<TQuantity> createUnit)
+            where TQuantity : struct, IQuantity<TQuantity, TUnit, TMetadata>
             where TMetadata : IQuantityMetadata, new()
+            where TUnit : struct
         {
-            return createUnit(a.Value - GetInterval(a, b, metadata), a.Unit);
+            return createUnit(a.Value - GetInterval<TQuantity, TUnit, TMetadata>(a, b, metadata), a.Unit);
         }
     }
 }

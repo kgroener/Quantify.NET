@@ -21,6 +21,7 @@ namespace Apocalibs.Units.Metadata.Geometry
     [UnitDefinition("fl oz", "ounces", Factor = 3E-5)]
     [UnitDefinition("pt (UK)", "UK pint", Factor = 5.6826125E-4)]
     [UnitDefinition("qt (UK)", "UK quart", Factor = 1 / 879.877)]
+    [UnitDefinitionFromComposition(typeof(Length), 3)]
     internal class VolumeMetadata : QuantityMetadataBase<Volume, VolumeUnit, VolumeMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
@@ -31,16 +32,5 @@ namespace Apocalibs.Units.Metadata.Geometry
         public override SIDimensions Dimensions => new SIDimensions { Length = 3 };
 
         public override string SI => "m^3";
-
-        //protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
-        //{
-        //    //var units = Length.Metadata.Units.ToDictionary(
-        //    //    k => $"{k.Key}^3",
-        //    //    k => $"cubic {k.Value.Value.FullName}",
-        //    //        Math.Pow(k.Value.Value.FactorToSI, 3),
-        //    //        flags: k.Value.Value.Flags)]
-
-        //    return units;
-        //}
     }
 }

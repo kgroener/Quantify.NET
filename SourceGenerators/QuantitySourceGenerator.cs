@@ -192,6 +192,7 @@ namespace Apocalibs.Units.Quantities
             }
 
             Dictionary<string, UnitProperty[]> constructedUnits = new Dictionary<string, UnitProperty[]>();
+            int inConstructableItems = 0;
             while (unitContainerConstructionDatas.Any())
             {
                 var unitContainerConstructionData = unitContainerConstructionDatas[0];
@@ -210,8 +211,15 @@ namespace Apocalibs.Units.Quantities
 
                 if (!canConstruct)
                 {
+                    if (inConstructableItems++ >= unitContainerConstructionDatas.Count)
+                    {
+                        break;
+                    }
+
                     continue;
                 }
+
+                inConstructableItems = 0;
 
                 var units = AddUnitContainerFromMetadata(context, unitContainerConstructionData, constructedUnits);
                 constructedUnits.Add(unitContainerConstructionData.QuantityTypeName, units);
@@ -495,8 +503,10 @@ namespace Apocalibs.Units.Quantities
                                     continue;
                                 }
 
-                                unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName.Key} => \"{unitPropertyName.Value.TrimStart('.')}\";");
-                                usedPropertyNames.Add(unitPropertyName.Key, unitPropertyName.Value);
+                                var unitPropertyAbbreviation = unitPropertyName.Value.TrimStart('.');
+
+                                unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName.Key} => \"{unitPropertyAbbreviation}\";");
+                                usedPropertyNames.Add(unitPropertyName.Key, unitPropertyAbbreviation);
                             }
                             break;
                         }

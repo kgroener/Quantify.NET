@@ -6,6 +6,7 @@ using Apocalibs.Units.Quantities;
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
     [UnitDefinition("mph", "mile per hour", Alias = "mi.h^-1")]
+    [UnitDefinitionFromComposition(typeof(Length), 1, typeof(Time), -1)]
     internal class VelocityMetadata : KinematicsMetadataBase<Velocity, VelocityUnit, VelocityMetadata>
     {
         public VelocityMetadata() : base(-1)

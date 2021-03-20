@@ -1,8 +1,10 @@
 ﻿using Apocalibs.Units.SourceGenerators.SyntaxReceivers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -130,6 +132,103 @@ namespace Apocalibs.Units.Quantities
 }
 ";
 
+        private static readonly IReadOnlyDictionary<string, string> Prefixes = new Dictionary<string, string>
+        {
+            //{"Y", "Yotta"},
+            //{"Z", "Zetta"},
+            //{"E", "Exa" } ,
+            //{"P", "Peta" },
+            {"T", "Tera" },
+            {"G", "Giga" },
+            {"M", "Mega" },
+            {"k", "Kilo" },
+            {"h", "Hecto"},
+            {"da", "Deca"},
+            {"d", "Deci" },
+            {"c", "Centi"},
+            {"m", "Milli"},
+            {"µ", "Micro"},
+            {"n", "Nano" },
+            {"p", "Pico" },
+            //{"f", "Femto"},
+            //{"a", "Atto" },
+            //{"z", "Zepto"},
+            //{"y", "Yocto" }
+        };
+
+        public void Execute(GeneratorExecutionContext context)
+        {
+            if (!(context.SyntaxContextReceiver is QuantityMetadataSyntaxReceiver quantitySyntax))
+            {
+                return;
+            }
+
+            //if (!Debugger.IsAttached)
+            //{
+            //    Debugger.Launch();
+            //}
+
+            StringBuilder quantityContainerBuilder = new StringBuilder();
+            quantityContainerBuilder
+                .AppendLine("using Apocalibs.Units.Quantities;")
+                .AppendLine()
+                .AppendLine("namespace Apocalibs.Units.Metadata.Models")
+                .AppendLine("{")
+                .AppendLine("\tinternal class QuantityContainer")
+                .AppendLine("\t{");
+
+            List<UnitContainerConstructionData> unitContainerConstructionDatas = new List<UnitContainerConstructionData>();
+
+            foreach (var metadataSymbol in quantitySyntax.Classes)
+            {
+                var simpleQuantityName = metadataSymbol.Name.Replace("Metadata", string.Empty);
+                var quantityTypeName = GetQuantityTypeName(simpleQuantityName, metadataSymbol);
+
+                var unitContainerConstructionData = CreateUnitContainerConstructionData(metadataSymbol, simpleQuantityName, quantityTypeName);
+                unitContainerConstructionDatas.Add(unitContainerConstructionData);
+
+                AddQuantityFromMetadata(context, metadataSymbol, simpleQuantityName, quantityTypeName, unitContainerConstructionData.UnitContainerTypeName);
+                AddQuantityToQuantityContainer(quantityContainerBuilder, metadataSymbol, simpleQuantityName, quantityTypeName);
+            }
+
+            Dictionary<string, UnitProperty[]> constructedUnits = new Dictionary<string, UnitProperty[]>();
+            while (unitContainerConstructionDatas.Any())
+            {
+                var unitContainerConstructionData = unitContainerConstructionDatas[0];
+                unitContainerConstructionDatas.RemoveAt(0);
+
+                bool canConstruct = true;
+                foreach (var dependency in unitContainerConstructionData.TypeDependencies)
+                {
+                    if (!constructedUnits.ContainsKey(dependency))
+                    {
+                        unitContainerConstructionDatas.Add(unitContainerConstructionData);
+                        canConstruct = false;
+                        break;
+                    }
+                }
+
+                if (!canConstruct)
+                {
+                    continue;
+                }
+
+                var units = AddUnitContainerFromMetadata(context, unitContainerConstructionData, constructedUnits);
+                constructedUnits.Add(unitContainerConstructionData.QuantityTypeName, units);
+            }
+
+            quantityContainerBuilder
+                .AppendLine("\t}")
+                .AppendLine("}");
+
+            context.AddSource("QuantityContainer.cs", SourceText.From(quantityContainerBuilder.ToString(), Encoding.UTF8));
+        }
+
+        public void Initialize(GeneratorInitializationContext context)
+        {
+            context.RegisterForSyntaxNotifications(() => new QuantityMetadataSyntaxReceiver());
+        }
+
         private static string GetFileName(INamedTypeSymbol metadataSymbol, string simpleQuantityName)
         {
             StringBuilder quantityFileNameBuilder = new StringBuilder();
@@ -233,14 +332,21 @@ namespace Apocalibs.Units.Quantities
             }
         }
 
-        private string AddUnitContainerFromMetadata(GeneratorExecutionContext context, INamedTypeSymbol metadataSymbol, string simpleQuantityName)
+        private UnitProperty[] AddUnitContainerFromMetadata(GeneratorExecutionContext context, UnitContainerConstructionData unitContainerConstructionData, IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
         {
-            HashSet<string> usedPropertyNames = new HashSet<string>();
+            Dictionary<string, string> usedPropertyNames = new Dictionary<string, string>();
+
+            var metadataSymbol = unitContainerConstructionData.MetadataSymbol;
+            var simpleQuantityName = unitContainerConstructionData.SimpleQuantityName;
 
             var genericTypeDefinition = GetGenericTypeDefinitions(metadataSymbol);
 
             var unitContainerName = $"{simpleQuantityName}Unit";
             var unitContainerType = metadataSymbol.IsGenericType ? $"{unitContainerName}{genericTypeDefinition}" : unitContainerName;
+
+            //var compositionsProperty = metadataSymbol.GetMembers().Single(s => s.Name == "Compositions") as IPropertySymbol;
+            //var compositionPropertyBody = compositionsProperty.GetMethod.DeclaringSyntaxReferences.Single().GetSyntax();
+            //var expression = compositionPropertyBody.
 
             StringBuilder unitContainer = new StringBuilder()
                 .AppendLine("namespace Apocalibs.Units.Quantities")
@@ -274,24 +380,127 @@ namespace Apocalibs.Units.Quantities
 
             foreach (var attribute in metadataSymbol.GetAttributes())
             {
-                if (attribute.AttributeClass.ToDisplayString() != "Apocalibs.Units.Attributes.UnitDefinitionAttribute")
+                switch (attribute.AttributeClass.ToDisplayString())
                 {
-                    continue;
+                    //Add unit property from a unit definition
+                    case "Apocalibs.Units.Attributes.UnitDefinitionAttribute":
+                        {
+                            var abbreviation = attribute.ConstructorArguments[0].Value.ToString();
+                            abbreviation = Regex.Replace(abbreviation, "[\"]", "\\\"");
+
+                            var name = attribute.ConstructorArguments[1].Value.ToString();
+                            var unitPropertyName = GetUnitPropertyName(name);
+
+                            var prefixAllowed = (bool)(attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "AllowPrefixes").Value.Value ?? false);
+                            if (prefixAllowed)
+                            {
+                                foreach (var prefix in Prefixes)
+                                {
+                                    var prefixedPropertyName = GetUnitPropertyName($"{prefix.Value}{name}");
+                                    var prefixedAbbreviation = $"{prefix.Key}{abbreviation}";
+                                    if (usedPropertyNames.ContainsKey(unitPropertyName))
+                                    {
+                                        Debug.WriteLine($"Skipped duplicate: {unitPropertyName}");
+                                        continue;
+                                    }
+
+                                    unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {prefixedPropertyName} => \"{prefixedAbbreviation}\";");
+                                    usedPropertyNames.Add(prefixedPropertyName, prefixedAbbreviation);
+                                }
+                            }
+
+                            if (usedPropertyNames.ContainsKey(unitPropertyName))
+                            {
+                                Debug.WriteLine($"Skipped duplicate: {unitPropertyName}");
+                                continue;
+                            }
+
+                            unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName} => \"{abbreviation}\";");
+                            usedPropertyNames.Add(unitPropertyName, abbreviation);
+                            break;
+                        }
+                    case "Apocalibs.Units.Attributes.UnitDefinitionFromCompositionAttribute":
+                        {
+                            var numberOfCompositionParts = attribute.ConstructorArguments.Length / 2;
+
+                            Dictionary<string, string> unitBuilders = new Dictionary<string, string>() { { "", "" } };
+
+                            for (int i = 0; i < numberOfCompositionParts; i++)
+                            {
+                                var type = attribute.ConstructorArguments[i * 2].Value.ToString();
+                                if (type.StartsWith("Apocalibs.Units.Quantities."))
+                                {
+                                    type = type.Remove(0, "Apocalibs.Units.Quantities.".Length);
+                                }
+
+                                var power = (int)attribute.ConstructorArguments[(i * 2) + 1].Value;
+
+                                var units = new Dictionary<string, string>();
+                                foreach (var unit in constructedUnits[type])
+                                {
+                                    var propertyNameBuilder = new StringBuilder();
+                                    var abbreviationBuilder = new StringBuilder();
+                                    if (power < 0)
+                                    {
+                                        propertyNameBuilder.Append("Per");
+                                    }
+                                    abbreviationBuilder.Append(".");
+
+                                    propertyNameBuilder.Append(unit.PropertyName);
+                                    abbreviationBuilder.Append(unit.Abbreviation);
+
+                                    switch (power)
+                                    {
+                                        case 0:
+                                        case 1:
+                                            break;
+
+                                        case -1:
+                                            abbreviationBuilder.Append($"^{power}");
+                                            break;
+
+                                        case 2:
+                                        case -2:
+                                            propertyNameBuilder.Append("Squared");
+                                            abbreviationBuilder.Append($"^{power}");
+                                            break;
+
+                                        case 3:
+                                        case -3:
+                                            propertyNameBuilder.Append("Cubed");
+                                            abbreviationBuilder.Append($"^{power}");
+                                            break;
+
+                                        default:
+                                            propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
+                                            abbreviationBuilder.Append($"^{power}");
+                                            break;
+                                    }
+
+                                    units.Add(propertyNameBuilder.ToString(), abbreviationBuilder.ToString());
+                                }
+
+                                unitBuilders = unitBuilders.SelectMany(u => units.Select(u2 => new
+                                {
+                                    Name = u.Key + u2.Key,
+                                    Abbreviation = u.Value + u2.Value
+                                })).ToDictionary(k => k.Name, v => v.Abbreviation);
+                            }
+
+                            foreach (var unitPropertyName in unitBuilders)
+                            {
+                                if (usedPropertyNames.ContainsKey(unitPropertyName.Key))
+                                {
+                                    Debug.WriteLine($"Skipped duplicate: {unitPropertyName.Key}");
+                                    continue;
+                                }
+
+                                unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName.Key} => \"{unitPropertyName.Value.TrimStart('.')}\";");
+                                usedPropertyNames.Add(unitPropertyName.Key, unitPropertyName.Value);
+                            }
+                            break;
+                        }
                 }
-
-                var abbreviation = attribute.ConstructorArguments[0].Value.ToString();
-                var name = attribute.ConstructorArguments[1].Value.ToString();
-
-                var unitPropertyName = GetUnitPropertyName(name);
-                if (usedPropertyNames.Contains(unitPropertyName))
-                {
-                    Debug.WriteLine($"Skipped duplicate: {unitPropertyName}");
-                    continue;
-                }
-
-                abbreviation = Regex.Replace(abbreviation, "[\"]", "\\\"");
-                unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName} => \"{abbreviation}\";");
-                usedPropertyNames.Add(unitPropertyName);
             }
 
             unitContainer
@@ -302,7 +511,46 @@ namespace Apocalibs.Units.Quantities
 
             context.AddSource($"{fileName}.cs", SourceText.From(unitContainer.ToString(), Encoding.UTF8));
 
-            return unitContainerType;
+            return usedPropertyNames.Select(kv => new UnitProperty() { PropertyName = kv.Key, Abbreviation = kv.Value }).ToArray();
+        }
+
+        private UnitContainerConstructionData CreateUnitContainerConstructionData(INamedTypeSymbol metadataSymbol, string simpleQuantityName, string quantityTypeName)
+        {
+            var genericTypeDefinition = GetGenericTypeDefinitions(metadataSymbol);
+
+            var unitContainerName = $"{simpleQuantityName}Unit";
+            var unitContainerType = metadataSymbol.IsGenericType ? $"{unitContainerName}{genericTypeDefinition}" : unitContainerName;
+
+            List<string> typeDependencies = new List<string>();
+
+            foreach (var attribute in metadataSymbol.GetAttributes())
+            {
+                switch (attribute.AttributeClass.ToDisplayString())
+                {
+                    case "Apocalibs.Units.Attributes.UnitDefinitionFromCompositionAttribute":
+                        var numberOfCompositionParts = attribute.ConstructorArguments.Length / 2;
+
+                        for (int i = 0; i < numberOfCompositionParts; i++)
+                        {
+                            var type = attribute.ConstructorArguments[i * 2].Value.ToString();
+                            if (type.StartsWith("Apocalibs.Units.Quantities."))
+                            {
+                                type = type.Remove(0, "Apocalibs.Units.Quantities.".Length);
+                            }
+                            typeDependencies.Add(type);
+                        }
+                        break;
+                }
+            }
+
+            return new UnitContainerConstructionData()
+            {
+                UnitContainerTypeName = unitContainerType,
+                SimpleQuantityName = simpleQuantityName,
+                QuantityTypeName = quantityTypeName,
+                MetadataSymbol = metadataSymbol,
+                TypeDependencies = typeDependencies.ToArray()
+            };
         }
 
         private string GetQuantityDefinition(string quantityName, INamedTypeSymbol metadataSymbol)
@@ -381,47 +629,21 @@ namespace Apocalibs.Units.Quantities
                 !typeParameterSymbol.ConstraintTypes.IsEmpty;
         }
 
-        public void Execute(GeneratorExecutionContext context)
+        private class UnitContainerConstructionData
         {
-            if (!(context.SyntaxContextReceiver is QuantityMetadataSyntaxReceiver quantitySyntax))
-            {
-                return;
-            }
+            public INamedTypeSymbol MetadataSymbol { get; set; }
 
-            //if (!Debugger.IsAttached)
-            //{
-            //    Debugger.Launch();
-            //}
+            public string QuantityTypeName { get; internal set; }
+            public string SimpleQuantityName { get; set; }
 
-            StringBuilder quantityContainerBuilder = new StringBuilder();
-            quantityContainerBuilder
-                .AppendLine("using Apocalibs.Units.Quantities;")
-                .AppendLine()
-                .AppendLine("namespace Apocalibs.Units.Metadata.Models")
-                .AppendLine("{")
-                .AppendLine("\tinternal class QuantityContainer")
-                .AppendLine("\t{");
-
-            foreach (var metadataSymbol in quantitySyntax.Classes)
-            {
-                var simpleQuantityName = metadataSymbol.Name.Replace("Metadata", string.Empty);
-                var quantityTypeName = GetQuantityTypeName(simpleQuantityName, metadataSymbol);
-
-                var unitContainerTypeName = AddUnitContainerFromMetadata(context, metadataSymbol, simpleQuantityName);
-                AddQuantityFromMetadata(context, metadataSymbol, simpleQuantityName, quantityTypeName, unitContainerTypeName);
-                AddQuantityToQuantityContainer(quantityContainerBuilder, metadataSymbol, simpleQuantityName, quantityTypeName);
-            }
-
-            quantityContainerBuilder
-                .AppendLine("\t}")
-                .AppendLine("}");
-
-            context.AddSource("QuantityContainer.cs", SourceText.From(quantityContainerBuilder.ToString(), Encoding.UTF8));
+            public string[] TypeDependencies { get; set; }
+            public string UnitContainerTypeName { get; set; }
         }
 
-        public void Initialize(GeneratorInitializationContext context)
+        private class UnitProperty
         {
-            context.RegisterForSyntaxNotifications(() => new QuantityMetadataSyntaxReceiver());
+            public string Abbreviation { get; set; }
+            public string PropertyName { get; set; }
         }
     }
 }

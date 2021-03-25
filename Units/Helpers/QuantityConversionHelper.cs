@@ -19,171 +19,6 @@ namespace Apocalibs.Units.Helpers
         private static ConcurrentDictionary<IQuantityMetadata, QuantityComposition[]> QuantityCompositions => new ConcurrentDictionary<IQuantityMetadata, QuantityComposition[]>();
         private static ConcurrentDictionary<string, Func<double, double>> QuantityConversionMethodCache => new ConcurrentDictionary<string, Func<double, double>>();
 
-        private static string AddPowerDescription(string unit, int power)
-        {
-            switch (power)
-            {
-                case -3:
-                    return $"{unit} cubed";
-
-                case -2:
-                    return $"{unit} squared";
-
-                case -1:
-                    return $"{unit}";
-
-                case 0:
-                    return string.Empty;
-
-                case 1:
-                    return unit;
-
-                case 2:
-                    return $"{unit} squared";
-
-                case 3:
-                    return $"{unit} cubed";
-
-                default:
-                    return power < 0 ? $"per {unit} to the {power}th" : $"{unit} to the {power}th";
-            }
-        }
-
-        private static int GetPowerValue(Group unitPowerMatch)
-        {
-            if (!unitPowerMatch.Success)
-            {
-                return 1;
-            }
-
-            if (unitPowerMatch.Value.StartsWith("^"))
-            {
-                return int.Parse(unitPowerMatch.Value.TrimStart('^'));
-            }
-
-            bool isNegative = unitPowerMatch.Value[0] == UnitHelper.SuperscriptDigitMapping['-'];
-            var power = 0;
-            foreach (var c in unitPowerMatch.Value.Skip(isNegative ? 1 : 0))
-            {
-                power *= 10;
-                power += UnitHelper.SuperscriptDigitMapping.SingleOrDefault(m => m.Value == c).Key - '0';
-            }
-
-            return isNegative ? -power : power;
-        }
-
-        private static IQuantityMetadata GetQuantityMetadataFromMemberExpression(MemberExpression memberExpression)
-        {
-            if (!(memberExpression.Member is PropertyInfo propertyInfo))
-            {
-                throw new InvalidOperationException($"Expected a property.");
-            }
-
-            if (!typeof(IQuantity).IsAssignableFrom(propertyInfo.PropertyType))
-            {
-                throw new InvalidOperationException($"Expected a property of type {nameof(IQuantity)}.");
-            }
-
-            var metadataProperty = propertyInfo.PropertyType.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic);
-            if (metadataProperty == null)
-            {
-                throw new InvalidOperationException($"No Metadata property found on type {propertyInfo.PropertyType}");
-            }
-
-            return (IQuantityMetadata)metadataProperty.GetValue(null);
-        }
-
-        private static QuantityCompositionPart[] GetQuantityMetadatas(Expression expression, object metadata)
-        {
-            switch (expression)
-            {
-                case BinaryExpression binaryExpression:
-                    {
-                        var leftBody = binaryExpression.Left;
-                        var rightBody = binaryExpression.Right;
-
-                        if (IsPowerNotation(binaryExpression))
-                        {
-                            var quantityPart = GetQuantityPowerCompositionPart(rightBody, leftBody, metadata);
-                            return new[] { quantityPart };
-                        }
-
-                        var leftQuantities = GetQuantityMetadatas(leftBody, metadata);
-                        var rightQuantities = GetQuantityMetadatas(rightBody, metadata);
-
-                        if (binaryExpression.NodeType == ExpressionType.Divide)
-                        {
-                            foreach (var rightQuantity in rightQuantities)
-                            {
-                                rightQuantity.Power *= -1;
-                            }
-                        }
-
-                        return leftQuantities.Concat(rightQuantities).ToArray();
-                    }
-                case UnaryExpression unaryExpression:
-                    {
-                        return GetQuantityMetadatas(unaryExpression.Operand, metadata);
-                    }
-                case MemberExpression memberExpression:
-                    {
-                        var quantityMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
-
-                        return new[] { new QuantityCompositionPart(quantityMetadata) };
-                    }
-            }
-
-            return Array.Empty<QuantityCompositionPart>();
-        }
-
-        private static QuantityCompositionPart GetQuantityPowerCompositionPart(Expression rightBody, Expression leftBody, object metadata)
-        {
-            int powerValue;
-            switch (rightBody)
-            {
-                case ConstantExpression rightConstantExpression:
-                    {
-                        powerValue = (int)rightConstantExpression.Value;
-                        break;
-                    }
-                case MemberExpression rightMemberExpression:
-                    {
-                        switch (rightMemberExpression.Member)
-                        {
-                            case PropertyInfo propertyInfo:
-                                powerValue = (int)propertyInfo.GetValue(metadata);
-                                break;
-
-                            case FieldInfo fieldInfo:
-                                powerValue = (int)fieldInfo.GetValue(metadata);
-                                break;
-
-                            default:
-                                throw new NotSupportedException();
-                        }
-                    }
-                    break;
-
-                default:
-                    throw new InvalidOperationException("Only powers to a constant integer or readonly field are allowed");
-            }
-
-            if (!(leftBody is MemberExpression memberExpression))
-            {
-                throw new InvalidOperationException("Only powers on a Quantity are allowed");
-            }
-
-            var memberMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
-
-            var quantityPart = new QuantityCompositionPart(memberMetadata) { Power = powerValue };
-            return quantityPart;
-        }
-
-        private static bool IsPowerNotation(BinaryExpression binaryExpression)
-        {
-            return binaryExpression.NodeType == ExpressionType.ExclusiveOr || binaryExpression.NodeType == ExpressionType.Power;
-        }
-
         public static TQuantity AsUnit<TQuantity, TUnit, TQuantityMetadata>(
                      this TQuantity currentUnit,
              string newUnit,
@@ -363,16 +198,21 @@ namespace Apocalibs.Units.Helpers
                     {
                         var compositionPartSubParts = compositionPart.Metadata.Compositions.Select(c => ProcessCompositionExpression(c, compositionPart.Metadata));
 
-                        foreach (var subPart in compositionPartSubParts)
+                        foreach (var subParts in compositionPartSubParts)
                         {
-                            if (subPart.Length > unitParts.Length)
+                            if (subParts.Length > unitParts.Length)
                             {
                                 continue;
                             }
 
+                            foreach (var subPart in subParts)
+                            {
+                                subPart.Power *= compositionPart.Power;
+                            }
+
                             var copy = compositionParts.ToList();
                             copy.RemoveAt(compositionPartIndex);
-                            copy.InsertRange(compositionPartIndex, subPart);
+                            copy.InsertRange(compositionPartIndex, subParts);
                             compositionsToTry.Enqueue(copy.ToArray());
                         }
 
@@ -409,6 +249,171 @@ namespace Apocalibs.Units.Helpers
 
             result = null;
             return false;
+        }
+
+        private static string AddPowerDescription(string unit, int power)
+        {
+            switch (power)
+            {
+                case -3:
+                    return $"{unit} cubed";
+
+                case -2:
+                    return $"{unit} squared";
+
+                case -1:
+                    return $"{unit}";
+
+                case 0:
+                    return string.Empty;
+
+                case 1:
+                    return unit;
+
+                case 2:
+                    return $"{unit} squared";
+
+                case 3:
+                    return $"{unit} cubed";
+
+                default:
+                    return power < 0 ? $"per {unit} to the {power}th" : $"{unit} to the {power}th";
+            }
+        }
+
+        private static int GetPowerValue(Group unitPowerMatch)
+        {
+            if (!unitPowerMatch.Success)
+            {
+                return 1;
+            }
+
+            if (unitPowerMatch.Value.StartsWith("^"))
+            {
+                return int.Parse(unitPowerMatch.Value.TrimStart('^'));
+            }
+
+            bool isNegative = unitPowerMatch.Value[0] == UnitHelper.SuperscriptDigitMapping['-'];
+            var power = 0;
+            foreach (var c in unitPowerMatch.Value.Skip(isNegative ? 1 : 0))
+            {
+                power *= 10;
+                power += UnitHelper.SuperscriptDigitMapping.SingleOrDefault(m => m.Value == c).Key - '0';
+            }
+
+            return isNegative ? -power : power;
+        }
+
+        private static IQuantityMetadata GetQuantityMetadataFromMemberExpression(MemberExpression memberExpression)
+        {
+            if (!(memberExpression.Member is PropertyInfo propertyInfo))
+            {
+                throw new InvalidOperationException($"Expected a property.");
+            }
+
+            if (!typeof(IQuantity).IsAssignableFrom(propertyInfo.PropertyType))
+            {
+                throw new InvalidOperationException($"Expected a property of type {nameof(IQuantity)}.");
+            }
+
+            var metadataProperty = propertyInfo.PropertyType.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic);
+            if (metadataProperty == null)
+            {
+                throw new InvalidOperationException($"No Metadata property found on type {propertyInfo.PropertyType}");
+            }
+
+            return (IQuantityMetadata)metadataProperty.GetValue(null);
+        }
+
+        private static QuantityCompositionPart[] GetQuantityMetadatas(Expression expression, object metadata)
+        {
+            switch (expression)
+            {
+                case BinaryExpression binaryExpression:
+                    {
+                        var leftBody = binaryExpression.Left;
+                        var rightBody = binaryExpression.Right;
+
+                        if (IsPowerNotation(binaryExpression))
+                        {
+                            var quantityPart = GetQuantityPowerCompositionPart(rightBody, leftBody, metadata);
+                            return new[] { quantityPart };
+                        }
+
+                        var leftQuantities = GetQuantityMetadatas(leftBody, metadata);
+                        var rightQuantities = GetQuantityMetadatas(rightBody, metadata);
+
+                        if (binaryExpression.NodeType == ExpressionType.Divide)
+                        {
+                            foreach (var rightQuantity in rightQuantities)
+                            {
+                                rightQuantity.Power *= -1;
+                            }
+                        }
+
+                        return leftQuantities.Concat(rightQuantities).ToArray();
+                    }
+                case UnaryExpression unaryExpression:
+                    {
+                        return GetQuantityMetadatas(unaryExpression.Operand, metadata);
+                    }
+                case MemberExpression memberExpression:
+                    {
+                        var quantityMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
+
+                        return new[] { new QuantityCompositionPart(quantityMetadata) };
+                    }
+            }
+
+            return Array.Empty<QuantityCompositionPart>();
+        }
+
+        private static QuantityCompositionPart GetQuantityPowerCompositionPart(Expression rightBody, Expression leftBody, object metadata)
+        {
+            int powerValue;
+            switch (rightBody)
+            {
+                case ConstantExpression rightConstantExpression:
+                    {
+                        powerValue = (int)rightConstantExpression.Value;
+                        break;
+                    }
+                case MemberExpression rightMemberExpression:
+                    {
+                        switch (rightMemberExpression.Member)
+                        {
+                            case PropertyInfo propertyInfo:
+                                powerValue = (int)propertyInfo.GetValue(metadata);
+                                break;
+
+                            case FieldInfo fieldInfo:
+                                powerValue = (int)fieldInfo.GetValue(metadata);
+                                break;
+
+                            default:
+                                throw new NotSupportedException();
+                        }
+                    }
+                    break;
+
+                default:
+                    throw new InvalidOperationException("Only powers to a constant integer or readonly field are allowed");
+            }
+
+            if (!(leftBody is MemberExpression memberExpression))
+            {
+                throw new InvalidOperationException("Only powers on a Quantity are allowed");
+            }
+
+            var memberMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
+
+            var quantityPart = new QuantityCompositionPart(memberMetadata) { Power = powerValue };
+            return quantityPart;
+        }
+
+        private static bool IsPowerNotation(BinaryExpression binaryExpression)
+        {
+            return binaryExpression.NodeType == ExpressionType.ExclusiveOr || binaryExpression.NodeType == ExpressionType.Power;
         }
 
         internal class QuantityComposition

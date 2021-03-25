@@ -17,15 +17,24 @@ namespace Apocalibs.Units.Metadata
         where TUnit : struct
     {
         private static readonly Lazy<TQuantityMetadata> _lazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
-        private static readonly IReadOnlyDictionary<string, Lazy<UnitDefinition>> LazyUnits;
+        private static readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
 
         static QuantityMetadataBase()
         {
             var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true);
-            LazyUnits = unitDefinitions
-                .ToDictionary(
-                    (k) => k.Abbreviation,
-                    (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v)));
+
+            var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
+                .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
+                .Select(a => a.Components[0].Type.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null) as IQuantityMetadata)
+                .Where(a => a != null);
+
+            LazyUnits = new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
+                baseUnitMetadatas.SelectMany(b => b.Units)
+                    .Concat(
+                        unitDefinitions.ToDictionary(
+                            (k) => k.Abbreviation,
+                            (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))))
+                    .ToDictionary(k => Instance.FormatUnitAbbreviation(k.Key), k => k.Value));
         }
 
         public static TQuantityMetadata Instance => _lazyInstance.Value;
@@ -35,7 +44,7 @@ namespace Apocalibs.Units.Metadata
 
         public abstract string SI { get; }
 
-        public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits;
+        public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits.Value;
 
         public virtual string FormatUnitAbbreviation(string unit)
         {
@@ -71,7 +80,7 @@ namespace Apocalibs.Units.Metadata
                 return new UnitDefinition(attribute.Name, alias.FactorToSI, alias.PreFactorOffset, alias.PostFactorOffset, prefixAllowedFlag);
             }
 
-            var otherUnit = LazyUnits[attribute.UnitTo].Value;
+            var otherUnit = LazyUnits.Value[attribute.UnitTo].Value;
 
             var f1 = attribute.Factor;
             var a1 = attribute.PreOffset;

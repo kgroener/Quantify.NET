@@ -6,11 +6,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 
-//using Apocalibs.Units.Models;
-
 namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 {
-    //TODO define unit definitions of Pressure<TOffset>
     [UnitDefinitionFromComposition(typeof(Pressure), 1)]
     internal class PressureMetadata<TOffset> : QuantityMetadataBase<Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
     {
@@ -33,7 +30,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         public override string FormatUnitAbbreviation(string unit)
         {
-            return $"{unit} ({_offset.Postfix})";
+            return $"{unit} {_offset.Postfix}";
         }
     }
 

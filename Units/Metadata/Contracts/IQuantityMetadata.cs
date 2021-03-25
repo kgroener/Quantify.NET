@@ -11,5 +11,7 @@ namespace Apocalibs.Units.Metadata.Contracts
         SIDimensions Dimensions { get; }
         string SI { get; }
         IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units { get; }
+
+        string FormatUnitAbbreviation(string unit);
     }
 }

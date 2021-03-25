@@ -9,7 +9,7 @@ namespace Apocalibs.Units.Metadata.Mechanics
 {
     //[UnitDefinitionFromComposition(typeof(Mass), 1, typeof(Acceleration), 1)]
     [UnitDefinition("N", "newton", AllowPrefixes = true)]
-    [UnitDefinition("dyn", "dyne", Factor = 1E5, AllowPrefixes = true)]
+    [UnitDefinition("dyn", "dyne", Factor = 1E-5, AllowPrefixes = true)]
     [UnitDefinition("lbf", "pound-force", Factor = 4.4482216)]
     [UnitDefinition("pdl", "poundal", Factor = 1 / 7.2330)]
     [UnitDefinition("kp", "kilopond", Factor = 9.80665)]

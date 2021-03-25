@@ -258,6 +258,11 @@ namespace Apocalibs.Units.Quantities
 
         private static string GetGenericTypeDefinitions(INamedTypeSymbol symbol)
         {
+            if (!symbol.IsGenericType)
+            {
+                return string.Empty;
+            }
+
             var definitionBuilder = new StringBuilder();
 
             definitionBuilder.Append("<");
@@ -412,7 +417,7 @@ namespace Apocalibs.Units.Quantities
                                         continue;
                                     }
 
-                                    unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {prefixedPropertyName} => \"{prefixedAbbreviation}\";");
+                                    unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {prefixedPropertyName} => {metadataSymbol.ContainingNamespace}.{metadataSymbol.Name}{genericTypeDefinition}.Instance.FormatUnitAbbreviation(\"{prefixedAbbreviation}\");");
                                     usedPropertyNames.Add(prefixedPropertyName, prefixedAbbreviation);
                                 }
                             }
@@ -423,7 +428,7 @@ namespace Apocalibs.Units.Quantities
                                 continue;
                             }
 
-                            unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName} => \"{abbreviation}\";");
+                            unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName} => {metadataSymbol.ContainingNamespace}.{metadataSymbol.Name}{genericTypeDefinition}.Instance.FormatUnitAbbreviation(\"{abbreviation}\");");
                             usedPropertyNames.Add(unitPropertyName, abbreviation);
                             break;
                         }
@@ -505,7 +510,7 @@ namespace Apocalibs.Units.Quantities
 
                                 var unitPropertyAbbreviation = unitPropertyName.Value.TrimStart('.');
 
-                                unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName.Key} => \"{unitPropertyAbbreviation}\";");
+                                unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName.Key} => {metadataSymbol.ContainingNamespace}.{metadataSymbol.Name}{genericTypeDefinition}.Instance.FormatUnitAbbreviation(\"{unitPropertyAbbreviation}\");");
                                 usedPropertyNames.Add(unitPropertyName.Key, unitPropertyAbbreviation);
                             }
                             break;

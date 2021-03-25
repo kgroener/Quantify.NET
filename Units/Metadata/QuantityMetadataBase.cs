@@ -37,6 +37,11 @@ namespace Apocalibs.Units.Metadata
 
         public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits;
 
+        public virtual string FormatUnitAbbreviation(string unit)
+        {
+            return unit;
+        }
+
         private static UnitDefinition CreateUnitDefinition(UnitDefinitionAttribute attribute)
         {
             var prefixAllowedFlag = attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed;

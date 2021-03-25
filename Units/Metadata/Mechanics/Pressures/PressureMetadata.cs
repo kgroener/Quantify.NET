@@ -10,6 +10,8 @@ using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 {
+    //TODO define unit definitions of Pressure<TOffset>
+    [UnitDefinitionFromComposition(typeof(Pressure), 1)]
     internal class PressureMetadata<TOffset> : QuantityMetadataBase<Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
     {
         private readonly TOffset _offset;
@@ -29,16 +31,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         public override string SI => $"{Pressure.Metadata.SI} {_offset.Postfix}";
 
-        //protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
-        //{
-        //    return Pressure.Metadata.Units.ToDictionary(
-        //        u => $"{u.Key} {_offset.Postfix}",
-        //        u => $"{u.Value.Value.FullName} ({_offset.FullName})",
-        //            u.Value.Value.FactorToSI,
-        //            //_offset.Value.AsUnit(u.Key),
-        //            //-_offset.Value.AsSI(),
-        //            flags: u.Value.Value.Flags)));
-        //}
+        public override string FormatUnitAbbreviation(string unit)
+        {
+            return $"{unit} ({_offset.Postfix})";
+        }
     }
 
     [UnitDefinition("Pa", "pascal", AllowPrefixes = true)]

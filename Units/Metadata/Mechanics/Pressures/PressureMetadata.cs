@@ -36,7 +36,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
         {
             return Pressure.Metadata.Units.ToDictionary(
                 u => $"{u.Key} {_offset.Postfix}",
-                u => new Lazy<UnitDefinition>(() => new UnitDefinition($"{u.Value.Value.FullName} ({_offset.FullName})",
+                u => new Lazy<UnitDefinition>(() => new UnitDefinition($"{u.Value.Value.Name} ({_offset.FullName})",
                     u.Value.Value.FactorToSI,
                     //_offset.Value.AsUnit(u.Key),
                     //-_offset.Value.AsSI(),
@@ -58,7 +58,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         private Lazy<UnitDefinition> CreatePressureUnitMetadataFromForceAndArea(UnitDefinition force, UnitDefinition length)
         {
-            return new Lazy<UnitDefinition>(() => new UnitDefinition($"{force.FullName} per {length.FullName} squared",
+            return new Lazy<UnitDefinition>(() => new UnitDefinition($"{force.Name} per {length.Name} squared",
                 force.FactorToSI / Math.Pow(length.FactorToSI, 2),
                 flags: UnitMetadataFlags.IsComposedOfMultipleBaseUnits | force.Flags | length.Flags));
         }

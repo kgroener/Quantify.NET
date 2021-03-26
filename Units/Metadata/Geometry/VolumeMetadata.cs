@@ -34,7 +34,7 @@ namespace Apocalibs.Units.Metadata.Geometry
                 k => _unitFormatter.FormatUnit($"{k.Key}^3", k.Value.Value.Flags),
                 k => new Lazy<UnitDefinition>(() => 
                     new UnitDefinition(
-                        _unitFormatter.FormatUnit($"cubic {k.Value.Value.FullName}", k.Value.Value.Flags, "L"),
+                        _unitFormatter.FormatUnit($"cubic {k.Value.Value.Name}", k.Value.Value.Flags, "L"),
                         Math.Pow(k.Value.Value.FactorToSI, 3),
                         flags: k.Value.Value.Flags)));
 
@@ -66,7 +66,7 @@ namespace Apocalibs.Units.Metadata.Geometry
         {
             var units = Length.Metadata.Units.ToDictionary(
                 k => $"{k.Key}^3",
-                k => new Lazy<UnitDefinition>(() => new UnitDefinition($"cubic {k.Value.Value.FullName}",
+                k => new Lazy<UnitDefinition>(() => new UnitDefinition($"cubic {k.Value.Value.Name}",
                     Math.Pow(k.Value.Value.FactorToSI, 3),
                     flags: k.Value.Value.Flags)));
 

@@ -72,7 +72,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
                 .SelectMany(l => Time.Metadata.Units.Select(t => new { Length = l, Time = t }))
                 .ToDictionary(
                     k => _timePower == 1 ? $"{k.Length.Key}.{k.Time.Key}" : $"{k.Length.Key}.{k.Time.Key}^{_timePower}",
-                    v => new Lazy<UnitDefinition>(() => new UnitDefinition($"{v.Length.Value.Value.FullName} {string.Format(fullNameTimePart, v.Time.Value.Value.FullName)}",
+                    v => new Lazy<UnitDefinition>(() => new UnitDefinition($"{v.Length.Value.Value.Name} {string.Format(fullNameTimePart, v.Time.Value.Value.Name)}",
                         v.Length.Value.Value.FactorToSI * Math.Pow(v.Time.Value.Value.FactorToSI, _timePower),
                         flags: v.Length.Value.Value.Flags | v.Time.Value.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits)));
         }

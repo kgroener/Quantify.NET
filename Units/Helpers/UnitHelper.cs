@@ -67,7 +67,7 @@ namespace Apocalibs.Units.Helpers
                 throw new ArgumentException($"Invalid unit '{quantity.Unit}'");
             }
 
-            return result.FullName;
+            return result.Name;
         }
 
         private static int GetPowerValue(Group unitPowerMatch)
@@ -188,13 +188,7 @@ namespace Apocalibs.Units.Helpers
                 throw new ArgumentException();
             }
 
-            var quantityType = quantity.GetType();
-            foreach (var propertyInfo in quantityType.GetProperties(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance)
-                .Where(p => typeof(IUnitFormatExtension).IsAssignableFrom(p.PropertyType)))
-            {
-                var value = (IUnitFormatExtension) propertyInfo.GetValue(propertyInfo.GetGetMethod().IsStatic ? null : quantity);
-                formattedUnit = value.FormatUnit(formattedUnit, unitDefinition.Flags, unitFormat);
-            }
+
 
             if (!string.IsNullOrEmpty(valueFormat))
             {

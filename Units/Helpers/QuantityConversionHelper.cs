@@ -336,7 +336,7 @@ namespace Apocalibs.Units.Helpers
                     power *= -1;
                 }
 
-                return new { Unit = unitPart, Power = power, Operator = @operator };
+                return new { Abbreviation = unitPart, Power = power, Operator = @operator };
             }).ToArray();
 
             Queue<QuantityCompositionPart[]> compositionsToTry = new Queue<QuantityCompositionPart[]>(
@@ -351,14 +351,15 @@ namespace Apocalibs.Units.Helpers
                 var factorToSI = 1.0;
                 int compositionPartIndex = 0;
                 bool found = true;
-                StringBuilder fullNameBuilder = new StringBuilder();
+                StringBuilder nameBuilder = new StringBuilder();
+                StringBuilder abbreviationBuilder = new StringBuilder();
 
                 foreach (var unitPart in unitParts)
                 {
                     var compositionPart = compositionParts[compositionPartIndex];
 
-                    if ((compositionPart.Power == unitPart.Power && PrefixHelper.TryGetPrefix(unitPart.Unit, compositionPart.Metadata, out var prefix, out var baseUnit))
-                        || PrefixHelper.TryGetPrefix(unitPart.Unit, compositionPart.Metadata, out prefix, out baseUnit))
+                    if ((compositionPart.Power == unitPart.Power && PrefixHelper.TryGetPrefix(unitPart.Abbreviation, compositionPart.Metadata, out var prefix, out var baseUnit))
+                        || PrefixHelper.TryGetPrefix(unitPart.Abbreviation, compositionPart.Metadata, out prefix, out baseUnit))
                     {
                         var prefixFactor = Math.Pow(prefix.Factor, compositionPart.Power);
                         var unitDefinition = compositionPart.Metadata.Units[baseUnit].Value;
@@ -367,12 +368,19 @@ namespace Apocalibs.Units.Helpers
 
                         if (compositionPartIndex > 0)
                         {
-                            fullNameBuilder.Append(compositionPart.Power > 0 ? " " : " per ");
+                            nameBuilder.Append(compositionPart.Power > 0 ? " " : " per ");
+                            abbreviationBuilder.Append(".");
                         }
 
-                        var fullName = AddPowerDescription($"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.FullName}", compositionPart.Power);
+                        var abbreviation = $"{unitPart.Abbreviation}^{compositionPart.Power}";
+                        var name = AddPowerDescription($"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.Name}", compositionPart.Power);
 
-                        fullNameBuilder.Append(fullName);
+                        abbreviation = compositionPart.Metadata.FormatUnit(abbreviation, unitDefinition, "S");
+                        name = compositionPart.Metadata.FormatUnit(name, unitDefinition, "L");
+
+                        //TODO do something with abbreviation (a Volume<NormalCondition> with unit "m^3" is accepted, but should be "m^3n") 
+                        abbreviationBuilder.Append(abbreviation);
+                        nameBuilder.Append(name);
                     }
                     else
                     {
@@ -406,17 +414,17 @@ namespace Apocalibs.Units.Helpers
                     continue;
                 }
 
-                result = new UnitDefinition(fullNameBuilder.ToString(), factorToSI, flags: UnitMetadataFlags.IsComposedOfMultipleBaseUnits | UnitMetadataFlags.NoPrefixAllowed);
+                result = new UnitDefinition(nameBuilder.ToString(), factorToSI, flags: UnitMetadataFlags.IsComposedOfMultipleBaseUnits | UnitMetadataFlags.NoPrefixAllowed);
                 return true;
             }
 
             if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefixPart, out var unitWithoutPrefix))
             {
                 var unitDefinition = metadata.Units[unitWithoutPrefix].Value;
-                var fullName = $"{prefixPart.Name}{unitDefinition.FullName}";
+                var name = $"{prefixPart.Name}{unitDefinition.Name}";
 
                 result = new UnitDefinition(
-                    fullName,
+                    name,
                     unitDefinition.FactorToSI * prefixPart.Factor,
                     unitDefinition.PreFactorOffset * prefixPart.Factor,
                     unitDefinition.PostFactorOffset * prefixPart.Factor,

@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Quantities.FluidMechanics.Conditions
         public override Pressure Pressure => new Pressure(1, "atm");
         public override string FormatUnit(string unit, UnitMetadataFlags flags, string format)
         {
-            bool isLongFormat = format.StartsWith("L");
+            bool isLongFormat = format != null && format.StartsWith("L");
             if (flags.HasFlag(UnitMetadataFlags.AmericanNotation))
             {
                 return isLongFormat ? $"standard {unit}" : $"s{unit}";

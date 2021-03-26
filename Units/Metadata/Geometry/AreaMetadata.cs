@@ -23,7 +23,7 @@ namespace Apocalibs.Units.Metadata.Geometry
             return Length.Units.ToDictionary(
                 k => $"{k}^2",
                 k => new Lazy<UnitDefinition>(() => new UnitDefinition(
-                    $"{Length.Metadata.Units[k].Value.FullName} squared",
+                    $"{Length.Metadata.Units[k].Value.Name} squared",
                     Math.Pow(Length.Metadata.Units[k].Value.FactorToSI, 2),
                     flags: Length.Metadata.Units[k].Value.Flags))
             );

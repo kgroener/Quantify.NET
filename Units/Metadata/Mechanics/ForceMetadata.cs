@@ -24,7 +24,7 @@ namespace Apocalibs.Units.Metadata.Mechanics
                 .ToDictionary(
                     u => $"{u.Mass.Key}.{u.Acceleration.Key}",
                     u => new Lazy<UnitDefinition>(() => new UnitDefinition(
-                        $"{u.Mass.Value.Value.FullName} {u.Acceleration.Value.Value.FullName}",
+                        $"{u.Mass.Value.Value.Name} {u.Acceleration.Value.Value.Name}",
                         u.Mass.Value.Value.FactorToSI * u.Acceleration.Value.Value.FactorToSI,
                         flags: u.Mass.Value.Value.Flags | u.Acceleration.Value.Value.Flags | UnitMetadataFlags.IsComposedOfMultipleBaseUnits)));
 

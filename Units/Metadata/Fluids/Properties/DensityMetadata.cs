@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities;
 
 namespace Apocalibs.Units.Metadata.Fluids.Properties
 {
-    internal class DensityMetadata : QuantityMetadataBase<Density, DensityMetadata>
+    [UnitDefinitionFromComposition(typeof(Mass), 1, typeof(Volume), -1)]
+    internal class DensityMetadata : QuantityMetadataBase<Density, DensityUnit, DensityMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {

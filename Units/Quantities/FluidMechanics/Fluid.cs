@@ -1,33 +1,45 @@
 ﻿using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Metadata.Models;
+using System;
 
 namespace Apocalibs.Units.Quantities.FluidMechanics
 {
-    public abstract class Fluid : IUnitFormatExtension
+    public interface IFluid 
     {
-        public abstract string StructureFormula { get; }
-        public abstract string Name { get; }
-        public abstract Density Density { get; }
-        public virtual string FormatUnit(string unit, UnitMetadataFlags flags, string format)
-        {
-            bool longFormat = format.StartsWith("L");
+        Fluid<TFluidConditions> AtConditions<TFluidConditions>() where TFluidConditions : FluidConditions, new();
 
-            return longFormat ? Name : $"({StructureFormula})";
-        }
+        string StructureFormula { get; }
+        string Name { get; }
+
+        Density CalculateDensity(FluidConditions conditions);
     }
 
-    public abstract class Fluid<TFluidConditions> : Fluid where TFluidConditions : FluidConditions
+    public sealed class Fluid<TFluidConditions> : IUnitFormatExtension
+        where TFluidConditions : FluidConditions, new()
     {
-        public abstract TFluidConditions FluidConditions { get; }
+        private readonly IFluid _fluid;
 
-        public override string FormatUnit(string unit, UnitMetadataFlags flags, string format)
+        public Fluid(IFluid fluid)
+        {
+            FluidConditions = new TFluidConditions();
+            _fluid = fluid;
+            Density = fluid.CalculateDensity(FluidConditions);
+        }
+
+        public Density Density { get; }
+
+        public FluidConditions FluidConditions { get; }
+
+        public string FormatUnit(string unit, UnitMetadataFlags flags, string format)
         {
             bool longFormat = format.StartsWith("L");
 
-            return longFormat 
-                ? $"{Name} at {FluidConditions.Temperature.ToString(format)} and {FluidConditions.Pressure.ToString(format)}" 
+            return longFormat
+                ? $"{Name} at {FluidConditions.Temperature.ToString(format)} and {FluidConditions.Pressure.ToString(format)}"
                 : $"({StructureFormula} @ {FluidConditions.Temperature.ToString(format)}, {FluidConditions.Pressure.ToString(format)})";
         }
 
+        public string StructureFormula => _fluid.StructureFormula;
+        public string Name => _fluid.Name;
     }
 }

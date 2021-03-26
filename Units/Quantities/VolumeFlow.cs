@@ -1,21 +1,25 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Apocalibs.Units.Quantities.FluidMechanics;
 
 namespace Apocalibs.Units.Quantities
 {
     public partial struct VolumeFlow<TFluid, TFluidConditions>
     {
+        private static readonly Fluid<TFluidConditions> FluidAtConditions;
+
         static VolumeFlow()
         {
             Fluid = new TFluid();
+            FluidAtConditions = Fluid.AtConditions<TFluidConditions>();
         }
 
         public static TFluid Fluid { get; }
 
         public MassFlow<TFluid> AsMassFlow()
         {
-            return new MassFlow<TFluid>(Fluid.Density.AsSI() * AsSI(), Metadata.SI);
+            return new MassFlow<TFluid>(FluidAtConditions.Density.AsSI() * AsSI(), Metadata.SI);
         }
 
         public static implicit operator VolumeFlow(VolumeFlow<TFluid, TFluidConditions> volumeFlow)

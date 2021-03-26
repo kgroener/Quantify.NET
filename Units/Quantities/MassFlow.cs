@@ -15,10 +15,10 @@ namespace Apocalibs.Units.Quantities
         public static TFluid Fluid { get; }
 
         public VolumeFlow<TFluidWithConditions, TFluidConditions> AsVolumeFlow<TFluidWithConditions, TFluidConditions>() 
-            where TFluidWithConditions : Fluid<TFluidConditions>, TFluid, new()
+            where TFluidWithConditions : TFluid, new()
             where TFluidConditions : FluidConditions, new()
         {
-            return new VolumeFlow<TFluidWithConditions, TFluidConditions>(AsSI() / Fluid.Density.AsSI(), Metadata.SI);
+            return new VolumeFlow<TFluidWithConditions, TFluidConditions>(AsSI() / Fluid.AtConditions<TFluidConditions>().Density.AsSI(), Metadata.SI);
         }
 
         public static implicit operator MassFlow(MassFlow<TFluid> massFlow)

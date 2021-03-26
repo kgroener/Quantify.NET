@@ -5,6 +5,7 @@ using Apocalibs.Units.Metadata.SI;
 using Apocalibs.Units.Quantities;
 using Apocalibs.Units.Quantities.FluidMechanics;
 using Apocalibs.Units.Quantities.FluidMechanics.Conditions;
+using Apocalibs.Units.Quantities.FluidMechanics.Fluids;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Helpers
@@ -16,11 +17,11 @@ namespace Apocalibs.Units.Tests.Helpers
         [Test]
         public void Test_QuantityComposition_GenericTypedQuantity_CorrectResult()
         {
-            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.VolumeOf<NormalConditions>() / c.Time, null);
+            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.VolumeOf<Air, NormalConditions>() / c.Time, null);
 
             Assert.AreEqual(2, quantityComposition.Length);
 
-            Assert.IsInstanceOf<VolumeMetadata<NormalConditions>>(quantityComposition[0].Metadata);
+            Assert.IsInstanceOf<VolumeMetadata<Air, NormalConditions>>(quantityComposition[0].Metadata);
             Assert.IsInstanceOf<TimeMetadata>(quantityComposition[1].Metadata);
 
             Assert.AreEqual(1, quantityComposition[0].Power);

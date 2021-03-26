@@ -190,8 +190,8 @@ namespace Apocalibs.Units.Helpers
                         var abbreviation = $"{unitPart.Abbreviation}^{compositionPart.Power}";
                         var name = AddPowerDescription($"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.Name}", compositionPart.Power);
 
-                        abbreviation = compositionPart.Metadata.FormatUnit(abbreviation, unitDefinition, "S");
-                        name = compositionPart.Metadata.FormatUnit(name, unitDefinition, "L");
+                        abbreviation = compositionPart.Metadata.FormatUnitAbbreviation(abbreviation);
+                        //name = compositionPart.Metadata.FormatUnitName(name, unitDefinition, "L");
 
                         //TODO do something with abbreviation (a Volume<NormalCondition> with unit "m^3" is accepted, but should be "m^3n") 
                         abbreviationBuilder.Append(abbreviation);

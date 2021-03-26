@@ -16,19 +16,19 @@ namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
         };
     }
 
-    internal class VolumeFlowMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<VolumeFlow<TFluid, TFluidConditions>, VolumeFlowMetadata<TFluid, TFluidConditions>> 
-        where TFluid : Fluid<TFluidConditions>, new()
+    internal class VolumeFlowMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<VolumeFlow<TFluid, TFluidConditions>, VolumeFlowUnit<TFluid, TFluidConditions>, VolumeFlowMetadata<TFluid, TFluidConditions>> 
+        where TFluid : IFluid, new()
         where TFluidConditions : FluidConditions, new()
     {
         public VolumeFlowMetadata()
         {
-            IUnitFormatExtension unitFormatter = new TFluidConditions();
+            IUnitFormatExtension unitFormatter = (new TFluid()).AtConditions<TFluidConditions>();
             SI = $"{unitFormatter.FormatUnit("m^3", UnitMetadataFlags.SI)}/s";
         }
 
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.VolumeOf<TFluidConditions>() / c.Time
+            (c) => c.VolumeOf<TFluid, TFluidConditions>() / c.Time
         };
 
         public override SIDimensions Dimensions => new SIDimensions() {Length = 3, Time = -1};

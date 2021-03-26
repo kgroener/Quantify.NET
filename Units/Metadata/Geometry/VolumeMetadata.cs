@@ -35,4 +35,13 @@ namespace Apocalibs.Units.Metadata.Geometry
 
         public override string SI => "m^3";
     }
+
+    internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>
+        where TFluid : IFluid, new()
+        where TFluidConditions : FluidConditions, new()
+    {
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => VolumeMetadata.Instance.Compositions;
+        public override SIDimensions Dimensions => VolumeMetadata.Instance.Dimensions;
+        public override string SI => $"m^3";
+    }
 }

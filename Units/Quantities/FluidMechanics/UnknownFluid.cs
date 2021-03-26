@@ -5,21 +5,19 @@ using Apocalibs.Units.Metadata.Models;
 
 namespace Apocalibs.Units.Quantities.FluidMechanics
 {
-    internal class UnknownFluid : Fluid<UnknownFluidConditions>
+    internal class UnknownFluid : IFluid
     {
-        public UnknownFluid()
+
+        public Fluid<TFluidConditions> AtConditions<TFluidConditions>() where TFluidConditions : FluidConditions, new()
         {
-            FluidConditions = new UnknownFluidConditions();
+            return new Fluid<TFluidConditions>(this);
         }
 
-        public override string StructureFormula => string.Empty;
-        public override string Name => string.Empty;
-        public override Density Density => throw new NotSupportedException("Unknown fluid.");
-        public override UnknownFluidConditions FluidConditions { get; }
-
-        public override string FormatUnit(string unit, UnitMetadataFlags flags, string format)
+        public string StructureFormula => string.Empty;
+        public string Name => string.Empty;
+        public Density CalculateDensity(FluidConditions conditions)
         {
-            return string.Empty;
+            throw new NotSupportedException("Unknown fluid.");
         }
     }
 }

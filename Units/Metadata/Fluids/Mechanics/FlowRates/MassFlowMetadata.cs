@@ -12,8 +12,8 @@ namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
 
     }
 
-    internal class MassFlowMetadata<TFluid> : QuantityMetadataBase<MassFlow<TFluid>, MassFlowMetadata<TFluid>>
-        where TFluid : Fluid, new()
+    internal class MassFlowMetadata<TFluid> : QuantityMetadataBase<MassFlow<TFluid>, MassFlowUnit<TFluid>, MassFlowMetadata<TFluid>>
+        where TFluid : IFluid, new()
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
@@ -22,9 +22,5 @@ namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
 
         public override SIDimensions Dimensions => new SIDimensions() { Mass = 1, Time = -1 };
         public override string SI => "kg/s";
-        protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
-        {
-            throw new NotImplementedException();
-        }
     }
 }

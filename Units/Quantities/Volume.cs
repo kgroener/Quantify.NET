@@ -5,16 +5,16 @@ using Apocalibs.Units.Quantities.FluidMechanics;
 
 namespace Apocalibs.Units.Quantities
 {
-    public partial struct Volume<TFluidConditions>
+    public partial struct Volume<TFluid, TFluidConditions>
     {
         static Volume()
         {
-            Conditions = new TFluidConditions();
+            Fluid = new TFluid();
         }
 
-        public static TFluidConditions Conditions { get; }
+        public static TFluid Fluid { get; }
 
-        public static implicit operator Volume(Volume<TFluidConditions> volume)
+        public static implicit operator Volume(Volume<TFluid, TFluidConditions> volume)
         {
             return new Volume(volume.Value, volume.Unit);
         }
@@ -22,9 +22,11 @@ namespace Apocalibs.Units.Quantities
 
     public partial struct Volume
     {
-        public Volume<TFluidConditions> AtConditions<TFluidConditions>() where TFluidConditions : FluidConditions, new()
+        public Volume<TFluid, TFluidConditions> OfFluid<TFluid, TFluidConditions>() 
+            where TFluid : IFluid, new()
+            where TFluidConditions : FluidConditions, new()
         {
-            return new Volume<TFluidConditions>(Value, Unit);
+            return new Volume<TFluid, TFluidConditions>(Value, Unit);
         }
     }
 }

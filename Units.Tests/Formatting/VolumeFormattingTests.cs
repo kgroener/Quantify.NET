@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Apocalibs.Units.Quantities;
 using Apocalibs.Units.Quantities.FluidMechanics.Conditions;
+using Apocalibs.Units.Quantities.FluidMechanics.Fluids;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Formatting
@@ -19,7 +20,7 @@ namespace Apocalibs.Units.Tests.Formatting
         [TestCase("Rs", "10 cm³n")]
         public void VolumeWithNormalConditions_CorrectlyFormatted(string format, string expectedString)
         {
-            var volume = new Volume<NormalConditions>(10, "cm^3");
+            var volume = new Volume<Air, NormalConditions>(10, "cm^3");
 
             Assert.AreEqual(expectedString, volume.ToString(format));
         }

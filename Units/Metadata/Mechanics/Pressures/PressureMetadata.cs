@@ -4,6 +4,7 @@ using Apocalibs.Units.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using Apocalibs.Units.Quantities.Offsets.Contracts;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 {

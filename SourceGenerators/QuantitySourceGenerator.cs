@@ -331,9 +331,10 @@ namespace Apocalibs.Units.Quantities
             if (metadataSymbol.IsGenericType)
             {
                 var genericTypeDefinition = GetGenericTypeDefinitions(metadataSymbol);
-                StringBuilder genericQuantityGetterBuilder = new StringBuilder()
+                quantityContainerBuilder
                     .AppendLine($"\t\tpublic {quantityTypeName} {simpleQuantityName}Of{genericTypeDefinition}()")
-                    .AppendLine(GetTypeConstraints(metadataSymbol));
+                    .Append(GetTypeConstraints(metadataSymbol))
+                    .AppendLine("\t\t{ return default; }");
             }
             else
             {
@@ -442,11 +443,11 @@ namespace Apocalibs.Units.Quantities
                                     type = type.Remove(0, "Apocalibs.Units.Quantities.".Length);
                                 }
 
-                                var power = (int)attribute.ConstructorArguments[(i * 2) + 1].Value;
-
                                 var units = new Dictionary<string, string>();
                                 foreach (var unit in constructedUnits[type])
                                 {
+                                    var power = (int)(attribute.ConstructorArguments[(i * 2) + 1].Value ?? 1);
+
                                     var propertyNameBuilder = new StringBuilder();
                                     var abbreviationBuilder = new StringBuilder();
                                     if (power < 0)
@@ -455,35 +456,48 @@ namespace Apocalibs.Units.Quantities
                                     }
                                     abbreviationBuilder.Append(".");
 
-                                    propertyNameBuilder.Append(unit.PropertyName);
-                                    abbreviationBuilder.Append(unit.Abbreviation);
-
-                                    switch (power)
+                                    var abbreviation = unit.Abbreviation;
+                                    var match = Regex.Match(abbreviation, @"\^(?<POWER>-?[0-9]+)$");
+                                    if (match.Success && Math.Abs(power) == 1)
                                     {
-                                        case 0:
-                                        case 1:
-                                            break;
+                                        power *= int.Parse(match.Groups["POWER"].Value);
+                                        abbreviation = Regex.Replace(abbreviation, @"\^(?<POWER>-?[0-9]+)$", "");
 
-                                        case -1:
-                                            abbreviationBuilder.Append($"^{power}");
-                                            break;
+                                        propertyNameBuilder.Append(unit.PropertyName);
+                                        abbreviationBuilder.Append(abbreviation).Append($"^{power}");
+                                    }
+                                    else
+                                    {
+                                        propertyNameBuilder.Append(unit.PropertyName);
+                                        abbreviationBuilder.Append(abbreviation);
 
-                                        case 2:
-                                        case -2:
-                                            propertyNameBuilder.Append("Squared");
-                                            abbreviationBuilder.Append($"^{power}");
-                                            break;
+                                        switch (power)
+                                        {
+                                            case 0:
+                                            case 1:
+                                                break;
 
-                                        case 3:
-                                        case -3:
-                                            propertyNameBuilder.Append("Cubed");
-                                            abbreviationBuilder.Append($"^{power}");
-                                            break;
+                                            case -1:
+                                                abbreviationBuilder.Append($"^{power}");
+                                                break;
 
-                                        default:
-                                            propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
-                                            abbreviationBuilder.Append($"^{power}");
-                                            break;
+                                            case 2:
+                                            case -2:
+                                                propertyNameBuilder.Append("Squared");
+                                                abbreviationBuilder.Append($"^{power}");
+                                                break;
+
+                                            case 3:
+                                            case -3:
+                                                propertyNameBuilder.Append("Cubed");
+                                                abbreviationBuilder.Append($"^{power}");
+                                                break;
+
+                                            default:
+                                                propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
+                                                abbreviationBuilder.Append($"^{power}");
+                                                break;
+                                        }
                                     }
 
                                     units.Add(propertyNameBuilder.ToString(), abbreviationBuilder.ToString());

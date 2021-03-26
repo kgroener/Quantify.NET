@@ -1,4 +1,5 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using Apocalibs.Units.Attributes;
+using Apocalibs.Units.Contracts;
 using Apocalibs.Units.Helpers;
 using Apocalibs.Units.Metadata.Contracts;
 using Apocalibs.Units.Metadata.Models;
@@ -10,50 +11,93 @@ using System.Reflection;
 
 namespace Apocalibs.Units.Metadata
 {
-    internal abstract class QuantityMetadataBase<TQuantity, TQuantityMetadata> : IQuantityMetadata
-        where TQuantity : struct, IQuantity<TQuantity, TQuantityMetadata>
+    internal abstract class QuantityMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata> : IQuantityMetadata
+        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnit, TQuantityMetadata>
         where TQuantityMetadata : IQuantityMetadata, new()
+        where TUnit : struct
     {
-        private readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
+        private static readonly Lazy<TQuantityMetadata> _lazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
+        private static readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
 
-        public QuantityMetadataBase()
+        static QuantityMetadataBase()
         {
+            var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true);
+
+            var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
+                .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
+                .Select(a => a.Components[0].Type.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null) as IQuantityMetadata)
+                .Where(a => a != null);
+
             LazyUnits = new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
-            {
-                var units = ConfigureUnits();
-
-                foreach (var unit in QuantityMetadataHelper.GetUnitDefinitions<TQuantity, TQuantityMetadata>())
-                {
-                    units[unit.Key] = unit.Value;
-                }
-
-                return units;
-            });
+                baseUnitMetadatas.SelectMany(b => b.Units)
+                    .Concat(
+                        unitDefinitions.ToDictionary(
+                            (k) => k.Abbreviation,
+                            (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))))
+                    .ToDictionary(k => Instance.FormatUnitAbbreviation(k.Key), k => k.Value));
         }
 
+        public static TQuantityMetadata Instance => _lazyInstance.Value;
         public abstract IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions { get; }
+
         public abstract SIDimensions Dimensions { get; }
+
         public abstract string SI { get; }
 
         public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits.Value;
 
-        public string FormatUnit(string unit, UnitDefinition unitDefinition, string format)
+        public virtual string FormatUnitAbbreviation(string unit)
         {
-            string formattedUnit = unit;
-            var quantityType = typeof(TQuantity);
-            foreach (var propertyInfo in quantityType.GetProperties(BindingFlags.Public | BindingFlags.Static)
-                .Where(p => typeof(IUnitFormatExtension).IsAssignableFrom(p.PropertyType)))
-            {
-                var value = (IUnitFormatExtension)propertyInfo.GetValue(null);
-                formattedUnit = value.FormatUnit(formattedUnit, unitDefinition.Flags, format);
-            }
-
-            return formattedUnit;
+            return unit;
         }
 
-        protected virtual Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
+        private static UnitDefinition CreateUnitDefinition(UnitDefinitionAttribute attribute)
         {
-            return new Dictionary<string, Lazy<UnitDefinition>>();
+            var prefixAllowedFlag = attribute.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed;
+
+            if (attribute.Abbreviation == Instance.SI)
+            {
+                return new UnitDefinition(attribute.Name, 1, flags: UnitMetadataFlags.SI | prefixAllowedFlag);
+            }
+
+            if (attribute.IsConversionToSI)
+            {
+                return new UnitDefinition(attribute.Name, attribute.Factor, attribute.PreOffset, attribute.PostOffset, prefixAllowedFlag);
+            }
+
+            if (attribute.IsAlias)
+            {
+                if (!QuantityConversionHelper.TryGetUnitDefinition(attribute.Alias, QuantityMetadataHelper.GetMetadata<TValueWithUnit, TUnit, TQuantityMetadata>(), out var alias))
+                {
+                    throw new ArgumentException($"No alias unit found matching '{attribute.Alias}'");
+                }
+
+                if (string.IsNullOrWhiteSpace(attribute.Name))
+                {
+                    return alias;
+                }
+
+                return new UnitDefinition(attribute.Name, alias.FactorToSI, alias.PreFactorOffset, alias.PostFactorOffset, prefixAllowedFlag);
+            }
+
+            var otherUnit = LazyUnits.Value[attribute.UnitTo].Value;
+
+            var f1 = attribute.Factor;
+            var a1 = attribute.PreOffset;
+            var b1 = attribute.PostOffset;
+
+            var f2 = otherUnit.FactorToSI;
+            var a2 = otherUnit.PreFactorOffset;
+            var b2 = otherUnit.PostFactorOffset;
+
+            var f = f1 * f2;
+            var a = a2;
+            var b = ((b2 + a1) * f1) + b1;
+
+            return new UnitDefinition(
+                    attribute.Name,
+                    f, a, b,
+                    prefixAllowedFlag);
         }
     }
 }

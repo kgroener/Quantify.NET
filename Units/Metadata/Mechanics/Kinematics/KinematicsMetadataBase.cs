@@ -9,9 +9,10 @@ using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal abstract class KinematicsMetadataBase<TValueWithUnit, TQuantityMetadata> : QuantityMetadataBase<TValueWithUnit, TQuantityMetadata>
-        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TQuantityMetadata>
+    internal abstract class KinematicsMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata> : QuantityMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata>
+        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnit, TQuantityMetadata>
         where TQuantityMetadata : IQuantityMetadata, new()
+        where TUnit : struct
     {
         private readonly int _timePower;
 
@@ -30,7 +31,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override string SI { get; }
 
-        protected override Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
+        protected virtual Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
         {
             string fullNameTimePart;
             switch (_timePower)

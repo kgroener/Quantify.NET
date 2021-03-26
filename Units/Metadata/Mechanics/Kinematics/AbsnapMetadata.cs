@@ -1,8 +1,10 @@
-﻿using Apocalibs.Units.Quantities;
+﻿using Apocalibs.Units.Attributes;
+using Apocalibs.Units.Quantities;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 {
-    internal class AbsnapMetadata : KinematicsMetadataBase<Absnap, AbsnapMetadata>
+    [UnitDefinitionFromComposition(typeof(Length), 1, typeof(Time), 5)]
+    internal class AbsnapMetadata : KinematicsMetadataBase<Absnap, AbsnapUnit, AbsnapMetadata>
     {
         public AbsnapMetadata() : base(5)
         {

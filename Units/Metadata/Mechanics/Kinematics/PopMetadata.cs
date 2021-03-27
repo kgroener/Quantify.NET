@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public PopMetadata() : base(-6)
         {
         }
+
+        public override Pop CreateQuantity(double value, string unit)
+        {
+            return new Pop(value, unit);
+        }
     }
 }

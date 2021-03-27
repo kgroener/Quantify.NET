@@ -12,5 +12,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public VelocityMetadata() : base(-1)
         {
         }
+
+        public override Velocity CreateQuantity(double value, string unit)
+        {
+            return new Velocity(value, unit);
+        }
     }
 }

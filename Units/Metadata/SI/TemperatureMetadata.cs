@@ -21,5 +21,10 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override SIDimensions Dimensions => new SIDimensions { Temperature = 1 };
         public override string SI => "K";
+
+        public override Temperature CreateQuantity(double value, string unit)
+        {
+            return new Temperature(value, unit);
+        }
     }
 }

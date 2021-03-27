@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public JerkMetadata() : base(-3)
         {
         }
+
+        public override Jerk CreateQuantity(double value, string unit)
+        {
+            return new Jerk(value, unit);
+        }
     }
 }

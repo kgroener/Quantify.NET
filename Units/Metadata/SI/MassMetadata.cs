@@ -17,5 +17,10 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override SIDimensions Dimensions => new SIDimensions { Mass = 1 };
         public override string SI => "kg";
+
+        public override Mass CreateQuantity(double value, string unit)
+        {
+            return new Mass(value, unit);
+        }
     }
 }

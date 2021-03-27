@@ -23,5 +23,10 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override SIDimensions Dimensions => new SIDimensions { Time = 1 };
         public override string SI => "s";
+
+        public override Time CreateQuantity(double value, string unit)
+        {
+            return new Time(value, unit);
+        }
     }
 }

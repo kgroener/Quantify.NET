@@ -15,5 +15,10 @@ namespace Apocalibs.Units.Metadata.SI
         public override SIDimensions Dimensions => new SIDimensions { LuminousIntensity = 1 };
 
         public override string SI => "cd";
+
+        public override LuminousIntensity CreateQuantity(double value, string unit)
+        {
+            return new LuminousIntensity(value, unit);
+        }
     }
 }

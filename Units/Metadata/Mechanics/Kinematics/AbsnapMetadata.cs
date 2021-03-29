@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public AbsnapMetadata() : base(5)
         {
         }
+
+        public override Absnap CreateQuantity(double value, string unit)
+        {
+            return new Absnap(value, unit);
+        }
     }
 }

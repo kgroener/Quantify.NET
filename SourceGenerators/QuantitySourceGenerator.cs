@@ -73,9 +73,20 @@ namespace Apocalibs.Units.Quantities
             return AsUnit((##UNIT_TYPE##)Metadata.SI);
         }
 
+        IQuantity IQuantity.AsSI()
+        {
+            return AsUnit(Metadata.SI);
+        }
+
         public ##TYPE## AsUnit(##UNIT_TYPE## unit)
         {
             return this.AsUnit<##TYPE##, ##UNIT_TYPE##, ##METADATA##>((string)unit, _originalValue, _originalUnit, Metadata,
+                (ov, ou, nv, nu) => new ##TYPE##(ov, ou, nv, nu));
+        }
+
+        IQuantity IQuantity.AsUnit(string unit)
+        {
+            return this.AsUnit<##TYPE##, ##UNIT_TYPE##, ##METADATA##>(unit, _originalValue, _originalUnit, Metadata,
                 (ov, ou, nv, nu) => new ##TYPE##(ov, ou, nv, nu));
         }
 
@@ -174,7 +185,7 @@ namespace Apocalibs.Units.Quantities
                 .AppendLine()
                 .AppendLine("namespace Apocalibs.Units.Metadata.Models")
                 .AppendLine("{")
-                .AppendLine("\tinternal class QuantityContainer")
+                .AppendLine("\tpublic class QuantityContainer")
                 .AppendLine("\t{");
 
             List<UnitContainerConstructionData> unitContainerConstructionDatas = new List<UnitContainerConstructionData>();
@@ -338,7 +349,7 @@ namespace Apocalibs.Units.Quantities
             }
             else
             {
-                quantityContainerBuilder.Append($"\t\tpublic {quantityTypeName} {simpleQuantityName} ").AppendLine("{ get; set; }");
+                quantityContainerBuilder.Append($"\t\tinternal {quantityTypeName} {simpleQuantityName} ").AppendLine("{ get; set; }");
             }
         }
 

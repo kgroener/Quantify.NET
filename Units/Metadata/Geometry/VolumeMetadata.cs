@@ -34,6 +34,11 @@ namespace Apocalibs.Units.Metadata.Geometry
         public override SIDimensions Dimensions => new SIDimensions { Length = 3 };
 
         public override string SI => "m^3";
+
+        public override Volume CreateQuantity(double value, string unit)
+        {
+            return new Volume(value, unit);
+        }
     }
 
     internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>

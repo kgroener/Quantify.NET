@@ -30,5 +30,10 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override SIDimensions Dimensions => new SIDimensions { Length = 1 };
         public override string SI => "m";
+
+        public override Length CreateQuantity(double value, string unit)
+        {
+            return new Length(value, unit);
+        }
     }
 }

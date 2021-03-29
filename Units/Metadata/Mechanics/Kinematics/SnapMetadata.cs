@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public SnapMetadata() : base(-4)
         {
         }
+
+        public override Snap CreateQuantity(double value, string unit)
+        {
+            return new Snap(value, unit);
+        }
     }
 }

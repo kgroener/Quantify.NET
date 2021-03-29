@@ -1,4 +1,5 @@
-﻿using Apocalibs.Units.Metadata.Models;
+﻿using Apocalibs.Units.Contracts;
+using Apocalibs.Units.Metadata.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
@@ -11,6 +12,8 @@ namespace Apocalibs.Units.Metadata.Contracts
         SIDimensions Dimensions { get; }
         string SI { get; }
         IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units { get; }
+
+        IQuantity Create(double value, string unit);
 
         string FormatUnitAbbreviation(string unit);
     }

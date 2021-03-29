@@ -16,5 +16,10 @@ namespace Apocalibs.Units.Metadata.SI
         public override SIDimensions Dimensions => new SIDimensions { AmountOfSubstance = 1 };
 
         public override string SI => "mol";
+
+        public override AmountOfSubstance CreateQuantity(double value, string unit)
+        {
+            return new AmountOfSubstance(value, unit);
+        }
     }
 }

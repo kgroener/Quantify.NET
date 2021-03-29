@@ -28,6 +28,11 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         public override string SI => $"{Pressure.Metadata.SI} {_offset.Postfix}";
 
+        public override Pressure<TOffset> CreateQuantity(double value, string unit)
+        {
+            return new Pressure<TOffset>(value, unit);
+        }
+
         public override string FormatUnitAbbreviation(string unit)
         {
             return $"{unit} {_offset.Postfix}";
@@ -59,5 +64,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
         public override SIDimensions Dimensions => new SIDimensions { Mass = 1, Length = -1, Time = 2 };
 
         public override string SI => "Pa";
+
+        public override Pressure CreateQuantity(double value, string unit)
+        {
+            return new Pressure(value, unit);
+        }
     }
 }

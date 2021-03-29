@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public CrackleMetadata() : base(-5)
         {
         }
+
+        public override Crackle CreateQuantity(double value, string unit)
+        {
+            return new Crackle(value, unit);
+        }
     }
 }

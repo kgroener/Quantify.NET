@@ -185,7 +185,7 @@ namespace Apocalibs.Units.Quantities
                 .AppendLine()
                 .AppendLine("namespace Apocalibs.Units.Metadata.Models")
                 .AppendLine("{")
-                .AppendLine("\tpublic class QuantityContainer")
+                .AppendLine("\tinternal class QuantityContainer")
                 .AppendLine("\t{");
 
             List<UnitContainerConstructionData> unitContainerConstructionDatas = new List<UnitContainerConstructionData>();

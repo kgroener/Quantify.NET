@@ -193,7 +193,7 @@ namespace Apocalibs.Units.Helpers
                         abbreviation = compositionPart.Metadata.FormatUnitAbbreviation(abbreviation);
                         //name = compositionPart.Metadata.FormatUnitName(name, unitDefinition, "L");
 
-                        //TODO do something with abbreviation (a Volume<NormalCondition> with unit "m^3" is accepted, but should be "m^3n") 
+                        //TODO do something with abbreviation (a Volume<NormalCondition> with unit "m^3" is accepted, but should be "m^3n")
                         abbreviationBuilder.Append(abbreviation);
                         nameBuilder.Append(name);
                     }
@@ -331,6 +331,24 @@ namespace Apocalibs.Units.Helpers
             return (IQuantityMetadata)metadataProperty.GetValue(null);
         }
 
+        private static IQuantityMetadata GetQuantityMetadataFromMethodExpression(MethodCallExpression methodCallExpression)
+        {
+            var returnType = methodCallExpression.Method.ReturnType;
+
+            if (!typeof(IQuantity).IsAssignableFrom(returnType))
+            {
+                return null;
+            }
+
+            var metadataProperty = returnType.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic);
+            if (metadataProperty == null)
+            {
+                throw new InvalidOperationException($"No Metadata property found on type {returnType}");
+            }
+
+            return (IQuantityMetadata)metadataProperty.GetValue(null);
+        }
+
         private static QuantityCompositionPart[] GetQuantityMetadatas(Expression expression, object metadata)
         {
             switch (expression)
@@ -366,6 +384,12 @@ namespace Apocalibs.Units.Helpers
                 case MemberExpression memberExpression:
                     {
                         var quantityMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
+
+                        return new[] { new QuantityCompositionPart(quantityMetadata) };
+                    }
+                case MethodCallExpression methodCallExpression:
+                    {
+                        var quantityMetadata = GetQuantityMetadataFromMethodExpression(methodCallExpression);
 
                         return new[] { new QuantityCompositionPart(quantityMetadata) };
                     }

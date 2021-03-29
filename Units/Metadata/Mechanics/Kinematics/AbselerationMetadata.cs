@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public AbselerationMetadata() : base(3)
         {
         }
+
+        public override Abseleration CreateQuantity(double value, string unit)
+        {
+            return new Abseleration(value, unit);
+        }
     }
 }

@@ -18,5 +18,10 @@ namespace Apocalibs.Units.Metadata.Geometry
         public override SIDimensions Dimensions => new SIDimensions { Length = 2 };
 
         public override string SI => "m^2";
+
+        public override Area CreateQuantity(double value, string unit)
+        {
+            return new Area(value, unit);
+        }
     }
 }

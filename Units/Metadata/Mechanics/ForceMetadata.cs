@@ -27,5 +27,10 @@ namespace Apocalibs.Units.Metadata.Mechanics
         public override SIDimensions Dimensions => new SIDimensions { Mass = 1, Length = 1, Time = -2 };
 
         public override string SI => "N";
+
+        public override Force CreateQuantity(double value, string unit)
+        {
+            return new Force(value, unit);
+        }
     }
 }

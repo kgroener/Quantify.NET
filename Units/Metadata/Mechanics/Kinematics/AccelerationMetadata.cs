@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public AccelerationMetadata() : base(-2)
         {
         }
+
+        public override Acceleration CreateQuantity(double value, string unit)
+        {
+            return new Acceleration(value, unit);
+        }
     }
 }

@@ -11,8 +11,8 @@ using System.Reflection;
 
 namespace Apocalibs.Units.Metadata
 {
-    internal abstract class QuantityMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata> : IQuantityMetadata
-        where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnit, TQuantityMetadata>
+    internal abstract class QuantityMetadataBase<TQuantity, TUnit, TQuantityMetadata> : IQuantityMetadata
+        where TQuantity : struct, IQuantity<TQuantity, TUnit, TQuantityMetadata>
         where TQuantityMetadata : IQuantityMetadata, new()
         where TUnit : struct
     {
@@ -46,6 +46,13 @@ namespace Apocalibs.Units.Metadata
 
         public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits.Value;
 
+        public IQuantity Create(double value, string unit)
+        {
+            return CreateQuantity(value, unit);
+        }
+
+        public abstract TQuantity CreateQuantity(double value, string unit);
+
         public virtual string FormatUnitAbbreviation(string unit)
         {
             return unit;
@@ -67,7 +74,7 @@ namespace Apocalibs.Units.Metadata
 
             if (attribute.IsAlias)
             {
-                if (!QuantityConversionHelper.TryGetUnitDefinition(attribute.Alias, QuantityMetadataHelper.GetMetadata<TValueWithUnit, TUnit, TQuantityMetadata>(), out var alias))
+                if (!QuantityConversionHelper.TryGetUnitDefinition(attribute.Alias, QuantityMetadataHelper.GetMetadata<TQuantity, TUnit, TQuantityMetadata>(), out var alias))
                 {
                     throw new ArgumentException($"No alias unit found matching '{attribute.Alias}'");
                 }

@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public AbsopMetadata() : base(7)
         {
         }
+
+        public override Absop CreateQuantity(double value, string unit)
+        {
+            return new Absop(value, unit);
+        }
     }
 }

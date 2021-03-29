@@ -9,5 +9,10 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
         public AbsackleMetadata() : base(6)
         {
         }
+
+        public override Absackle CreateQuantity(double value, string unit)
+        {
+            return new Absackle(value, unit);
+        }
     }
 }

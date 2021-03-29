@@ -15,5 +15,10 @@ namespace Apocalibs.Units.Metadata.SI
         public override SIDimensions Dimensions => new SIDimensions { ElectricalCurrent = 1 };
 
         public override string SI => "A";
+
+        public override ElectricalCurrent CreateQuantity(double value, string unit)
+        {
+            return new ElectricalCurrent(value, unit);
+        }
     }
 }

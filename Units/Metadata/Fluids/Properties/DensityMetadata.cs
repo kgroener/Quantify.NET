@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using Apocalibs.Units.Attributes;
+﻿using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Fluids.Properties
 {
@@ -15,7 +15,12 @@ namespace Apocalibs.Units.Metadata.Fluids.Properties
             (c) => c.Mass / c.Volume
         };
 
-        public override SIDimensions Dimensions => new SIDimensions() {Length = -3, Mass = 1};
+        public override SIDimensions Dimensions => new SIDimensions() { Length = -3, Mass = 1 };
         public override string SI => "kg/m^3";
+
+        public override Density CreateQuantity(double value, string unit)
+        {
+            return new Density(value, unit);
+        }
     }
 }

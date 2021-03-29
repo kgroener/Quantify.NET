@@ -1,11 +1,10 @@
 ﻿using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities;
+using Apocalibs.Units.Quantities.FluidMechanics;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Quantities.FluidMechanics;
 
 namespace Apocalibs.Units.Metadata.Geometry
 {
@@ -48,5 +47,10 @@ namespace Apocalibs.Units.Metadata.Geometry
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => VolumeMetadata.Instance.Compositions;
         public override SIDimensions Dimensions => VolumeMetadata.Instance.Dimensions;
         public override string SI => $"m^3";
+
+        public override Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
+        {
+            return new Volume<TFluid, TFluidConditions>(value, unit);
+        }
     }
 }

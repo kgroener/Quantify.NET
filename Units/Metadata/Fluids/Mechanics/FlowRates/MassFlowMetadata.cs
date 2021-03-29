@@ -1,15 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using Apocalibs.Units.Metadata.Models;
+﻿using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities;
 using Apocalibs.Units.Quantities.FluidMechanics;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
 {
     internal class MassFlowMetadata : MassFlowMetadata<UnknownFluid>
     {
-
     }
 
     internal class MassFlowMetadata<TFluid> : QuantityMetadataBase<MassFlow<TFluid>, MassFlowUnit<TFluid>, MassFlowMetadata<TFluid>>
@@ -22,5 +21,10 @@ namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
 
         public override SIDimensions Dimensions => new SIDimensions() { Mass = 1, Time = -1 };
         public override string SI => "kg/s";
+
+        public override MassFlow<TFluid> CreateQuantity(double value, string unit)
+        {
+            return new MassFlow<TFluid>(value, unit);
+        }
     }
 }

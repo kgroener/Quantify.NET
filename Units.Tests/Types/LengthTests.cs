@@ -16,17 +16,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "yd", 91.44, "cm")]
         public void Length_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Length(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Length(valueFrom, (LengthUnit)unitFrom);
+            var convertedTo = from.AsUnit((LengthUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((LengthUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Length(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Length(expectedValue, (LengthUnit)unitTo);
+            var convertedFrom = to.AsUnit((LengthUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -38,27 +38,27 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "yd", 91.44, "cm", 3, "ft")]
         public void Length_Conversion_MultipleSteps_CorrectResult(double valueFrom, string unitFrom, double expectedValue1, string unitTo1, double expectedValue2, string unitTo2)
         {
-            var from = new Length(valueFrom, unitFrom);
-            var convertedTo1 = from.AsUnit(unitTo1);
-            var convertedTo2 = from.AsUnit(unitTo2);
+            var from = new Length(valueFrom, (LengthUnit)unitFrom);
+            var convertedTo1 = from.AsUnit((LengthUnit)unitTo1);
+            var convertedTo2 = from.AsUnit((LengthUnit)unitTo2);
 
             Assert.That(convertedTo1.Value, Is.EqualTo(expectedValue1).Within(1).Ulps,
                 () => $"Converted {valueFrom} {unitFrom} to {unitTo1} was not equal to expected value of {expectedValue1}");
             Assert.That(convertedTo2.Value, Is.EqualTo(expectedValue2).Within(1).Ulps,
                 () => $"Converted {valueFrom} {unitFrom} to {unitTo2} was not equal to expected value of {expectedValue2}");
 
-            var convertedTo1From2 = convertedTo2.AsUnit(unitTo1);
-            var convertedTo2From1 = convertedTo1.AsUnit(unitTo2);
+            var convertedTo1From2 = convertedTo2.AsUnit((LengthUnit)unitTo1);
+            var convertedTo2From1 = convertedTo1.AsUnit((LengthUnit)unitTo2);
 
             Assert.That(convertedTo1From2.Value, Is.EqualTo(expectedValue1).Within(1).Ulps,
                 () => $"Converted {convertedTo1.Value} {unitTo1} to {unitTo2} was not equal to expected value of {expectedValue1}");
             Assert.That(convertedTo2From1.Value, Is.EqualTo(expectedValue2).Within(1).Ulps,
                 () => $"Converted {convertedTo2.Value} {unitTo2} to {unitTo1} was not equal to expected value of {expectedValue2}");
 
-            var convertedBack1 = convertedTo1.AsUnit(unitFrom);
-            var convertedBack2 = convertedTo2.AsUnit(unitFrom);
-            var convertedBack3 = convertedTo1From2.AsUnit(unitFrom);
-            var convertedBack4 = convertedTo2From1.AsUnit(unitFrom);
+            var convertedBack1 = convertedTo1.AsUnit((LengthUnit)unitFrom);
+            var convertedBack2 = convertedTo2.AsUnit((LengthUnit)unitFrom);
+            var convertedBack3 = convertedTo1From2.AsUnit((LengthUnit)unitFrom);
+            var convertedBack4 = convertedTo2From1.AsUnit((LengthUnit)unitFrom);
 
             Assert.That(convertedBack1.Value, Is.EqualTo(valueFrom).Within(1).Ulps,
                 () => $"Converted {convertedTo1.Value} {convertedTo1.Unit} to {unitFrom} was not equal to expected value of {valueFrom}");
@@ -78,8 +78,8 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "m", "*", 1, "mm", 0.001, "m^2")]
         public void Length_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
         {
-            var a = new Length(valueA, unitA);
-            var b = new Length(valueB, unitB);
+            var a = new Length(valueA, (LengthUnit)unitA);
+            var b = new Length(valueB, (LengthUnit)unitB);
 
             IQuantity result;
             switch (@operator)

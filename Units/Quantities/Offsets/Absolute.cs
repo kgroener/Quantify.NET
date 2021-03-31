@@ -7,6 +7,6 @@ namespace Apocalibs.Units.Quantities.Offsets
         public string FullName => "absolute";
         public string Postfix => "(a)";
 
-        public Pressure Value => new Pressure(0, "Pa");
+        public Pressure Value => new Pressure(0, PressureUnit.Pascal);
     }
 }

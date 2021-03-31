@@ -11,8 +11,8 @@ namespace Apocalibs.Units.Tests.Equality
         [TestCase(1.37, "m", 0.2724091306768471982, "perch")]
         public void Test_LengthEquality_ExpectedEqual(double valueA, string unitA, double valueB, string unitB)
         {
-            var a = new Length(valueA, unitA);
-            var b = new Length(valueB, unitB);
+            var a = new Length(valueA, (LengthUnit)unitA);
+            var b = new Length(valueB, (LengthUnit)unitB);
 
             Assert.AreEqual(a, b);
         }

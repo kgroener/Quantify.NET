@@ -7,6 +7,6 @@ namespace Apocalibs.Units.Quantities.Offsets
         public string FullName => "gauge";
         public string Postfix => "(g)";
 
-        public Pressure Value => new Pressure(1, "atm");
+        public Pressure Value => new Pressure(1, PressureUnit.Atmosphere);
     }
 }

@@ -20,7 +20,7 @@ namespace Apocalibs.Units.Tests.Formatting
         [TestCase("Rs", "10 cm³n")]
         public void VolumeWithNormalConditions_CorrectlyFormatted(string format, string expectedString)
         {
-            var volume = new Volume<Air, NormalConditions>(10, "cm^3");
+            var volume = new Volume<Air, NormalConditions>(10, (VolumeUnit<Air, NormalConditions>) "cm^3n");
 
             Assert.AreEqual(expectedString, volume.ToString(format));
         }

@@ -9,7 +9,7 @@ namespace Apocalibs.Units.Quantities
             Offset = new TOffset();
         }
 
-        public Pressure(Pressure p) : this(p.Value - Offset.Value.AsUnit(p.Unit).Value, $"{p.Unit} {Offset.Postfix}")
+        public Pressure(Pressure p) : this(p.Value - Offset.Value.AsUnit((PressureUnit)p.Unit).Value, (PressureUnit<TOffset>) $"{p.Unit} {Offset.Postfix}")
         {
         }
 
@@ -17,12 +17,12 @@ namespace Apocalibs.Units.Quantities
 
         public static implicit operator Pressure(Pressure<TOffset> p)
         {
-            var unitWithoutPostfix = p.Unit.Replace(Offset.Postfix, string.Empty).Trim();
+            var unitWithoutPostfix = p.Unit.ToString().Replace(Offset.Postfix, string.Empty).Trim();
 
-            return new Pressure(p.Value, unitWithoutPostfix) + Offset.Value;
+            return new Pressure(p.Value, (PressureUnit)unitWithoutPostfix) + Offset.Value;
         }
 
-        public Pressure<TOffsetOther> AsUnit<TOffsetOther>(string unit) where TOffsetOther : IPressureOffset, new()
+        public Pressure<TOffsetOther> AsUnit<TOffsetOther>(PressureUnit<TOffsetOther> unit) where TOffsetOther : IPressureOffset, new()
         {
             var pressureInOtherOffset = new Pressure<TOffsetOther>(this);
             return pressureInOtherOffset.AsUnit(unit);

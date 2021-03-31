@@ -16,17 +16,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "m^2", 10.76391041670972, "ft^2")]
         public void Area_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Area(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Area(valueFrom, (AreaUnit)unitFrom);
+            var convertedTo = from.AsUnit((AreaUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((AreaUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Area(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Area(expectedValue, (AreaUnit)unitTo);
+            var convertedFrom = to.AsUnit((AreaUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -37,8 +37,8 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "yd^2", "-", 8361.2736, "cm^2", 0, "yd^2")]
         public void Area_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
         {
-            var a = new Area(valueA, unitA);
-            var b = new Area(valueB, unitB);
+            var a = new Area(valueA, (AreaUnit)unitA);
+            var b = new Area(valueB, (AreaUnit)unitB);
 
             Area result;
             switch (@operator)

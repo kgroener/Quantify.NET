@@ -76,3 +76,15 @@ Valid formattings for the unit part are:
 [1]: formatting depends on the input at creation time 
 
 ## Arithmetics
+TODO
+
+## Equality
+TODO
+
+## Benchmarks
+TODO
+
+## Precision
+TODO
+
+

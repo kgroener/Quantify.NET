@@ -8,8 +8,8 @@ namespace Apocalibs.Units.Quantities.FluidMechanics.Conditions
 {
     public sealed class NormalConditions : FluidConditions
     {
-        public override Temperature Temperature => new Temperature(0, "°C");
-        public override Pressure Pressure => new Pressure(1, "atm");
+        public override Temperature Temperature => new Temperature(0, TemperatureUnit.DegreeCelsius);
+        public override Pressure Pressure => new Pressure(1, PressureUnit.Atmosphere);
         public override string FormatUnit(string unit, UnitMetadataFlags flags, string format)
         {
             bool isLongFormat = format != null && format.StartsWith("L");

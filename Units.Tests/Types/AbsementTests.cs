@@ -10,17 +10,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "ft.s", 5.2609427420000008E-08d, "mi.h")]
         public void Absement_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Absement(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Absement(valueFrom, (AbsementUnit)unitFrom);
+            var convertedTo = from.AsUnit((AbsementUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((AbsementUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Absement(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Absement(expectedValue, (AbsementUnit)unitTo);
+            var convertedFrom = to.AsUnit((AbsementUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }

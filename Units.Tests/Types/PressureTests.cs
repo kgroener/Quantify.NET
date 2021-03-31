@@ -16,17 +16,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "N/m^2", 1, "kg.m.s^-2.m^-2")]
         public void Pressure_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Pressure(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Pressure(valueFrom, (PressureUnit) unitFrom);
+            var convertedTo = from.AsUnit((PressureUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((PressureUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Pressure(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Pressure(expectedValue, (PressureUnit)unitTo);
+            var convertedFrom = to.AsUnit((PressureUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -39,17 +39,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "inH2O (g)", 1, "inAq (g)")]
         public void PressureGauge_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Pressure<Gauge>(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Pressure<Gauge>(valueFrom,(PressureUnit<Gauge>) unitFrom);
+            var convertedTo = from.AsUnit((PressureUnit<Gauge>)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(5).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((PressureUnit<Gauge>)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Pressure<Gauge>(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Pressure<Gauge>(expectedValue,(PressureUnit<Gauge>) unitTo);
+            var convertedFrom = to.AsUnit((PressureUnit<Gauge>)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -63,17 +63,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "inH2O (g)", 407.78246445404625, "inAq (a)")]
         public void PressureGauge_ConversionToAbsolute_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Pressure<Gauge>(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit<Absolute>(unitTo);
+            var from = new Pressure<Gauge>(valueFrom, (PressureUnit<Gauge>)unitFrom);
+            var convertedTo = from.AsUnit((PressureUnit<Absolute>)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit<Gauge>(unitFrom);
+            var convertedBack = convertedTo.AsUnit((PressureUnit<Gauge>)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1E-10));
 
-            var to = new Pressure<Absolute>(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit<Gauge>(unitFrom);
+            var to = new Pressure<Absolute>(expectedValue,(PressureUnit<Absolute>) unitTo);
+            var convertedFrom = to.AsUnit((PressureUnit<Gauge>)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(1E-10));
         }

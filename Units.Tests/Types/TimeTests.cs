@@ -14,17 +14,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "yr", 365, "d")]
         public void Time_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Time(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Time(valueFrom, (TimeUnit)unitFrom);
+            var convertedTo = from.AsUnit((TimeUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((TimeUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Time(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Time(expectedValue, (TimeUnit)unitTo);
+            var convertedFrom = to.AsUnit((TimeUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -35,8 +35,8 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "yr", "-", 12, "mo", 0, "yr")]
         public void Time_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
         {
-            var a = new Time(valueA, unitA);
-            var b = new Time(valueB, unitB);
+            var a = new Time(valueA, (TimeUnit)unitA);
+            var b = new Time(valueB, (TimeUnit)unitB);
 
             Time result;
             switch (@operator)
@@ -67,14 +67,14 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "ms", "0.00:L", "1.00 millisecond")]
         public void Time_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)
         {
-            var quantity = new Time(value, unit);
+            var quantity = new Time(value, (TimeUnit)unit);
             Assert.AreEqual(expectedResult, quantity.ToString(format));
         }
 
         [Test]
         public void Time_ToString_InlineFormatting()
         {
-            var quantity = new Time(1.123456789, "s");
+            var quantity = new Time(1.123456789, (TimeUnit)"s");
             Assert.AreEqual("1.123 s", $"{quantity:G4:S}");
             Assert.AreEqual("1.123 second", $"{quantity:G4:L}");
             Assert.AreEqual("1.123456789 s", $"{quantity:S}");

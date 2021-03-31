@@ -16,7 +16,7 @@ namespace Apocalibs.Units.Quantities
 
         public static implicit operator Volume(Volume<TFluid, TFluidConditions> volume)
         {
-            return new Volume(volume.Value, volume.Unit);
+            return new Volume(volume.Value, VolumeUnit.FromUnit(volume.Unit));
         }
     }
 
@@ -26,7 +26,7 @@ namespace Apocalibs.Units.Quantities
             where TFluid : IFluid, new()
             where TFluidConditions : FluidConditions, new()
         {
-            return new Volume<TFluid, TFluidConditions>(Value, Unit);
+            return new Volume<TFluid, TFluidConditions>(Value,VolumeUnit<TFluid, TFluidConditions>.FromUnit(Unit));
         }
     }
 }

@@ -19,12 +19,12 @@ namespace Apocalibs.Units.Quantities
 
         public MassFlow<TFluid> AsMassFlow()
         {
-            return new MassFlow<TFluid>(FluidAtConditions.Density.AsSI() * AsSI(), Metadata.SI);
+            return new MassFlow<TFluid>(FluidAtConditions.Density.AsSI() * AsSI(), (MassFlowUnit<TFluid>) Metadata.SI);
         }
 
         public static implicit operator VolumeFlow(VolumeFlow<TFluid, TFluidConditions> volumeFlow)
         {
-            return new VolumeFlow(volumeFlow.Value, volumeFlow.Unit);
+            return new VolumeFlow(volumeFlow.Value, VolumeFlowUnit.FromUnit(volumeFlow.Unit));
         }
     }
 
@@ -32,12 +32,12 @@ namespace Apocalibs.Units.Quantities
     {
         public static MassFlow operator *(Density d, VolumeFlow v)
         {
-            return new MassFlow(d.AsSI().Value * v.AsSI().Value, Metadata.SI);
+            return new MassFlow(d.AsSI().Value * v.AsSI().Value, (MassFlowUnit)Metadata.SI);
         }
 
         public static MassFlow operator *(VolumeFlow v, Density d)
         {
-            return new MassFlow(d.AsSI().Value * v.AsSI().Value, Metadata.SI);
+            return new MassFlow(d.AsSI().Value * v.AsSI().Value, (MassFlowUnit)Metadata.SI);
         }
     }
 }

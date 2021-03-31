@@ -74,3 +74,5 @@ Valid formattings for the unit part are:
 | Rs          | Forces **R**eciprocal short format with **s**uperscript | m.s⁻²
 
 [1]: formatting depends on the input at creation time 
+
+## Arithmetics

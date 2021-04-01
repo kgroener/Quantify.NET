@@ -54,7 +54,7 @@ namespace Apocalibs.Units.Tests.Types
             }
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
-            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
 
         [TestCase(1, "s", null, "1 s")]

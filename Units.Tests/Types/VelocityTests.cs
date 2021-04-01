@@ -17,7 +17,7 @@ namespace Apocalibs.Units.Tests.Types
             var v = l / t;
 
             Assert.AreEqual(velocity, v.Value);
-            Assert.AreEqual(velocityUnit, v.Unit);
+            Assert.AreEqual(velocityUnit, v.Unit.ToString());
         }
 
         [TestCase(1, "m/s", 1, "m/s")]
@@ -69,7 +69,7 @@ namespace Apocalibs.Units.Tests.Types
             }
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
-            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
 
         [TestCase(1, "m/s", null, "1 m/s")]

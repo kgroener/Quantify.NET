@@ -54,7 +54,7 @@ namespace Apocalibs.Units.Metadata.Geometry
             });
 
         public override SIDimensions Dimensions => VolumeMetadata.Instance.Dimensions;
-        public override string SI => FormatUnitAbbreviation(VolumeMetadata.Instance.SI, UnitMetadataFlags.SI);
+        public override string SI => FormatUnitAbbreviation(VolumeMetadata.Instance.SI, UnitMetadataFlags.SI, "S");
 
         public override Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
         {

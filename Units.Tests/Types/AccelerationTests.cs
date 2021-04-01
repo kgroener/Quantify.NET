@@ -54,7 +54,7 @@ namespace Apocalibs.Units.Tests.Types
             }
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
-            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
 
         [TestCase(1, "m/s^2", null, "1 m/s^2")]

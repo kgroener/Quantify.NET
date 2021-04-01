@@ -28,9 +28,9 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "m.s^3", null, "1 m.s^3")]
         [TestCase(1, "m/s^-3", null, "1 m/s^-3")]
         [TestCase(1, "m.s^3", "L", "1 meter second cubed")]
-        [TestCase(1, "km.s^3", "S", "1 km.s^3")]
+        [TestCase(1, "km.s^3", "S", "1 km/s^-3")]
         [TestCase(1, "km.s^3", "L", "1 kilometer second cubed")]
-        [TestCase(1, "m.min^3", "0.00:S", "1.00 m.min^3")]
+        [TestCase(1, "m.min^3", "0.00:S", "1.00 m/min^-3")]
         [TestCase(1, "ft.s^3", "0.00:L", "1.00 foot second cubed")]
         [TestCase(1, "m.ms^3", "0.00:L", "1.00 meter millisecond cubed")]
         public void Abseleration_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)

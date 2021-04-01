@@ -59,24 +59,24 @@ namespace Apocalibs.Units.Metadata
 
         public abstract TQuantity CreateQuantity(double value, string unit);
 
-        public string FormatUnitAbbreviation(string unit)
+        public string FormatUnitAbbreviation(string unit, string format = null)
         {
             if (!QuantityConversionHelper.TryGetUnitDefinition(unit, this, out var definition))
             {
                 throw new ArgumentException();
             }
 
-            return FormatUnitAbbreviation(unit, definition.Flags);
+            return FormatUnitAbbreviation(unit, definition.Flags, format);
         }
 
-        public string FormatUnitAbbreviation(string unit, UnitMetadataFlags flags)
+        public string FormatUnitAbbreviation(string unit, UnitMetadataFlags flags, string format = null)
         {
-            return _unitFormatters.Aggregate(unit, (current, formatter) => formatter.FormatUnitAbbreviation(current, flags));
+            return _unitFormatters.Aggregate(unit, (current, formatter) => formatter.FormatUnitAbbreviation(current, flags, format));
         }
 
-        public string FormatUnitName(string name, UnitMetadataFlags flags)
+        public string FormatUnitName(string name, UnitMetadataFlags flags, string format = null)
         {
-            return _unitFormatters.Aggregate(name, (current, formatter) => formatter.FormatUnitName(current, flags));
+            return _unitFormatters.Aggregate(name, (current, formatter) => formatter.FormatUnitName(current, flags, format));
         }
 
         private static UnitDefinition CreateUnitDefinition(UnitDefinitionAttribute attribute)

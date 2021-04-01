@@ -135,6 +135,12 @@ namespace Apocalibs.Units.Helpers
 
         public static bool TryGetUnitDefinition(string unit, IQuantityMetadata metadata, out UnitDefinition result)
         {
+            return TryGetFormattedUnitDefinition(unit, null, metadata, out result, out _);
+        }
+
+        public static bool TryGetFormattedUnitDefinition(string unit, string format, IQuantityMetadata metadata, out UnitDefinition result, out string formattedAbbreviation)
+        {
+            UnitHelper.ParseQuantityFormat(format, out _, out _, out _, out var superscript, out var reciprocal);
             var matches = Regex.Matches(unit, UnitHelper.UNIT_REGEX);
 
             var unitParts = matches.Cast<Match>().Select(m =>
@@ -145,13 +151,12 @@ namespace Apocalibs.Units.Helpers
                 var unitPart = m.Groups["UNIT"].Value;
                 var power = GetPowerValue(unitPowerMatch);
 
-                string @operator = unitOperatorMatch.Value;
-                if (@operator == "/")
+                if (unitOperatorMatch.Value == "/")
                 {
                     power *= -1;
                 }
 
-                return new { Abbreviation = unitPart, Power = power, Operator = @operator };
+                return new { Abbreviation = unitPart, Power = power };
             }).ToArray();
 
             Queue<QuantityCompositionPart[]> compositionsToTry = new Queue<QuantityCompositionPart[]>(
@@ -163,6 +168,7 @@ namespace Apocalibs.Units.Helpers
             {
                 var compositionParts = compositionsToTry.Dequeue();
 
+                UnitMetadataFlags flags = UnitMetadataFlags.IsComposedOfMultipleBaseUnits;
                 var factorToSI = 1.0;
                 int compositionPartIndex = 0;
                 bool found = true;
@@ -173,27 +179,35 @@ namespace Apocalibs.Units.Helpers
                 {
                     var compositionPart = compositionParts[compositionPartIndex];
 
-                    if ((compositionPart.Power == unitPart.Power && PrefixHelper.TryGetPrefix(unitPart.Abbreviation, compositionPart.Metadata, out var prefix, out var baseUnit))
-                        || PrefixHelper.TryGetPrefix(unitPart.Abbreviation, compositionPart.Metadata, out prefix, out baseUnit))
+                    if (PrefixHelper.TryGetPrefix(unitPart.Abbreviation, compositionPart.Metadata, out var prefix, out var baseUnit))
                     {
                         var prefixFactor = Math.Pow(prefix.Factor, compositionPart.Power);
                         var unitDefinition = compositionPart.Metadata.Units[baseUnit].Value;
 
                         factorToSI *= Math.Pow(unitDefinition.FactorToSI, compositionPart.Power) * prefixFactor;
 
+                        int abbreviationPower = compositionPart.Power;
                         if (compositionPartIndex > 0)
                         {
                             nameBuilder.Append(compositionPart.Power > 0 ? " " : " per ");
-                            abbreviationBuilder.Append(".");
+                            
+                            if (reciprocal || compositionParts.Length > 2)
+                            {
+                                abbreviationBuilder.Append(superscript ? "·" : ".");
+                            }
+                            else
+                            {
+                                abbreviationBuilder.Append("/");
+                                abbreviationPower *= -1;
+                            }
                         }
 
-                        var abbreviation = $"{unitPart.Abbreviation}^{compositionPart.Power}";
+                        var abbreviation = UnitHelper.FormatUnitPowerNotation(unitPart.Abbreviation, abbreviationPower, superscript);
                         var name = AddPowerDescription($"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.Name}", compositionPart.Power);
 
-                        abbreviation = compositionPart.Metadata.FormatUnitAbbreviation(abbreviation, unitDefinition.Flags);
-                        name = compositionPart.Metadata.FormatUnitName(name, unitDefinition.Flags);
-
-                        //TODO do something with abbreviation (a Volume<NormalCondition> with unit "m^3" is accepted, but should be "m^3n")
+                        abbreviation = compositionPart.Metadata.FormatUnitAbbreviation(abbreviation, unitDefinition.Flags, format);
+                        name = compositionPart.Metadata.FormatUnitName(name, unitDefinition.Flags, format);
+                        flags |= compositionPart.Metadata.Units[baseUnit].Value.Flags & ~UnitMetadataFlags.SI;
                         abbreviationBuilder.Append(abbreviation);
                         nameBuilder.Append(name);
                     }
@@ -234,7 +248,9 @@ namespace Apocalibs.Units.Helpers
                     continue;
                 }
 
-                result = new UnitDefinition(nameBuilder.ToString(), factorToSI, flags: UnitMetadataFlags.IsComposedOfMultipleBaseUnits | UnitMetadataFlags.NoPrefixAllowed);
+                var fullName = metadata.FormatUnitName(nameBuilder.ToString(), flags);
+                formattedAbbreviation = metadata.FormatUnitAbbreviation(abbreviationBuilder.ToString(), flags, format);
+                result = new UnitDefinition(fullName, factorToSI, flags: flags);
                 return true;
             }
 
@@ -243,6 +259,7 @@ namespace Apocalibs.Units.Helpers
                 var unitDefinition = metadata.Units[unitWithoutPrefix].Value;
                 var name = $"{prefixPart.Name}{unitDefinition.Name}";
 
+                formattedAbbreviation = unit;
                 result = new UnitDefinition(
                     name,
                     unitDefinition.FactorToSI * prefixPart.Factor,
@@ -253,6 +270,7 @@ namespace Apocalibs.Units.Helpers
                 return true;
             }
 
+            formattedAbbreviation = null;
             result = null;
             return false;
         }

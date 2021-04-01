@@ -56,7 +56,7 @@ namespace Apocalibs.Units.Tests.Types
             }
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(3E-16));
-            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
     }
 }

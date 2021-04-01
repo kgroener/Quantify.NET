@@ -28,37 +28,8 @@ namespace Apocalibs.Units.Helpers
             {'9', '⁹'},
         };
 
-        private static string ConvertUnitPowerNotation(string unit, bool superscript, bool reciprocal)
-        {
-            var unitBuilder = new StringBuilder();
-            var matches = Regex.Matches(unit, UNIT_REGEX);
-            foreach (Match match in matches)
-            {
-                var unitOperatorMatch = match.Groups["OPERATOR"];
-                var unitPowerMatch = match.Groups["POWER"];
 
-                var unitPart = match.Groups["UNIT"].Value;
-                var power = GetPowerValue(unitPowerMatch);
 
-                string unitOperator = unitOperatorMatch.Success ? unitOperatorMatch.Value : string.Empty;
-                if (reciprocal && unitOperator == "/")
-                {
-                    power *= -1;
-                    unitOperator = ".";
-                }
-
-                if (!string.IsNullOrEmpty(unitOperator) && unitOperator != "/" && superscript)
-                {
-                    unitOperator = "·";
-                }
-
-                unitBuilder.Append(unitOperator);
-                var unitPowerNotation = GetUnitPowerNotation(unitPart, power, superscript);
-                unitBuilder.Append(unitPowerNotation);
-            }
-
-            return unitBuilder.ToString();
-        }
 
         private static string GetFullname(IQuantity quantity, IQuantityMetadata metadata)
         {
@@ -93,7 +64,39 @@ namespace Apocalibs.Units.Helpers
             return isNegative ? -power : power;
         }
 
-        private static string GetUnitPowerNotation(string unit, int power, bool superscript = false)
+        public static void ParseQuantityFormat(string format, out string valueFormat, out bool hasUnitFormat, out bool longUnit, out bool superscript, out bool reciprocal)
+        {
+            const string UNIT_RECIPROCAL_FORMAT = "RS";
+            const string UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT = "Rs";
+            const string UNIT_SHORT_FORMAT = "S";
+            const string UNIT_SHORT_SUPERSCRIPT_FORMAT = "s";
+            const string UNIT_DEFAULT_FORMAT = "D";
+            const string UNIT_LONG_FORMAT = "L";
+
+            var formats = format?.Split(':') ?? Array.Empty<string>();
+
+            if (formats.Length > 2)
+            {
+                throw new ArgumentException($"Invalid format '{format}' specified. ':' is used to split between value and unit formatting, only one of such separators is allowed");
+            }
+
+            valueFormat = formats.Length > 0 ? formats[0] : null;
+            var unitFormat = formats.Length > 1 ? formats[1] : null;
+
+            var unitFormatOptions = new[] { UNIT_DEFAULT_FORMAT, UNIT_SHORT_FORMAT, UNIT_SHORT_SUPERSCRIPT_FORMAT, UNIT_LONG_FORMAT, UNIT_RECIPROCAL_FORMAT, UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT };
+            if (unitFormat == null && unitFormatOptions.Contains(valueFormat))
+            {
+                unitFormat = valueFormat;
+                valueFormat = null;
+            }
+
+            hasUnitFormat = !string.IsNullOrEmpty(unitFormat);
+            longUnit = unitFormat == UNIT_LONG_FORMAT; 
+            superscript = unitFormat == UNIT_SHORT_SUPERSCRIPT_FORMAT || unitFormat == UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT;
+            reciprocal = unitFormat == UNIT_RECIPROCAL_FORMAT || unitFormat == UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT;
+        }
+
+        public static string FormatUnitPowerNotation(string unit, int power, bool superscript = false)
         {
             if (power == 0)
             {
@@ -133,60 +136,7 @@ namespace Apocalibs.Units.Helpers
         /// <returns>Formatted quantity</returns>
         public static string ToString(this IQuantity quantity, IQuantityMetadata metadata, string format, IFormatProvider formatProvider)
         {
-            var formats = format?.Split(':') ?? Array.Empty<string>();
-
-            if (formats.Length > 2)
-            {
-                throw new ArgumentException($"Invalid format '{format}' specified. ':' is used to split between value and unit formatting, only one of such separators is allowed");
-            }
-
-            var valueFormat = formats.Length > 0 ? formats[0] : null;
-            var unitFormat = formats.Length > 1 ? formats[1] : null;
-
-            const string UNIT_RECIPROCAL_FORMAT = "RS";
-            const string UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT = "Rs";
-            const string UNIT_SHORT_FORMAT = "S";
-            const string UNIT_SHORT_SUPERSCRIPT_FORMAT = "s";
-            const string UNIT_DEFAULT_FORMAT = "D";
-            const string UNIT_LONG_FORMAT = "L";
-
-            var unitFormatOptions = new[] { UNIT_DEFAULT_FORMAT, UNIT_SHORT_FORMAT, UNIT_SHORT_SUPERSCRIPT_FORMAT, UNIT_LONG_FORMAT, UNIT_RECIPROCAL_FORMAT, UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT };
-            if (unitFormat == null && unitFormatOptions.Contains(valueFormat))
-            {
-                unitFormat = valueFormat;
-                valueFormat = null;
-            }
-
-            string formattedUnit;
-            switch (unitFormat)
-            {
-                case null:
-                case UNIT_DEFAULT_FORMAT:
-                    formattedUnit = quantity.Unit;
-                    break;
-
-                case UNIT_SHORT_FORMAT:
-                case UNIT_RECIPROCAL_FORMAT:
-                    formattedUnit = ConvertUnitPowerNotation(quantity.Unit, false, unitFormat.StartsWith("R"));
-                    break;
-
-                case UNIT_SHORT_SUPERSCRIPT_FORMAT:
-                case UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT:
-                    formattedUnit = ConvertUnitPowerNotation(quantity.Unit, true, unitFormat.StartsWith("R"));
-                    break;
-
-                case UNIT_LONG_FORMAT:
-                    formattedUnit = GetFullname(quantity, metadata);
-                    break;
-
-                default:
-                    throw new ArgumentException($"Unknown unit format specified: '{unitFormat}'", nameof(format));
-            }
-
-            //if (!QuantityConversionHelper.TryGetUnitDefinition(quantity.Unit, metadata, out var unitDefinition))
-            //{
-            //    throw new ArgumentException();
-            //}
+            ParseQuantityFormat(format, out var valueFormat, out var hasUnitFormat, out var longUnit, out _, out _);
 
             if (!string.IsNullOrEmpty(valueFormat))
             {
@@ -197,6 +147,20 @@ namespace Apocalibs.Units.Helpers
                         throw new ArgumentException($"Format '{valueFormat}' is invalid for a {nameof(IQuantity)}");
                 }
             }
+
+            if (!hasUnitFormat)
+            {
+                return $"{quantity.Value.ToString(valueFormat, formatProvider)} {quantity.Unit}";
+            }
+
+            if (!QuantityConversionHelper.TryGetFormattedUnitDefinition(quantity.Unit, format, metadata, out var result, out var abbreviation))
+            {
+                throw new ArgumentException($"Invalid unit '{quantity.Unit}'");
+            }
+
+            var formattedUnit = longUnit 
+                ? result.Name
+                : abbreviation;
 
             return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnit}";
         }

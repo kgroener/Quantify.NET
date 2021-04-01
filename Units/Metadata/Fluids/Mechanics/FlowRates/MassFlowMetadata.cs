@@ -24,7 +24,7 @@ namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
 
         public override MassFlow<TFluid> CreateQuantity(double value, string unit)
         {
-            return new MassFlow<TFluid>(value, unit);
+            return new MassFlow<TFluid>(value, (MassFlowUnit<TFluid>)unit);
         }
     }
 }

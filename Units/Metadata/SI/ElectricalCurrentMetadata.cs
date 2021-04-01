@@ -18,7 +18,7 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override ElectricalCurrent CreateQuantity(double value, string unit)
         {
-            return new ElectricalCurrent(value, unit);
+            return new ElectricalCurrent(value, (ElectricalCurrentUnit)unit);
         }
     }
 }

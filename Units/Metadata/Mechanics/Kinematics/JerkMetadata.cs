@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override Jerk CreateQuantity(double value, string unit)
         {
-            return new Jerk(value, unit);
+            return new Jerk(value, (JerkUnit)unit);
         }
     }
 }

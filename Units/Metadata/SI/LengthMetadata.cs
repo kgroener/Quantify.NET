@@ -33,7 +33,7 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override Length CreateQuantity(double value, string unit)
         {
-            return new Length(value, unit);
+            return new Length(value, (LengthUnit)unit);
         }
     }
 }

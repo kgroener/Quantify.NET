@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override Absement CreateQuantity(double value, string unit)
         {
-            return new Absement(value, unit);
+            return new Absement(value, (AbsementUnit)unit);
         }
     }
 }

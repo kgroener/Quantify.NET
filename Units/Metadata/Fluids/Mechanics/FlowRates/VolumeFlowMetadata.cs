@@ -36,7 +36,7 @@ namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
 
         public override VolumeFlow<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
         {
-            return new VolumeFlow<TFluid, TFluidConditions>(value, unit);
+            return new VolumeFlow<TFluid, TFluidConditions>(value, (VolumeFlowUnit<TFluid, TFluidConditions>)unit);
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Apocalibs.Units.Metadata.Fluids.Properties
 
         public override Density CreateQuantity(double value, string unit)
         {
-            return new Density(value, unit);
+            return new Density(value, (DensityUnit)unit);
         }
     }
 }

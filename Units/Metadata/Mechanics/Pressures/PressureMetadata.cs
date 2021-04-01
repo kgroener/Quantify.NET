@@ -1,10 +1,10 @@
 ﻿using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities;
+using Apocalibs.Units.Quantities.Offsets.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using Apocalibs.Units.Quantities.Offsets.Contracts;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 {
@@ -30,7 +30,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         public override Pressure<TOffset> CreateQuantity(double value, string unit)
         {
-            return new Pressure<TOffset>(value, unit);
+            return new Pressure<TOffset>(value, (PressureUnit<TOffset>)unit);
         }
 
         public override string FormatUnitAbbreviation(string unit)
@@ -67,7 +67,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         public override Pressure CreateQuantity(double value, string unit)
         {
-            return new Pressure(value, unit);
+            return new Pressure(value, (PressureUnit)unit);
         }
     }
 }

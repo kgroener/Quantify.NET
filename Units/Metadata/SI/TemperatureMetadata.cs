@@ -24,7 +24,7 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override Temperature CreateQuantity(double value, string unit)
         {
-            return new Temperature(value, unit);
+            return new Temperature(value, (TemperatureUnit)unit);
         }
     }
 }

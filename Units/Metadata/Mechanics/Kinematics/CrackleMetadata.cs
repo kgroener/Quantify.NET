@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override Crackle CreateQuantity(double value, string unit)
         {
-            return new Crackle(value, unit);
+            return new Crackle(value, (CrackleUnit)unit);
         }
     }
 }

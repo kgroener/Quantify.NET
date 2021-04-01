@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override Snap CreateQuantity(double value, string unit)
         {
-            return new Snap(value, unit);
+            return new Snap(value, (SnapUnit)unit);
         }
     }
 }

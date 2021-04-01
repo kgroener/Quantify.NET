@@ -4,6 +4,7 @@ using Apocalibs.Units.Quantities;
 using Apocalibs.Units.Quantities.FluidMechanics;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Geometry
@@ -36,7 +37,7 @@ namespace Apocalibs.Units.Metadata.Geometry
 
         public override Volume CreateQuantity(double value, string unit)
         {
-            return new Volume(value, unit);
+            return new Volume(value, (VolumeUnit)unit);
         }
     }
 
@@ -44,13 +45,18 @@ namespace Apocalibs.Units.Metadata.Geometry
         where TFluid : IFluid, new()
         where TFluidConditions : FluidConditions, new()
     {
-        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => VolumeMetadata.Instance.Compositions;
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => VolumeMetadata.Instance.Compositions
+            .Concat(new Expression<Func<QuantityContainer, double>>[]
+            {
+                (c) => c.Volume
+            });
+
         public override SIDimensions Dimensions => VolumeMetadata.Instance.Dimensions;
         public override string SI => $"m^3";
 
         public override Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
         {
-            return new Volume<TFluid, TFluidConditions>(value, unit);
+            return new Volume<TFluid, TFluidConditions>(value, (VolumeUnit<TFluid, TFluidConditions>)unit);
         }
     }
 }

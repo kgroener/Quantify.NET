@@ -78,7 +78,7 @@ namespace Apocalibs.Units.Quantities
 
         IQuantity IQuantity.AsSI()
         {
-            return AsUnit(Metadata.SI);
+            return AsUnit((##UNIT_TYPE##)Metadata.SI);
         }
 
         public ##TYPE## AsUnit(##UNIT_TYPE## unit)
@@ -90,7 +90,7 @@ namespace Apocalibs.Units.Quantities
         IQuantity IQuantity.AsUnit(string unit)
         {
             return this.AsUnit<##TYPE##, ##UNIT_TYPE##, ##METADATA##>(unit, _originalValue, _originalUnit, Metadata,
-                (ov, ou, nv, nu) => new ##TYPE##(ov, ou, nv, nu));
+                (ov, ou, nv, nu) => new ##TYPE##(ov, (##UNIT_TYPE##)ou, nv, (##UNIT_TYPE##)nu));
         }
 
         public int CompareTo(##TYPE## other)

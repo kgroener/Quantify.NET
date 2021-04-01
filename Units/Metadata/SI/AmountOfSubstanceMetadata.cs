@@ -19,7 +19,7 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override AmountOfSubstance CreateQuantity(double value, string unit)
         {
-            return new AmountOfSubstance(value, unit);
+            return new AmountOfSubstance(value, (AmountOfSubstanceUnit)unit);
         }
     }
 }

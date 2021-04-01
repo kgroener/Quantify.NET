@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override Absity CreateQuantity(double value, string unit)
         {
-            return new Absity(value, unit);
+            return new Absity(value, (AbsityUnit)unit);
         }
     }
 }

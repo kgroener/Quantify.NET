@@ -22,8 +22,7 @@ namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
     {
         public VolumeFlowMetadata()
         {
-            IUnitFormatExtension unitFormatter = (new TFluid()).AtConditions<TFluidConditions>();
-            SI = $"{unitFormatter.FormatUnit("m^3", UnitMetadataFlags.SI)}/s";
+            SI = $"{Volume<TFluid, TFluidConditions>.Metadata.SI}/s";
         }
 
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]

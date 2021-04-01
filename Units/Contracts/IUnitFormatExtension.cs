@@ -7,6 +7,7 @@ namespace Apocalibs.Units.Contracts
 {
     public interface IUnitFormatExtension
     {
-        string FormatUnit(string unit, UnitMetadataFlags flags, string format = "S");
+        string FormatUnitAbbreviation(string abbreviation, UnitMetadataFlags flags, string format = null);
+        string FormatUnitName(string name, UnitMetadataFlags flags, string format = null);
     }
 }

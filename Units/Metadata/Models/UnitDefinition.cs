@@ -1,6 +1,6 @@
 ﻿namespace Apocalibs.Units.Metadata.Models
 {
-    internal class UnitDefinition
+    public sealed class UnitDefinition
     {
         public UnitDefinition(
             string name,

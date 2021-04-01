@@ -32,11 +32,6 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
         {
             return new Pressure<TOffset>(value, (PressureUnit<TOffset>)unit);
         }
-
-        public override string FormatUnitAbbreviation(string unit)
-        {
-            return $"{unit} {_offset.Postfix}";
-        }
     }
 
     [UnitDefinition("Pa", "pascal", AllowPrefixes = true)]

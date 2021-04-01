@@ -9,9 +9,15 @@ namespace Apocalibs.Units.Quantities.FluidMechanics
     {
         public override Temperature Temperature { get; }
         public override Pressure Pressure { get; }
-        public override string FormatUnit(string unit, UnitMetadataFlags flags, string format)
+        public override string FormatUnitAbbreviation(string abbreviation, UnitMetadataFlags definition, string format = null)
         {
-            return string.Empty;
+            return abbreviation;
         }
+
+        public override string FormatUnitName(string name, UnitMetadataFlags definition, string format = null)
+        {
+            return name;
+        }
+
     }
 }

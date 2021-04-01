@@ -41,6 +41,8 @@ namespace Apocalibs.Units.Metadata.Geometry
         }
     }
 
+    [UnitDefinitionFromComposition(typeof(Volume), 1)]
+    [UnitDefinitionFromComposition(typeof(Length), 3)]
     internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>
         where TFluid : IFluid, new()
         where TFluidConditions : FluidConditions, new()
@@ -52,7 +54,7 @@ namespace Apocalibs.Units.Metadata.Geometry
             });
 
         public override SIDimensions Dimensions => VolumeMetadata.Instance.Dimensions;
-        public override string SI => $"m^3";
+        public override string SI => FormatUnitAbbreviation(VolumeMetadata.Instance.SI, UnitMetadataFlags.SI);
 
         public override Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
         {

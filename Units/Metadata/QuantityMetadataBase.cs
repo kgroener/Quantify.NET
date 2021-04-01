@@ -18,6 +18,7 @@ namespace Apocalibs.Units.Metadata
     {
         private static readonly Lazy<TQuantityMetadata> _lazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
         private static readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
+        private static IUnitFormatExtension[] _unitFormatters;
 
         static QuantityMetadataBase()
         {
@@ -34,7 +35,12 @@ namespace Apocalibs.Units.Metadata
                         unitDefinitions.ToDictionary(
                             (k) => k.Abbreviation,
                             (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))))
-                    .ToDictionary(k => Instance.FormatUnitAbbreviation(k.Key), k => k.Value));
+                    .ToDictionary(k => Instance.FormatUnitAbbreviation(k.Key, k.Value.Value.Flags), k => k.Value));
+
+            _unitFormatters = typeof(TQuantityMetadata).GenericTypeArguments
+                                            .Where(a => typeof(IUnitFormatExtension).IsAssignableFrom(a) && (a.IsValueType || a.GetConstructor(Type.EmptyTypes) != null))
+                                            .Select(a =>  (IUnitFormatExtension)Activator.CreateInstance(a))
+                                            .ToArray();
         }
 
         public static TQuantityMetadata Instance => _lazyInstance.Value;
@@ -53,9 +59,24 @@ namespace Apocalibs.Units.Metadata
 
         public abstract TQuantity CreateQuantity(double value, string unit);
 
-        public virtual string FormatUnitAbbreviation(string unit)
+        public string FormatUnitAbbreviation(string unit)
         {
-            return unit;
+            if (!QuantityConversionHelper.TryGetUnitDefinition(unit, this, out var definition))
+            {
+                throw new ArgumentException();
+            }
+
+            return FormatUnitAbbreviation(unit, definition.Flags);
+        }
+
+        public string FormatUnitAbbreviation(string unit, UnitMetadataFlags flags)
+        {
+            return _unitFormatters.Aggregate(unit, (current, formatter) => formatter.FormatUnitAbbreviation(current, flags));
+        }
+
+        public string FormatUnitName(string name, UnitMetadataFlags flags)
+        {
+            return _unitFormatters.Aggregate(name, (current, formatter) => formatter.FormatUnitName(current, flags));
         }
 
         private static UnitDefinition CreateUnitDefinition(UnitDefinitionAttribute attribute)

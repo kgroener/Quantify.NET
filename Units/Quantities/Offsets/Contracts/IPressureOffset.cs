@@ -1,6 +1,8 @@
-﻿namespace Apocalibs.Units.Quantities.Offsets.Contracts
+﻿using Apocalibs.Units.Contracts;
+
+namespace Apocalibs.Units.Quantities.Offsets.Contracts
 {
-    public interface IPressureOffset
+    public interface IPressureOffset : IUnitFormatExtension
     {
         string FullName { get; }
         string Postfix { get; }

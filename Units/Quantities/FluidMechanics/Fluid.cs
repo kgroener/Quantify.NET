@@ -30,16 +30,17 @@ namespace Apocalibs.Units.Quantities.FluidMechanics
 
         public FluidConditions FluidConditions { get; }
 
-        public string FormatUnit(string unit, UnitMetadataFlags flags, string format)
-        {
-            bool longFormat = format.StartsWith("L");
-
-            return longFormat
-                ? $"{Name} at {FluidConditions.Temperature.ToString(format)} and {FluidConditions.Pressure.ToString(format)}"
-                : $"({StructureFormula} @ {FluidConditions.Temperature.ToString(format)}, {FluidConditions.Pressure.ToString(format)})";
-        }
-
         public string StructureFormula => _fluid.StructureFormula;
         public string Name => _fluid.Name;
+
+        public string FormatUnitAbbreviation(string abbreviation, UnitMetadataFlags flags, string format = null)
+        {
+            return $"{abbreviation} ({StructureFormula} @ {FluidConditions.Temperature.ToString(format ?? "S")}, {FluidConditions.Pressure.ToString(format?? "S")})";
+        }
+
+        public string FormatUnitName(string name, UnitMetadataFlags flags, string format = null)
+        {
+            return $"{name} ({name} @ {FluidConditions.Temperature.ToString(format ?? "L")}, {FluidConditions.Pressure.ToString(format ?? "L")})";
+        }
     }
 }

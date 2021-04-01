@@ -128,7 +128,7 @@ namespace Apocalibs.Units.Helpers
         /// </summary>
         /// <param name="quantity">The quantity to format</param>
         /// <param name="metadata">The metadata of the quantity</param>
-        /// <param name="format">The format string in the form of "[VALUE_FORMAT]:[UNIT_FORMAT]" the value or unit format can be ommitted causing it to use its default formatting</param>
+        /// <param name="format">The format string in the form of "[VALUE_FORMAT]:[UNIT_FORMAT]" the value or unit format can be omitted causing it to use its default formatting</param>
         /// <param name="formatProvider">An optional format provider</param>
         /// <returns>Formatted quantity</returns>
         public static string ToString(this IQuantity quantity, IQuantityMetadata metadata, string format, IFormatProvider formatProvider)
@@ -183,12 +183,10 @@ namespace Apocalibs.Units.Helpers
                     throw new ArgumentException($"Unknown unit format specified: '{unitFormat}'", nameof(format));
             }
 
-            if (!QuantityConversionHelper.TryGetUnitDefinition(quantity.Unit, metadata, out var unitDefinition))
-            {
-                throw new ArgumentException();
-            }
-
-
+            //if (!QuantityConversionHelper.TryGetUnitDefinition(quantity.Unit, metadata, out var unitDefinition))
+            //{
+            //    throw new ArgumentException();
+            //}
 
             if (!string.IsNullOrEmpty(valueFormat))
             {

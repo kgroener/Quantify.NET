@@ -4,8 +4,8 @@ using System.Linq.Expressions;
 using Quantify.NET.Attributes;
 using Quantify.NET.Metadata.Base;
 using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities.Offsets.Contracts;
 using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.PressureOffsets.Contracts;
 
 namespace Quantify.NET.Metadata
 {

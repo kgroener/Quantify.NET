@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Quantities.Offsets.Contracts;
+﻿using Quantify.NET.Quantities.PressureOffsets.Contracts;
 
 namespace Quantify.NET.Quantities
 {

@@ -1,6 +1,6 @@
 ﻿using Quantify.NET.Quantities;
 using BenchmarkDotNet.Running;
-using Quantify.NET.Quantities.Offsets;
+using Quantify.NET.Quantities.PressureOffsets;
 
 namespace Quantify.NET.Benchmarks
 {

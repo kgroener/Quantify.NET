@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net5.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <AssemblyName>Units.Benchmarks</AssemblyName>
+    <AssemblyName>Quantify.NET.Benchmarks</AssemblyName>
     <RootNamespace>Quantify.NET.Benchmarks</RootNamespace>
   </PropertyGroup>
 

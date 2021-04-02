@@ -60,32 +60,34 @@ namespace Quantify.NET.Helpers
         {
             return QuantityCompositions.GetOrAdd(metadata, (m) =>
             {
-                List<QuantityComposition> compositions = new List<QuantityComposition>();
+                var compositions = new List<QuantityComposition>();
                 foreach (var composition in m.Compositions)
                 {
                     var compositionParts = ProcessCompositionExpression(composition, m);
 
-                    var newCompositions = new List<(QuantityComposition NewComposition, int Offset)>();
-                    newCompositions.Add((new QuantityComposition(composition, compositionParts), 0));
+                    var newCompositions = new List<(QuantityComposition NewComposition, int Offset)>
+                    {
+                        (new QuantityComposition(composition, compositionParts), 0)
+                    };
 
                     foreach (var part in compositionParts
                         .Select((v, i) => new { Value = v, Index = i })
                         .Where(v => v.Value.Metadata.Compositions.Any()))
                     {
-                        foreach (var existingComposition in newCompositions.ToArray())
+                        foreach (var (newComposition, offset) in newCompositions.ToArray())
                         {
                             foreach (var replacement in GetQuantityCompositions(part.Value.Metadata))
                             {
-                                var copy = existingComposition.NewComposition.Parts.ToList();
-                                List<QuantityCompositionPart> subPartReplacement = new List<QuantityCompositionPart>();
-                                foreach (var replacementPart in replacement.Parts)
-                                {
-                                    subPartReplacement.Add(new QuantityCompositionPart(replacementPart.Metadata) { Power = replacementPart.Power * part.Value.Power });
-                                }
+                                var copy = newComposition.Parts.ToList();
+                                var subPartReplacement = replacement.Parts
+                                    .Select(replacementPart => new QuantityCompositionPart(replacementPart.Metadata)
+                                    {
+                                        Power = replacementPart.Power * part.Value.Power
+                                    }).ToArray();
 
-                                copy.RemoveAt(part.Index + existingComposition.Offset);
-                                copy.InsertRange(part.Index + existingComposition.Offset, subPartReplacement);
-                                newCompositions.Add((new QuantityComposition(composition, copy.ToArray()), existingComposition.Offset + subPartReplacement.Count - 1));
+                                copy.RemoveAt(part.Index + offset);
+                                copy.InsertRange(part.Index + offset, subPartReplacement);
+                                newCompositions.Add((new QuantityComposition(composition, copy.ToArray()), offset + subPartReplacement.Length - 1));
                             }
                         }
                     }
@@ -97,40 +99,39 @@ namespace Quantify.NET.Helpers
             });
         }
 
-        public static Func<double, double> GetQuantityConversionMethod(string unitFrom, string unitTo, IQuantityMetadata metadata)
+        private static Func<double, double> GetQuantityConversionMethod(string unitFrom, string unitTo, IQuantityMetadata metadata)
         {
             return QuantityConversionMethodCache.GetOrAdd($"[{metadata.GetType().Name}] {unitFrom}->{unitTo}", (k) =>
             {
-                if (TryGetUnitDefinition(unitFrom, metadata, out var unitFromDefinition) && TryGetUnitDefinition(unitTo, metadata, out var unitToDefinition))
+                if (!TryGetUnitDefinition(unitFrom, metadata, out var unitFromDefinition) || !TryGetUnitDefinition(unitTo, metadata, out var unitToDefinition))
                 {
-                    var f1 = unitFromDefinition.FactorToSI;
-                    var a1 = unitFromDefinition.PreFactorOffset;
-                    var b1 = unitFromDefinition.PostFactorOffset;
-
-                    var f2 = unitToDefinition.FactorToSI;
-                    var a2 = unitToDefinition.PreFactorOffset;
-                    var b2 = unitToDefinition.PostFactorOffset;
-
-                    var f = f1 / f2;
-                    var o = (a1 * f) - a2 + ((b1 - b2) / f2);
-
-                    return (v) => o + (f * v);
+                    throw new ArgumentException($"Invalid unit conversion: {unitFrom} -> {unitTo}. Some units might not be recognized.");
                 }
 
-                throw new ArgumentException($"Invalid unit conversion: {unitFrom} -> {unitTo}. Some units might not be recognized.");
+                var f1 = unitFromDefinition.FactorToSI;
+                var a1 = unitFromDefinition.PreFactorOffset;
+                var b1 = unitFromDefinition.PostFactorOffset;
+
+                var f2 = unitToDefinition.FactorToSI;
+                var a2 = unitToDefinition.PreFactorOffset;
+                var b2 = unitToDefinition.PostFactorOffset;
+
+                var f = f1 / f2;
+                var o = (a1 * f) - a2 + ((b1 - b2) / f2);
+
+                return (v) => o + (f * v);
+
             });
         }
 
         public static QuantityCompositionPart[] ProcessCompositionExpression(Expression<Func<QuantityContainer, double>> expression, object instance)
         {
-            if (expression is LambdaExpression lambdaExpression)
+            if (!(expression is LambdaExpression lambdaExpression))
             {
-                var body = lambdaExpression.Body;
-
-                return GetQuantityMetadatas(body, instance);
+                throw new ArgumentException();
             }
 
-            throw new ArgumentException();
+            return GetQuantityMetadatas(lambdaExpression.Body, instance);
         }
 
         public static bool TryGetUnitDefinition(string unit, IQuantityMetadata metadata, out UnitDefinition result)
@@ -140,26 +141,39 @@ namespace Quantify.NET.Helpers
 
         public static bool TryGetFormattedUnitDefinition(string unit, string format, IQuantityMetadata metadata, out UnitDefinition result, out string formattedAbbreviation)
         {
-            UnitHelper.ParseQuantityFormat(format, out _, out _, out _, out var superscript, out var reciprocal);
-            var matches = Regex.Matches(unit, UnitHelper.UNIT_REGEX);
-
-            var unitParts = matches.Cast<Match>().Select(m =>
+            if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefixPart, out var unitWithoutPrefix))
             {
-                var unitOperatorMatch = m.Groups["OPERATOR"];
-                var unitPowerMatch = m.Groups["POWER"];
+                var unitDefinition = metadata.Units[unitWithoutPrefix].Value;
+                var name = $"{prefixPart.Name}{unitDefinition.Name}";
 
-                var unitPart = m.Groups["UNIT"].Value;
-                var power = GetPowerValue(unitPowerMatch);
+                formattedAbbreviation = unit;
+                result = new UnitDefinition(
+                    name,
+                    unitDefinition.FactorToSI * prefixPart.Factor,
+                    unitDefinition.PreFactorOffset * prefixPart.Factor,
+                    unitDefinition.PostFactorOffset * prefixPart.Factor,
+                    unitDefinition.Flags);
 
-                if (unitOperatorMatch.Value == "/")
-                {
-                    power *= -1;
-                }
+                return true;
+            }
 
-                return new { Abbreviation = unitPart, Power = power };
-            }).ToArray();
+            if (TryGetUnitDefinitionFromUnitComposition(unit, format, metadata, out result, out formattedAbbreviation))
+            {
+                return true;
+            }
 
-            Queue<QuantityCompositionPart[]> compositionsToTry = new Queue<QuantityCompositionPart[]>(
+            formattedAbbreviation = null;
+            result = null;
+            return false;
+        }
+
+        private static bool TryGetUnitDefinitionFromUnitComposition(string unit, string format, IQuantityMetadata metadata, out UnitDefinition result, out string formattedAbbreviation)
+        {
+            UnitHelper.ParseQuantityFormat(format, out _, out _, out _, out var superscript, out var reciprocal);
+
+            var unitParts = SplitUnit(unit);
+
+            var compositionsToTry = new Queue<QuantityCompositionPart[]>(
                 metadata.Compositions
                     .Select(c => ProcessCompositionExpression(c, metadata))
                     .Where(c => c.Length <= unitParts.Length));
@@ -168,12 +182,12 @@ namespace Quantify.NET.Helpers
             {
                 var compositionParts = compositionsToTry.Dequeue();
 
-                UnitMetadataFlags flags = UnitMetadataFlags.IsComposedOfMultipleBaseUnits;
+                var flags = UnitMetadataFlags.IsComposedOfMultipleBaseUnits;
                 var factorToSI = 1.0;
-                int compositionPartIndex = 0;
-                bool found = true;
-                StringBuilder nameBuilder = new StringBuilder();
-                StringBuilder abbreviationBuilder = new StringBuilder();
+                var compositionPartIndex = 0;
+                var found = true;
+                var nameBuilder = new StringBuilder();
+                var abbreviationBuilder = new StringBuilder();
 
                 foreach (var unitPart in unitParts)
                 {
@@ -186,51 +200,26 @@ namespace Quantify.NET.Helpers
 
                         factorToSI *= Math.Pow(unitDefinition.FactorToSI, compositionPart.Power) * prefixFactor;
 
-                        int abbreviationPower = compositionPart.Power;
-                        if (compositionPartIndex > 0)
-                        {
-                            nameBuilder.Append(compositionPart.Power > 0 ? " " : " per ");
-                            
-                            if (reciprocal || compositionParts.Length > 2)
-                            {
-                                abbreviationBuilder.Append(superscript ? "·" : ".");
-                            }
-                            else
-                            {
-                                abbreviationBuilder.Append("/");
-                                abbreviationPower *= -1;
-                            }
-                        }
+                        var formatAsReciprocal = reciprocal || compositionParts.Length > 2;
+                        AppendFormattedAbbreviation(
+                            abbreviationBuilder,
+                            unitPart.Abbreviation,
+                            format,
+                            unitDefinition,
+                            compositionPart,
+                            compositionPartIndex,
+                            formatAsReciprocal,
+                            superscript);
 
-                        var abbreviation = UnitHelper.FormatUnitPowerNotation(unitPart.Abbreviation, abbreviationPower, superscript);
-                        var name = AddPowerDescription($"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.Name}", compositionPart.Power);
+                        AppendFormattedName(nameBuilder, prefix, format, unitDefinition, compositionPartIndex, compositionPart);
 
-                        abbreviation = compositionPart.Metadata.FormatUnitAbbreviation(abbreviation, unitDefinition.Flags, format);
-                        name = compositionPart.Metadata.FormatUnitName(name, unitDefinition.Flags, format);
                         flags |= compositionPart.Metadata.Units[baseUnit].Value.Flags & ~UnitMetadataFlags.SI;
-                        abbreviationBuilder.Append(abbreviation);
-                        nameBuilder.Append(name);
                     }
                     else
                     {
-                        var compositionPartSubParts = compositionPart.Metadata.Compositions.Select(c => ProcessCompositionExpression(c, compositionPart.Metadata));
-
-                        foreach (var subParts in compositionPartSubParts)
+                        foreach (var expandedComposition in GetExpandedCompositions(compositionParts, compositionPart, compositionPartIndex, unitParts.Length))
                         {
-                            if (subParts.Length > unitParts.Length)
-                            {
-                                continue;
-                            }
-
-                            foreach (var subPart in subParts)
-                            {
-                                subPart.Power *= compositionPart.Power;
-                            }
-
-                            var copy = compositionParts.ToList();
-                            copy.RemoveAt(compositionPartIndex);
-                            copy.InsertRange(compositionPartIndex, subParts);
-                            compositionsToTry.Enqueue(copy.ToArray());
+                            compositionsToTry.Enqueue(expandedComposition);
                         }
 
                         found = false;
@@ -254,25 +243,104 @@ namespace Quantify.NET.Helpers
                 return true;
             }
 
-            if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefixPart, out var unitWithoutPrefix))
-            {
-                var unitDefinition = metadata.Units[unitWithoutPrefix].Value;
-                var name = $"{prefixPart.Name}{unitDefinition.Name}";
-
-                formattedAbbreviation = unit;
-                result = new UnitDefinition(
-                    name,
-                    unitDefinition.FactorToSI * prefixPart.Factor,
-                    unitDefinition.PreFactorOffset * prefixPart.Factor,
-                    unitDefinition.PostFactorOffset * prefixPart.Factor,
-                    unitDefinition.Flags);
-
-                return true;
-            }
-
             formattedAbbreviation = null;
             result = null;
             return false;
+        }
+
+        private static (string Abbreviation, int Power)[] SplitUnit(string unit)
+        {
+            var matches = Regex.Matches(unit, UnitHelper.UNIT_REGEX);
+
+            return matches.Cast<Match>().Select(m =>
+            {
+                var unitOperatorMatch = m.Groups["OPERATOR"];
+                var unitPowerMatch = m.Groups["POWER"];
+
+                var unitPart = m.Groups["UNIT"].Value;
+                var power = GetPowerValue(unitPowerMatch);
+
+                if (unitOperatorMatch.Value == "/")
+                {
+                    power *= -1;
+                }
+
+                return (Abbreviation: unitPart, Power: power);
+            }).ToArray();
+        }
+
+        private static IEnumerable<QuantityCompositionPart[]> GetExpandedCompositions(
+            QuantityCompositionPart[] quantityCompositionParts,
+            QuantityCompositionPart compositionPartToExpand,
+            int compositionPartIndex, int unitParts)
+        {
+            var compositionPartSubParts = compositionPartToExpand.Metadata.Compositions.Select(c => ProcessCompositionExpression(c, compositionPartToExpand.Metadata));
+
+            foreach (var subParts in compositionPartSubParts)
+            {
+                if (subParts.Length > unitParts)
+                {
+                    continue;
+                }
+
+                foreach (var subPart in subParts)
+                {
+                    subPart.Power *= compositionPartToExpand.Power;
+                }
+
+                var copy = quantityCompositionParts.ToList();
+                copy.RemoveAt(compositionPartIndex);
+                copy.InsertRange(compositionPartIndex, subParts);
+
+                yield return copy.ToArray();
+            }
+        }
+
+        private static void AppendFormattedAbbreviation(
+            StringBuilder abbreviationBuilder,
+            string abbreviationPart,
+            string format,
+            UnitDefinition unitDefinition,
+            QuantityCompositionPart compositionPart,
+            int compositionPartIndex,
+            bool reciprocal,
+            bool superscript)
+        {
+            var abbreviationPower = compositionPart.Power;
+            if (compositionPartIndex > 0)
+            {
+                if (reciprocal)
+                {
+                    abbreviationBuilder.Append(superscript ? "·" : ".");
+                }
+                else
+                {
+                    abbreviationBuilder.Append("/");
+                    abbreviationPower *= -1;
+                }
+            }
+
+            var abbreviation = UnitHelper.FormatUnitPowerNotation(abbreviationPart, abbreviationPower, superscript);
+            abbreviation = compositionPart.Metadata.FormatUnitAbbreviation(abbreviation, unitDefinition.Flags, format);
+            abbreviationBuilder.Append(abbreviation);
+        }
+
+        private static void AppendFormattedName(
+            StringBuilder nameBuilder,
+            PrefixData prefix,
+            string format,
+            UnitDefinition unitDefinition,
+            int compositionPartIndex,
+            QuantityCompositionPart compositionPart)
+        {
+            if (compositionPartIndex > 0)
+            {
+                nameBuilder.Append(compositionPart.Power > 0 ? " " : " per ");
+            }
+
+            var name = AddPowerDescription($"{prefix.Name}{unitDefinition.Name}", compositionPart.Power);
+            name = compositionPart.Metadata.FormatUnitName(name, unitDefinition.Flags, format);
+            nameBuilder.Append(name);
         }
 
         private static string AddPowerDescription(string unit, int power)

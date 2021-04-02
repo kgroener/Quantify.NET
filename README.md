@@ -82,6 +82,12 @@ TODO
 TODO
 
 ## Benchmarks
+The conversion time depends on a number of factors, of wich one is the complexity of the unit.
+The more complex the unit, the longer the conversion takes.
+
+Below the difference is shown between conversion times vs the amount of unit 'parts'.
+For example, the unit 'N' consists of only 1 part, but the equivalent unit expressed in SI dimensions 'kg.m.s^-2' consists of 3 parts (kg, m, and s^-2)
+Conversions to and from 'kg.m.s^-2' will take longer than conversions to and from 'N'.
 
 ``` ini
 
@@ -92,12 +98,12 @@ Intel Core i5-7300U CPU 2.60GHz (Kaby Lake), 1 CPU, 4 logical and 2 physical cor
   DefaultJob : .NET Core 5.0.4 (CoreCLR 5.0.421.11614, CoreFX 5.0.421.11614), X64 RyuJIT
 
 ```
-|                                   Method |        Mean |       Error |      StdDev |  Ratio | RatioSD |   Gen 0 | Gen 1 | Gen 2 | Allocated |
-|----------------------------------------- |------------:|------------:|------------:|-------:|--------:|--------:|------:|------:|----------:|
-| Conversion with quantity of 4 dimensions | 95,084.7 ns | 1,777.52 ns | 1,662.69 ns | 114.74 |    2.77 | 26.4893 |     - |     - |  40.73 KB |
-| Conversion with quantity of 3 dimensions | 68,274.6 ns | 1,257.54 ns | 1,843.29 ns |  82.73 |    3.31 | 19.7754 |     - |     - |   30.3 KB |
-| Conversion with quantity of 2 dimensions | 38,382.4 ns |   473.84 ns |   443.23 ns |  46.33 |    1.44 | 11.7188 |     - |     - |  18.04 KB |
-| Conversion with quantity of 1 dimension  |    824.5 ns |    16.27 ns |    19.36 ns |   1.00 |    0.00 |  0.8106 |     - |     - |   1.24 KB |
+|                          Method |        Mean |       Error |      StdDev |  Ratio | RatioSD |   Gen 0 | Gen 1 | Gen 2 | Allocated |
+|-------------------------------- |------------:|------------:|------------:|-------:|--------:|--------:|------:|------:|----------:|
+| Conversion with unit of 4 parts | 95,084.7 ns | 1,777.52 ns | 1,662.69 ns | 114.74 |    2.77 | 26.4893 |     - |     - |  40.73 KB |
+| Conversion with unit of 3 parts | 68,274.6 ns | 1,257.54 ns | 1,843.29 ns |  82.73 |    3.31 | 19.7754 |     - |     - |   30.3 KB |
+| Conversion with unit of 2 parts | 38,382.4 ns |   473.84 ns |   443.23 ns |  46.33 |    1.44 | 11.7188 |     - |     - |  18.04 KB |
+| Conversion with unit of 1 part  |    824.5 ns |    16.27 ns |    19.36 ns |   1.00 |    0.00 |  0.8106 |     - |     - |   1.24 KB |
 
 
 ## Precision

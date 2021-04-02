@@ -23,4 +23,9 @@
     <ProjectReference Include="..\SourceGenerators\Units.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Quantities\FluidMechanics\Contracts\" />
+    <Folder Include="Quantities\FluidMechanics\Models\" />
+  </ItemGroup>
+
 </Project>

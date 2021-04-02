@@ -21,7 +21,7 @@ namespace Apocalibs.Units.Metadata.Geometry
 
         public override Area CreateQuantity(double value, string unit)
         {
-            return new Area(value, unit);
+            return new Area(value, (AreaUnit)unit);
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override Absnap CreateQuantity(double value, string unit)
         {
-            return new Absnap(value, unit);
+            return new Absnap(value, (AbsnapUnit)unit);
         }
     }
 }

@@ -2,19 +2,24 @@
 using Apocalibs.Units.Metadata.Contracts;
 using System;
 using System.Collections.Concurrent;
+using System.Reflection;
 
 namespace Apocalibs.Units.Helpers
 {
     internal static class QuantityMetadataHelper
     {
-        private static readonly ConcurrentDictionary<Type, IQuantityMetadata> QuantityMetadataCache = new ConcurrentDictionary<Type, IQuantityMetadata>();
 
         public static TQuantityMetadata GetMetadata<TQuantity, TUnit, TQuantityMetadata>()
             where TQuantityMetadata : IQuantityMetadata, new()
             where TQuantity : struct, IQuantity<TQuantity, TUnit, TQuantityMetadata>
             where TUnit : struct
         {
-            return (TQuantityMetadata)QuantityMetadataCache.GetOrAdd(typeof(TQuantity), t => new TQuantityMetadata());
+            return (TQuantityMetadata) GetMetadata(typeof(TQuantity));
+        }
+
+        public static IQuantityMetadata GetMetadata(Type quantityType)
+        {
+            return quantityType.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null) as IQuantityMetadata;
         }
     }
 }

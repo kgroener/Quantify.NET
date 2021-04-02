@@ -15,6 +15,8 @@ namespace Apocalibs.Units.Metadata.Contracts
 
         IQuantity Create(double value, string unit);
 
-        string FormatUnitAbbreviation(string unit);
+        string FormatUnitAbbreviation(string unit, string format = null);
+        string FormatUnitAbbreviation(string unit, UnitMetadataFlags flags, string format = null);
+        string FormatUnitName(string name, UnitMetadataFlags flags, string format = null);
     }
 }

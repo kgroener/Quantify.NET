@@ -30,7 +30,7 @@ namespace Apocalibs.Units.Metadata.Mechanics
 
         public override Force CreateQuantity(double value, string unit)
         {
-            return new Force(value, unit);
+            return new Force(value, (ForceUnit)unit);
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override Abserk CreateQuantity(double value, string unit)
         {
-            return new Abserk(value, unit);
+            return new Abserk(value, (AbserkUnit)unit);
         }
     }
 }

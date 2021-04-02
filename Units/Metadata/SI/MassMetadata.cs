@@ -20,7 +20,7 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override Mass CreateQuantity(double value, string unit)
         {
-            return new Mass(value, unit);
+            return new Mass(value, (MassUnit)unit);
         }
     }
 }

@@ -26,7 +26,7 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override Time CreateQuantity(double value, string unit)
         {
-            return new Time(value, unit);
+            return new Time(value, (TimeUnit)unit);
         }
     }
 }

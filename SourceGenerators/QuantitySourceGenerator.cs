@@ -25,6 +25,7 @@ namespace Apocalibs.Units.Quantities
     {
         private readonly string _originalUnit;
         private readonly double _originalValue;
+        private readonly ##UNIT_TYPE## _unit;
 
         private ##NAME##(double originalValue, ##UNIT_TYPE## originalUnit, double newValue, ##UNIT_TYPE## newUnit)
         {
@@ -36,16 +37,18 @@ namespace Apocalibs.Units.Quantities
             _originalValue = originalValue;
             _originalUnit = (string)originalUnit;
             Value = newValue;
-            Unit = (string)newUnit;
+            _unit = newUnit;
         }
 
         public ##NAME##(double value, ##UNIT_TYPE## unit) : this(value, unit, value, unit)
         {
         }
 
-        internal static ##METADATA## Metadata => QuantityMetadataHelper.GetMetadata<##TYPE##, ##UNIT_TYPE##, ##METADATA##>();
+        internal static ##METADATA## Metadata => ##METADATA##.Instance;
 
-        public string Unit { get; }
+        string IQuantity.Unit => (string)_unit;
+        public ##UNIT_TYPE## Unit => _unit;
+
         public double Value { get; }
 
         public static implicit operator double(##TYPE## l)
@@ -55,12 +58,12 @@ namespace Apocalibs.Units.Quantities
 
         public static ##TYPE## operator -(##TYPE## a, ##TYPE## b)
         {
-            return a.Subtract<##TYPE##, ##UNIT_TYPE##, ##METADATA##>(b, Metadata, (v, u) => new ##TYPE##(v, u));
+            return a.Subtract<##TYPE##, ##UNIT_TYPE##, ##METADATA##>(b, Metadata, (v, u) => new ##TYPE##(v, (##UNIT_TYPE##)u));
         }
 
         public static ##TYPE## operator +(##TYPE## a, ##TYPE## b)
         {
-            return a.Add<##TYPE##, ##UNIT_TYPE##, ##METADATA##>(b, Metadata, (v, u) => new ##TYPE##(v, u));
+            return a.Add<##TYPE##, ##UNIT_TYPE##, ##METADATA##>(b, Metadata, (v, u) => new ##TYPE##(v, (##UNIT_TYPE##)u));
         }
 
         public static double operator ^(##TYPE## a, int b)
@@ -75,19 +78,19 @@ namespace Apocalibs.Units.Quantities
 
         IQuantity IQuantity.AsSI()
         {
-            return AsUnit(Metadata.SI);
+            return AsUnit((##UNIT_TYPE##)Metadata.SI);
         }
 
         public ##TYPE## AsUnit(##UNIT_TYPE## unit)
         {
             return this.AsUnit<##TYPE##, ##UNIT_TYPE##, ##METADATA##>((string)unit, _originalValue, _originalUnit, Metadata,
-                (ov, ou, nv, nu) => new ##TYPE##(ov, ou, nv, nu));
+                (ov, ou, nv, nu) => new ##TYPE##(ov, (##UNIT_TYPE##)ou, nv, (##UNIT_TYPE##)nu));
         }
 
         IQuantity IQuantity.AsUnit(string unit)
         {
             return this.AsUnit<##TYPE##, ##UNIT_TYPE##, ##METADATA##>(unit, _originalValue, _originalUnit, Metadata,
-                (ov, ou, nv, nu) => new ##TYPE##(ov, ou, nv, nu));
+                (ov, ou, nv, nu) => new ##TYPE##(ov, (##UNIT_TYPE##)ou, nv, (##UNIT_TYPE##)nu));
         }
 
         public int CompareTo(##TYPE## other)
@@ -185,7 +188,7 @@ namespace Apocalibs.Units.Quantities
                 .AppendLine()
                 .AppendLine("namespace Apocalibs.Units.Metadata.Models")
                 .AppendLine("{")
-                .AppendLine("\tpublic class QuantityContainer")
+                .AppendLine("\tinternal class QuantityContainer")
                 .AppendLine("\t{");
 
             List<UnitContainerConstructionData> unitContainerConstructionDatas = new List<UnitContainerConstructionData>();
@@ -295,11 +298,7 @@ namespace Apocalibs.Units.Quantities
 
         private static string GetQuantityTypeName(string quantityName, INamedTypeSymbol symbol)
         {
-            if (symbol.IsGenericType)
-            {
-                return $"{quantityName}{GetGenericTypeDefinitions(symbol)}";
-            }
-            return quantityName;
+            return $"{quantityName}{GetGenericTypeDefinitions(symbol)}";
         }
 
         private static string GetUnitPropertyName(string name)
@@ -346,14 +345,41 @@ namespace Apocalibs.Units.Quantities
             if (metadataSymbol.IsGenericType)
             {
                 var genericTypeDefinition = GetGenericTypeDefinitions(metadataSymbol);
-                StringBuilder genericQuantityGetterBuilder = new StringBuilder()
-                    .AppendLine($"\t\tinternal {quantityTypeName} {simpleQuantityName}Of{genericTypeDefinition}()")
-                    .AppendLine(GetTypeConstraints(metadataSymbol));
+                quantityContainerBuilder
+                    .AppendLine($"\t\tpublic {quantityTypeName} {simpleQuantityName}Of{genericTypeDefinition}()")
+                    .Append(GetTypeConstraints(metadataSymbol))
+                    .AppendLine("\t\t{ return default; }");
             }
             else
             {
                 quantityContainerBuilder.Append($"\t\tinternal {quantityTypeName} {simpleQuantityName} ").AppendLine("{ get; set; }");
             }
+        }
+
+        private string CreateUnitProperty(string propertyName, string abbreviation, string unitContainerName, INamedTypeSymbol metadataSymbol, string genericTypeDefinition)
+        {
+            StringBuilder propertyBuilder = new StringBuilder();
+
+            propertyBuilder
+                .Append($"\t\tpublic static {unitContainerName}{genericTypeDefinition} {propertyName}")
+                .Append(" => ")
+                // cast result to unit container type 
+                .Append($"({unitContainerName}{genericTypeDefinition})");
+
+            if (metadataSymbol.IsGenericType)
+            {
+                propertyBuilder
+                    // Get the metadata
+                    .Append($"{metadataSymbol.Name}{genericTypeDefinition}.Instance")
+                    // call format method
+                    .Append($".FormatUnitAbbreviation(\"{abbreviation}\")");
+            }
+            else
+            {
+                propertyBuilder.Append($"\"{abbreviation}\"");
+            }
+
+            return propertyBuilder.Append(";").ToString();
         }
 
         private UnitProperty[] AddUnitContainerFromMetadata(GeneratorExecutionContext context, UnitContainerConstructionData unitContainerConstructionData, IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
@@ -368,11 +394,10 @@ namespace Apocalibs.Units.Quantities
             var unitContainerName = $"{simpleQuantityName}Unit";
             var unitContainerType = metadataSymbol.IsGenericType ? $"{unitContainerName}{genericTypeDefinition}" : unitContainerName;
 
-            //var compositionsProperty = metadataSymbol.GetMembers().Single(s => s.Name == "Compositions") as IPropertySymbol;
-            //var compositionPropertyBody = compositionsProperty.GetMethod.DeclaringSyntaxReferences.Single().GetSyntax();
-            //var expression = compositionPropertyBody.
-
             StringBuilder unitContainer = new StringBuilder()
+                .AppendLine($"using {metadataSymbol.ContainingNamespace};")
+                .AppendLine($"using Apocalibs.Units.Metadata.Models;")
+                .AppendLine()
                 .AppendLine("namespace Apocalibs.Units.Quantities")
                 .AppendLine("{")
                 .AppendLine($"\tpublic readonly struct {unitContainerType}")
@@ -381,24 +406,29 @@ namespace Apocalibs.Units.Quantities
                 .AppendLine()
                 .AppendLine($"\t\tinternal {unitContainerName}(string  unit)")
                 .AppendLine("\t\t{")
-                .AppendLine("\t\t\tUnit = unit;")
+                .AppendLine("\t\t\tAbbreviation = unit;")
                 .AppendLine("\t\t}")
                 .AppendLine()
-                .AppendLine("\t\tpublic string Unit { get; }")
+                .AppendLine("\t\tpublic string Abbreviation { get; }")
                 .AppendLine()
-                .AppendLine($"\t\tpublic static implicit operator {unitContainerType}(string unit)")
+                .AppendLine($"\t\tpublic static {unitContainerType} FromUnit(string unit)")
                 .AppendLine("\t\t{")
                 .AppendLine($"\t\t\treturn new {unitContainerType}(unit);")
                 .AppendLine("\t\t}")
                 .AppendLine()
-                .AppendLine($"\t\tpublic static explicit operator string({unitContainerType} unit)")
+                .AppendLine($"\t\tpublic static explicit operator {unitContainerType}(string unit)")
                 .AppendLine("\t\t{")
-                .AppendLine($"\t\t\treturn unit.Unit;")
+                .AppendLine($"\t\t\treturn new {unitContainerType}(unit);")
+                .AppendLine("\t\t}")
+                .AppendLine()
+                .AppendLine($"\t\tpublic static implicit operator string({unitContainerType} unit)")
+                .AppendLine("\t\t{")
+                .AppendLine($"\t\t\treturn unit.Abbreviation;")
                 .AppendLine("\t\t}")
                 .AppendLine()
                 .AppendLine($"\t\tpublic override string ToString()")
                 .AppendLine("\t\t{")
-                .AppendLine($"\t\t\treturn Unit;")
+                .AppendLine($"\t\t\treturn Abbreviation;")
                 .AppendLine("\t\t}")
                 .AppendLine();
 
@@ -428,7 +458,7 @@ namespace Apocalibs.Units.Quantities
                                         continue;
                                     }
 
-                                    unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {prefixedPropertyName} => {metadataSymbol.ContainingNamespace}.{metadataSymbol.Name}{genericTypeDefinition}.Instance.FormatUnitAbbreviation(\"{prefixedAbbreviation}\");");
+                                    unitContainer.AppendLine(CreateUnitProperty(prefixedPropertyName, prefixedAbbreviation, unitContainerName, metadataSymbol, genericTypeDefinition));
                                     usedPropertyNames.Add(prefixedPropertyName, prefixedAbbreviation);
                                 }
                             }
@@ -439,7 +469,7 @@ namespace Apocalibs.Units.Quantities
                                 continue;
                             }
 
-                            unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName} => {metadataSymbol.ContainingNamespace}.{metadataSymbol.Name}{genericTypeDefinition}.Instance.FormatUnitAbbreviation(\"{abbreviation}\");");
+                            unitContainer.AppendLine(CreateUnitProperty(unitPropertyName, abbreviation, unitContainerName, metadataSymbol, genericTypeDefinition));
                             usedPropertyNames.Add(unitPropertyName, abbreviation);
                             break;
                         }
@@ -457,11 +487,11 @@ namespace Apocalibs.Units.Quantities
                                     type = type.Remove(0, "Apocalibs.Units.Quantities.".Length);
                                 }
 
-                                var power = (int)attribute.ConstructorArguments[(i * 2) + 1].Value;
-
                                 var units = new Dictionary<string, string>();
                                 foreach (var unit in constructedUnits[type])
                                 {
+                                    var power = (int)(attribute.ConstructorArguments[(i * 2) + 1].Value ?? 1);
+
                                     var propertyNameBuilder = new StringBuilder();
                                     var abbreviationBuilder = new StringBuilder();
                                     if (power < 0)
@@ -470,35 +500,48 @@ namespace Apocalibs.Units.Quantities
                                     }
                                     abbreviationBuilder.Append(".");
 
-                                    propertyNameBuilder.Append(unit.PropertyName);
-                                    abbreviationBuilder.Append(unit.Abbreviation);
-
-                                    switch (power)
+                                    var abbreviation = unit.Abbreviation;
+                                    var match = Regex.Match(abbreviation, @"\^(?<POWER>-?[0-9]+)$");
+                                    if (match.Success && Math.Abs(power) == 1)
                                     {
-                                        case 0:
-                                        case 1:
-                                            break;
+                                        power *= int.Parse(match.Groups["POWER"].Value);
+                                        abbreviation = Regex.Replace(abbreviation, @"\^(?<POWER>-?[0-9]+)$", "");
 
-                                        case -1:
-                                            abbreviationBuilder.Append($"^{power}");
-                                            break;
+                                        propertyNameBuilder.Append(unit.PropertyName);
+                                        abbreviationBuilder.Append(abbreviation).Append($"^{power}");
+                                    }
+                                    else
+                                    {
+                                        propertyNameBuilder.Append(unit.PropertyName);
+                                        abbreviationBuilder.Append(abbreviation);
 
-                                        case 2:
-                                        case -2:
-                                            propertyNameBuilder.Append("Squared");
-                                            abbreviationBuilder.Append($"^{power}");
-                                            break;
+                                        switch (power)
+                                        {
+                                            case 0:
+                                            case 1:
+                                                break;
 
-                                        case 3:
-                                        case -3:
-                                            propertyNameBuilder.Append("Cubed");
-                                            abbreviationBuilder.Append($"^{power}");
-                                            break;
+                                            case -1:
+                                                abbreviationBuilder.Append($"^{power}");
+                                                break;
 
-                                        default:
-                                            propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
-                                            abbreviationBuilder.Append($"^{power}");
-                                            break;
+                                            case 2:
+                                            case -2:
+                                                propertyNameBuilder.Append("Squared");
+                                                abbreviationBuilder.Append($"^{power}");
+                                                break;
+
+                                            case 3:
+                                            case -3:
+                                                propertyNameBuilder.Append("Cubed");
+                                                abbreviationBuilder.Append($"^{power}");
+                                                break;
+
+                                            default:
+                                                propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
+                                                abbreviationBuilder.Append($"^{power}");
+                                                break;
+                                        }
                                     }
 
                                     units.Add(propertyNameBuilder.ToString(), abbreviationBuilder.ToString());
@@ -521,7 +564,7 @@ namespace Apocalibs.Units.Quantities
 
                                 var unitPropertyAbbreviation = unitPropertyName.Value.TrimStart('.');
 
-                                unitContainer.AppendLine($"\t\tpublic static {unitContainerName} {unitPropertyName.Key} => {metadataSymbol.ContainingNamespace}.{metadataSymbol.Name}{genericTypeDefinition}.Instance.FormatUnitAbbreviation(\"{unitPropertyAbbreviation}\");");
+                                unitContainer.AppendLine(CreateUnitProperty(unitPropertyName.Key, unitPropertyAbbreviation, unitContainerName, metadataSymbol, genericTypeDefinition));
                                 usedPropertyNames.Add(unitPropertyName.Key, unitPropertyAbbreviation);
                             }
                             break;

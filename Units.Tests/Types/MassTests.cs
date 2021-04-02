@@ -14,17 +14,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(5, "oz", 14174.76, "cg")]
         public void Mass_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Mass(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Mass(valueFrom, (MassUnit)unitFrom);
+            var convertedTo = from.AsUnit((MassUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((MassUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Mass(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Mass(expectedValue, (MassUnit)unitTo);
+            var convertedFrom = to.AsUnit((MassUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -35,8 +35,8 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "Mg", "-", 1, "t", 0, "Mg")]
         public void Mass_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
         {
-            var a = new Mass(valueA, unitA);
-            var b = new Mass(valueB, unitB);
+            var a = new Mass(valueA, (MassUnit)unitA);
+            var b = new Mass(valueB, (MassUnit)unitB);
 
             Mass result;
             switch (@operator)
@@ -54,7 +54,7 @@ namespace Apocalibs.Units.Tests.Types
             }
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
-            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
     }
 }

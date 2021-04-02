@@ -1,4 +1,6 @@
 ﻿using Apocalibs.Units.Quantities;
+using Apocalibs.Units.Quantities.FluidMechanics.Conditions;
+using Apocalibs.Units.Quantities.FluidMechanics.Fluids;
 using NUnit.Framework;
 
 namespace Apocalibs.Units.Tests.Types
@@ -20,17 +22,37 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "kl", 1E-6, "hm^3")]
         public void Volume_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Volume(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Volume(valueFrom, (VolumeUnit)unitFrom);
+            var convertedTo = from.AsUnit((VolumeUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((VolumeUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Volume(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Volume(expectedValue, (VolumeUnit)unitTo);
+            var convertedFrom = to.AsUnit((VolumeUnit)unitFrom);
+
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
+        }
+
+        [TestCase(1, "m^3n", 1, "m^3n")]
+        [TestCase(1, "km^3n", 1000000000, "m^3n")]
+        [TestCase(1, "ln", 1E-3, "m^3n")]
+        public void NormalVolume_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
+        {
+            var from = new Volume<Air, NormalConditions>(valueFrom, (VolumeUnit<Air, NormalConditions>)unitFrom);
+            var convertedTo = from.AsUnit((VolumeUnit<Air, NormalConditions>)unitTo);
+
+            Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
+
+            var convertedBack = convertedTo.AsUnit((VolumeUnit<Air, NormalConditions>)unitFrom);
+
+            Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+
+            var to = new Volume<Air, NormalConditions>(expectedValue, (VolumeUnit<Air, NormalConditions>)unitTo);
+            var convertedFrom = to.AsUnit((VolumeUnit<Air, NormalConditions>)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }

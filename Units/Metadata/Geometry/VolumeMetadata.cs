@@ -1,8 +1,10 @@
 ﻿using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities;
+using Apocalibs.Units.Quantities.FluidMechanics;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Geometry
@@ -35,7 +37,28 @@ namespace Apocalibs.Units.Metadata.Geometry
 
         public override Volume CreateQuantity(double value, string unit)
         {
-            return new Volume(value, unit);
+            return new Volume(value, (VolumeUnit)unit);
+        }
+    }
+
+    [UnitDefinitionFromComposition(typeof(Volume), 1, RequiresReformatOfAbbreviation = true)]
+    [UnitDefinitionFromComposition(typeof(Length), 3)]
+    internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>
+        where TFluid : IFluid, new()
+        where TFluidConditions : FluidConditions, new()
+    {
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => VolumeMetadata.Instance.Compositions
+            .Concat(new Expression<Func<QuantityContainer, double>>[]
+            {
+                (c) => c.Volume
+            });
+
+        public override SIDimensions Dimensions => VolumeMetadata.Instance.Dimensions;
+        public override string SI => FormatUnitAbbreviation(VolumeMetadata.Instance.SI, UnitMetadataFlags.SI, "S");
+
+        public override Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
+        {
+            return new Volume<TFluid, TFluidConditions>(value, (VolumeUnit<TFluid, TFluidConditions>)unit);
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
 
         public override Pop CreateQuantity(double value, string unit)
         {
-            return new Pop(value, unit);
+            return new Pop(value, (PopUnit)unit);
         }
     }
 }

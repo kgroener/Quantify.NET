@@ -14,17 +14,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(2, "km/h^2", 55.555555555555557, "cm/min^2")]
         public void Acceleration_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Acceleration(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Acceleration(valueFrom, (AccelerationUnit) unitFrom);
+            var convertedTo = from.AsUnit((AccelerationUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((AccelerationUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Acceleration(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Acceleration(expectedValue, (AccelerationUnit)unitTo);
+            var convertedFrom = to.AsUnit((AccelerationUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -35,8 +35,8 @@ namespace Apocalibs.Units.Tests.Types
         public void Acceleration_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit,
             double? tolerance = 3E-26)
         {
-            var a = new Acceleration(valueA, unitA);
-            var b = new Acceleration(valueB, unitB);
+            var a = new Acceleration(valueA, (AccelerationUnit)unitA);
+            var b = new Acceleration(valueB, (AccelerationUnit)unitB);
 
             Acceleration result;
             switch (@operator)
@@ -54,7 +54,7 @@ namespace Apocalibs.Units.Tests.Types
             }
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
-            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
 
         [TestCase(1, "m/s^2", null, "1 m/s^2")]
@@ -70,7 +70,7 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "m/ms^2", "0.00:L", "1.00 meter per millisecond squared")]
         public void Acceleration_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)
         {
-            var quantity = new Acceleration(value, unit);
+            var quantity = new Acceleration(value, (AccelerationUnit)unit);
             Assert.AreEqual(expectedResult, quantity.ToString(format));
         }
     }

@@ -11,13 +11,13 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(5, "ft", 2, "h", 2.5, "ft.h^-1")]
         public void CreateVelocityByLengthAndTime(double length, string lengthUnit, double time, string timeUnit, double velocity, string velocityUnit)
         {
-            var l = new Length(length, lengthUnit);
-            var t = new Time(time, timeUnit);
+            var l = new Length(length, (LengthUnit)lengthUnit);
+            var t = new Time(time, (TimeUnit)timeUnit);
 
             var v = l / t;
 
             Assert.AreEqual(velocity, v.Value);
-            Assert.AreEqual(velocityUnit, v.Unit);
+            Assert.AreEqual(velocityUnit, v.Unit.ToString());
         }
 
         [TestCase(1, "m/s", 1, "m/s")]
@@ -28,17 +28,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "mph", 1, "mi/h")]
         public void Velocity_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Velocity(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Velocity(valueFrom, (VelocityUnit)unitFrom);
+            var convertedTo = from.AsUnit((VelocityUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((VelocityUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Velocity(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Velocity(expectedValue, (VelocityUnit)unitTo);
+            var convertedFrom = to.AsUnit((VelocityUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -50,8 +50,8 @@ namespace Apocalibs.Units.Tests.Types
         public void Velocity_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit,
             double? tolerance = 3E-16)
         {
-            var a = new Velocity(valueA, unitA);
-            var b = new Velocity(valueB, unitB);
+            var a = new Velocity(valueA, (VelocityUnit)unitA);
+            var b = new Velocity(valueB, (VelocityUnit)unitB);
 
             Velocity result;
             switch (@operator)
@@ -69,7 +69,7 @@ namespace Apocalibs.Units.Tests.Types
             }
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
-            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
 
         [TestCase(1, "m/s", null, "1 m/s")]
@@ -82,7 +82,7 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(1, "m/ms", "0.00:L", "1.00 meter per millisecond")]
         public void Velocity_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)
         {
-            var quantity = new Velocity(value, unit);
+            var quantity = new Velocity(value, (VelocityUnit)unit);
             Assert.AreEqual(expectedResult, quantity.ToString(format));
         }
     }

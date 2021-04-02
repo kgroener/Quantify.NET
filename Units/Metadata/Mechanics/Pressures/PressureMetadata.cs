@@ -1,14 +1,14 @@
 ﻿using Apocalibs.Units.Attributes;
 using Apocalibs.Units.Metadata.Models;
 using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.Offsets.Contract;
+using Apocalibs.Units.Quantities.Offsets.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 {
-    [UnitDefinitionFromComposition(typeof(Pressure), 1)]
+    [UnitDefinitionFromComposition(typeof(Pressure), 1, RequiresReformatOfAbbreviation = true)]
     internal class PressureMetadata<TOffset> : QuantityMetadataBase<Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
     {
         private readonly TOffset _offset;
@@ -30,12 +30,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         public override Pressure<TOffset> CreateQuantity(double value, string unit)
         {
-            return new Pressure<TOffset>(value, unit);
-        }
-
-        public override string FormatUnitAbbreviation(string unit)
-        {
-            return $"{unit} {_offset.Postfix}";
+            return new Pressure<TOffset>(value, (PressureUnit<TOffset>)unit);
         }
     }
 
@@ -67,7 +62,7 @@ namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 
         public override Pressure CreateQuantity(double value, string unit)
         {
-            return new Pressure(value, unit);
+            return new Pressure(value, (PressureUnit)unit);
         }
     }
 }

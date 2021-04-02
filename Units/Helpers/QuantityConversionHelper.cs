@@ -135,9 +135,13 @@ namespace Apocalibs.Units.Helpers
 
         public static bool TryGetUnitDefinition(string unit, IQuantityMetadata metadata, out UnitDefinition result)
         {
-            const string UNIT_REGEX = @"(?<OPERATOR>[\.·×*/])?(?<UNIT>[a-zA-Z0-9µ° ()""']+)(?<POWER>(\^-?\d+)|(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?";
+            return TryGetFormattedUnitDefinition(unit, null, metadata, out result, out _);
+        }
 
-            var matches = Regex.Matches(unit, UNIT_REGEX);
+        public static bool TryGetFormattedUnitDefinition(string unit, string format, IQuantityMetadata metadata, out UnitDefinition result, out string formattedAbbreviation)
+        {
+            UnitHelper.ParseQuantityFormat(format, out _, out _, out _, out var superscript, out var reciprocal);
+            var matches = Regex.Matches(unit, UnitHelper.UNIT_REGEX);
 
             var unitParts = matches.Cast<Match>().Select(m =>
             {
@@ -147,15 +151,12 @@ namespace Apocalibs.Units.Helpers
                 var unitPart = m.Groups["UNIT"].Value;
                 var power = GetPowerValue(unitPowerMatch);
 
-                var fullUnit = $"{unitPart}{(power == 1 ? string.Empty : $"^{power}")}";
-
-                string @operator = unitOperatorMatch.Value;
-                if (@operator == "/")
+                if (unitOperatorMatch.Value == "/")
                 {
                     power *= -1;
                 }
 
-                return new { Unit = unitPart, Power = power, Operator = @operator };
+                return new { Abbreviation = unitPart, Power = power };
             }).ToArray();
 
             Queue<QuantityCompositionPart[]> compositionsToTry = new Queue<QuantityCompositionPart[]>(
@@ -167,32 +168,48 @@ namespace Apocalibs.Units.Helpers
             {
                 var compositionParts = compositionsToTry.Dequeue();
 
+                UnitMetadataFlags flags = UnitMetadataFlags.IsComposedOfMultipleBaseUnits;
                 var factorToSI = 1.0;
                 int compositionPartIndex = 0;
                 bool found = true;
-                StringBuilder fullNameBuilder = new StringBuilder();
+                StringBuilder nameBuilder = new StringBuilder();
+                StringBuilder abbreviationBuilder = new StringBuilder();
 
                 foreach (var unitPart in unitParts)
                 {
                     var compositionPart = compositionParts[compositionPartIndex];
-                    var fullUnit = $"{unitPart.Unit}{(unitPart.Power * compositionPart.Power == 1 ? string.Empty : $"^{unitPart.Power * compositionPart.Power}")}";
 
-                    if ((compositionPart.Power == unitPart.Power && PrefixHelper.TryGetPrefix(unitPart.Unit, compositionPart.Metadata, out var prefix, out var baseUnit))
-                        || PrefixHelper.TryGetPrefix(fullUnit, compositionPart.Metadata, out prefix, out baseUnit))
+                    if (PrefixHelper.TryGetPrefix(unitPart.Abbreviation, compositionPart.Metadata, out var prefix, out var baseUnit))
                     {
                         var prefixFactor = Math.Pow(prefix.Factor, compositionPart.Power);
                         var unitDefinition = compositionPart.Metadata.Units[baseUnit].Value;
 
                         factorToSI *= Math.Pow(unitDefinition.FactorToSI, compositionPart.Power) * prefixFactor;
 
+                        int abbreviationPower = compositionPart.Power;
                         if (compositionPartIndex > 0)
                         {
-                            fullNameBuilder.Append(compositionPart.Power > 0 ? " " : " per ");
+                            nameBuilder.Append(compositionPart.Power > 0 ? " " : " per ");
+                            
+                            if (reciprocal || compositionParts.Length > 2)
+                            {
+                                abbreviationBuilder.Append(superscript ? "·" : ".");
+                            }
+                            else
+                            {
+                                abbreviationBuilder.Append("/");
+                                abbreviationPower *= -1;
+                            }
                         }
 
-                        var fullName = $"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.FullName}";
+                        var abbreviation = UnitHelper.FormatUnitPowerNotation(unitPart.Abbreviation, abbreviationPower, superscript);
+                        var name = AddPowerDescription($"{prefix.Name}{compositionPart.Metadata.Units[baseUnit].Value.Name}", compositionPart.Power);
 
-                        fullNameBuilder.Append(AddPowerDescription(fullName, compositionPart.Power));
+                        abbreviation = compositionPart.Metadata.FormatUnitAbbreviation(abbreviation, unitDefinition.Flags, format);
+                        name = compositionPart.Metadata.FormatUnitName(name, unitDefinition.Flags, format);
+                        flags |= compositionPart.Metadata.Units[baseUnit].Value.Flags & ~UnitMetadataFlags.SI;
+                        abbreviationBuilder.Append(abbreviation);
+                        nameBuilder.Append(name);
                     }
                     else
                     {
@@ -220,7 +237,10 @@ namespace Apocalibs.Units.Helpers
                         break;
                     }
 
-                    compositionPartIndex++;
+                    if (++compositionPartIndex == compositionParts.Length)
+                    {
+                        break;
+                    }
                 }
 
                 if (!found)
@@ -228,17 +248,20 @@ namespace Apocalibs.Units.Helpers
                     continue;
                 }
 
-                result = new UnitDefinition(fullNameBuilder.ToString(), factorToSI, flags: UnitMetadataFlags.IsComposedOfMultipleBaseUnits | UnitMetadataFlags.NoPrefixAllowed);
+                var fullName = metadata.FormatUnitName(nameBuilder.ToString(), flags);
+                formattedAbbreviation = metadata.FormatUnitAbbreviation(abbreviationBuilder.ToString(), flags, format);
+                result = new UnitDefinition(fullName, factorToSI, flags: flags);
                 return true;
             }
 
             if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefixPart, out var unitWithoutPrefix))
             {
                 var unitDefinition = metadata.Units[unitWithoutPrefix].Value;
-                var fullName = $"{prefixPart.Name}{unitDefinition.FullName}";
+                var name = $"{prefixPart.Name}{unitDefinition.Name}";
 
+                formattedAbbreviation = unit;
                 result = new UnitDefinition(
-                    fullName,
+                    name,
                     unitDefinition.FactorToSI * prefixPart.Factor,
                     unitDefinition.PreFactorOffset * prefixPart.Factor,
                     unitDefinition.PostFactorOffset * prefixPart.Factor,
@@ -247,6 +270,7 @@ namespace Apocalibs.Units.Helpers
                 return true;
             }
 
+            formattedAbbreviation = null;
             result = null;
             return false;
         }
@@ -325,6 +349,24 @@ namespace Apocalibs.Units.Helpers
             return (IQuantityMetadata)metadataProperty.GetValue(null);
         }
 
+        private static IQuantityMetadata GetQuantityMetadataFromMethodExpression(MethodCallExpression methodCallExpression)
+        {
+            var returnType = methodCallExpression.Method.ReturnType;
+
+            if (!typeof(IQuantity).IsAssignableFrom(returnType))
+            {
+                return null;
+            }
+
+            var metadataProperty = returnType.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic);
+            if (metadataProperty == null)
+            {
+                throw new InvalidOperationException($"No Metadata property found on type {returnType}");
+            }
+
+            return (IQuantityMetadata)metadataProperty.GetValue(null);
+        }
+
         private static QuantityCompositionPart[] GetQuantityMetadatas(Expression expression, object metadata)
         {
             switch (expression)
@@ -360,6 +402,12 @@ namespace Apocalibs.Units.Helpers
                 case MemberExpression memberExpression:
                     {
                         var quantityMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
+
+                        return new[] { new QuantityCompositionPart(quantityMetadata) };
+                    }
+                case MethodCallExpression methodCallExpression:
+                    {
+                        var quantityMetadata = GetQuantityMetadataFromMethodExpression(methodCallExpression);
 
                         return new[] { new QuantityCompositionPart(quantityMetadata) };
                     }

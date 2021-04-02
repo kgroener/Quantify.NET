@@ -13,17 +13,17 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(0, "K", -273.15, "°C")]
         public void Temperature_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
-            var from = new Temperature(valueFrom, unitFrom);
-            var convertedTo = from.AsUnit(unitTo);
+            var from = new Temperature(valueFrom, (TemperatureUnit)unitFrom);
+            var convertedTo = from.AsUnit((TemperatureUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-            var convertedBack = convertedTo.AsUnit(unitFrom);
+            var convertedBack = convertedTo.AsUnit((TemperatureUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-            var to = new Temperature(expectedValue, unitTo);
-            var convertedFrom = to.AsUnit(unitFrom);
+            var to = new Temperature(expectedValue, (TemperatureUnit)unitTo);
+            var convertedFrom = to.AsUnit((TemperatureUnit)unitFrom);
 
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
@@ -40,8 +40,8 @@ namespace Apocalibs.Units.Tests.Types
         [TestCase(10, "°F", "-", 15, "°C", -17, "°F")]
         public void Temperature_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
         {
-            var a = new Temperature(valueA, unitA);
-            var b = new Temperature(valueB, unitB);
+            var a = new Temperature(valueA, (TemperatureUnit)unitA);
+            var b = new Temperature(valueB, (TemperatureUnit)unitB);
 
             Temperature result;
             switch (@operator)
@@ -59,7 +59,7 @@ namespace Apocalibs.Units.Tests.Types
             }
 
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
-            Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
     }
 }

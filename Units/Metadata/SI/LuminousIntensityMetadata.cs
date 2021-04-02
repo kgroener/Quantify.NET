@@ -18,7 +18,7 @@ namespace Apocalibs.Units.Metadata.SI
 
         public override LuminousIntensity CreateQuantity(double value, string unit)
         {
-            return new LuminousIntensity(value, unit);
+            return new LuminousIntensity(value, (LuminousIntensityUnit)unit);
         }
     }
 }

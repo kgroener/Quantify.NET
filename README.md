@@ -82,7 +82,23 @@ TODO
 TODO
 
 ## Benchmarks
-TODO
+
+``` ini
+
+BenchmarkDotNet=v0.12.1, OS=Windows 10.0.18363.1440 (1909/November2018Update/19H2)
+Intel Core i5-7300U CPU 2.60GHz (Kaby Lake), 1 CPU, 4 logical and 2 physical cores
+.NET Core SDK=5.0.201
+  [Host]     : .NET Core 5.0.4 (CoreCLR 5.0.421.11614, CoreFX 5.0.421.11614), X64 RyuJIT
+  DefaultJob : .NET Core 5.0.4 (CoreCLR 5.0.421.11614, CoreFX 5.0.421.11614), X64 RyuJIT
+
+```
+|                                   Method |        Mean |       Error |      StdDev |  Ratio | RatioSD |   Gen 0 | Gen 1 | Gen 2 | Allocated |
+|----------------------------------------- |------------:|------------:|------------:|-------:|--------:|--------:|------:|------:|----------:|
+| Conversion with quantity of 4 dimensions | 95,084.7 ns | 1,777.52 ns | 1,662.69 ns | 114.74 |    2.77 | 26.4893 |     - |     - |  40.73 KB |
+| Conversion with quantity of 3 dimensions | 68,274.6 ns | 1,257.54 ns | 1,843.29 ns |  82.73 |    3.31 | 19.7754 |     - |     - |   30.3 KB |
+| Conversion with quantity of 2 dimensions | 38,382.4 ns |   473.84 ns |   443.23 ns |  46.33 |    1.44 | 11.7188 |     - |     - |  18.04 KB |
+| Conversion with quantity of 1 dimension  |    824.5 ns |    16.27 ns |    19.36 ns |   1.00 |    0.00 |  0.8106 |     - |     - |   1.24 KB |
+
 
 ## Precision
 TODO

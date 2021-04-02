@@ -1,15 +1,16 @@
-﻿using Quantify.NET.Attributes;
-using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.Offsets.Contracts;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities.Offsets.Contracts;
+using Quantify.NET.Quantities;
 
-namespace Quantify.NET.Metadata.Mechanics.Pressures
+namespace Quantify.NET.Metadata
 {
     [UnitDefinitionFromComposition(typeof(Pressure), 1, RequiresReformatOfAbbreviation = true)]
-    internal class PressureMetadata<TOffset> : QuantityMetadataBase<Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
+    internal class PressureMetadata<TOffset> : QuantityMetadataBase<Quantities.Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
     {
         private readonly TOffset _offset;
 
@@ -28,9 +29,9 @@ namespace Quantify.NET.Metadata.Mechanics.Pressures
 
         public override string SI => $"{Pressure.Metadata.SI} {_offset.Postfix}";
 
-        public override Pressure<TOffset> CreateQuantity(double value, string unit)
+        public override Quantities.Pressure<TOffset> CreateQuantity(double value, string unit)
         {
-            return new Pressure<TOffset>(value, (PressureUnit<TOffset>)unit);
+            return new Quantities.Pressure<TOffset>(value, (PressureUnit<TOffset>)unit);
         }
     }
 

@@ -1,10 +1,11 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
 using Quantify.NET.Quantities;
 
-//[UnitDefinition(typeof(Velocity), "c", "speed of light", 299792458)]
 
-namespace Quantify.NET.Metadata.Mechanics.Kinematics
+namespace Quantify.NET.Metadata
 {
+    [UnitDefinition("c", "speed of light", Factor = 299792458)]
     [UnitDefinition("mph", "mile per hour", Alias = "mi.h^-1")]
     [UnitDefinitionFromComposition(typeof(Length), 1, typeof(Time), -1)]
     internal class VelocityMetadata : KinematicsMetadataBase<Velocity, VelocityUnit, VelocityMetadata>

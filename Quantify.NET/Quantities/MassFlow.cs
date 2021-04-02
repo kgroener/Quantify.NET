@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Quantify.NET.Quantities.FluidMechanics;
+﻿using Quantify.NET.Quantities.FluidMechanics;
 
 namespace Quantify.NET.Quantities
 {
@@ -30,7 +27,7 @@ namespace Quantify.NET.Quantities
     {
         public static VolumeFlow operator /(MassFlow v, Density d)
         {
-            return new VolumeFlow(v.AsSI().Value / d.AsSI().Value, (VolumeFlowUnit) Metadata.SI);
+            return new VolumeFlow(v.AsSI().Value / d.AsSI().Value, (VolumeFlowUnit) Quantify.NET.Quantities.MassFlow.Metadata.SI);
         }
     }
 }

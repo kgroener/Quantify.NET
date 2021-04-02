@@ -1,8 +1,7 @@
-﻿using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
-using System;
-using System.Collections.Concurrent;
+﻿using System;
 using System.Reflection;
+using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
 
 namespace Quantify.NET.Helpers
 {

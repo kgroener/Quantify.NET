@@ -1,8 +1,8 @@
-﻿using Quantify.NET.Metadata.Contracts;
-using Quantify.NET.Metadata.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Quantify.NET.Metadata.Contracts;
+using Quantify.NET.Metadata.Models;
 
 namespace Quantify.NET.Helpers
 {

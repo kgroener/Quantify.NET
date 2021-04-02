@@ -1,5 +1,5 @@
-﻿using Quantify.NET.Metadata.Contracts;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using Quantify.NET.Metadata.Contracts;
 
 namespace Quantify.NET.Metadata.Models
 {
@@ -72,37 +72,37 @@ namespace Quantify.NET.Metadata.Models
         {
             if (Mass != 0)
             {
-                yield return Quantities.Mass.Metadata;
+                yield return Quantify.NET.Quantities.Mass.Metadata;
             }
 
             if (Length != 0)
             {
-                yield return Quantities.Length.Metadata;
+                yield return Quantify.NET.Quantities.Length.Metadata;
             }
 
             if (Time != 0)
             {
-                yield return Quantities.Time.Metadata;
+                yield return Quantify.NET.Quantities.Time.Metadata;
             }
 
             if (Temperature != 0)
             {
-                yield return Quantities.Temperature.Metadata;
+                yield return Quantify.NET.Quantities.Temperature.Metadata;
             }
 
             if (ElectricalCurrent != 0)
             {
-                yield return Quantities.ElectricalCurrent.Metadata;
+                yield return Quantify.NET.Quantities.ElectricalCurrent.Metadata;
             }
 
             if (AmountOfSubstance != 0)
             {
-                yield return Quantities.AmountOfSubstance.Metadata;
+                yield return Quantify.NET.Quantities.AmountOfSubstance.Metadata;
             }
 
             if (LuminousIntensity != 0)
             {
-                yield return Quantities.LuminousIntensity.Metadata;
+                yield return Quantify.NET.Quantities.LuminousIntensity.Metadata;
             }
         }
 

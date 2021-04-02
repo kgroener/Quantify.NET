@@ -1,12 +1,12 @@
-﻿using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.FluidMechanics;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using Quantify.NET.Metadata.Base;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities.FluidMechanics;
+using Quantify.NET.Quantities;
 
-namespace Quantify.NET.Metadata.Fluids.Mechanics.FlowRates
+namespace Quantify.NET.Metadata
 {
     internal sealed class VolumeFlowMetadata : QuantityMetadataBase<VolumeFlow, VolumeFlowUnit, VolumeFlowMetadata>
     {
@@ -16,7 +16,7 @@ namespace Quantify.NET.Metadata.Fluids.Mechanics.FlowRates
         };
         public VolumeFlowMetadata()
         {
-            SI = $"{Volume.Metadata.SI}/s";
+            SI = $"{Quantify.NET.Quantities.Volume.Metadata.SI}/s";
         }
         public override SIDimensions Dimensions => new SIDimensions() { Length = 3, Time = -1 };
         public override string SI { get; }
@@ -27,13 +27,13 @@ namespace Quantify.NET.Metadata.Fluids.Mechanics.FlowRates
         }
     }
 
-    internal sealed class VolumeFlowMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<VolumeFlow<TFluid, TFluidConditions>, VolumeFlowUnit<TFluid, TFluidConditions>, VolumeFlowMetadata<TFluid, TFluidConditions>>
+    internal sealed class VolumeFlowMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Quantities.VolumeFlow<TFluid, TFluidConditions>, VolumeFlowUnit<TFluid, TFluidConditions>, VolumeFlowMetadata<TFluid, TFluidConditions>>
         where TFluid : IFluid, new()
         where TFluidConditions : FluidConditions, new()
     {
         public VolumeFlowMetadata()
         {
-            SI = $"{Volume<TFluid, TFluidConditions>.Metadata.SI}/s";
+            SI = $"{Quantities.Volume<TFluid, TFluidConditions>.Metadata.SI}/s";
         }
 
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
@@ -44,9 +44,9 @@ namespace Quantify.NET.Metadata.Fluids.Mechanics.FlowRates
         public override SIDimensions Dimensions => new SIDimensions() { Length = 3, Time = -1 };
         public override string SI { get; }
 
-        public override VolumeFlow<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
+        public override Quantities.VolumeFlow<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
         {
-            return new VolumeFlow<TFluid, TFluidConditions>(value, (VolumeFlowUnit<TFluid, TFluidConditions>)unit);
+            return new Quantities.VolumeFlow<TFluid, TFluidConditions>(value, (VolumeFlowUnit<TFluid, TFluidConditions>)unit);
         }
     }
 }

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Quantify.NET.Quantities.FluidMechanics;
+﻿using Quantify.NET.Quantities.FluidMechanics;
 
 namespace Quantify.NET.Quantities
 {

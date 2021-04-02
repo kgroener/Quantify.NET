@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities.Offsets;
+﻿using Quantify.NET.Metadata.Models;
 
 namespace Quantify.NET.Quantities.FluidMechanics.Conditions
 {

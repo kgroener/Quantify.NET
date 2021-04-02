@@ -1,13 +1,14 @@
-﻿using Quantify.NET.Attributes;
-using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.FluidMechanics;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities.FluidMechanics;
+using Quantify.NET.Quantities;
 
-namespace Quantify.NET.Metadata.Geometry
+namespace Quantify.NET.Metadata
 {
     [UnitDefinition("l", "liter", Factor = 1E-3, AllowPrefixes = true)]
     [UnitDefinition("cc", "cubic centimeter", Factor = 1E-6)]
@@ -43,7 +44,7 @@ namespace Quantify.NET.Metadata.Geometry
 
     [UnitDefinitionFromComposition(typeof(Volume), 1, RequiresReformatOfAbbreviation = true)]
     [UnitDefinitionFromComposition(typeof(Length), 3)]
-    internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>
+    internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Quantities.Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>
         where TFluid : IFluid, new()
         where TFluidConditions : FluidConditions, new()
     {
@@ -56,9 +57,9 @@ namespace Quantify.NET.Metadata.Geometry
         public override SIDimensions Dimensions => VolumeMetadata.Instance.Dimensions;
         public override string SI => FormatUnitAbbreviation(VolumeMetadata.Instance.SI, UnitMetadataFlags.SI, "S");
 
-        public override Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
+        public override Quantities.Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
         {
-            return new Volume<TFluid, TFluidConditions>(value, (VolumeUnit<TFluid, TFluidConditions>)unit);
+            return new Quantities.Volume<TFluid, TFluidConditions>(value, (VolumeUnit<TFluid, TFluidConditions>)unit);
         }
     }
 }

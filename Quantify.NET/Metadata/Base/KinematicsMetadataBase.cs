@@ -1,13 +1,13 @@
-﻿using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
-using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
 
-namespace Quantify.NET.Metadata.Mechanics.Kinematics
+namespace Quantify.NET.Metadata.Base
 {
     internal abstract class KinematicsMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata> : QuantityMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata>
         where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnit, TQuantityMetadata>

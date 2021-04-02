@@ -1,6 +1,6 @@
 ﻿using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.Offsets;
 using NUnit.Framework;
+using Quantify.NET.Quantities.Offsets;
 
 namespace Quantify.NET.Tests.Types
 {

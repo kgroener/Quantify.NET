@@ -1,6 +1,6 @@
 ﻿using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.Offsets;
 using BenchmarkDotNet.Running;
+using Quantify.NET.Quantities.Offsets;
 
 namespace Quantify.NET.Benchmarks
 {

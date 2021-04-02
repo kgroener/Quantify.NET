@@ -1,6 +1,5 @@
 ﻿using Quantify.NET.Contracts;
 using Quantify.NET.Metadata.Models;
-using System;
 
 namespace Quantify.NET.Quantities.FluidMechanics
 {

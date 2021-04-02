@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Quantify.NET.Quantities
+﻿namespace Quantify.NET.Quantities
 {
     public partial struct Density
     {

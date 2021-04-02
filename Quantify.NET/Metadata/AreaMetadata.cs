@@ -1,11 +1,12 @@
-﻿using Quantify.NET.Attributes;
-using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
 
-namespace Quantify.NET.Metadata.Geometry
+namespace Quantify.NET.Metadata
 {
     [UnitDefinitionFromComposition(typeof(Length), 2)]
     internal class AreaMetadata : QuantityMetadataBase<Area, AreaUnit, AreaMetadata>

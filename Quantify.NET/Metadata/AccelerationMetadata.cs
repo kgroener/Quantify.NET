@@ -1,7 +1,8 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
 using Quantify.NET.Quantities;
 
-namespace Quantify.NET.Metadata.Mechanics.Kinematics
+namespace Quantify.NET.Metadata
 {
     [UnitDefinitionFromComposition(typeof(Length), 1, typeof(Time), -2)]
     internal class AccelerationMetadata : KinematicsMetadataBase<Acceleration, AccelerationUnit, AccelerationMetadata>

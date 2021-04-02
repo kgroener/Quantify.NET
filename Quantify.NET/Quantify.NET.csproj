@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>Quantify.NET</AssemblyName>
-    <RootNamespace>Apocalibs.Units</RootNamespace>
+    <RootNamespace>Quantify.NET</RootNamespace>
     <Configurations>Debug;Release;Debug Source Generation</Configurations>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
@@ -21,11 +21,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SourceGenerators\Quantify.NET.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Quantities\FluidMechanics\Contracts\" />
-    <Folder Include="Quantities\FluidMechanics\Models\" />
   </ItemGroup>
 
 </Project>

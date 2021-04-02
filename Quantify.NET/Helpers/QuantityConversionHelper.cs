@@ -1,7 +1,4 @@
-﻿using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
-using Quantify.NET.Metadata.Models;
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +6,9 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
+using Quantify.NET.Metadata.Models;
 
 namespace Quantify.NET.Helpers
 {

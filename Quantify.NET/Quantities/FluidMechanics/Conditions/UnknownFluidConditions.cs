@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Quantify.NET.Metadata.Models;
+﻿using Quantify.NET.Metadata.Models;
 
-namespace Quantify.NET.Quantities.FluidMechanics
+namespace Quantify.NET.Quantities.FluidMechanics.Conditions
 {
     internal sealed class UnknownFluidConditions : FluidConditions
     {

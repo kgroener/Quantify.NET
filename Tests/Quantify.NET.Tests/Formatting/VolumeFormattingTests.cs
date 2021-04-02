@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Quantify.NET.Quantities;
+using NUnit.Framework;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
-using NUnit.Framework;
 
 namespace Quantify.NET.Tests.Formatting
 {

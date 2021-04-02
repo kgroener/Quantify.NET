@@ -3,8 +3,8 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>8.0</LangVersion>
-    <AssemblyName>Apocalibs.Units.SourceGenerators</AssemblyName>
-    <RootNamespace>Apocalibs.Units.SourceGenerators</RootNamespace>
+    <AssemblyName>Quantify.NET.SourceGenerators</AssemblyName>
+    <RootNamespace>Quantify.NET.SourceGenerators</RootNamespace>
     <Configurations>Debug;Release;Debug Source Generation</Configurations>
   </PropertyGroup>
 

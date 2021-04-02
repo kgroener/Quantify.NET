@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Apocalibs.Units.Extensions
+namespace Quantify.NET.Extensions
 {
     internal static class EnumerableExtensions
     {

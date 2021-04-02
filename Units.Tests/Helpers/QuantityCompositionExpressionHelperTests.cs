@@ -1,14 +1,14 @@
-﻿using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Metadata.Geometry;
-using Apocalibs.Units.Metadata.Mechanics;
-using Apocalibs.Units.Metadata.SI;
-using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.FluidMechanics;
-using Apocalibs.Units.Quantities.FluidMechanics.Conditions;
-using Apocalibs.Units.Quantities.FluidMechanics.Fluids;
+﻿using Quantify.NET.Helpers;
+using Quantify.NET.Metadata.Geometry;
+using Quantify.NET.Metadata.Mechanics;
+using Quantify.NET.Metadata.SI;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.FluidMechanics;
+using Quantify.NET.Quantities.FluidMechanics.Conditions;
+using Quantify.NET.Quantities.FluidMechanics.Fluids;
 using NUnit.Framework;
 
-namespace Apocalibs.Units.Tests.Helpers
+namespace Quantify.NET.Tests.Helpers
 {
     public class QuantityCompositionExpressionHelperTests
     {

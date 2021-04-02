@@ -1,6 +1,6 @@
-﻿using Apocalibs.Units.Contracts;
+﻿using Quantify.NET.Contracts;
 
-namespace Apocalibs.Units.Quantities.Offsets.Contracts
+namespace Quantify.NET.Quantities.Offsets.Contracts
 {
     public interface IPressureOffset : IUnitFormatExtension
     {

@@ -1,13 +1,13 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities;
+﻿using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 
-namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
+namespace Quantify.NET.Metadata.Mechanics.Kinematics
 {
     internal abstract class KinematicsMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata> : QuantityMetadataBase<TValueWithUnit, TUnit, TQuantityMetadata>
         where TValueWithUnit : struct, IQuantity<TValueWithUnit, TUnit, TQuantityMetadata>

@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Quantities;
+﻿using Quantify.NET.Quantities;
 using NUnit.Framework;
 using System;
 
-namespace Apocalibs.Units.Tests.Types
+namespace Quantify.NET.Tests.Types
 {
     public class AccelerationTests
     {

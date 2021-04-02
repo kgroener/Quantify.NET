@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
+﻿using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
 using System;
 
-namespace Apocalibs.Units.Helpers
+namespace Quantify.NET.Helpers
 {
     internal static class UnitCalculationsHelper
     {

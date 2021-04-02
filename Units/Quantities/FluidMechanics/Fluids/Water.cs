@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Apocalibs.Units.Quantities.FluidMechanics.Fluids
+namespace Quantify.NET.Quantities.FluidMechanics.Fluids
 {
     public class Water : IFluid
     {

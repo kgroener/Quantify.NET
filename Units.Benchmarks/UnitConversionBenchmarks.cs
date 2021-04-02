@@ -1,11 +1,11 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
+﻿using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Mathematics;
 using System;
 using System.Collections.Generic;
 
-namespace Apocalibs.Units.Benchmarks
+namespace Quantify.NET.Benchmarks
 {
     [MemoryDiagnoser]
     [RankColumn(NumeralSystem.Stars)]

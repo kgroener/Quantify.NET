@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Apocalibs.Units.Quantities
+namespace Quantify.NET.Quantities
 {
     public partial struct Density
     {

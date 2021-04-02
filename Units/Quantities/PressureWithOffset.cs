@@ -1,6 +1,6 @@
-﻿using Apocalibs.Units.Quantities.Offsets.Contracts;
+﻿using Quantify.NET.Quantities.Offsets.Contracts;
 
-namespace Apocalibs.Units.Quantities
+namespace Quantify.NET.Quantities
 {
     public readonly partial struct Pressure<TOffset>
     {

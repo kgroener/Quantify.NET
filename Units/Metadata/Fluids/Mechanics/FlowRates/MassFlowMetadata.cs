@@ -1,11 +1,11 @@
-﻿using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.FluidMechanics;
+﻿using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.FluidMechanics;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 
-namespace Apocalibs.Units.Metadata.Fluids.Mechanics.FlowRates
+namespace Quantify.NET.Metadata.Fluids.Mechanics.FlowRates
 {
     internal sealed class MassFlowMetadata : QuantityMetadataBase<MassFlow, MassFlowUnit, MassFlowMetadata>
     {

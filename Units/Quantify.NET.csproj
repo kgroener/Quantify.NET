@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <AssemblyName>ApocalibsUnits</AssemblyName>
+    <AssemblyName>Quantify.NET</AssemblyName>
     <RootNamespace>Apocalibs.Units</RootNamespace>
     <Configurations>Debug;Release;Debug Source Generation</Configurations>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SourceGenerators\Units.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\SourceGenerators\Quantify.NET.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>

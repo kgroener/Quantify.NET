@@ -1,11 +1,11 @@
-﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 
-namespace Apocalibs.Units.Metadata.SI
+namespace Quantify.NET.Metadata.SI
 {
     [UnitDefinition("mol", "mole", AllowPrefixes = true)]
     [UnitDefinition("lb-mol", "pound-mole", Factor = 453.59237)]

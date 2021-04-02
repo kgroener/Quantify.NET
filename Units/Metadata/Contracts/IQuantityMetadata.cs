@@ -1,10 +1,10 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Models;
+﻿using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 
-namespace Apocalibs.Units.Metadata.Contracts
+namespace Quantify.NET.Metadata.Contracts
 {
     internal interface IQuantityMetadata
     {

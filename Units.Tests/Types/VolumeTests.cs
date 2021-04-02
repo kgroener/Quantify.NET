@@ -1,9 +1,9 @@
-﻿using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.FluidMechanics.Conditions;
-using Apocalibs.Units.Quantities.FluidMechanics.Fluids;
+﻿using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.FluidMechanics.Conditions;
+using Quantify.NET.Quantities.FluidMechanics.Fluids;
 using NUnit.Framework;
 
-namespace Apocalibs.Units.Tests.Types
+namespace Quantify.NET.Tests.Types
 {
     public class VolumeTests
     {

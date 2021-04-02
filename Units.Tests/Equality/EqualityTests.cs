@@ -1,7 +1,7 @@
-﻿using Apocalibs.Units.Quantities;
+﻿using Quantify.NET.Quantities;
 using NUnit.Framework;
 
-namespace Apocalibs.Units.Tests.Equality
+namespace Quantify.NET.Tests.Equality
 {
     public class EqualityTests
     {

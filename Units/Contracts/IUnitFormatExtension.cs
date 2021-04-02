@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Apocalibs.Units.Metadata.Models;
+using Quantify.NET.Metadata.Models;
 
-namespace Apocalibs.Units.Contracts
+namespace Quantify.NET.Contracts
 {
     public interface IUnitFormatExtension
     {

@@ -1,7 +1,7 @@
-﻿using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.Offsets.Contracts;
+﻿using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities.Offsets.Contracts;
 
-namespace Apocalibs.Units.Quantities.Offsets
+namespace Quantify.NET.Quantities.Offsets
 {
     public readonly struct Absolute : IPressureOffset
     {

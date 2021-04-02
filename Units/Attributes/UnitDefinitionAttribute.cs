@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Apocalibs.Units.Attributes
+namespace Quantify.NET.Attributes
 {
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
     public class UnitDefinitionAttribute : Attribute

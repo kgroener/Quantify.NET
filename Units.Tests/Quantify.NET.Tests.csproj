@@ -5,9 +5,9 @@
 
     <IsPackable>false</IsPackable>
 
-    <AssemblyName>Apocalibs.Units.Tests</AssemblyName>
+    <AssemblyName>Quantify.NET.Tests</AssemblyName>
 
-    <RootNamespace>Apocalibs.Units.Tests</RootNamespace>
+    <RootNamespace>Quantify.NET.Tests</RootNamespace>
 
     <Configurations>Debug;Release;Debug Source Generation</Configurations>
   </PropertyGroup>
@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Units\Units.csproj" />
+    <ProjectReference Include="..\Units\Quantify.NET.csproj" />
   </ItemGroup>
 
 </Project>

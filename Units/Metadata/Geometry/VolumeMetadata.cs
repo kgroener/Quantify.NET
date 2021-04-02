@@ -1,13 +1,13 @@
-﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.FluidMechanics;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.FluidMechanics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 
-namespace Apocalibs.Units.Metadata.Geometry
+namespace Quantify.NET.Metadata.Geometry
 {
     [UnitDefinition("l", "liter", Factor = 1E-3, AllowPrefixes = true)]
     [UnitDefinition("cc", "cubic centimeter", Factor = 1E-6)]

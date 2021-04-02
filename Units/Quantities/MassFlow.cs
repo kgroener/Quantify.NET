@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Apocalibs.Units.Quantities.FluidMechanics;
+using Quantify.NET.Quantities.FluidMechanics;
 
-namespace Apocalibs.Units.Quantities
+namespace Quantify.NET.Quantities
 {
     public partial struct MassFlow<TFluid>
     {

@@ -1,7 +1,7 @@
-﻿using Apocalibs.Units.Metadata.Contracts;
+﻿using Quantify.NET.Metadata.Contracts;
 using System.Collections.Generic;
 
-namespace Apocalibs.Units.Metadata.Models
+namespace Quantify.NET.Metadata.Models
 {
     internal struct SIDimensions
     {

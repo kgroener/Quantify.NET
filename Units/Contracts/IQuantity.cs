@@ -1,7 +1,7 @@
-﻿using Apocalibs.Units.Metadata.Contracts;
+﻿using Quantify.NET.Metadata.Contracts;
 using System;
 
-namespace Apocalibs.Units.Contracts
+namespace Quantify.NET.Contracts
 {
     public interface IQuantity : IComparable, IFormattable
     {

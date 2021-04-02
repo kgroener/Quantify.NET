@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.Offsets;
+﻿using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Offsets;
 using NUnit.Framework;
 
-namespace Apocalibs.Units.Tests.Types
+namespace Quantify.NET.Tests.Types
 {
     public class PressureTests
     {

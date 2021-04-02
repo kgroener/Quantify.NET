@@ -1,11 +1,11 @@
-﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 
-namespace Apocalibs.Units.Metadata.Mechanics
+namespace Quantify.NET.Metadata.Mechanics
 {
     //[UnitDefinitionFromComposition(typeof(Mass), 1, typeof(Acceleration), 1)]
     [UnitDefinition("N", "newton", AllowPrefixes = true)]

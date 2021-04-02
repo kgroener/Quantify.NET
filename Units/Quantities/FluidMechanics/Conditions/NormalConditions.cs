@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities.Offsets;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities.Offsets;
 
-namespace Apocalibs.Units.Quantities.FluidMechanics.Conditions
+namespace Quantify.NET.Quantities.FluidMechanics.Conditions
 {
     public sealed class NormalConditions : FluidConditions
     {

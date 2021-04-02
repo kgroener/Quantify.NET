@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.Offsets;
+﻿using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Offsets;
 using BenchmarkDotNet.Running;
 
-namespace Apocalibs.Units.Benchmarks
+namespace Quantify.NET.Benchmarks
 {
     public static class Program
     {

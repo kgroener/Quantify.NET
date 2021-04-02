@@ -1,7 +1,7 @@
-﻿using Apocalibs.Units.Quantities;
+﻿using Quantify.NET.Quantities;
 using NUnit.Framework;
 
-namespace Apocalibs.Units.Tests.Types
+namespace Quantify.NET.Tests.Types
 {
     public class AmountOfSubstanceTests
     {

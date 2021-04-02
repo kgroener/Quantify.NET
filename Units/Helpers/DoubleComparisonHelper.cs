@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace Apocalibs.Units.Helpers
+namespace Quantify.NET.Helpers
 {
     internal static class DoubleComparisonHelper
     {

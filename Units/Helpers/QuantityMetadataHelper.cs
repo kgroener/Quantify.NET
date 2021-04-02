@@ -1,10 +1,10 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
+﻿using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
 using System;
 using System.Collections.Concurrent;
 using System.Reflection;
 
-namespace Apocalibs.Units.Helpers
+namespace Quantify.NET.Helpers
 {
     internal static class QuantityMetadataHelper
     {

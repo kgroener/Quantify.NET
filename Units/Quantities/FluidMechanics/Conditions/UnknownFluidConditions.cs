@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Apocalibs.Units.Metadata.Models;
+using Quantify.NET.Metadata.Models;
 
-namespace Apocalibs.Units.Quantities.FluidMechanics
+namespace Quantify.NET.Quantities.FluidMechanics
 {
     internal sealed class UnknownFluidConditions : FluidConditions
     {

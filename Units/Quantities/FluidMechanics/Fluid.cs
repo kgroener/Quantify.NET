@@ -1,8 +1,8 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Models;
+﻿using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Models;
 using System;
 
-namespace Apocalibs.Units.Quantities.FluidMechanics
+namespace Quantify.NET.Quantities.FluidMechanics
 {
     public interface IFluid 
     {

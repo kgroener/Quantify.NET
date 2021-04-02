@@ -1,4 +1,4 @@
-﻿namespace Apocalibs.Units.Metadata.Models
+﻿namespace Quantify.NET.Metadata.Models
 {
     public sealed class UnitDefinition
     {

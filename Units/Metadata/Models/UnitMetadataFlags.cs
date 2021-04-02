@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Apocalibs.Units.Metadata.Models
+namespace Quantify.NET.Metadata.Models
 {
     [Flags]
     public enum UnitMetadataFlags

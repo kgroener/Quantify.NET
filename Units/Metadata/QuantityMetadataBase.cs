@@ -1,15 +1,15 @@
-﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Helpers;
-using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Metadata.Models;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Contracts;
+using Quantify.NET.Helpers;
+using Quantify.NET.Metadata.Contracts;
+using Quantify.NET.Metadata.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace Apocalibs.Units.Metadata
+namespace Quantify.NET.Metadata
 {
     internal abstract class QuantityMetadataBase<TQuantity, TUnit, TQuantityMetadata> : IQuantityMetadata
         where TQuantity : struct, IQuantity<TQuantity, TUnit, TQuantityMetadata>

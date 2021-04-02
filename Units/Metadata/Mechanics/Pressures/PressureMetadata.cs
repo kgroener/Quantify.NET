@@ -1,12 +1,12 @@
-﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Metadata.Models;
-using Apocalibs.Units.Quantities;
-using Apocalibs.Units.Quantities.Offsets.Contracts;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Offsets.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 
-namespace Apocalibs.Units.Metadata.Mechanics.Pressures
+namespace Quantify.NET.Metadata.Mechanics.Pressures
 {
     [UnitDefinitionFromComposition(typeof(Pressure), 1, RequiresReformatOfAbbreviation = true)]
     internal class PressureMetadata<TOffset> : QuantityMetadataBase<Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()

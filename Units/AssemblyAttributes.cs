@@ -1,4 +1,4 @@
 ﻿using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("Apocalibs.Units.Tests")]
+[assembly: InternalsVisibleTo("Quantify.NET.Tests")]
 [assembly: InternalsVisibleTo("Units.Benchmarks")]

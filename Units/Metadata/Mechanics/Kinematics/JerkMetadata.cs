@@ -1,7 +1,7 @@
-﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Quantities;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities;
 
-namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
+namespace Quantify.NET.Metadata.Mechanics.Kinematics
 {
     [UnitDefinitionFromComposition(typeof(Length), 1, typeof(Time), -3)]
     internal class JerkMetadata : KinematicsMetadataBase<Jerk, JerkUnit, JerkMetadata>

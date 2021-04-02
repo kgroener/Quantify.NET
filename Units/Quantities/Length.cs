@@ -1,4 +1,4 @@
-﻿namespace Apocalibs.Units.Quantities
+﻿namespace Quantify.NET.Quantities
 {
     public readonly partial struct Length
     {

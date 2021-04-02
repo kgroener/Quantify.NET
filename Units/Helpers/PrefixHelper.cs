@@ -1,10 +1,10 @@
-﻿using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Metadata.Models;
+﻿using Quantify.NET.Metadata.Contracts;
+using Quantify.NET.Metadata.Models;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-namespace Apocalibs.Units.Helpers
+namespace Quantify.NET.Helpers
 {
     internal static class PrefixHelper
     {

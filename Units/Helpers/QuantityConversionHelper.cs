@@ -1,6 +1,6 @@
-﻿using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Metadata.Contracts;
-using Apocalibs.Units.Metadata.Models;
+﻿using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
+using Quantify.NET.Metadata.Models;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Apocalibs.Units.Helpers
+namespace Quantify.NET.Helpers
 {
     internal static class QuantityConversionHelper
     {

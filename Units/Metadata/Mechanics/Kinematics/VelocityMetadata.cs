@@ -1,9 +1,9 @@
-﻿using Apocalibs.Units.Attributes;
-using Apocalibs.Units.Quantities;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities;
 
 //[UnitDefinition(typeof(Velocity), "c", "speed of light", 299792458)]
 
-namespace Apocalibs.Units.Metadata.Mechanics.Kinematics
+namespace Quantify.NET.Metadata.Mechanics.Kinematics
 {
     [UnitDefinition("mph", "mile per hour", Alias = "mi.h^-1")]
     [UnitDefinitionFromComposition(typeof(Length), 1, typeof(Time), -1)]

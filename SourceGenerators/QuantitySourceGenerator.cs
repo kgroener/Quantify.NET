@@ -1,4 +1,4 @@
-﻿using Apocalibs.Units.SourceGenerators.SyntaxReceivers;
+﻿using Quantify.NET.SourceGenerators.SyntaxReceivers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using System;
@@ -8,18 +8,18 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Apocalibs.Units.SourceGenerators
+namespace Quantify.NET.SourceGenerators
 {
     [Generator]
     public class QuantitySourceGenerator : ISourceGenerator
     {
         private const string QuantitySourceCode = @"
-using Apocalibs.Units.Contracts;
-using Apocalibs.Units.Helpers;
+using Quantify.NET.Contracts;
+using Quantify.NET.Helpers;
 using System;
 using System.Linq;
 
-namespace Apocalibs.Units.Quantities
+namespace Quantify.NET.Quantities
 {
     ##DEFINITION##
     {
@@ -184,9 +184,9 @@ namespace Apocalibs.Units.Quantities
 
             StringBuilder quantityContainerBuilder = new StringBuilder();
             quantityContainerBuilder
-                .AppendLine("using Apocalibs.Units.Quantities;")
+                .AppendLine("using Quantify.NET.Quantities;")
                 .AppendLine()
-                .AppendLine("namespace Apocalibs.Units.Metadata.Models")
+                .AppendLine("namespace Quantify.NET.Metadata.Models")
                 .AppendLine("{")
                 .AppendLine("\tinternal class QuantityContainer")
                 .AppendLine("\t{");
@@ -396,9 +396,9 @@ namespace Apocalibs.Units.Quantities
 
             StringBuilder unitContainer = new StringBuilder()
                 .AppendLine($"using {metadataSymbol.ContainingNamespace};")
-                .AppendLine($"using Apocalibs.Units.Metadata.Models;")
+                .AppendLine($"using Quantify.NET.Metadata.Models;")
                 .AppendLine()
-                .AppendLine("namespace Apocalibs.Units.Quantities")
+                .AppendLine("namespace Quantify.NET.Quantities")
                 .AppendLine("{")
                 .AppendLine($"\tpublic readonly struct {unitContainerType}")
                 .Append(GetTypeConstraints(metadataSymbol))
@@ -437,7 +437,7 @@ namespace Apocalibs.Units.Quantities
                 switch (attribute.AttributeClass.ToDisplayString())
                 {
                     //Add unit property from a unit definition
-                    case "Apocalibs.Units.Attributes.UnitDefinitionAttribute":
+                    case "Quantify.NET.Attributes.UnitDefinitionAttribute":
                         {
                             var abbreviation = attribute.ConstructorArguments[0].Value.ToString();
                             abbreviation = Regex.Replace(abbreviation, "[\"]", "\\\"");
@@ -473,7 +473,7 @@ namespace Apocalibs.Units.Quantities
                             usedPropertyNames.Add(unitPropertyName, abbreviation);
                             break;
                         }
-                    case "Apocalibs.Units.Attributes.UnitDefinitionFromCompositionAttribute":
+                    case "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute":
                         {
                             var numberOfCompositionParts = attribute.ConstructorArguments.Length / 2;
 
@@ -482,9 +482,9 @@ namespace Apocalibs.Units.Quantities
                             for (int i = 0; i < numberOfCompositionParts; i++)
                             {
                                 var type = attribute.ConstructorArguments[i * 2].Value.ToString();
-                                if (type.StartsWith("Apocalibs.Units.Quantities."))
+                                if (type.StartsWith("Quantify.NET.Quantities."))
                                 {
-                                    type = type.Remove(0, "Apocalibs.Units.Quantities.".Length);
+                                    type = type.Remove(0, "Quantify.NET.Quantities.".Length);
                                 }
 
                                 var units = new Dictionary<string, string>();
@@ -596,15 +596,15 @@ namespace Apocalibs.Units.Quantities
             {
                 switch (attribute.AttributeClass.ToDisplayString())
                 {
-                    case "Apocalibs.Units.Attributes.UnitDefinitionFromCompositionAttribute":
+                    case "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute":
                         var numberOfCompositionParts = attribute.ConstructorArguments.Length / 2;
 
                         for (int i = 0; i < numberOfCompositionParts; i++)
                         {
                             var type = attribute.ConstructorArguments[i * 2].Value.ToString();
-                            if (type.StartsWith("Apocalibs.Units.Quantities."))
+                            if (type.StartsWith("Quantify.NET.Quantities."))
                             {
-                                type = type.Remove(0, "Apocalibs.Units.Quantities.".Length);
+                                type = type.Remove(0, "Quantify.NET.Quantities.".Length);
                             }
                             typeDependencies.Add(type);
                         }

@@ -1,6 +1,6 @@
 ﻿namespace Quantify.NET.Quantities.FluidMechanics.Fluids
 {
-    public class Air : IFluid
+    public sealed class Air : IFluid
     {
         private const double SPECIFIC_GAS_CONSTANT = 287.05;
 

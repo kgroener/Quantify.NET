@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Units\Quantify.NET.csproj" />
+    <ProjectReference Include="..\..\Quantify.NET\Quantify.NET.csproj" />
   </ItemGroup>
 
 </Project>

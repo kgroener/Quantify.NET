@@ -44,7 +44,7 @@ namespace Apocalibs.Units.Quantities
         {
         }
 
-        internal static ##METADATA## Metadata => QuantityMetadataHelper.GetMetadata<##TYPE##, ##UNIT_TYPE##, ##METADATA##>();
+        internal static ##METADATA## Metadata => ##METADATA##.Instance;
 
         string IQuantity.Unit => (string)_unit;
         public ##UNIT_TYPE## Unit => _unit;

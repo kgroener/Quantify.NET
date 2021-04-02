@@ -18,29 +18,56 @@ namespace Apocalibs.Units.Metadata
     {
         private static readonly Lazy<TQuantityMetadata> _lazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
         private static readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
-        private static IUnitFormatExtension[] _unitFormatters;
+        private static readonly IUnitFormatExtension[] _unitFormatters;
 
         static QuantityMetadataBase()
         {
-            var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true);
-
-            var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
-                .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
-                .Select(a => a.Components[0].Type.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null) as IQuantityMetadata)
-                .Where(a => a != null);
-
-            LazyUnits = new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
-                baseUnitMetadatas.SelectMany(b => b.Units)
-                    .Concat(
-                        unitDefinitions.ToDictionary(
-                            (k) => k.Abbreviation,
-                            (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))))
-                    .ToDictionary(k => Instance.FormatUnitAbbreviation(k.Key, k.Value.Value.Flags), k => k.Value));
+            LazyUnits = CreateUnits();
 
             _unitFormatters = typeof(TQuantityMetadata).GenericTypeArguments
                                             .Where(a => typeof(IUnitFormatExtension).IsAssignableFrom(a) && (a.IsValueType || a.GetConstructor(Type.EmptyTypes) != null))
                                             .Select(a =>  (IUnitFormatExtension)Activator.CreateInstance(a))
                                             .ToArray();
+        }
+
+        private static Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> CreateUnits()
+        {
+            return new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
+            {
+                var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true);
+
+                var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
+                    .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
+                    .Select(a =>
+                        new
+                        {
+                            RequiresReformatOfAbbreviation = a.RequiresReformatOfAbbreviation,
+                            Metadata = QuantityMetadataHelper.GetMetadata(a.Components[0].Type)
+                        })
+                    .Where(a => a.Metadata != null);
+
+                Dictionary<string, Lazy<UnitDefinition>> definitions = new Dictionary<string, Lazy<UnitDefinition>>(
+                    unitDefinitions.ToDictionary(
+                        (k) => k.Abbreviation,
+                        (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))));
+
+                foreach (var metadata in baseUnitMetadatas)
+                {
+                    foreach (var unit in metadata.Metadata.Units)
+                    {
+                        var abbreviation = unit.Key;
+
+                        if (metadata.RequiresReformatOfAbbreviation)
+                        {
+                            abbreviation = Instance.FormatUnitAbbreviation(abbreviation, unit.Value.Value.Flags);
+                        }
+
+                        definitions.Add(abbreviation, unit.Value);
+                    }
+                }
+
+                return definitions;
+            });
         }
 
         public static TQuantityMetadata Instance => _lazyInstance.Value;

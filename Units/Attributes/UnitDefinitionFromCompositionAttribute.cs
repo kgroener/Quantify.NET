@@ -26,5 +26,7 @@ namespace Apocalibs.Units.Attributes
         }
 
         public (Type Type, int Power)[] Components { get; }
+
+        public bool RequiresReformatOfAbbreviation { get; set; }
     }
 }

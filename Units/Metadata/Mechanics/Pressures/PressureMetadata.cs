@@ -8,7 +8,7 @@ using System.Linq.Expressions;
 
 namespace Apocalibs.Units.Metadata.Mechanics.Pressures
 {
-    [UnitDefinitionFromComposition(typeof(Pressure), 1)]
+    [UnitDefinitionFromComposition(typeof(Pressure), 1, RequiresReformatOfAbbreviation = true)]
     internal class PressureMetadata<TOffset> : QuantityMetadataBase<Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
     {
         private readonly TOffset _offset;

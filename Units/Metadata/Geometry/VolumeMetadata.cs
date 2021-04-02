@@ -41,7 +41,7 @@ namespace Apocalibs.Units.Metadata.Geometry
         }
     }
 
-    [UnitDefinitionFromComposition(typeof(Volume), 1)]
+    [UnitDefinitionFromComposition(typeof(Volume), 1, RequiresReformatOfAbbreviation = true)]
     [UnitDefinitionFromComposition(typeof(Length), 3)]
     internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>
         where TFluid : IFluid, new()

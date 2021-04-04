@@ -1,12 +1,12 @@
-﻿using System;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.FluidMechanics;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using Quantify.NET.Attributes;
-using Quantify.NET.Metadata.Base;
-using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities.FluidMechanics;
-using Quantify.NET.Quantities;
 
 namespace Quantify.NET.Metadata
 {
@@ -32,8 +32,6 @@ namespace Quantify.NET.Metadata
             (c) => c.Length^3
         };
 
-        public override SIDimensions Dimensions => new SIDimensions { Length = 3 };
-
         public override string SI => "m^3";
 
         public override Volume CreateQuantity(double value, string unit)
@@ -54,7 +52,6 @@ namespace Quantify.NET.Metadata
                 (c) => c.Volume
             });
 
-        public override SIDimensions Dimensions => VolumeMetadata.Instance.Dimensions;
         public override string SI => FormatUnitAbbreviation(VolumeMetadata.Instance.SI, UnitMetadataFlags.SI, "S");
 
         public override Quantities.Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)

@@ -1,10 +1,10 @@
-﻿using System;
+﻿using Quantify.NET.Metadata.Base;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.FluidMechanics;
+using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using Quantify.NET.Metadata.Base;
-using Quantify.NET.Metadata.Models;
-using Quantify.NET.Quantities.FluidMechanics;
-using Quantify.NET.Quantities;
 
 namespace Quantify.NET.Metadata
 {
@@ -15,7 +15,6 @@ namespace Quantify.NET.Metadata
             (c) => c.Mass / c.Time
         };
 
-        public override SIDimensions Dimensions => new SIDimensions() { Mass = 1, Time = -1 };
         public override string SI => "kg/s";
 
         public override MassFlow CreateQuantity(double value, string unit)
@@ -32,7 +31,6 @@ namespace Quantify.NET.Metadata
             (c) => c.Mass / c.Time
         };
 
-        public override SIDimensions Dimensions => new SIDimensions() { Mass = 1, Time = -1 };
         public override string SI => "kg/s";
 
         public override Quantities.MassFlow<TFluid> CreateQuantity(double value, string unit)

@@ -1,9 +1,9 @@
-﻿using System;
+﻿using Quantify.NET.Contracts;
+using Quantify.NET.Metadata.Contracts;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
 
 namespace Quantify.NET.Helpers
 {
@@ -26,40 +26,25 @@ namespace Quantify.NET.Helpers
             {'9', '⁹'},
         };
 
-
-
-
-        private static string GetFullname(IQuantity quantity, IQuantityMetadata metadata)
+        public static string FormatUnitPowerNotation(string unit, int power, bool superscript = false)
         {
-            if (!QuantityConversionHelper.TryGetUnitDefinition(quantity.Unit, metadata, out var result))
+            if (power == 0)
             {
-                throw new ArgumentException($"Invalid unit '{quantity.Unit}'");
+                return string.Empty;
             }
 
-            return result.Name;
-        }
-
-        private static int GetPowerValue(Group unitPowerMatch)
-        {
-            if (!unitPowerMatch.Success)
+            if (power == 1)
             {
-                return 1;
+                return unit;
             }
 
-            if (unitPowerMatch.Value.StartsWith("^"))
+            if (superscript)
             {
-                return int.Parse(unitPowerMatch.Value.TrimStart('^'));
+                var powerString = new string(power.ToString().Select(c => SuperscriptDigitMapping[c]).ToArray());
+                return $"{unit}{powerString}";
             }
 
-            bool isNegative = unitPowerMatch.Value[0] == SuperscriptDigitMapping['-'];
-            var power = 0;
-            foreach (var c in unitPowerMatch.Value.Skip(isNegative ? 1 : 0))
-            {
-                power *= 10;
-                power += SuperscriptDigitMapping.SingleOrDefault(m => m.Value == c).Key - '0';
-            }
-
-            return isNegative ? -power : power;
+            return $"{unit}^{power}";
         }
 
         public static void ParseQuantityFormat(string format, out string valueFormat, out bool hasUnitFormat, out bool longUnit, out bool superscript, out bool reciprocal)
@@ -89,30 +74,9 @@ namespace Quantify.NET.Helpers
             }
 
             hasUnitFormat = !string.IsNullOrEmpty(unitFormat);
-            longUnit = unitFormat == UNIT_LONG_FORMAT; 
+            longUnit = unitFormat == UNIT_LONG_FORMAT;
             superscript = unitFormat == UNIT_SHORT_SUPERSCRIPT_FORMAT || unitFormat == UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT;
             reciprocal = unitFormat == UNIT_RECIPROCAL_FORMAT || unitFormat == UNIT_RECIPROCAL_SUPERSCRIPT_FORMAT;
-        }
-
-        public static string FormatUnitPowerNotation(string unit, int power, bool superscript = false)
-        {
-            if (power == 0)
-            {
-                return string.Empty;
-            }
-
-            if (power == 1)
-            {
-                return unit;
-            }
-
-            if (superscript)
-            {
-                var powerString = new string(power.ToString().Select(c => SuperscriptDigitMapping[c]).ToArray());
-                return $"{unit}{powerString}";
-            }
-
-            return $"{unit}^{power}";
         }
 
         /// <summary>
@@ -156,11 +120,44 @@ namespace Quantify.NET.Helpers
                 throw new ArgumentException($"Invalid unit '{quantity.Unit}'");
             }
 
-            var formattedUnit = longUnit 
+            var formattedUnit = longUnit
                 ? result.Name
                 : abbreviation;
 
             return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnit}";
+        }
+
+        private static string GetFullname(IQuantity quantity, IQuantityMetadata metadata)
+        {
+            if (!QuantityConversionHelper.TryGetUnitDefinition(quantity.Unit, metadata, out var result))
+            {
+                throw new ArgumentException($"Invalid unit '{quantity.Unit}'");
+            }
+
+            return result.Name;
+        }
+
+        private static int GetPowerValue(Group unitPowerMatch)
+        {
+            if (!unitPowerMatch.Success)
+            {
+                return 1;
+            }
+
+            if (unitPowerMatch.Value.StartsWith("^"))
+            {
+                return int.Parse(unitPowerMatch.Value.TrimStart('^'));
+            }
+
+            bool isNegative = unitPowerMatch.Value[0] == SuperscriptDigitMapping['-'];
+            var power = 0;
+            foreach (var c in unitPowerMatch.Value.Skip(isNegative ? 1 : 0))
+            {
+                power *= 10;
+                power += SuperscriptDigitMapping.SingleOrDefault(m => m.Value == c).Key - '0';
+            }
+
+            return isNegative ? -power : power;
         }
     }
 }

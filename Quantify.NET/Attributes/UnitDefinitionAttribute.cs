@@ -5,8 +5,16 @@ namespace Quantify.NET.Attributes
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
     public class UnitDefinitionAttribute : Attribute
     {
-        private UnitDefinitionAttribute(
+        public UnitDefinitionAttribute(
             string abbreviation,
+            string name) : this(abbreviation, name, null)
+        {
+            Abbreviation = abbreviation;
+            Name = name;
+        }
+
+        private UnitDefinitionAttribute(
+                    string abbreviation,
             string name,
             string equivalentAbbreviation,
             double factorToEquivalentUnit = 1,
@@ -23,19 +31,11 @@ namespace Quantify.NET.Attributes
             AllowPrefixes = allowPrefixes;
         }
 
-        public UnitDefinitionAttribute(
-            string abbreviation,
-            string name) : this(abbreviation, name, null)
-        {
-            Abbreviation = abbreviation;
-            Name = name;
-        }
-
         public string Abbreviation { get; }
         public string Alias { get; set; }
         public bool AllowPrefixes { get; set; }
         public double Factor { get; set; }
-        public bool IsAlias => !string.IsNullOrEmpty(Alias) /*!string.IsNullOrEmpty(UnitTo) && Factor == 1 && PreOffset == 0 && PostOffset == 0*/;
+        public bool IsAlias => !string.IsNullOrEmpty(Alias);
         public bool IsConversionToSI => string.IsNullOrEmpty(UnitTo) && !IsAlias;
         public string Name { get; }
         public double PostOffset { get; set; }

@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using Quantify.NET.Attributes;
+﻿using Quantify.NET.Attributes;
 using Quantify.NET.Metadata.Base;
 using Quantify.NET.Metadata.Models;
 using Quantify.NET.Quantities;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 
 namespace Quantify.NET.Metadata
 {
@@ -15,8 +15,6 @@ namespace Quantify.NET.Metadata
         {
             (c) => c.Length^2
         };
-
-        public override SIDimensions Dimensions => new SIDimensions { Length = 2 };
 
         public override string SI => "m^2";
 

@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using Quantify.NET.Contracts;
+﻿using Quantify.NET.Contracts;
 using Quantify.NET.Metadata.Contracts;
 using Quantify.NET.Metadata.Models;
 using Quantify.NET.Quantities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
 
 namespace Quantify.NET.Metadata.Base
 {
@@ -26,8 +26,6 @@ namespace Quantify.NET.Metadata.Base
         {
             (c) => c.Length*(c.Time^_timePower)
         };
-
-        public override SIDimensions Dimensions => new SIDimensions { Length = 1, Time = _timePower };
 
         public override string SI { get; }
 

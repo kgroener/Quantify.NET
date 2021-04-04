@@ -1,13 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Reflection;
-using Quantify.NET.Attributes;
+﻿using Quantify.NET.Attributes;
 using Quantify.NET.Contracts;
 using Quantify.NET.Helpers;
 using Quantify.NET.Metadata.Contracts;
 using Quantify.NET.Metadata.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Reflection;
 
 namespace Quantify.NET.Metadata.Base
 {
@@ -17,8 +17,8 @@ namespace Quantify.NET.Metadata.Base
         where TUnit : struct
     {
         private static readonly Lazy<TQuantityMetadata> _lazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
-        private static readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
         private static readonly IUnitFormatExtension[] _unitFormatters;
+        private static readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
 
         static QuantityMetadataBase()
         {
@@ -26,54 +26,13 @@ namespace Quantify.NET.Metadata.Base
 
             _unitFormatters = typeof(TQuantityMetadata).GenericTypeArguments
                                             .Where(a => typeof(IUnitFormatExtension).IsAssignableFrom(a) && (a.IsValueType || a.GetConstructor(Type.EmptyTypes) != null))
-                                            .Select(a =>  (IUnitFormatExtension)Activator.CreateInstance(a))
+                                            .Select(a => (IUnitFormatExtension)Activator.CreateInstance(a))
                                             .ToArray();
         }
 
-        private static Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> CreateUnits()
-        {
-            return new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
-            {
-                var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true);
-
-                var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
-                    .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
-                    .Select(a =>
-                        new
-                        {
-                            RequiresReformatOfAbbreviation = a.RequiresReformatOfAbbreviation,
-                            Metadata = QuantityMetadataHelper.GetMetadata(a.Components[0].Type)
-                        })
-                    .Where(a => a.Metadata != null);
-
-                Dictionary<string, Lazy<UnitDefinition>> definitions = new Dictionary<string, Lazy<UnitDefinition>>(
-                    unitDefinitions.ToDictionary(
-                        (k) => k.Abbreviation,
-                        (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))));
-
-                foreach (var metadata in baseUnitMetadatas)
-                {
-                    foreach (var unit in metadata.Metadata.Units)
-                    {
-                        var abbreviation = unit.Key;
-
-                        if (metadata.RequiresReformatOfAbbreviation)
-                        {
-                            abbreviation = Instance.FormatUnitAbbreviation(abbreviation, unit.Value.Value.Flags);
-                        }
-
-                        definitions.Add(abbreviation, unit.Value);
-                    }
-                }
-
-                return definitions;
-            });
-        }
-
         public static TQuantityMetadata Instance => _lazyInstance.Value;
-        public abstract IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions { get; }
 
-        public abstract SIDimensions Dimensions { get; }
+        public abstract IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions { get; }
 
         public abstract string SI { get; }
 
@@ -153,6 +112,46 @@ namespace Quantify.NET.Metadata.Base
                     attribute.Name,
                     f, a, b,
                     prefixAllowedFlag);
+        }
+
+        private static Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> CreateUnits()
+        {
+            return new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
+            {
+                var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true);
+
+                var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
+                    .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
+                    .Select(a =>
+                        new
+                        {
+                            RequiresReformatOfAbbreviation = a.RequiresReformatOfAbbreviation,
+                            Metadata = QuantityMetadataHelper.GetMetadata(a.Components[0].Type)
+                        })
+                    .Where(a => a.Metadata != null);
+
+                Dictionary<string, Lazy<UnitDefinition>> definitions = new Dictionary<string, Lazy<UnitDefinition>>(
+                    unitDefinitions.ToDictionary(
+                        (k) => k.Abbreviation,
+                        (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))));
+
+                foreach (var metadata in baseUnitMetadatas)
+                {
+                    foreach (var unit in metadata.Metadata.Units)
+                    {
+                        var abbreviation = unit.Key;
+
+                        if (metadata.RequiresReformatOfAbbreviation)
+                        {
+                            abbreviation = Instance.FormatUnitAbbreviation(abbreviation, unit.Value.Value.Flags);
+                        }
+
+                        definitions.Add(abbreviation, unit.Value);
+                    }
+                }
+
+                return definitions;
+            });
         }
     }
 }

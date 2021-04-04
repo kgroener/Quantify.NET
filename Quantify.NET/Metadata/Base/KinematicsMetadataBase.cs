@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 
 namespace Quantify.NET.Metadata.Base
 {
@@ -14,12 +15,17 @@ namespace Quantify.NET.Metadata.Base
         where TQuantityMetadata : IQuantityMetadata, new()
         where TUnit : struct
     {
+        private static readonly MethodInfo _createUnitMethod;
         private readonly int _timePower;
+
+        static KinematicsMetadataBase()
+        {
+            _createUnitMethod = typeof(TUnit).GetMethod("FromUnit", BindingFlags.Public | BindingFlags.Static);
+        }
 
         protected KinematicsMetadataBase(int timePower)
         {
-            //SI = (TUnit)typeof(TUnit).GetMethod("FromUnit", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { (timePower == 1 ? "m.s" : $"m.s^{timePower}") });
-            SI = (TUnit)(object)(timePower == 1 ? "m.s" : $"m.s^{timePower}");
+            SI = (TUnit)_createUnitMethod.Invoke(null, new object[] { timePower == 1 ? "m.s" : $"m.s^{timePower}" });
             _timePower = timePower;
         }
 

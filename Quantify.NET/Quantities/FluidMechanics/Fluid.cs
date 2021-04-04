@@ -1,6 +1,5 @@
 ﻿using Quantify.NET.Contracts;
 using Quantify.NET.Metadata.Models;
-using System;
 
 namespace Quantify.NET.Quantities.FluidMechanics
 {
@@ -40,7 +39,7 @@ namespace Quantify.NET.Quantities.FluidMechanics
 
         public string FormatUnitName(string name, UnitMetadataFlags flags, string format = null)
         {
-            return $"{name} ({name} @ {FluidConditions.Temperature.ToString(format ?? "L")}, {FluidConditions.Pressure.ToString(format ?? "L")})";
+            return $"{name} ({name} at {FluidConditions.Temperature.ToString(format ?? "L")} and {FluidConditions.Pressure.ToString(format ?? "L")})";
         }
     }
 }

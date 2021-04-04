@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
 using Quantify.NET.Metadata.Models;
 using Quantify.NET.Quantities;
 using System;
@@ -21,8 +22,7 @@ namespace Quantify.NET.Metadata.SI
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
 
-        public override SIDimensions Dimensions => new SIDimensions { Time = 1 };
-        public override string SI => "s";
+        public override TimeUnit SI => TimeUnit.Second;
 
         public override Time CreateQuantity(double value, string unit)
         {

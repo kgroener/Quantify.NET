@@ -1,12 +1,10 @@
-﻿using Quantify.NET.Helpers;
-using Quantify.NET.Metadata.Geometry;
-using Quantify.NET.Metadata.Mechanics;
+﻿using Quantify.NET.Quantities;
+using NUnit.Framework;
+using Quantify.NET.Helpers;
+using Quantify.NET.Metadata;
 using Quantify.NET.Metadata.SI;
-using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
-using NUnit.Framework;
 
 namespace Quantify.NET.Tests.Helpers
 {

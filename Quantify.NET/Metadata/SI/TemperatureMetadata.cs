@@ -20,7 +20,7 @@ namespace Quantify.NET.Metadata.SI
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
 
-        public override string SI => "K";
+        public override TemperatureUnit SI => TemperatureUnit.Kelvin;
 
         public override Temperature CreateQuantity(double value, string unit)
         {

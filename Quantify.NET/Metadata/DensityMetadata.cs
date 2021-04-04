@@ -16,7 +16,7 @@ namespace Quantify.NET.Metadata
             (c) => c.Mass / c.Volume
         };
 
-        public override string SI => "kg/m^3";
+        public override DensityUnit SI => DensityUnit.KilogramPerMeterCubed;
 
         public override Density CreateQuantity(double value, string unit)
         {

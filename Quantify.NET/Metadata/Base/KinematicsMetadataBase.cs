@@ -18,7 +18,8 @@ namespace Quantify.NET.Metadata.Base
 
         protected KinematicsMetadataBase(int timePower)
         {
-            SI = timePower == 1 ? "m.s" : $"m.s^{timePower}";
+            //SI = (TUnit)typeof(TUnit).GetMethod("FromUnit", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { (timePower == 1 ? "m.s" : $"m.s^{timePower}") });
+            SI = (TUnit)(object)(timePower == 1 ? "m.s" : $"m.s^{timePower}");
             _timePower = timePower;
         }
 
@@ -27,7 +28,7 @@ namespace Quantify.NET.Metadata.Base
             (c) => c.Length*(c.Time^_timePower)
         };
 
-        public override string SI { get; }
+        public override TUnit SI { get; }
 
         protected virtual Dictionary<string, Lazy<UnitDefinition>> ConfigureUnits()
         {

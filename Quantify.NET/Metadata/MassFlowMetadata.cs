@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Metadata.Base;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
 using Quantify.NET.Metadata.Models;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.FluidMechanics;
@@ -8,6 +9,7 @@ using System.Linq.Expressions;
 
 namespace Quantify.NET.Metadata
 {
+    [UnitDefinitionFromComposition(typeof(Mass), 1, typeof(Time), -1)]
     internal sealed class MassFlowMetadata : QuantityMetadataBase<MassFlow, MassFlowUnit, MassFlowMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
@@ -15,7 +17,7 @@ namespace Quantify.NET.Metadata
             (c) => c.Mass / c.Time
         };
 
-        public override string SI => "kg/s";
+        public override MassFlowUnit SI => MassFlowUnit.KilogramPerSecond;
 
         public override MassFlow CreateQuantity(double value, string unit)
         {
@@ -23,7 +25,8 @@ namespace Quantify.NET.Metadata
         }
     }
 
-    internal sealed class MassFlowMetadata<TFluid> : QuantityMetadataBase<Quantities.MassFlow<TFluid>, MassFlowUnit<TFluid>, MassFlowMetadata<TFluid>>
+    [UnitDefinitionFromComposition(typeof(Mass), 1, typeof(Time), -1)]
+    internal sealed class MassFlowMetadata<TFluid> : QuantityMetadataBase<MassFlow<TFluid>, MassFlowUnit<TFluid>, MassFlowMetadata<TFluid>>
         where TFluid : IFluid, new()
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
@@ -31,7 +34,7 @@ namespace Quantify.NET.Metadata
             (c) => c.Mass / c.Time
         };
 
-        public override string SI => "kg/s";
+        public override MassFlowUnit<TFluid> SI => MassFlowUnit<TFluid>.KilogramPerSecond;
 
         public override Quantities.MassFlow<TFluid> CreateQuantity(double value, string unit)
         {

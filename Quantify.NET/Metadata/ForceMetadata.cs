@@ -25,7 +25,7 @@ namespace Quantify.NET.Metadata
             (c) => c.Mass*c.Acceleration
         };
 
-        public override string SI => "N";
+        public override ForceUnit SI => ForceUnit.Newton;
 
         public override Force CreateQuantity(double value, string unit)
         {

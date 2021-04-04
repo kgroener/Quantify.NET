@@ -13,7 +13,7 @@ namespace Quantify.NET.Metadata.SI
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
 
-        public override string SI => "A";
+        public override ElectricalCurrentUnit SI => ElectricalCurrentUnit.Ampere;
 
         public override ElectricalCurrent CreateQuantity(double value, string unit)
         {

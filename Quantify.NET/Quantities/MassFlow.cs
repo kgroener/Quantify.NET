@@ -11,15 +11,15 @@ namespace Quantify.NET.Quantities
 
         public static TFluid Fluid { get; }
 
-        public VolumeFlow<TFluid, TFluidConditions> AsVolumeFlow<TFluidConditions>() 
-            where TFluidConditions : FluidConditions, new()
-        {
-            return new VolumeFlow<TFluid, TFluidConditions>(AsSI() / Fluid.AtConditions<TFluidConditions>().Density.AsSI(), (VolumeFlowUnit<TFluid, TFluidConditions>) Metadata.SI);
-        }
-
         public static implicit operator MassFlow(MassFlow<TFluid> massFlow)
         {
             return new MassFlow(massFlow.Value, MassFlowUnit.FromUnit(massFlow.Unit));
+        }
+
+        public VolumeFlow<TFluid, TFluidConditions> AsVolumeFlow<TFluidConditions>()
+                    where TFluidConditions : FluidConditions, new()
+        {
+            return new VolumeFlow<TFluid, TFluidConditions>(AsSI() / Fluid.AtConditions<TFluidConditions>().Density.AsSI(), VolumeFlow<TFluid, TFluidConditions>.Metadata.SI);
         }
     }
 
@@ -27,7 +27,7 @@ namespace Quantify.NET.Quantities
     {
         public static VolumeFlow operator /(MassFlow v, Density d)
         {
-            return new VolumeFlow(v.AsSI().Value / d.AsSI().Value, (VolumeFlowUnit) Quantify.NET.Quantities.MassFlow.Metadata.SI);
+            return new VolumeFlow(v.AsSI().Value / d.AsSI().Value, VolumeFlow.Metadata.SI);
         }
     }
 }

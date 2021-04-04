@@ -25,7 +25,7 @@ namespace Quantify.NET.Metadata
             (c) => c.Mass / (c.Length * (c.Time^2)),
         };
 
-        public override string SI => $"{Pressure.Metadata.SI} {_offset.Postfix}";
+        public override PressureUnit<TOffset> SI => PressureUnit<TOffset>.Pascal;
 
         public override Quantities.Pressure<TOffset> CreateQuantity(double value, string unit)
         {
@@ -55,7 +55,7 @@ namespace Quantify.NET.Metadata
             (c) => c.Mass / (c.Length * (c.Time^2)),
         };
 
-        public override string SI => "Pa";
+        public override PressureUnit SI => PressureUnit.Pascal;
 
         public override Pressure CreateQuantity(double value, string unit)
         {

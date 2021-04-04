@@ -34,7 +34,9 @@ namespace Quantify.NET.Metadata.Base
 
         public abstract IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions { get; }
 
-        public abstract string SI { get; }
+        string IQuantityMetadata.SI => SI.ToString();
+
+        public abstract TUnit SI { get; }
 
         public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits.Value;
 

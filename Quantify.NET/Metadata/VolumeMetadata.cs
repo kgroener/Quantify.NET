@@ -32,7 +32,7 @@ namespace Quantify.NET.Metadata
             (c) => c.Length^3
         };
 
-        public override string SI => "m^3";
+        public override VolumeUnit SI => VolumeUnit.MeterCubed;
 
         public override Volume CreateQuantity(double value, string unit)
         {
@@ -42,7 +42,7 @@ namespace Quantify.NET.Metadata
 
     [UnitDefinitionFromComposition(typeof(Volume), 1, RequiresReformatOfAbbreviation = true)]
     [UnitDefinitionFromComposition(typeof(Length), 3)]
-    internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Quantities.Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>
+    internal class VolumeMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<Volume<TFluid, TFluidConditions>, VolumeUnit<TFluid, TFluidConditions>, VolumeMetadata<TFluid, TFluidConditions>>
         where TFluid : IFluid, new()
         where TFluidConditions : FluidConditions, new()
     {
@@ -52,11 +52,11 @@ namespace Quantify.NET.Metadata
                 (c) => c.Volume
             });
 
-        public override string SI => FormatUnitAbbreviation(VolumeMetadata.Instance.SI, UnitMetadataFlags.SI, "S");
+        public override VolumeUnit<TFluid, TFluidConditions> SI => VolumeUnit<TFluid, TFluidConditions>.MeterCubed;
 
-        public override Quantities.Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
+        public override Volume<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
         {
-            return new Quantities.Volume<TFluid, TFluidConditions>(value, (VolumeUnit<TFluid, TFluidConditions>)unit);
+            return new Volume<TFluid, TFluidConditions>(value, (VolumeUnit<TFluid, TFluidConditions>)unit);
         }
     }
 }

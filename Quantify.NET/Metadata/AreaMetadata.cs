@@ -16,7 +16,7 @@ namespace Quantify.NET.Metadata
             (c) => c.Length^2
         };
 
-        public override string SI => "m^2";
+        public override AreaUnit SI => AreaUnit.MeterSquared;
 
         public override Area CreateQuantity(double value, string unit)
         {

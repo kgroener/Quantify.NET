@@ -22,7 +22,7 @@ namespace Quantify.NET.Metadata.SI
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
 
-        public override string SI => "s";
+        public override TimeUnit SI => TimeUnit.Second;
 
         public override Time CreateQuantity(double value, string unit)
         {

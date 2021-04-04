@@ -14,7 +14,7 @@ namespace Quantify.NET.Metadata.SI
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
 
-        public override string SI => "mol";
+        public override AmountOfSubstanceUnit SI => AmountOfSubstanceUnit.Mole;
 
         public override AmountOfSubstance CreateQuantity(double value, string unit)
         {

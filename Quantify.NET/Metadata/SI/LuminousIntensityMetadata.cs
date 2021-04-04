@@ -13,7 +13,7 @@ namespace Quantify.NET.Metadata.SI
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => Array.Empty<Expression<Func<QuantityContainer, double>>>();
 
-        public override string SI => "cd";
+        public override LuminousIntensityUnit SI => LuminousIntensityUnit.Candela;
 
         public override LuminousIntensity CreateQuantity(double value, string unit)
         {

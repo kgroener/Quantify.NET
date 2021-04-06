@@ -10,7 +10,7 @@ Every quantity has its own type and units:
 
 ```csharp
 Length l = new Length(42, LengthUnit.Meter);
-Time t = new Time(1337, TimeUnit.Minutes);
+Time t = new Time(1337, TimeUnit.Minute);
 Velocity v = new Velocity(5, VelocityUnit.KilometerPerHour);
 
 //Not allowed, throws compile error

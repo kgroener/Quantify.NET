@@ -7,10 +7,8 @@ namespace Quantify.NET.Metadata.Models
     {
         None = 0,
         SI = 1,
-        Imperial = 2,
-        Maritime = 4,
-        NoPrefixAllowed = 8,
-        IsComposedOfMultipleBaseUnits = 16,
-        AmericanNotation = 32
+        NoPrefixAllowed = 2,
+        IsComposedOfMultipleBaseUnits = 4,
+        AmericanNotation = 8
     }
 }

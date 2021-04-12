@@ -25,7 +25,8 @@ namespace Quantify.NET.Metadata
         }
     }
 
-    [UnitDefinitionFromComposition(typeof(Volume), 1, typeof(Time), -1)]
+    [UnitDefinition("ccm", "cubic centimeter per minute", Alias = "cc.m^-1", AllowPrefixes = false, Flags = UnitMetadataFlags.AmericanNotation)]
+    [UnitDefinitionFromComposition(typeof(Volume<,>), 1, typeof(Time), -1)]
     internal sealed class VolumeFlowMetadata<TFluid, TFluidConditions> : QuantityMetadataBase<VolumeFlow<TFluid, TFluidConditions>, VolumeFlowUnit<TFluid, TFluidConditions>, VolumeFlowMetadata<TFluid, TFluidConditions>>
         where TFluid : IFluid, new()
         where TFluidConditions : FluidConditions, new()

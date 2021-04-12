@@ -62,7 +62,6 @@ namespace Quantify.NET.Helpers
 
                 var remainderUnit = unit.Substring(i);
                 if (metadata.Units.TryGetValue(remainderUnit, out var unitDefinition)
-                    && !unitDefinition.Value.Flags.HasFlag(UnitMetadataFlags.Imperial)
                     && !unitDefinition.Value.Flags.HasFlag(UnitMetadataFlags.NoPrefixAllowed))
                 {
                     var match = PowerRegex.Match(remainderUnit);

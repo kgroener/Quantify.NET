@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -356,7 +357,8 @@ namespace Quantify.NET.Quantities
             }
         }
 
-        private string CreateUnitProperty(string propertyName, string abbreviation, string unitContainerName, INamedTypeSymbol metadataSymbol, bool shouldReformat, string genericTypeDefinition, out string accessor)
+        private string CreateUnitProperty(string propertyName, string abbreviation, string unitContainerName, INamedTypeSymbol metadataSymbol, bool shouldReformat,
+            string genericTypeDefinition, out string accessor)
         {
             StringBuilder propertyBuilder = new StringBuilder();
             StringBuilder propertyAccessorBuilder = new StringBuilder();
@@ -492,6 +494,12 @@ namespace Quantify.NET.Quantities
                                     type = type.Remove(0, "Quantify.NET.Quantities.".Length);
                                 }
 
+                                var explicitTypesArgument = attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "ExplicitGenericTypes").Value;
+
+                                var explicitGenericTypes = (explicitTypesArgument.IsNull ? ImmutableArray<TypedConstant>.Empty : explicitTypesArgument.Values)
+                                    .Select(s => ((string)s.Value).Split(':'))
+                                    .ToDictionary(k => k[0], v => v[1]);
+
                                 var units = new Dictionary<string, string>();
                                 foreach (var unit in constructedUnits[type])
                                 {
@@ -506,6 +514,11 @@ namespace Quantify.NET.Quantities
                                     abbreviationBuilder.Append(".");
 
                                     var abbreviation = unit.Abbreviation;
+                                    foreach (var genericType in explicitGenericTypes)
+                                    {
+                                        abbreviation = Regex.Replace(abbreviation, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3");
+                                    }
+
                                     var match = Regex.Match(abbreviation, @"\^(?<POWER>-?[0-9]+)$");
                                     if (match.Success && Math.Abs(power) == 1)
                                     {
@@ -517,8 +530,14 @@ namespace Quantify.NET.Quantities
                                     }
                                     else
                                     {
+                                        var accessor = unit.Accessor;
+                                        foreach (var genericType in explicitGenericTypes)
+                                        {
+                                            accessor = Regex.Replace(accessor, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3");
+                                        }
+
                                         propertyNameBuilder.Append(unit.PropertyName);
-                                        abbreviationBuilder.Append("{").Append(unit.Accessor).Append("}");
+                                        abbreviationBuilder.Append("{").Append(accessor).Append("}");
 
                                         switch (power)
                                         {
@@ -560,7 +579,8 @@ namespace Quantify.NET.Quantities
                             }
 
                             bool shouldReformat = (bool)(attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "RequiresReformatOfAbbreviation").Value.Value ?? false);
-
+                            
+                            
                             foreach (var unitPropertyName in unitBuilders)
                             {
                                 if (usedPropertyNames.ContainsKey(unitPropertyName.Key))

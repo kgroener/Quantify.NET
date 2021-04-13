@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -356,9 +357,11 @@ namespace Quantify.NET.Quantities
             }
         }
 
-        private string CreateUnitProperty(string propertyName, string abbreviation, string unitContainerName, INamedTypeSymbol metadataSymbol, string genericTypeDefinition)
+        private string CreateUnitProperty(string propertyName, string abbreviation, string unitContainerName, INamedTypeSymbol metadataSymbol, bool shouldReformat,
+            string genericTypeDefinition, out string accessor)
         {
             StringBuilder propertyBuilder = new StringBuilder();
+            StringBuilder propertyAccessorBuilder = new StringBuilder();
 
             propertyBuilder
                 .Append($"\t\tpublic static {unitContainerName}{genericTypeDefinition} {propertyName}")
@@ -366,25 +369,28 @@ namespace Quantify.NET.Quantities
                 // cast result to unit container type 
                 .Append($"({unitContainerName}{genericTypeDefinition})");
 
-            if (metadataSymbol.IsGenericType)
+            propertyAccessorBuilder.Append($"{unitContainerName}{genericTypeDefinition}.{propertyName}");
+
+            if (shouldReformat)
             {
                 propertyBuilder
                     // Get the metadata
                     .Append($"{metadataSymbol.Name}{genericTypeDefinition}.Instance")
                     // call format method
-                    .Append($".FormatUnitAbbreviation(\"{abbreviation}\")");
+                    .Append($".FormatUnitAbbreviation($\"{abbreviation}\")");
             }
             else
             {
-                propertyBuilder.Append($"\"{abbreviation}\"");
+                propertyBuilder.Append($"$\"{abbreviation}\"");
             }
 
+            accessor = propertyAccessorBuilder.ToString();
             return propertyBuilder.Append(";").ToString();
         }
 
         private UnitProperty[] AddUnitContainerFromMetadata(GeneratorExecutionContext context, UnitContainerConstructionData unitContainerConstructionData, IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
         {
-            Dictionary<string, string> usedPropertyNames = new Dictionary<string, string>();
+            Dictionary<string, (string Abbreviation, string PropertyAccessor)> usedPropertyNames = new Dictionary<string, (string Abbreviation, string PropertyAccessor)>();
 
             var metadataSymbol = unitContainerConstructionData.MetadataSymbol;
             var simpleQuantityName = unitContainerConstructionData.SimpleQuantityName;
@@ -458,8 +464,8 @@ namespace Quantify.NET.Quantities
                                         continue;
                                     }
 
-                                    unitContainer.AppendLine(CreateUnitProperty(prefixedPropertyName, prefixedAbbreviation, unitContainerName, metadataSymbol, genericTypeDefinition));
-                                    usedPropertyNames.Add(prefixedPropertyName, prefixedAbbreviation);
+                                    unitContainer.AppendLine(CreateUnitProperty(prefixedPropertyName, prefixedAbbreviation, unitContainerName, metadataSymbol, metadataSymbol.IsGenericType, genericTypeDefinition, out var prefixAccessor));
+                                    usedPropertyNames.Add(prefixedPropertyName, (prefixedAbbreviation, prefixAccessor));
                                 }
                             }
 
@@ -469,8 +475,8 @@ namespace Quantify.NET.Quantities
                                 continue;
                             }
 
-                            unitContainer.AppendLine(CreateUnitProperty(unitPropertyName, abbreviation, unitContainerName, metadataSymbol, genericTypeDefinition));
-                            usedPropertyNames.Add(unitPropertyName, abbreviation);
+                            unitContainer.AppendLine(CreateUnitProperty(unitPropertyName, abbreviation, unitContainerName, metadataSymbol, metadataSymbol.IsGenericType, genericTypeDefinition, out var accessor));
+                            usedPropertyNames.Add(unitPropertyName, (abbreviation, accessor));
                             break;
                         }
                     case "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute":
@@ -479,6 +485,7 @@ namespace Quantify.NET.Quantities
 
                             Dictionary<string, string> unitBuilders = new Dictionary<string, string>() { { "", "" } };
 
+
                             for (int i = 0; i < numberOfCompositionParts; i++)
                             {
                                 var type = attribute.ConstructorArguments[i * 2].Value.ToString();
@@ -486,6 +493,12 @@ namespace Quantify.NET.Quantities
                                 {
                                     type = type.Remove(0, "Quantify.NET.Quantities.".Length);
                                 }
+
+                                var explicitTypesArgument = attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "ExplicitGenericTypes").Value;
+
+                                var explicitGenericTypes = (explicitTypesArgument.IsNull ? ImmutableArray<TypedConstant>.Empty : explicitTypesArgument.Values)
+                                    .Select(s => ((string)s.Value).Split(':'))
+                                    .ToDictionary(k => k[0], v => v[1]);
 
                                 var units = new Dictionary<string, string>();
                                 foreach (var unit in constructedUnits[type])
@@ -501,6 +514,11 @@ namespace Quantify.NET.Quantities
                                     abbreviationBuilder.Append(".");
 
                                     var abbreviation = unit.Abbreviation;
+                                    foreach (var genericType in explicitGenericTypes)
+                                    {
+                                        abbreviation = Regex.Replace(abbreviation, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3");
+                                    }
+
                                     var match = Regex.Match(abbreviation, @"\^(?<POWER>-?[0-9]+)$");
                                     if (match.Success && Math.Abs(power) == 1)
                                     {
@@ -512,8 +530,14 @@ namespace Quantify.NET.Quantities
                                     }
                                     else
                                     {
+                                        var accessor = unit.Accessor;
+                                        foreach (var genericType in explicitGenericTypes)
+                                        {
+                                            accessor = Regex.Replace(accessor, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3");
+                                        }
+
                                         propertyNameBuilder.Append(unit.PropertyName);
-                                        abbreviationBuilder.Append(abbreviation);
+                                        abbreviationBuilder.Append("{").Append(accessor).Append("}");
 
                                         switch (power)
                                         {
@@ -554,6 +578,9 @@ namespace Quantify.NET.Quantities
                                 })).ToDictionary(k => k.Name, v => v.Abbreviation);
                             }
 
+                            bool shouldReformat = (bool)(attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "RequiresReformatOfAbbreviation").Value.Value ?? false);
+                            
+                            
                             foreach (var unitPropertyName in unitBuilders)
                             {
                                 if (usedPropertyNames.ContainsKey(unitPropertyName.Key))
@@ -564,8 +591,8 @@ namespace Quantify.NET.Quantities
 
                                 var unitPropertyAbbreviation = unitPropertyName.Value.TrimStart('.');
 
-                                unitContainer.AppendLine(CreateUnitProperty(unitPropertyName.Key, unitPropertyAbbreviation, unitContainerName, metadataSymbol, genericTypeDefinition));
-                                usedPropertyNames.Add(unitPropertyName.Key, unitPropertyAbbreviation);
+                                unitContainer.AppendLine(CreateUnitProperty(unitPropertyName.Key, unitPropertyAbbreviation, unitContainerName, metadataSymbol, shouldReformat, genericTypeDefinition, out var accessor));
+                                usedPropertyNames.Add(unitPropertyName.Key, (unitPropertyAbbreviation, accessor));
                             }
                             break;
                         }
@@ -580,7 +607,7 @@ namespace Quantify.NET.Quantities
 
             context.AddSource($"{fileName}.cs", SourceText.From(unitContainer.ToString(), Encoding.UTF8));
 
-            return usedPropertyNames.Select(kv => new UnitProperty() { PropertyName = kv.Key, Abbreviation = kv.Value }).ToArray();
+            return usedPropertyNames.Select(kv => new UnitProperty() { PropertyName = kv.Key, Abbreviation = kv.Value.Abbreviation, Accessor = kv.Value.PropertyAccessor }).ToArray();
         }
 
         private UnitContainerConstructionData CreateUnitContainerConstructionData(INamedTypeSymbol metadataSymbol, string simpleQuantityName, string quantityTypeName)
@@ -610,6 +637,15 @@ namespace Quantify.NET.Quantities
                         }
                         break;
                 }
+            }
+
+            const string GENERIC_TYPE_PART = "<(?<GenericType>[a-zA-Z0-9 ]+,?)+>";
+            var genericTypesMatch = Regex.Match(quantityTypeName, GENERIC_TYPE_PART);
+            if (genericTypesMatch.Success)
+            {
+                var captures = genericTypesMatch.Groups["GenericType"].Captures.Count;
+                var unconstructedGenericPart = $"<{new string(',', captures - 1)}>";
+                quantityTypeName = Regex.Replace(quantityTypeName, GENERIC_TYPE_PART, unconstructedGenericPart);
             }
 
             return new UnitContainerConstructionData()
@@ -713,6 +749,7 @@ namespace Quantify.NET.Quantities
         {
             public string Abbreviation { get; set; }
             public string PropertyName { get; set; }
+            public string Accessor { get; set; }
         }
     }
 }

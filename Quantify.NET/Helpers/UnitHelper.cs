@@ -9,7 +9,7 @@ namespace Quantify.NET.Helpers
 {
     internal static class UnitHelper
     {
-        internal const string UNIT_REGEX = @"(?<OPERATOR>[\.·×*/])?(?<UNIT>[a-zA-Z0-9µ° ()""']+)((?<POWER>(\^-?\d+)|(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))(?<UNIT_EXTENSION>[a-zA-Z]+)?)?";
+        internal const string UNIT_REGEX = @"(?<OPERATOR>[\.·×*/])?(?<UNIT>(\p{L}|[0-9° ()""'])+)((?<POWER>(\^-?\d+)|(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))(?<UNIT_EXTENSION>[a-zA-Z]+)?)?";
 
         internal static readonly IReadOnlyDictionary<char, char> SuperscriptDigitMapping = new Dictionary<char, char>()
         {

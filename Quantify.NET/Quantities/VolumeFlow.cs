@@ -16,7 +16,7 @@ namespace Quantify.NET.Quantities
 
         public static implicit operator VolumeFlow(VolumeFlow<TFluid, TFluidConditions> volumeFlow)
         {
-            return new VolumeFlow(volumeFlow.Value, VolumeFlowUnit.FromUnit(volumeFlow.Unit));
+            return new VolumeFlow(volumeFlow.AsSI().Value, VolumeFlow.Metadata.SI);
         }
 
         public MassFlow<TFluid> AsMassFlow()

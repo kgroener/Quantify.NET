@@ -5,12 +5,13 @@ using System.Text;
 using System.Threading.Tasks;
 using Quantify.NET.Quantities;
 using NUnit.Framework;
+using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
 
 namespace Quantify.NET.Tests.Units
 {
-    public class VolumeUnitTests
+    public class VolumeUnitTests : UnitTestsBase
     {
         [Test]
         public void VolumeWithNormalConditions_FromUnitType_CorrectlyFormatted()
@@ -30,6 +31,26 @@ namespace Quantify.NET.Tests.Units
 
             Assert.AreEqual("mls", unit1.ToString());
             Assert.AreEqual("cm^3s", unit2.ToString());
+        }
+
+        [TestCaseSource(nameof(GetNormalVolumeUnits))]
+        public void ValidateAllUnitsAreValid(VolumeUnit<Air, NormalConditions> unit)
+        {
+            var volumeFlow = new Volume<Air, NormalConditions>(1, unit);
+
+            Assert.AreEqual($"1 {unit}", volumeFlow.ToString());
+        }
+
+        public static IEnumerable<VolumeUnit<Air, NormalConditions>> GetNormalVolumeUnits()
+        {
+            return GetVolumeUnits<Air, NormalConditions>();
+        }
+
+        private static IEnumerable<VolumeUnit<TFluid, TConditions>> GetVolumeUnits<TFluid, TConditions>()
+            where TFluid : IFluid, new()
+            where TConditions : FluidConditions, new()
+        {
+            return GetUnits<VolumeUnit<TFluid, TConditions>>();
         }
     }
 }

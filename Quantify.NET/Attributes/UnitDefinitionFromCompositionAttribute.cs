@@ -28,5 +28,7 @@ namespace Quantify.NET.Attributes
         public (Type Type, int Power)[] Components { get; }
 
         public bool RequiresReformatOfAbbreviation { get; set; }
+
+        public string[] ExplicitGenericTypes { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Metadata.Models;
 
 namespace Quantify.NET.Attributes
 {
@@ -41,5 +42,6 @@ namespace Quantify.NET.Attributes
         public double PostOffset { get; set; }
         public double PreOffset { get; set; }
         public string UnitTo { get; set; }
+        public UnitMetadataFlags Flags { get; set; }
     }
 }

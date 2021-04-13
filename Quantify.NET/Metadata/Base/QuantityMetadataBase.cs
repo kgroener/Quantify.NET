@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+// ReSharper disable StaticMemberInGenericType
 
 namespace Quantify.NET.Metadata.Base
 {
@@ -16,21 +17,29 @@ namespace Quantify.NET.Metadata.Base
         where TQuantityMetadata : IQuantityMetadata, new()
         where TUnit : struct
     {
-        private static readonly Lazy<TQuantityMetadata> _lazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
-        private static readonly IUnitFormatExtension[] _unitFormatters;
+        private static readonly Lazy<TQuantityMetadata> LazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
+        private static readonly IUnitFormatExtension[] UnitFormatters;
         private static readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
+        private static readonly IReadOnlyDictionary<string, string> FormattedAbbreviationLookup;
 
         static QuantityMetadataBase()
         {
-            LazyUnits = CreateUnits();
+            var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true).ToArray();
 
-            _unitFormatters = typeof(TQuantityMetadata).GenericTypeArguments
+            LazyUnits = CreateUnits(unitDefinitions);
+
+            UnitFormatters = typeof(TQuantityMetadata).GenericTypeArguments
                                             .Where(a => typeof(IUnitFormatExtension).IsAssignableFrom(a) && (a.IsValueType || a.GetConstructor(Type.EmptyTypes) != null))
                                             .Select(a => (IUnitFormatExtension)Activator.CreateInstance(a))
                                             .ToArray();
+
+            FormattedAbbreviationLookup = unitDefinitions.ToDictionary(
+                u => u.Abbreviation,
+                u => Instance.FormatUnitAbbreviation(u.Abbreviation, u.Flags | (u.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed)));
+
         }
 
-        public static TQuantityMetadata Instance => _lazyInstance.Value;
+        public static TQuantityMetadata Instance => LazyInstance.Value;
 
         public abstract IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions { get; }
 
@@ -49,6 +58,11 @@ namespace Quantify.NET.Metadata.Base
 
         public string FormatUnitAbbreviation(string unit, string format = null)
         {
+            if (FormattedAbbreviationLookup.TryGetValue(unit, out var formattedUnit))
+            {
+                return formattedUnit;
+            }
+
             if (!QuantityConversionHelper.TryGetUnitDefinition(unit, this, out var definition))
             {
                 throw new ArgumentException();
@@ -59,12 +73,12 @@ namespace Quantify.NET.Metadata.Base
 
         public string FormatUnitAbbreviation(string unit, UnitMetadataFlags flags, string format = null)
         {
-            return _unitFormatters.Aggregate(unit, (current, formatter) => formatter.FormatUnitAbbreviation(current, flags, format));
+            return UnitFormatters.Aggregate(unit, (current, formatter) => formatter.FormatUnitAbbreviation(current, flags, format));
         }
 
         public string FormatUnitName(string name, UnitMetadataFlags flags, string format = null)
         {
-            return _unitFormatters.Aggregate(name, (current, formatter) => formatter.FormatUnitName(current, flags, format));
+            return UnitFormatters.Aggregate(name, (current, formatter) => formatter.FormatUnitName(current, flags, format));
         }
 
         private static UnitDefinition CreateUnitDefinition(UnitDefinitionAttribute attribute)
@@ -73,12 +87,12 @@ namespace Quantify.NET.Metadata.Base
 
             if (attribute.Abbreviation == Instance.SI)
             {
-                return new UnitDefinition(attribute.Name, 1, flags: UnitMetadataFlags.SI | prefixAllowedFlag);
+                return new UnitDefinition(attribute.Name, 1, flags: UnitMetadataFlags.SI | prefixAllowedFlag | attribute.Flags);
             }
 
             if (attribute.IsConversionToSI)
             {
-                return new UnitDefinition(attribute.Name, attribute.Factor, attribute.PreOffset, attribute.PostOffset, prefixAllowedFlag);
+                return new UnitDefinition(attribute.Name, attribute.Factor, attribute.PreOffset, attribute.PostOffset, prefixAllowedFlag | attribute.Flags);
             }
 
             if (attribute.IsAlias)
@@ -93,7 +107,7 @@ namespace Quantify.NET.Metadata.Base
                     return alias;
                 }
 
-                return new UnitDefinition(attribute.Name, alias.FactorToSI, alias.PreFactorOffset, alias.PostFactorOffset, prefixAllowedFlag);
+                return new UnitDefinition(attribute.Name, alias.FactorToSI, alias.PreFactorOffset, alias.PostFactorOffset, prefixAllowedFlag | attribute.Flags);
             }
 
             var otherUnit = LazyUnits.Value[attribute.UnitTo].Value;
@@ -116,25 +130,23 @@ namespace Quantify.NET.Metadata.Base
                     prefixAllowedFlag);
         }
 
-        private static Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> CreateUnits()
+        private static Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> CreateUnits(IEnumerable<UnitDefinitionAttribute> unitDefinitions)
         {
             return new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
             {
-                var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true);
-
                 var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
                     .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
                     .Select(a =>
                         new
                         {
-                            RequiresReformatOfAbbreviation = a.RequiresReformatOfAbbreviation,
+                            a.RequiresReformatOfAbbreviation,
                             Metadata = QuantityMetadataHelper.GetMetadata(a.Components[0].Type)
                         })
                     .Where(a => a.Metadata != null);
 
                 Dictionary<string, Lazy<UnitDefinition>> definitions = new Dictionary<string, Lazy<UnitDefinition>>(
                     unitDefinitions.ToDictionary(
-                        (k) => k.Abbreviation,
+                        (k) => FormattedAbbreviationLookup[k.Abbreviation],
                         (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))));
 
                 foreach (var metadata in baseUnitMetadatas)

@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
 
@@ -13,32 +15,18 @@ namespace Quantify.NET.Tests.Types
     public class VolumeFlowTests
     {
         [Test]
-        public void TestVolumeFlowUnit()
+        public void Convert_VolumeFlow_ExpectedResult()
         {
-
-            //VolumeFlow<Air, NormalConditions> volumeFlow = new VolumeFlow<Air, NormalConditions>(1, VolumeFlowUnit<Air, NormalConditions>.FromUnit("ln/m"));
             VolumeFlow<Air, NormalConditions> volumeFlow = new VolumeFlow<Air, NormalConditions>(1, VolumeFlowUnit<Air, NormalConditions>.LiterPerMinute);
-
-            MassFlow<Air> massFlow = volumeFlow.AsMassFlow();
-
-            Method1(volumeFlow);
-            //Method2(volumeFlow);
-
-            //Method1(massFlow);
 
             var a = volumeFlow.AsUnit(VolumeFlowUnit<Air, NormalConditions>.CubicCentimeterPerMinute);
 
-            Console.WriteLine(a);
+            Assert.AreEqual("1000 sccm", a.ToString());
         }
 
-        public void Method2(VolumeFlow<Air, StandardConditions> v)
-        {
+        
 
-        }
 
-        public void Method1(VolumeFlow v)
-        {
 
-        }
     }
 }

@@ -13,6 +13,8 @@ namespace Quantify.NET.Metadata
     [UnitDefinition("eV", "electronvolt", Factor = 1.602176634E-19)]
     [UnitDefinition("BTU", "British thermal unit", Factor = 1055.06)]
     [UnitDefinition("erg", "erg", Factor = 1E-7)]
+    [UnitDefinition("foe", "foe", Alias = "erg", Factor = 1E51)] //Fifty-one-ergs -> foe
+    [UnitDefinition("B", "bethe", Alias = "foe")]
     [UnitDefinition("ft.lbf", "foot-pound", Factor = 1.3558179483314004)]
     [UnitDefinitionFromComposition(typeof(Force), 1, typeof(Length), 1)]
     internal class EnergyMetadata : QuantityMetadataBase<Energy, EnergyUnit, EnergyMetadata>

@@ -485,6 +485,7 @@ namespace Quantify.NET.Quantities
 
                             Dictionary<string, string> unitBuilders = new Dictionary<string, string>() { { "", "" } };
 
+                            var previousPower = 1;
 
                             for (int i = 0; i < numberOfCompositionParts; i++)
                             {
@@ -500,17 +501,20 @@ namespace Quantify.NET.Quantities
                                     .Select(s => ((string)s.Value).Split(':'))
                                     .ToDictionary(k => k[0], v => v[1]);
 
+                                var quantityPower = (int)(attribute.ConstructorArguments[(i * 2) + 1].Value ?? 1);
+
                                 var units = new Dictionary<string, string>();
                                 foreach (var unit in constructedUnits[type])
                                 {
-                                    var power = (int)(attribute.ConstructorArguments[(i * 2) + 1].Value ?? 1);
+                                    var power = quantityPower;
 
                                     var propertyNameBuilder = new StringBuilder();
                                     var abbreviationBuilder = new StringBuilder();
-                                    if (power < 0)
+                                    if (power < 0 && previousPower > 0)
                                     {
                                         propertyNameBuilder.Append("Per");
                                     }
+
                                     abbreviationBuilder.Append(".");
 
                                     var abbreviation = unit.Abbreviation;
@@ -570,6 +574,8 @@ namespace Quantify.NET.Quantities
 
                                     units.Add(propertyNameBuilder.ToString(), abbreviationBuilder.ToString());
                                 }
+
+                                previousPower = quantityPower;
 
                                 unitBuilders = unitBuilders.SelectMany(u => units.Select(u2 => new
                                 {

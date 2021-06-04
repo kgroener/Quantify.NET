@@ -51,54 +51,6 @@ namespace Quantify.NET.Helpers
             return createUnit(originalValue, originalUnit, conversionMethod(currentUnit.Value), newUnit);
         }
 
-        /// <summary>
-        /// Gets all (known) possible combinations of sub-quantities to express a certain derived-quantity
-        /// </summary>
-        /// <param name="metadata"></param>
-        /// <returns></returns>
-        public static IEnumerable<QuantityComposition> GetQuantityCompositions(IQuantityMetadata metadata)
-        {
-            return QuantityCompositions.GetOrAdd(metadata, (m) =>
-            {
-                var compositions = new List<QuantityComposition>();
-                foreach (var composition in m.Compositions)
-                {
-                    var compositionParts = ProcessCompositionExpression(composition, m);
-
-                    var newCompositions = new List<(QuantityComposition NewComposition, int Offset)>
-                    {
-                        (new QuantityComposition(composition, compositionParts), 0)
-                    };
-
-                    foreach (var part in compositionParts
-                        .Select((v, i) => new { Value = v, Index = i })
-                        .Where(v => v.Value.Metadata.Compositions.Any()))
-                    {
-                        foreach (var (newComposition, offset) in newCompositions.ToArray())
-                        {
-                            foreach (var replacement in GetQuantityCompositions(part.Value.Metadata))
-                            {
-                                var copy = newComposition.Parts.ToList();
-                                var subPartReplacement = replacement.Parts
-                                    .Select(replacementPart => new QuantityCompositionPart(replacementPart.Metadata)
-                                    {
-                                        Power = replacementPart.Power * part.Value.Power
-                                    }).ToArray();
-
-                                copy.RemoveAt(part.Index + offset);
-                                copy.InsertRange(part.Index + offset, subPartReplacement);
-                                newCompositions.Add((new QuantityComposition(composition, copy.ToArray()), offset + subPartReplacement.Length - 1));
-                            }
-                        }
-                    }
-
-                    compositions.AddRange(newCompositions.Select(c => c.NewComposition).ToArray());
-                }
-
-                return compositions.ToArray();
-            });
-        }
-
         private static Func<double, double> GetQuantityConversionMethod(string unitFrom, string unitTo, IQuantityMetadata metadata)
         {
             return QuantityConversionMethodCache.GetOrAdd($"[{metadata.GetType().Name}] {unitFrom}->{unitTo}", (k) =>

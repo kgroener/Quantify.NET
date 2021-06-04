@@ -16,7 +16,6 @@ namespace Quantify.NET.Helpers
     {
         public delegate TQuantity CreateUnit<out TQuantity>(double originalValue, string originalUnit, double newValue, string newUnit) where TQuantity : IQuantity;
 
-        private static ConcurrentDictionary<IQuantityMetadata, QuantityComposition[]> QuantityCompositions => new ConcurrentDictionary<IQuantityMetadata, QuantityComposition[]>();
         private static ConcurrentDictionary<string, Func<double, double>> QuantityConversionMethodCache => new ConcurrentDictionary<string, Func<double, double>>();
 
         public static TQuantity AsUnit<TQuantity, TUnit, TQuantityMetadata>(
@@ -510,18 +509,6 @@ namespace Quantify.NET.Helpers
         private static bool IsPowerNotation(BinaryExpression binaryExpression)
         {
             return binaryExpression.NodeType == ExpressionType.ExclusiveOr || binaryExpression.NodeType == ExpressionType.Power;
-        }
-
-        internal class QuantityComposition
-        {
-            public QuantityComposition(Expression<Func<QuantityContainer, double>> compositionExpression, QuantityCompositionPart[] parts)
-            {
-                Expression = compositionExpression;
-                Parts = parts;
-            }
-
-            public Expression<Func<QuantityContainer, double>> Expression { get; }
-            public QuantityCompositionPart[] Parts { get; }
         }
     }
 

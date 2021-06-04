@@ -20,7 +20,7 @@ namespace Quantify.NET.Metadata
         public override EquivalentDoseUnit SI => EquivalentDoseUnit.Sievert;
         public override EquivalentDose CreateQuantity(double value, string unit)
         {
-            return new EquivalentDose(value, EquivalentDoseUnit.FromUnit(unit));
+            return new EquivalentDose(value, (EquivalentDoseUnit)unit);
         }
     }
 }

@@ -25,7 +25,7 @@ namespace Quantify.NET.Metadata
         public override FrequencyUnit SI => FrequencyUnit.Hertz;
         public override Frequency CreateQuantity(double value, string unit)
         {
-            return new Frequency(value, FrequencyUnit.FromUnit(unit));
+            return new Frequency(value, (FrequencyUnit)unit);
         }
     }
 }

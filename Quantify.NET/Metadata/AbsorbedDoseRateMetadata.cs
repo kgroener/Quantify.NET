@@ -19,7 +19,7 @@ namespace Quantify.NET.Metadata
         public override AbsorbedDoseRateUnit SI => AbsorbedDoseRateUnit.GrayPerSecond;
         public override AbsorbedDoseRate CreateQuantity(double value, string unit)
         {
-            return new AbsorbedDoseRate(value, AbsorbedDoseRateUnit.FromUnit(unit));
+            return new AbsorbedDoseRate(value, (AbsorbedDoseRateUnit)unit);
         }
     }
 }

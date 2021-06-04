@@ -31,7 +31,7 @@ namespace Quantify.NET.Metadata
 
         public override Work CreateQuantity(double value, string unit)
         {
-            return new Work(value, WorkUnit.FromUnit(unit));
+            return new Work(value, (WorkUnit)unit);
         }
     }
 }

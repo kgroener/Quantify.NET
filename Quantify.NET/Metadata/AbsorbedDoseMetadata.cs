@@ -22,7 +22,7 @@ namespace Quantify.NET.Metadata
         public override AbsorbedDoseUnit SI => AbsorbedDoseUnit.Gray;
         public override AbsorbedDose CreateQuantity(double value, string unit)
         {
-            return new AbsorbedDose(value, AbsorbedDoseUnit.FromUnit(unit));
+            return new AbsorbedDose(value, (AbsorbedDoseUnit)unit);
         }
     }
 }

@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities
 
         public static implicit operator Volume(Volume<TFluid, TFluidConditions> volume)
         {
-            return new Volume(volume.Value, VolumeUnit.FromUnit(volume.Unit));
+            return new Volume(volume.Value, (VolumeUnit)volume.Unit.Abbreviation);
         }
     }
 
@@ -23,7 +23,7 @@ namespace Quantify.NET.Quantities
             where TFluid : IFluid, new()
             where TFluidConditions : FluidConditions, new()
         {
-            return new Volume<TFluid, TFluidConditions>(Value,VolumeUnit<TFluid, TFluidConditions>.FromUnit(Unit));
+            return new Volume<TFluid, TFluidConditions>(Value, (VolumeUnit<TFluid, TFluidConditions>)Unit.Abbreviation);
         }
     }
 }

@@ -30,11 +30,6 @@ namespace Quantify.NET.Quantities
 
         private ##NAME##(double originalValue, ##UNIT_TYPE## originalUnit, double newValue, ##UNIT_TYPE## newUnit)
         {
-            if (!QuantityConversionHelper.TryGetUnitDefinition((string)newUnit, Metadata, out _))
-            {
-                throw new ArgumentException($""Unknown {nameof(##TYPE##)} unit: {newUnit}"", nameof(newUnit));
-            }
-
             _originalValue = originalValue;
             _originalUnit = (string)originalUnit;
             Value = newValue;
@@ -369,9 +364,7 @@ namespace Quantify.NET.Quantities
 
             propertyBuilder
                 .Append($"\t\tpublic static {unitContainerName}{genericTypeDefinition} {propertyName}")
-                .Append(" => ")
-                // cast result to unit container type 
-                .Append($"({unitContainerName}{genericTypeDefinition})");
+                .Append(" => FromUnit(");
 
             propertyAccessorBuilder.Append($"{unitContainerName}{genericTypeDefinition}.{propertyName}");
 
@@ -389,7 +382,7 @@ namespace Quantify.NET.Quantities
             }
 
             accessor = propertyAccessorBuilder.ToString();
-            return propertyBuilder.Append(";").ToString();
+            return propertyBuilder.Append(");").ToString();
         }
 
         private UnitProperty[] AddUnitContainerFromMetadata(GeneratorExecutionContext context, UnitContainerConstructionData unitContainerConstructionData, IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
@@ -403,10 +396,13 @@ namespace Quantify.NET.Quantities
 
             var unitContainerName = $"{simpleQuantityName}Unit";
             var unitContainerType = metadataSymbol.IsGenericType ? $"{unitContainerName}{genericTypeDefinition}" : unitContainerName;
+            var quantityType = metadataSymbol.IsGenericType ? $"{simpleQuantityName}{genericTypeDefinition}" : simpleQuantityName;
 
             StringBuilder unitContainer = new StringBuilder()
                 .AppendLine($"using {metadataSymbol.ContainingNamespace};")
-                .AppendLine($"using Quantify.NET.Metadata.Models;")
+                .AppendLine("using Quantify.NET.Metadata.Models;")
+                .AppendLine("using Quantify.NET.Helpers;")
+                .AppendLine("using System;")
                 .AppendLine()
                 .AppendLine("namespace Quantify.NET.Quantities")
                 .AppendLine("{")
@@ -414,21 +410,41 @@ namespace Quantify.NET.Quantities
                 .Append(GetTypeConstraints(metadataSymbol))
                 .AppendLine("\t{")
                 .AppendLine()
-                .AppendLine($"\t\tinternal {unitContainerName}(string  unit)")
+                .AppendLine($"\t\tinternal {unitContainerName}(string  abbreviation)")
                 .AppendLine("\t\t{")
-                .AppendLine("\t\t\tAbbreviation = unit;")
+                .AppendLine("\t\t\tAbbreviation = abbreviation;")
                 .AppendLine("\t\t}")
                 .AppendLine()
                 .AppendLine("\t\tpublic string Abbreviation { get; }")
                 .AppendLine()
-                .AppendLine($"\t\tpublic static {unitContainerType} FromUnit(string unit)")
+                .AppendLine($"\t\tprivate static {unitContainerType} FromUnit(string abbreviation)")
                 .AppendLine("\t\t{")
-                .AppendLine($"\t\t\treturn new {unitContainerType}(unit);")
+                .AppendLine($"\t\t\treturn new {unitContainerType}(abbreviation);")
                 .AppendLine("\t\t}")
                 .AppendLine()
-                .AppendLine($"\t\tpublic static explicit operator {unitContainerType}(string unit)")
+                .AppendLine($"\t\tpublic static bool TryParse(string abbreviation, out {unitContainerType} unitDefinition)")
                 .AppendLine("\t\t{")
-                .AppendLine($"\t\t\treturn new {unitContainerType}(unit);")
+                .AppendLine($"\t\t\tif (QuantityConversionHelper.TryGetUnitDefinition(abbreviation, {quantityType}.Metadata, out _))")
+                .AppendLine("\t\t\t{")
+                .AppendLine("\t\t\t\tunitDefinition = FromUnit(abbreviation);")
+                .AppendLine("\t\t\t\treturn true;")
+                .AppendLine("\t\t\t}")
+                .AppendLine("\t\t\tunitDefinition = default;")
+                .AppendLine("\t\t\treturn false;")
+                .AppendLine("\t\t}")
+                .AppendLine()
+                .AppendLine($"\t\tpublic static {unitContainerType} Parse(string abbreviation)")
+                .AppendLine("\t\t{")
+                .AppendLine($"\t\t\tif (!TryParse(abbreviation, out var unitDefinition))")
+                .AppendLine("\t\t\t{")
+                .AppendLine($"\t\t\t\tthrow new ArgumentException($\"{{abbreviation}} is not recognized as a valid unit for {quantityType}.\");")
+                .AppendLine("\t\t\t}")
+                .AppendLine("\t\t\treturn unitDefinition;")
+                .AppendLine("\t\t}")
+                .AppendLine()
+                .AppendLine($"\t\tpublic static explicit operator {unitContainerType}(string abbreviation)")
+                .AppendLine("\t\t{")
+                .AppendLine($"\t\t\treturn Parse(abbreviation);")
                 .AppendLine("\t\t}")
                 .AppendLine()
                 .AppendLine($"\t\tpublic static implicit operator string({unitContainerType} unit)")

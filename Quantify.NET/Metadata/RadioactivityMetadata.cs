@@ -21,7 +21,7 @@ namespace Quantify.NET.Metadata
         public override RadioactivityUnit SI => RadioactivityUnit.Becquerel;
         public override Radioactivity CreateQuantity(double value, string unit)
         {
-            return new Radioactivity(value, RadioactivityUnit.FromUnit(unit));
+            return new Radioactivity(value, (RadioactivityUnit)unit);
         }
     }
 }

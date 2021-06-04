@@ -19,7 +19,7 @@ namespace Quantify.NET.Metadata
         public override HalfLifeUnit SI => HalfLifeUnit.Second;
         public override HalfLife CreateQuantity(double value, string unit)
         {
-            return new HalfLife(value, HalfLifeUnit.FromUnit(unit));
+            return new HalfLife(value, (HalfLifeUnit)unit);
         }
     }
 }

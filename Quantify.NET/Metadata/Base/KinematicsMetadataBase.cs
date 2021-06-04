@@ -18,7 +18,7 @@ namespace Quantify.NET.Metadata.Base
 
         static KinematicsMetadataBase()
         {
-            _createUnitMethod = typeof(TUnit).GetMethod("FromUnit", BindingFlags.Public | BindingFlags.Static);
+            _createUnitMethod = typeof(TUnit).GetMethod("FromUnit", BindingFlags.NonPublic | BindingFlags.Static);
         }
 
         protected KinematicsMetadataBase(int timePower)

@@ -126,38 +126,5 @@ namespace Quantify.NET.Helpers
 
             return $"{quantity.Value.ToString(valueFormat, formatProvider)} {formattedUnit}";
         }
-
-        private static string GetFullname(IQuantity quantity, IQuantityMetadata metadata)
-        {
-            if (!QuantityConversionHelper.TryGetUnitDefinition(quantity.Unit, metadata, out var result))
-            {
-                throw new ArgumentException($"Invalid unit '{quantity.Unit}'");
-            }
-
-            return result.Name;
-        }
-
-        private static int GetPowerValue(Group unitPowerMatch)
-        {
-            if (!unitPowerMatch.Success)
-            {
-                return 1;
-            }
-
-            if (unitPowerMatch.Value.StartsWith("^"))
-            {
-                return int.Parse(unitPowerMatch.Value.TrimStart('^'));
-            }
-
-            bool isNegative = unitPowerMatch.Value[0] == SuperscriptDigitMapping['-'];
-            var power = 0;
-            foreach (var c in unitPowerMatch.Value.Skip(isNegative ? 1 : 0))
-            {
-                power *= 10;
-                power += SuperscriptDigitMapping.SingleOrDefault(m => m.Value == c).Key - '0';
-            }
-
-            return isNegative ? -power : power;
-        }
     }
 }

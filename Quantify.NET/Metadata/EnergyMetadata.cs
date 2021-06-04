@@ -30,7 +30,7 @@ namespace Quantify.NET.Metadata
 
         public override Energy CreateQuantity(double value, string unit)
         {
-            return new Energy(value, EnergyUnit.FromUnit(unit));
+            return new Energy(value, (EnergyUnit)unit);
         }
     }
 }

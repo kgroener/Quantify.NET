@@ -21,7 +21,7 @@ namespace Quantify.NET.Metadata
 
         public override ThermalResistance CreateQuantity(double value, string unit)
         {
-            return new ThermalResistance(value, ThermalResistanceUnit.FromUnit(unit));
+            return new ThermalResistance(value, (ThermalResistanceUnit)unit);
         }
     }
 }

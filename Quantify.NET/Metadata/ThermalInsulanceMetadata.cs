@@ -21,7 +21,7 @@ namespace Quantify.NET.Metadata
 
         public override ThermalInsulance CreateQuantity(double value, string unit)
         {
-            return new ThermalInsulance(value, ThermalInsulanceUnit.FromUnit(unit));
+            return new ThermalInsulance(value, (ThermalInsulanceUnit)unit);
         }
     }
 }

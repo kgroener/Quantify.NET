@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities
 
         public static implicit operator MassFlow(MassFlow<TFluid> massFlow)
         {
-            return new MassFlow(massFlow.Value, MassFlowUnit.FromUnit(massFlow.Unit));
+            return new MassFlow(massFlow.Value, (MassFlowUnit)massFlow.Unit.Abbreviation);
         }
 
         public VolumeFlow<TFluid, TFluidConditions> AsVolumeFlow<TFluidConditions>()

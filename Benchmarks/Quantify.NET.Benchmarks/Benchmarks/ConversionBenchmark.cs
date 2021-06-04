@@ -21,13 +21,13 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         [Benchmark(Description = "Quantity composed of 4 units")]
         public void ConvertQuantityComposedOf4Units()
         {
-            var to = _pressure.AsUnit(PressureUnit.FromUnit("Mg.ft.h^-2.dam^-2"));
+            var to = _pressure.AsUnit((PressureUnit)"Mg.ft.h^-2.dam^-2");
         }
 
         [Benchmark(Description = "Quantity composed of 3 units")]
         public void ConvertQuantityComposedOf3Units()
         {
-            var to = _force.AsUnit(ForceUnit.FromUnit("Mg.ft.h^-2"));
+            var to = _force.AsUnit((ForceUnit)"Mg.ft.h^-2");
         }
 
         [Benchmark(Description = "Quantity composed of 2 units")]
@@ -47,8 +47,8 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         {
             _length = new Length(Math.PI, LengthUnit.Millimeter);
             _velocity = new Velocity(Math.PI, VelocityUnit.MillimeterPerMillisecond);
-            _force = new Force(Math.PI, ForceUnit.FromUnit("mg.mm.ms^-2"));
-            _pressure = new Pressure(Math.PI, PressureUnit.FromUnit("mg.mm.ms^-2.cm^-2"));
+            _force = new Force(Math.PI, (ForceUnit)"mg.mm.ms^-2");
+            _pressure = new Pressure(Math.PI, (PressureUnit)"mg.mm.ms^-2.cm^-2");
         }
     }
 }

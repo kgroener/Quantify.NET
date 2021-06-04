@@ -26,7 +26,7 @@ namespace Quantify.NET.Metadata
         public override PowerUnit SI => PowerUnit.Watt;
         public override Power CreateQuantity(double value, string unit)
         {
-            return new Power(value, PowerUnit.FromUnit(unit));
+            return new Power(value, (PowerUnit)unit);
         }
     }
 }

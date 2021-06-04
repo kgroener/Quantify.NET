@@ -16,7 +16,6 @@ namespace Quantify.NET.Helpers
     {
         public delegate TQuantity CreateUnit<out TQuantity>(double originalValue, string originalUnit, double newValue, string newUnit) where TQuantity : IQuantity;
 
-        private static ConcurrentDictionary<IQuantityMetadata, QuantityComposition[]> QuantityCompositions => new ConcurrentDictionary<IQuantityMetadata, QuantityComposition[]>();
         private static ConcurrentDictionary<string, Func<double, double>> QuantityConversionMethodCache => new ConcurrentDictionary<string, Func<double, double>>();
 
         public static TQuantity AsUnit<TQuantity, TUnit, TQuantityMetadata>(
@@ -49,54 +48,6 @@ namespace Quantify.NET.Helpers
             var conversionMethod = GetQuantityConversionMethod(currentUnit.Unit, newUnit, metadata);
 
             return createUnit(originalValue, originalUnit, conversionMethod(currentUnit.Value), newUnit);
-        }
-
-        /// <summary>
-        /// Gets all (known) possible combinations of sub-quantities to express a certain derived-quantity
-        /// </summary>
-        /// <param name="metadata"></param>
-        /// <returns></returns>
-        public static IEnumerable<QuantityComposition> GetQuantityCompositions(IQuantityMetadata metadata)
-        {
-            return QuantityCompositions.GetOrAdd(metadata, (m) =>
-            {
-                var compositions = new List<QuantityComposition>();
-                foreach (var composition in m.Compositions)
-                {
-                    var compositionParts = ProcessCompositionExpression(composition, m);
-
-                    var newCompositions = new List<(QuantityComposition NewComposition, int Offset)>
-                    {
-                        (new QuantityComposition(composition, compositionParts), 0)
-                    };
-
-                    foreach (var part in compositionParts
-                        .Select((v, i) => new { Value = v, Index = i })
-                        .Where(v => v.Value.Metadata.Compositions.Any()))
-                    {
-                        foreach (var (newComposition, offset) in newCompositions.ToArray())
-                        {
-                            foreach (var replacement in GetQuantityCompositions(part.Value.Metadata))
-                            {
-                                var copy = newComposition.Parts.ToList();
-                                var subPartReplacement = replacement.Parts
-                                    .Select(replacementPart => new QuantityCompositionPart(replacementPart.Metadata)
-                                    {
-                                        Power = replacementPart.Power * part.Value.Power
-                                    }).ToArray();
-
-                                copy.RemoveAt(part.Index + offset);
-                                copy.InsertRange(part.Index + offset, subPartReplacement);
-                                newCompositions.Add((new QuantityComposition(composition, copy.ToArray()), offset + subPartReplacement.Length - 1));
-                            }
-                        }
-                    }
-
-                    compositions.AddRange(newCompositions.Select(c => c.NewComposition).ToArray());
-                }
-
-                return compositions.ToArray();
-            });
         }
 
         private static Func<double, double> GetQuantityConversionMethod(string unitFrom, string unitTo, IQuantityMetadata metadata)
@@ -558,18 +509,6 @@ namespace Quantify.NET.Helpers
         private static bool IsPowerNotation(BinaryExpression binaryExpression)
         {
             return binaryExpression.NodeType == ExpressionType.ExclusiveOr || binaryExpression.NodeType == ExpressionType.Power;
-        }
-
-        internal class QuantityComposition
-        {
-            public QuantityComposition(Expression<Func<QuantityContainer, double>> compositionExpression, QuantityCompositionPart[] parts)
-            {
-                Expression = compositionExpression;
-                Parts = parts;
-            }
-
-            public Expression<Func<QuantityContainer, double>> Expression { get; }
-            public QuantityCompositionPart[] Parts { get; }
         }
     }
 

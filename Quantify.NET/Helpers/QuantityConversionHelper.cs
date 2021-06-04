@@ -116,6 +116,33 @@ namespace Quantify.NET.Helpers
                 var a2 = unitToDefinition.PreFactorOffset;
                 var b2 = unitToDefinition.PostFactorOffset;
 
+                if (unitFromDefinition.LogarithmicScale.HasValue || unitToDefinition.LogarithmicScale.HasValue)
+                {
+                    Func<double, double> toSI;
+                    if (unitFromDefinition.LogarithmicScale.HasValue)
+                    {
+                        var p1 = unitFromDefinition.LogarithmicScale.Value;
+                        toSI = (v) => Math.Pow(p1, (v + a1) * f1) + b1;
+                    }
+                    else
+                    {
+                        toSI = (v) => ((v + a1) * f1) + b1;
+                    }
+
+                    Func<double, double> fromSI;
+                    if (unitToDefinition.LogarithmicScale.HasValue)
+                    {
+                        var p2 = unitToDefinition.LogarithmicScale.Value;
+                        fromSI = (v) => (Math.Log(v-b2)/(f2*Math.Log(p2)))-a2;
+                    }
+                    else
+                    {
+                        fromSI = (v) => ((v - b2) / f2) - a2;
+                    }
+
+                    return (v) => fromSI(toSI(v));
+                }
+
                 var f = f1 / f2;
                 var o = (a1 * f) - a2 + ((b1 - b2) / f2);
 
@@ -152,6 +179,7 @@ namespace Quantify.NET.Helpers
                     unitDefinition.FactorToSI * prefixPart.Factor,
                     unitDefinition.PreFactorOffset * prefixPart.Factor,
                     unitDefinition.PostFactorOffset * prefixPart.Factor,
+                    unitDefinition.LogarithmicScale,
                     unitDefinition.Flags);
 
                 return true;

@@ -92,7 +92,8 @@ namespace Quantify.NET.Metadata.Base
 
             if (attribute.IsConversionToSI)
             {
-                return new UnitDefinition(attribute.Name, attribute.Factor, attribute.PreOffset, attribute.PostOffset, prefixAllowedFlag | attribute.Flags);
+                var logScale = attribute.LogarithmicScale == 0 ? default(double?) : attribute.LogarithmicScale;
+                return new UnitDefinition(attribute.Name, attribute.Factor, attribute.PreOffset, attribute.PostOffset, logScale, prefixAllowedFlag | attribute.Flags);
             }
 
             if (attribute.IsAlias)
@@ -107,7 +108,7 @@ namespace Quantify.NET.Metadata.Base
                     return alias;
                 }
 
-                return new UnitDefinition(attribute.Name, alias.FactorToSI, alias.PreFactorOffset, alias.PostFactorOffset, prefixAllowedFlag | attribute.Flags);
+                return new UnitDefinition(attribute.Name, alias.FactorToSI, alias.PreFactorOffset, alias.PostFactorOffset, alias.LogarithmicScale, prefixAllowedFlag | attribute.Flags);
             }
 
             var otherUnit = LazyUnits.Value[attribute.UnitTo].Value;
@@ -126,7 +127,7 @@ namespace Quantify.NET.Metadata.Base
 
             return new UnitDefinition(
                     attribute.Name,
-                    f, a, b,
+                    f, a, b, null,
                     prefixAllowedFlag);
         }
 

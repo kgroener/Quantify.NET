@@ -15,12 +15,13 @@ namespace Quantify.NET.Attributes
         }
 
         private UnitDefinitionAttribute(
-                    string abbreviation,
+            string abbreviation,
             string name,
             string equivalentAbbreviation,
             double factorToEquivalentUnit = 1,
             double preFactorOffset = 0,
             double postFactorOffset = 0,
+            double logarithmicScale = 0,
             bool allowPrefixes = false)
         {
             Abbreviation = abbreviation;
@@ -29,6 +30,7 @@ namespace Quantify.NET.Attributes
             Factor = factorToEquivalentUnit;
             PreOffset = preFactorOffset;
             PostOffset = postFactorOffset;
+            LogarithmicScale = logarithmicScale;
             AllowPrefixes = allowPrefixes;
         }
 
@@ -43,5 +45,6 @@ namespace Quantify.NET.Attributes
         public double PreOffset { get; set; }
         public string UnitTo { get; set; }
         public UnitMetadataFlags Flags { get; set; }
+        public double LogarithmicScale { get; set; }
     }
 }

@@ -7,14 +7,18 @@
             double factorToSI,
             double preFactorOffset = 0,
             double postFactorOffset = 0,
+            double? logarithmicScale = null,
             UnitMetadataFlags flags = UnitMetadataFlags.None)
         {
             Name = name;
             PreFactorOffset = preFactorOffset;
             PostFactorOffset = postFactorOffset;
             FactorToSI = factorToSI;
+            LogarithmicScale = logarithmicScale;
             Flags = flags;
         }
+
+        public double? LogarithmicScale { get; }
 
         public double FactorToSI { get; }
 

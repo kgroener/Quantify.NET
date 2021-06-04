@@ -18,12 +18,12 @@ namespace Quantify.NET.Helpers
                 return b.Value;
             }
 
-            if (!QuantityConversionHelper.TryGetUnitDefinition(a.Unit, metadata, out var unitDefinitionA))
+            if (!QuantityConversionHelper.TryGetUnitDefinition(a.Unit, metadata, out var unitDefinitionA) || unitDefinitionA.LogarithmicScale.HasValue)
             {
                 throw new ArgumentException(nameof(a));
             }
 
-            if (!QuantityConversionHelper.TryGetUnitDefinition(b.Unit, metadata, out var unitDefinitionB))
+            if (!QuantityConversionHelper.TryGetUnitDefinition(b.Unit, metadata, out var unitDefinitionB) || unitDefinitionB.LogarithmicScale.HasValue)
             {
                 throw new ArgumentException(nameof(b));
             }

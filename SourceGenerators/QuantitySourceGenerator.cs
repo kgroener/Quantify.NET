@@ -147,28 +147,28 @@ namespace Quantify.NET.Quantities
 }
 ";
 
-        private static readonly IReadOnlyDictionary<string, string> Prefixes = new Dictionary<string, string>
+        private static readonly IReadOnlyDictionary<string, (string Name, int Rank)> Prefixes = new Dictionary<string, (string Name, int Rank)>
         {
-            //{"Y", "Yotta"},
-            //{"Z", "Zetta"},
-            //{"E", "Exa" } ,
-            //{"P", "Peta" },
-            {"T", "Tera" },
-            {"G", "Giga" },
-            {"M", "Mega" },
-            {"k", "Kilo" },
-            {"h", "Hecto"},
-            {"da", "Deca"},
-            {"d", "Deci" },
-            {"c", "Centi"},
-            {"m", "Milli"},
-            {"µ", "Micro"},
-            {"n", "Nano" },
-            {"p", "Pico" },
-            //{"f", "Femto"},
-            //{"a", "Atto" },
-            //{"z", "Zepto"},
-            //{"y", "Yocto" }
+            {"Y", ("Yotta", 10)},
+            {"Z", ("Zetta", 9)},
+            {"E", ("Exa"  , 8)} ,
+            {"P", ("Peta" , 7)},
+            {"T", ("Tera" , 6)},
+            {"G", ("Giga" , 5)},
+            {"M", ("Mega" , 4)},
+            {"k", ("Kilo" , 1)},
+            {"h", ("Hecto", 2)},
+            {"da",("Deca",  2)},
+            {"d", ("Deci" , 2)},
+            {"c", ("Centi", 1)},
+            {"m", ("Milli", 1)},
+            {"µ", ("Micro", 2)},
+            {"n", ("Nano" , 4)},
+            {"p", ("Pico" , 6)},
+            {"f", ("Femto", 7)},
+            {"a", ("Atto" , 8)},
+            {"z", ("Zepto", 9)},
+            {"y", ("Yocto", 10)}
         };
 
         public void Execute(GeneratorExecutionContext context)
@@ -363,6 +363,10 @@ namespace Quantify.NET.Quantities
             StringBuilder propertyBuilder = new StringBuilder();
             StringBuilder propertyAccessorBuilder = new StringBuilder();
 
+            propertyBuilder.AppendLine("\t\t/// <summary>")
+                            .AppendLine($"\t\t/// {abbreviation}")
+                            .AppendLine("\t\t/// </summary>");
+
             propertyBuilder
                 .Append($"\t\tpublic static {unitContainerName}{genericTypeDefinition} {propertyName}")
                 .Append(" => ")
@@ -390,7 +394,7 @@ namespace Quantify.NET.Quantities
 
         private UnitProperty[] AddUnitContainerFromMetadata(GeneratorExecutionContext context, UnitContainerConstructionData unitContainerConstructionData, IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
         {
-            Dictionary<string, (string Abbreviation, string PropertyAccessor)> usedPropertyNames = new Dictionary<string, (string Abbreviation, string PropertyAccessor)>();
+            Dictionary<string, (string Abbreviation, string PropertyAccessor, int Rank)> usedPropertyNames = new Dictionary<string, (string Abbreviation, string PropertyAccessor, int Rank)>();
 
             var metadataSymbol = unitContainerConstructionData.MetadataSymbol;
             var simpleQuantityName = unitContainerConstructionData.SimpleQuantityName;
@@ -438,8 +442,12 @@ namespace Quantify.NET.Quantities
                 .AppendLine("\t\t}")
                 .AppendLine();
 
+            int attributeRank = 0;
+
             foreach (var attribute in metadataSymbol.GetAttributes())
             {
+                attributeRank++;
+
                 switch (attribute.AttributeClass.ToDisplayString())
                 {
                     //Add unit property from a unit definition
@@ -451,12 +459,15 @@ namespace Quantify.NET.Quantities
                             var name = attribute.ConstructorArguments[1].Value.ToString();
                             var unitPropertyName = GetUnitPropertyName(name);
 
+                            var isSI = attribute.ConstructorArguments.Length == 2 && attribute.NamedArguments.Length == 0;
+
                             var prefixAllowed = (bool)(attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "AllowPrefixes").Value.Value ?? false);
                             if (prefixAllowed)
                             {
+
                                 foreach (var prefix in Prefixes)
                                 {
-                                    var prefixedPropertyName = GetUnitPropertyName($"{prefix.Value}{name}");
+                                    var prefixedPropertyName = GetUnitPropertyName($"{prefix.Value.Name}{name}");
                                     var prefixedAbbreviation = $"{prefix.Key}{abbreviation}";
                                     if (usedPropertyNames.ContainsKey(unitPropertyName))
                                     {
@@ -465,7 +476,7 @@ namespace Quantify.NET.Quantities
                                     }
 
                                     unitContainer.AppendLine(CreateUnitProperty(prefixedPropertyName, prefixedAbbreviation, unitContainerName, metadataSymbol, metadataSymbol.IsGenericType, genericTypeDefinition, out var prefixAccessor));
-                                    usedPropertyNames.Add(prefixedPropertyName, (prefixedAbbreviation, prefixAccessor));
+                                    usedPropertyNames.Add(prefixedPropertyName, (prefixedAbbreviation, prefixAccessor, attributeRank + prefix.Value.Rank));
                                 }
                             }
 
@@ -476,15 +487,16 @@ namespace Quantify.NET.Quantities
                             }
 
                             unitContainer.AppendLine(CreateUnitProperty(unitPropertyName, abbreviation, unitContainerName, metadataSymbol, metadataSymbol.IsGenericType, genericTypeDefinition, out var accessor));
-                            usedPropertyNames.Add(unitPropertyName, (abbreviation, accessor));
+                            usedPropertyNames.Add(unitPropertyName, (abbreviation, accessor, attributeRank));
                             break;
                         }
                     case "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute":
                         {
                             var numberOfCompositionParts = attribute.ConstructorArguments.Length / 2;
 
-                            Dictionary<string, string> unitBuilders = new Dictionary<string, string>() { { "", "" } };
+                            Dictionary<string, (string Abbreviation, int Rank)> unitBuilders = new Dictionary<string, (string Abbreviation, int Rank)>() { { "", ("", attributeRank) } };
 
+                            var previousPower = 1;
 
                             for (int i = 0; i < numberOfCompositionParts; i++)
                             {
@@ -500,17 +512,20 @@ namespace Quantify.NET.Quantities
                                     .Select(s => ((string)s.Value).Split(':'))
                                     .ToDictionary(k => k[0], v => v[1]);
 
-                                var units = new Dictionary<string, string>();
+                                var quantityPower = (int)(attribute.ConstructorArguments[(i * 2) + 1].Value ?? 1);
+
+                                var units = new Dictionary<string, (string Abbreviation, int Rank)>();
                                 foreach (var unit in constructedUnits[type])
                                 {
-                                    var power = (int)(attribute.ConstructorArguments[(i * 2) + 1].Value ?? 1);
+                                    var power = quantityPower;
 
                                     var propertyNameBuilder = new StringBuilder();
                                     var abbreviationBuilder = new StringBuilder();
-                                    if (power < 0)
+                                    if (power < 0 && previousPower > 0)
                                     {
                                         propertyNameBuilder.Append("Per");
                                     }
+
                                     abbreviationBuilder.Append(".");
 
                                     var abbreviation = unit.Abbreviation;
@@ -568,20 +583,22 @@ namespace Quantify.NET.Quantities
                                         }
                                     }
 
-                                    units.Add(propertyNameBuilder.ToString(), abbreviationBuilder.ToString());
+                                    units.Add(propertyNameBuilder.ToString(), (abbreviationBuilder.ToString(), attributeRank + unit.Rank));
                                 }
+
+                                previousPower = quantityPower;
 
                                 unitBuilders = unitBuilders.SelectMany(u => units.Select(u2 => new
                                 {
                                     Name = u.Key + u2.Key,
-                                    Abbreviation = u.Value + u2.Value
-                                })).ToDictionary(k => k.Name, v => v.Abbreviation);
+                                    Abbreviation = u.Value.Abbreviation + u2.Value.Abbreviation,
+                                    Rank = u.Value.Rank + u2.Value.Rank
+                                })).ToDictionary(k => k.Name, v => (v.Abbreviation, v.Rank));
                             }
 
                             bool shouldReformat = (bool)(attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "RequiresReformatOfAbbreviation").Value.Value ?? false);
                             
-                            
-                            foreach (var unitPropertyName in unitBuilders)
+                            foreach (var unitPropertyName in unitBuilders.OrderBy(r => r.Value.Rank).Take(1000)/*.OrderBy(r => r.Key)*/)
                             {
                                 if (usedPropertyNames.ContainsKey(unitPropertyName.Key))
                                 {
@@ -589,10 +606,13 @@ namespace Quantify.NET.Quantities
                                     continue;
                                 }
 
-                                var unitPropertyAbbreviation = unitPropertyName.Value.TrimStart('.');
+                                var unitPropertyAbbreviation = unitPropertyName.Value.Abbreviation.TrimStart('.');
 
+//#if DEBUG
+//                                unitContainer.AppendLine($"// Rank: {unitPropertyName.Value.Rank}");
+//#endif
                                 unitContainer.AppendLine(CreateUnitProperty(unitPropertyName.Key, unitPropertyAbbreviation, unitContainerName, metadataSymbol, shouldReformat, genericTypeDefinition, out var accessor));
-                                usedPropertyNames.Add(unitPropertyName.Key, (unitPropertyAbbreviation, accessor));
+                                usedPropertyNames.Add(unitPropertyName.Key, (unitPropertyAbbreviation, accessor, unitPropertyName.Value.Rank));
                             }
                             break;
                         }
@@ -607,7 +627,7 @@ namespace Quantify.NET.Quantities
 
             context.AddSource($"{fileName}.cs", SourceText.From(unitContainer.ToString(), Encoding.UTF8));
 
-            return usedPropertyNames.Select(kv => new UnitProperty() { PropertyName = kv.Key, Abbreviation = kv.Value.Abbreviation, Accessor = kv.Value.PropertyAccessor }).ToArray();
+            return usedPropertyNames.Select(kv => new UnitProperty() { PropertyName = kv.Key, Abbreviation = kv.Value.Abbreviation, Accessor = kv.Value.PropertyAccessor, Rank = kv.Value.Rank }).ToArray();
         }
 
         private UnitContainerConstructionData CreateUnitContainerConstructionData(INamedTypeSymbol metadataSymbol, string simpleQuantityName, string quantityTypeName)
@@ -750,6 +770,7 @@ namespace Quantify.NET.Quantities
             public string Abbreviation { get; set; }
             public string PropertyName { get; set; }
             public string Accessor { get; set; }
+            public int Rank { get; set; }
         }
     }
 }

@@ -8,7 +8,7 @@ using System.Linq.Expressions;
 
 namespace Quantify.NET.Metadata
 {
-    [UnitDefinition("V", "Volt")]
+    [UnitDefinition("V", "Volt", AllowPrefixes = true)]
     [UnitDefinitionFromComposition(typeof(Energy), 1, typeof(ElectricalCharge), -1)]
     internal class ElectricPotentialMetadata : QuantityMetadataBase<ElectricPotential, ElectricPotentialUnit, ElectricPotentialMetadata>
     {

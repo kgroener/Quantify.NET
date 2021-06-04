@@ -10,6 +10,8 @@ using System.Text;
 namespace Quantify.NET.Metadata
 {
     [UnitDefinition("C", "coulomb")]
+    [UnitDefinition("faraday", "faraday", Factor = 96485.3399)]
+    [UnitDefinition("e", "elementary charge", Factor = 1.602176634E-19)]
     [UnitDefinitionFromComposition(typeof(ElectricalCurrent), 1, typeof(Time), 1)]
     internal class ElectricalChargeMetadata : QuantityMetadataBase<ElectricalCharge, ElectricalChargeUnit, ElectricalChargeMetadata>
     {

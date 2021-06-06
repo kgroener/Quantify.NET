@@ -12,19 +12,19 @@ namespace Quantify.NET.Metadata
     [UnitDefinition("C", "coulomb")]
     [UnitDefinition("faraday", "faraday", Factor = 96485.3399)]
     [UnitDefinition("e", "elementary charge", Factor = 1.602176634E-19)]
-    [UnitDefinitionFromComposition(typeof(ElectricalCurrent), 1, typeof(Time), 1)]
-    internal class ElectricalChargeMetadata : QuantityMetadataBase<ElectricalCharge, ElectricalChargeUnit, ElectricalChargeMetadata>
+    [UnitDefinitionFromComposition(typeof(ElectricCurrent), 1, typeof(Time), 1)]
+    internal class ElectricChargeMetadata : QuantityMetadataBase<ElectricCharge, ElectricChargeUnit, ElectricChargeMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            c => c.ElectricalCurrent * c.Time
+            c => c.ElectricCurrent * c.Time
         };
 
-        public override ElectricalChargeUnit SI => ElectricalChargeUnit.Coulomb;
+        public override ElectricChargeUnit SI => ElectricChargeUnit.Coulomb;
 
-        public override ElectricalCharge CreateQuantity(double value, string unit)
+        public override ElectricCharge CreateQuantity(double value, string unit)
         {
-            return new ElectricalCharge(value, (ElectricalChargeUnit)unit);
+            return new ElectricCharge(value, (ElectricChargeUnit)unit);
         }
     }
 }

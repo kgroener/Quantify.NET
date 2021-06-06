@@ -9,12 +9,12 @@ using System.Linq.Expressions;
 namespace Quantify.NET.Metadata
 {
     [UnitDefinition("V", "Volt", AllowPrefixes = true)]
-    [UnitDefinitionFromComposition(typeof(Energy), 1, typeof(ElectricalCharge), -1)]
+    [UnitDefinitionFromComposition(typeof(Energy), 1, typeof(ElectricCharge), -1)]
     internal class ElectricPotentialMetadata : QuantityMetadataBase<ElectricPotential, ElectricPotentialUnit, ElectricPotentialMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            c => c.Energy / c.ElectricalCharge
+            c => c.Energy / c.ElectricCharge
         };
 
         public override ElectricPotentialUnit SI => ElectricPotentialUnit.Volt;

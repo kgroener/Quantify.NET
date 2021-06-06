@@ -18,9 +18,9 @@ namespace Quantify.NET.Metadata
         {
             (c) => c.Energy / c.Time,
             (c) => c.Force * c.Velocity,
-            //(c) => c.Voltage * c.ElectricCurrent,
+            (c) => c.ElectricPotential * c.ElectricCurrent,
             //(c) => c.Torque * c.AngularVelocity,
-            (c) => c.Mass * (c.Length^2) *  (c.Time^-3)
+            (c) => c.Mass * (c.Length^2) * (c.Time^-3)
         };
 
         public override PowerUnit SI => PowerUnit.Watt;

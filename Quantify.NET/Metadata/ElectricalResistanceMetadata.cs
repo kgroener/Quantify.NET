@@ -9,8 +9,8 @@ using System.Text;
 
 namespace Quantify.NET.Metadata
 {
-    [UnitDefinition("Ω", "Ohm")]
-    [UnitDefinition("ohm", "Ohm", Alias = "Ω")]
+    [UnitDefinition("Ω", "Ohm", AllowPrefixes = true)]
+    [UnitDefinition("ohm", "Ohm", Alias = "Ω", AllowPrefixes = true)]
     [UnitDefinitionFromComposition(typeof(ElectricPotential), 1, typeof(ElectricCurrent), -1)]
     internal class ElectricalResistanceMetadata : QuantityMetadataBase<ElectricalResistance, ElectricalResistanceUnit, ElectricalResistanceMetadata>
     {

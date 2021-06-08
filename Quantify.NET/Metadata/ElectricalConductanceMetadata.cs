@@ -10,6 +10,8 @@ using System.Text;
 namespace Quantify.NET.Metadata
 {
     [UnitDefinition("S", "siemens")]
+    [UnitDefinition("℧", "mho")]
+    [UnitDefinition("mho", "mho")]
     [UnitDefinitionFromComposition(typeof(ElectricCurrent), 1, typeof(ElectricPotential), -1)]
     internal class ElectricalConductanceMetadata : QuantityMetadataBase<ElectricalConductance, ElectricalConductanceUnit, ElectricalConductanceMetadata>
     {

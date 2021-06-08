@@ -12,10 +12,7 @@ namespace Quantify.NET.Metadata
 {
     [UnitDefinition("l", "liter", Factor = 1E-3, AllowPrefixes = true)]
     [UnitDefinition("cc", "cubic centimeter", Factor = 1E-6)]
-    [UnitDefinition("drop", "drop", Factor = 2E-7)]
-    [UnitDefinition("cup", "cup", Factor = 4E-3)]
-    [UnitDefinition("tsp", "teaspoon", Factor = 0.5e-5)]
-    [UnitDefinition("tbs", "tablespoon", Factor = 1.5e-5)]
+    [UnitDefinitionFromComposition(typeof(Length), 3)]
     [UnitDefinition("gal (imperial)", "imperial gallon", Factor = 0.00454609)]
     [UnitDefinition("gal (US)", "US liquid gallon", Factor = 0.003785411784)]
     [UnitDefinition("gal (dry)", "dry gallon", Factor = 1 / 227.0)]
@@ -24,7 +21,10 @@ namespace Quantify.NET.Metadata
     [UnitDefinition("fl oz", "ounces", Factor = 3E-5)]
     [UnitDefinition("pt (UK)", "UK pint", Factor = 5.6826125E-4)]
     [UnitDefinition("qt (UK)", "UK quart", Factor = 1 / 879.877)]
-    [UnitDefinitionFromComposition(typeof(Length), 3)]
+    [UnitDefinition("drop", "drop", Factor = 2E-7)]
+    [UnitDefinition("cup", "cup", Factor = 4E-3)]
+    [UnitDefinition("tsp", "teaspoon", Factor = 0.5e-5)]
+    [UnitDefinition("tbs", "tablespoon", Factor = 1.5e-5)]
     internal class VolumeMetadata : QuantityMetadataBase<Volume, VolumeUnit, VolumeMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]

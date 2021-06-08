@@ -1,0 +1,27 @@
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Metadata.Base;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+
+namespace Quantify.NET.Metadata
+{
+    [UnitDefinition("F", "farad", AllowPrefixes = true)]
+    [UnitDefinitionFromComposition(typeof(ElectricCharge), 1, typeof(ElectricPotential), -1)]
+    internal class CapacitanceMetadata : QuantityMetadataBase<Capacitance, CapacitanceUnit, CapacitanceMetadata>
+    {
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        {
+            c => c.ElectricCharge / c.ElectricPotential
+        };
+
+        public override CapacitanceUnit SI => CapacitanceUnit.Farad;
+
+        public override Capacitance CreateQuantity(double value, string unit)
+        {
+            return new Capacitance(value, (CapacitanceUnit)unit);
+        }
+    }
+}

@@ -202,7 +202,7 @@ namespace Quantify.NET.Quantities
             }
 
             Dictionary<string, UnitProperty[]> constructedUnits = new Dictionary<string, UnitProperty[]>();
-            int inConstructableItems = 0;
+            int unconstructableItems = 0;
             while (unitContainerConstructionDatas.Any())
             {
                 var unitContainerConstructionData = unitContainerConstructionDatas[0];
@@ -221,7 +221,7 @@ namespace Quantify.NET.Quantities
 
                 if (!canConstruct)
                 {
-                    if (inConstructableItems++ >= unitContainerConstructionDatas.Count)
+                    if (unconstructableItems++ >= unitContainerConstructionDatas.Count)
                     {
                         break;
                     }
@@ -229,7 +229,7 @@ namespace Quantify.NET.Quantities
                     continue;
                 }
 
-                inConstructableItems = 0;
+                unconstructableItems = 0;
 
                 var units = AddUnitContainerFromMetadata(context, unitContainerConstructionData, constructedUnits);
                 constructedUnits.Add(unitContainerConstructionData.QuantityTypeName, units);

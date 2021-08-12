@@ -184,7 +184,7 @@ namespace Quantify.NET.Quantities
                 .AppendLine()
                 .AppendLine("namespace Quantify.NET.Metadata.Models")
                 .AppendLine("{")
-                .AppendLine("\tinternal class QuantityContainer")
+                .AppendLine("\tinternal partial class QuantityContainer")
                 .AppendLine("\t{");
 
             List<UnitContainerConstructionData> unitContainerConstructionDatas = new List<UnitContainerConstructionData>();
@@ -480,7 +480,6 @@ namespace Quantify.NET.Quantities
                             var prefixAllowed = (bool)(attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "AllowPrefixes").Value.Value ?? false);
                             if (prefixAllowed)
                             {
-
                                 foreach (var prefix in Prefixes)
                                 {
                                     var prefixedPropertyName = GetUnitPropertyName($"{prefix.Value.Name}{name}");
@@ -613,7 +612,7 @@ namespace Quantify.NET.Quantities
                             }
 
                             bool shouldReformat = (bool)(attribute.NamedArguments.SingleOrDefault(kv => kv.Key == "RequiresReformatOfAbbreviation").Value.Value ?? false);
-                            
+
                             foreach (var unitPropertyName in unitBuilders.OrderBy(r => r.Value.Rank).Take(1000)/*.OrderBy(r => r.Key)*/)
                             {
                                 if (usedPropertyNames.ContainsKey(unitPropertyName.Key))
@@ -624,9 +623,9 @@ namespace Quantify.NET.Quantities
 
                                 var unitPropertyAbbreviation = unitPropertyName.Value.Abbreviation.TrimStart('.');
 
-//#if DEBUG
-//                                unitContainer.AppendLine($"// Rank: {unitPropertyName.Value.Rank}");
-//#endif
+                                //#if DEBUG
+                                //                                unitContainer.AppendLine($"// Rank: {unitPropertyName.Value.Rank}");
+                                //#endif
                                 unitContainer.AppendLine(CreateUnitProperty(unitPropertyName.Key, unitPropertyAbbreviation, unitContainerName, metadataSymbol, shouldReformat, genericTypeDefinition, out var accessor));
                                 usedPropertyNames.Add(unitPropertyName.Key, (unitPropertyAbbreviation, accessor, unitPropertyName.Value.Rank));
                             }

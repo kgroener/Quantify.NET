@@ -1,0 +1,94 @@
+﻿using ##QUANTITY_NAMESPACE##;
+using Quantify.NET.Metadata.Models;
+using Quantify.NET.Helpers;
+using System;
+
+namespace ##QUANTITY_NAMESPACE##.Units
+{
+    public readonly struct ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## ##GENERIC_TYPE_CONSTRAINTS##
+    {
+        internal ##QUANTITY_UNIT_NAME##(string abbreviation)
+        {
+            Abbreviation = abbreviation;
+        }
+
+        public string Abbreviation { get; }
+
+        private static ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## FromUnit(string abbreviation)
+        {
+            return new ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##(abbreviation);
+        }
+
+        public static bool TryParse(string abbreviation, out ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## unitDefinition)
+        {
+            if (QuantityConversionHelper.TryGetUnitDefinition(abbreviation, ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##.Metadata, out _))
+            {
+                unitDefinition = FromUnit(abbreviation);
+                return true;
+            }
+
+            unitDefinition = default;
+            return false;
+        }
+
+        public static ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Parse(string abbreviation)
+        {
+            if (!TryParse(abbreviation, out var unitDefinition))
+            {
+                throw new ArgumentException($"{abbreviation} is not recognized as a valid unit for ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##");
+            }
+
+            return unitDefinition;
+        }
+
+        public static explicit operator ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##(string abbreviation)
+        {
+            return Parse(abbreviation);
+        }
+
+        public static implicit operator string(##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## unit)
+        {
+            return unit.Abbreviation;
+        }
+
+        public override string ToString()
+        {
+            return Abbreviation;
+        }
+
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Yotta => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("Y");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Zetta => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("Z");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Exa => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("E");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Peta => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("P");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Tera => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("T");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Giga => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("G");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Mega => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("M");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Kilo => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("k");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Hecto => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("h");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Deca => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("da");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Deci => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("d");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Centi => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("c");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Milli => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("m");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Micro => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("µ");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Nano => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("n");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Pico => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("p");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Femto => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("f");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Atto => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("a");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Zepto => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("z");
+        public static Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Yocto => Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##("y");
+
+        ##UNIT_PROPERTIES##
+    }
+
+    public readonly struct Prefixable##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## ##GENERIC_TYPE_CONSTRAINTS##
+    {
+        private readonly string _prefix;
+
+        public Prefixable##QUANTITY_UNIT_NAME##(string prefix)
+        {
+            _prefix = prefix;
+        }
+
+        ##PREFIXABLE_UNIT_PROPERTIES##
+    }
+}

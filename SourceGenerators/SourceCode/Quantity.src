@@ -13,7 +13,7 @@ namespace ##QUANTITY_NAMESPACE##
         private readonly double _originalValue;
         private readonly ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## _unit;
 
-        private ##NAME##(double originalValue, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## originalUnit, double newValue, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## newUnit)
+        private ##QUANTITY_NAME##(double originalValue, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## originalUnit, double newValue, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## newUnit)
         {
             _originalValue = originalValue;
             _originalUnit = (string)originalUnit;
@@ -21,7 +21,7 @@ namespace ##QUANTITY_NAMESPACE##
             _unit = newUnit;
         }
 
-        public ##NAME##(double value, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## unit) : this(value, unit, value, unit)
+        public ##QUANTITY_NAME##(double value, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## unit) : this(value, unit, value, unit)
         {
         }
 

@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 
 namespace Quantify.NET.SourceGenerators
 {
-    [Generator]
+    //[Generator]
     public class QuantitySourceGenerator : ISourceGenerator
     {
         private const string QuantitySourceCode = @"

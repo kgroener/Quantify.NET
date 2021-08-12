@@ -23,6 +23,8 @@ namespace Quantify.NET.SourceGenerators.Generators
                 .Where(s => s != null && !s.Name.StartsWith("System."));
 
             var unitDefinitionsFromCompositions = GetUnitDefinitionsFromCompositions(referencedAssemblies, constructionData);
+
+            throw new NotImplementedException();
         }
 
         private static IEnumerable<UnitProperty> GetUnitPropertiesFromDefinitions(QuantityConstructionData constructionData)
@@ -129,6 +131,8 @@ namespace Quantify.NET.SourceGenerators.Generators
                     }
                 }
             }
+
+            throw new NotImplementedException();
         }
 
 #nullable enable
@@ -140,11 +144,6 @@ namespace Quantify.NET.SourceGenerators.Generators
             public string PropertyValue { get; set; }
             public bool RequiresReformatOfUnit { get; set; }
             public bool PrefixAllowed { get; internal set; }
-        }
-
-        private class UnitDefinition
-        {
-            public string
         }
     }
 }

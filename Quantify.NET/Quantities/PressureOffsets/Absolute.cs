@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Metadata.Models;
+﻿using Quantify.NET.Quantities.Metadata.Models;
 using Quantify.NET.Quantities.PressureOffsets.Contracts;
 
 namespace Quantify.NET.Quantities.PressureOffsets

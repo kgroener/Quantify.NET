@@ -10,13 +10,34 @@ namespace Quantify.NET.SourceGenerators.Generators.Models
     {
         public INamedTypeSymbol MetadataSymbol { get; set; }
         public string QuantityName { get; set; }
-        public string QuantityNamespace => Regex.Replace(MetadataNamespace, @"(\.\w*?Metadatas?)", "", RegexOptions.IgnoreCase);
+        public string QuantityNamespace { get; set; }
+
         public string QuantityUnitName => $"{QuantityName}Unit";
         public string MetadataNamespace { get; set; }
         public string GenericTypeDefinition { get; set; }
+
+        public string UnconstructedGenericTypeDefinition
+        {
+            get
+            {
+                const string GENERIC_TYPE_PART = "<(?<GenericType>[a-zA-Z0-9 ]+,?)+>";
+                var genericTypesMatch = Regex.Match(GenericTypeDefinition, GENERIC_TYPE_PART);
+                if (genericTypesMatch.Success)
+                {
+                    var captures = genericTypesMatch.Groups["GenericType"].Captures.Count;
+                    var unconstructedGenericPart = $"<{new string(',', captures - 1)}>";
+                    return Regex.Replace(GenericTypeDefinition, GENERIC_TYPE_PART, unconstructedGenericPart);
+                }
+
+                return GenericTypeDefinition;
+            }
+        }
+
         public string[] GenericTypeConstraints { get; set; }
 
         public string[] QuantityDependencies { get; set; }
+
+
     }
 
     internal class QuantityUnitConstructionData : QuantityConstructionData
@@ -29,6 +50,7 @@ namespace Quantify.NET.SourceGenerators.Generators.Models
             GenericTypeDefinition = data.GenericTypeDefinition;
             GenericTypeConstraints = data.GenericTypeConstraints;
             QuantityDependencies = data.QuantityDependencies;
+            QuantityNamespace = data.QuantityNamespace;
         }
 
         public string[] UnitProperties { get; set; }

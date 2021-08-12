@@ -14,9 +14,9 @@ namespace Quantify.NET.SourceGenerators.Generators
     {
         private readonly Dictionary<string, UnitProperty[]> _constructedUnits = new Dictionary<string, UnitProperty[]>();
 
-        public string[] GenerateUnitProperties(GeneratorExecutionContext context, QuantityConstructionData constructionData)
+        public IEnumerable<string> GenerateUnitProperties(GeneratorExecutionContext context, QuantityConstructionData constructionData)
         {
-            var unitDefinitions = GetUnitPropertiesFromDefinitions(constructionData);
+            var unitDefinitions = GetUnitPropertiesFromDefinitions(constructionData).ToArray();
 
             var referencedAssemblies = context.Compilation.ExternalReferences
                 .Select(e => context.Compilation.GetAssemblyOrModuleSymbol(e) as IAssemblySymbol)
@@ -24,14 +24,23 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             var unitDefinitionsFromCompositions = GetUnitDefinitionsFromCompositions(referencedAssemblies, constructionData);
 
-            throw new NotImplementedException();
+
+            var unitProperties = unitDefinitions.Concat(unitDefinitionsFromCompositions).ToArray();
+
+            foreach (var unitProperty in unitProperties)
+            {
+                yield return CreateUnitPropertySourceCode(unitProperty, constructionData);
+            }
+
+            _constructedUnits.Add($"{constructionData.QuantityNamespace}.{constructionData.QuantityName}{constructionData.UnconstructedGenericTypeDefinition}", unitProperties);
         }
+
+
 
         private static IEnumerable<UnitProperty> GetUnitPropertiesFromDefinitions(QuantityConstructionData constructionData)
         {
             const string UNIT_DEFINITION_ATTRIBUTE = "Quantify.NET.Attributes.UnitDefinitionAttribute";
             const string ALLOW_PREFIXES_ARGUMENT = "AllowPrefixes";
-            const string REQUIRES_REFORMAT_ARGUMENT = "RequiresReformatOfAbbreviation";
             const int ABBREVIATION_ARGUMENT_INDEX = 0;
             const int NAME_ARGUMENT_INDEX = 1;
 
@@ -86,7 +95,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
         private static string CreateUnitPropertySourceCode(UnitProperty unit, QuantityConstructionData constructionData)
         {
-            var value = unit.PropertyValue;
+            var value = $"\"{unit.PropertyValue}\"";
             if (unit.RequiresReformatOfUnit)
             {
                 value = $"{constructionData.QuantityName}{constructionData.GenericTypeDefinition}.Metadata.FormatUnitAbbreviation({value})";
@@ -100,22 +109,31 @@ namespace Quantify.NET.SourceGenerators.Generators
             const string UNIT_COMPOSITION_ATTRIBUTE = "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute";
             const string EXPLICIT_GENERIC_TYPES_ARGUMENT = "ExplicitGenericTypes";
             const string REQUIRES_REFORMAT_ARGUMENT = "RequiresReformatOfAbbreviation";
-            const int ABBREVIATION_ARGUMENT_INDEX = 0;
-            const int NAME_ARGUMENT_INDEX = 1;
 
             foreach (var attribute in constructionData.MetadataSymbol.GetAttributes()
                 .Where(a => a.AttributeClass.ToDisplayString() == UNIT_COMPOSITION_ATTRIBUTE)
                 .Select((a, i) => new { Definition = a, Index = i }))
             {
                 var numberOfCompositionParts = attribute.Definition.ConstructorArguments.Length / 2;
+                var previousPower = 1;
+
+                var propertyNameBuilder = new StringBuilder();
+                var abbreviationBuilder = new StringBuilder();
 
                 for (int i = 0; i < numberOfCompositionParts; i++)
                 {
-                    var type = attribute.Definition.ConstructorArguments[i * 2].Value.ToString();
-                    //if (type.StartsWith("Quantify.NET.Quantities."))
-                    //{
-                    //    type = type.Remove(0, "Quantify.NET.Quantities.".Length);
-                    //}
+                    var typeArgument = attribute.Definition.ConstructorArguments[i * 2].Value.ToString();
+
+                    string type = GetUnconstructedTypeName(typeArgument);
+
+                    if (!_constructedUnits.ContainsKey(type))
+                    {
+                        type = $"{constructionData.QuantityNamespace}.{type}";
+                        if (!_constructedUnits.ContainsKey(type))
+                        {
+                            throw new InvalidOperationException($"Type {typeArgument} not found");
+                        }
+                    }
 
                     var quantityPower = (int)(attribute.Definition.ConstructorArguments[(i * 2) + 1].Value ?? 1);
 
@@ -124,19 +142,97 @@ namespace Quantify.NET.SourceGenerators.Generators
                                     .Select(s => ((string)s.Value).Split(':'))
                                     .ToDictionary(k => k[0], v => v[1]);
 
+
                     // Constructed units only contains units constructed in the current assembly...
                     foreach (var unit in _constructedUnits[type])
                     {
-                        //TODO magic
-                    }
-                }
-            }
+                        var power = quantityPower;
 
-            throw new NotImplementedException();
+                        if (power < 0 && previousPower > 0)
+                        {
+                            propertyNameBuilder.Append("Per");
+                        }
+
+                        abbreviationBuilder.Append(".");
+
+                        var abbreviation = explicitGenericTypes
+                            .Aggregate(unit.PropertyValue, (current, genericType) => Regex.Replace(current, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3"));
+
+                        var match = Regex.Match(abbreviation, @"\^(?<POWER>-?[0-9]+)$");
+                        if (match.Success && Math.Abs(power) == 1)
+                        {
+                            power *= int.Parse(match.Groups["POWER"].Value);
+                            abbreviation = Regex.Replace(abbreviation, @"\^(?<POWER>-?[0-9]+)$", "");
+
+                            propertyNameBuilder.Append(unit.PropertyName);
+                            abbreviationBuilder.Append(abbreviation).Append($"^{power}");
+                        }
+                        else
+                        {
+                            var accessor = explicitGenericTypes
+                                .Aggregate(unit.PropertyValue, (current, genericType) => Regex.Replace(current, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3"));
+
+                            propertyNameBuilder.Append(unit.PropertyName);
+                            abbreviationBuilder.Append("{").Append(accessor).Append("}");
+
+                            switch (power)
+                            {
+                                case 0:
+                                case 1:
+                                    break;
+
+                                case -1:
+                                    abbreviationBuilder.Append($"^{power}");
+                                    break;
+
+                                case 2:
+                                case -2:
+                                    propertyNameBuilder.Append("Squared");
+                                    abbreviationBuilder.Append($"^{power}");
+                                    break;
+
+                                case 3:
+                                case -3:
+                                    propertyNameBuilder.Append("Cubed");
+                                    abbreviationBuilder.Append($"^{power}");
+                                    break;
+
+                                default:
+                                    propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
+                                    abbreviationBuilder.Append($"^{power}");
+                                    break;
+                            }
+                        }
+
+                    }
+
+                    previousPower = quantityPower;
+                }
+
+                bool shouldReformat = (bool)(GetNamedArgumentValue(attribute.Definition, REQUIRES_REFORMAT_ARGUMENT) ?? false);
+                yield return new UnitProperty()
+                {
+                    PrefixAllowed = false,
+                    PropertyName = propertyNameBuilder.ToString(),
+                    PropertyValue = abbreviationBuilder.ToString(),
+                    RequiresReformatOfUnit = shouldReformat
+                };
+            }
         }
 
-#nullable enable
-#nullable disable
+        private static string GetUnconstructedTypeName(string typeArgument)
+        {
+            const string GENERIC_TYPE_PART = "<(?<GenericType>[a-zA-Z0-9 ]+,?)+>";
+            var genericTypesMatch = Regex.Match(typeArgument, GENERIC_TYPE_PART);
+            if (genericTypesMatch.Success)
+            {
+                var captures = genericTypesMatch.Groups["GenericType"].Captures.Count;
+                var unconstructedGenericPart = $"<{new string(',', captures - 1)}>";
+                return Regex.Replace(typeArgument, GENERIC_TYPE_PART, unconstructedGenericPart);
+            }
+
+            return typeArgument;
+        }
 
         private class UnitProperty
         {

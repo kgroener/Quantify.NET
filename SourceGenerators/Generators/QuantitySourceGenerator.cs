@@ -45,7 +45,15 @@ namespace Quantify.NET.SourceGenerators.Generators
         private enum SourceCodes
         {
             Quantity,
-            QuantityUnit
+            QuantityUnit,
+            QuantityContainerExtensions
+        }
+
+        private class QuantityContainerExtensionData
+        {
+            public string[] QuantityNamespaces { get; set; }
+            public string ExtensionsNamespace { get; set; }
+            public string[] ExtensionMethods { get; set; }
         }
 
         public void Initialize(GeneratorInitializationContext context)
@@ -68,7 +76,9 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
 #endif
 
-            var quantityConstructionDatas = GetQuantityConstructionDatas(quantitySyntax);
+            var quantityConstructionDatas = GetQuantityConstructionDatas(quantitySyntax)
+                .OrderBy(q => q.QuantityDependencies.Length)
+                .ToList();
 
             //The order in which units get constructed is imported, due to the fact that
             //generic types that have not been generated yet will have a non-generic name
@@ -83,19 +93,12 @@ namespace Quantify.NET.SourceGenerators.Generators
                 var currentConstructionData = quantityConstructionDatas[0];
                 quantityConstructionDatas.RemoveAt(0);
 
-                bool canConstruct = true;
-                foreach (var dependency in currentConstructionData.QuantityDependencies)
-                {
-                    if (!constructedUnits.ContainsKey(dependency))
-                    {
-                        quantityConstructionDatas.Add(currentConstructionData);
-                        canConstruct = false;
-                        break;
-                    }
-                }
+                bool canConstruct = currentConstructionData.QuantityDependencies.All(dependency => constructedUnits.ContainsKey(dependency));
 
                 if (!canConstruct)
                 {
+                    //Place the current data back into the line
+                    quantityConstructionDatas.Add(currentConstructionData);
                     if (unconstructableItems++ >= quantityConstructionDatas.Count)
                     {
                         break;
@@ -107,33 +110,51 @@ namespace Quantify.NET.SourceGenerators.Generators
                 unconstructableItems = 0;
 
                 ConstructQuantity(context, currentConstructionData);
+                var nameWithoutNamespace = $"{currentConstructionData.QuantityName}{currentConstructionData.UnconstructedGenericTypeDefinition}";
+                constructedUnits.Add($"{currentConstructionData.QuantityNamespace}.{nameWithoutNamespace}", currentConstructionData);
             }
+
+            var extensionsData = new QuantityContainerExtensionData()
+            {
+                ExtensionsNamespace = $"{context.Compilation.AssemblyName ?? constructedUnits.Values.FirstOrDefault()?.QuantityNamespace }.Extensions",
+                ExtensionMethods = GenerateExtensionMethods(constructedUnits.Values).ToArray(),
+                QuantityNamespaces = constructedUnits.Values.Select(c => $"using {c.QuantityNamespace};").Distinct().ToArray()
+            };
+
+            var extensionsSourceCode = GenerateSourceCode(SourceCodes.QuantityContainerExtensions, extensionsData);
+            context.AddSource("QuantityContainerExtensions.cs", extensionsSourceCode);
+
+        }
+
+        private IEnumerable<string> GenerateExtensionMethods(IEnumerable<QuantityConstructionData> constructedUnitsValues)
+        {
+            return constructedUnitsValues.Select(data => $"public static {data.QuantityName}{data.GenericTypeDefinition} {data.QuantityName}{data.GenericTypeDefinition}(this QuantityContainer container) {string.Join(" ", data.GenericTypeConstraints)} => default;");
         }
 
         private static string GetQuantitySourceCode(QuantityConstructionData data)
         {
-            return GetSourceCode(SourceCodes.Quantity, data);
+            return GenerateSourceCode(SourceCodes.Quantity, data);
         }
 
         private string GetQuantityUnitSourceCode(GeneratorExecutionContext context, QuantityConstructionData data)
         {
             var constructionData = new QuantityUnitConstructionData(data);
 
-            //TODO set unit properties
-            var unitProperties = _unitPropertyGenerator.GenerateUnitProperties(context, data);
+            var unitProperties = _unitPropertyGenerator.GenerateUnitProperties(context, data).ToArray();
 
-            var sourceCode = GetSourceCode(SourceCodes.QuantityUnit, constructionData);
+            constructionData.UnitProperties = unitProperties;
+            constructionData.PrefixableUnitProperties = unitProperties; // TODO
 
-            return sourceCode.Replace("##UNIT_PROPERTIES##", string.Join(Environment.NewLine, unitProperties));
+            return GenerateSourceCode(SourceCodes.QuantityUnit, constructionData);
         }
 
-        private static string GetSourceCode(SourceCodes source, QuantityConstructionData data)
+        private static string GenerateSourceCode(SourceCodes source, object data)
         {
             var assembly = Assembly.GetAssembly(typeof(QuantitySourceGenerator));
             var sourceName = assembly.GetManifestResourceNames().Single(r => r.EndsWith($"{source}.src"));
             using var sourceFileStream = assembly.GetManifestResourceStream(sourceName) ?? throw new InvalidOperationException($"No resource stream found with name {sourceName}");
             using var streamReader = new StreamReader(sourceFileStream);
-            
+
             var sourceCode = streamReader.ReadToEnd();
 
             foreach (var property in data.GetType().GetProperties())
@@ -151,11 +172,20 @@ namespace Quantify.NET.SourceGenerators.Generators
                     .ToUpperInvariant();
 
                 var propertyValue = property.GetValue(data);
-                var propertyStringValue = propertyValue is string[] arrayData
-                    ? string.Join(" ", arrayData)
-                    : propertyValue.ToString();
 
-                sourceCode = sourceCode.Replace($"##{fullCapsPropertyName}##", propertyStringValue);
+                string key = $"##{fullCapsPropertyName}##";
+
+                if (propertyValue is string[] arrayData)
+                {
+                    sourceCode = arrayData.Aggregate(sourceCode, (current, item) => Regex.Replace(current, @$"([\t ]*){key}", $"$1{item}{Environment.NewLine}$1{key}"));
+                    sourceCode = Regex.Replace(sourceCode, @$"\s*{key}", string.Empty);
+                }
+                else
+                {
+                    sourceCode = sourceCode.Replace(key, propertyValue.ToString());
+                }
+
+
             }
 
             return sourceCode;
@@ -204,28 +234,32 @@ namespace Quantify.NET.SourceGenerators.Generators
             context.AddSource(GetFileName(SourceCodes.QuantityUnit, constructionData), unitSourceCode);
         }
 
-        private List<QuantityConstructionData> GetQuantityConstructionDatas(QuantityMetadataSyntaxReceiver quantitySyntax)
+        private IEnumerable<QuantityConstructionData> GetQuantityConstructionDatas(QuantityMetadataSyntaxReceiver quantitySyntax)
         {
-            List<QuantityConstructionData> quantityConstructionDatas = new List<QuantityConstructionData>();
-
             foreach (var metadataSymbol in quantitySyntax.Classes)
             {
                 var dependencies = GetQuantityDependencies(metadataSymbol);
-                quantityConstructionDatas.Add(new QuantityConstructionData()
+                yield return new QuantityConstructionData()
                 {
+                    MetadataSymbol = metadataSymbol,
                     QuantityName = metadataSymbol.Name.Replace("Metadata", string.Empty),
                     GenericTypeDefinition = GetGenericTypeDefinitions(metadataSymbol),
                     GenericTypeConstraints = GetTypeConstraints(metadataSymbol).ToArray(),
                     MetadataNamespace = metadataSymbol.ContainingNamespace.ToString(),
+                    QuantityNamespace = GetQuantityNamespace(metadataSymbol.ContainingNamespace.ToString()),
                     QuantityDependencies = dependencies
-                });
+                };
             }
+        }
 
-            return quantityConstructionDatas;
+        private static string GetQuantityNamespace(string metadataNamespace)
+        {
+            return Regex.Replace(metadataNamespace, @"(\.\w*?Metadatas?)", "", RegexOptions.IgnoreCase);
         }
 
         private string[] GetQuantityDependencies(INamedTypeSymbol metadataSymbol)
         {
+            var quantityNamespace = GetQuantityNamespace(metadataSymbol.ContainingNamespace.ToString());
             List<string> typeDependencies = new List<string>();
 
             foreach (var attribute in metadataSymbol.GetAttributes())
@@ -238,9 +272,9 @@ namespace Quantify.NET.SourceGenerators.Generators
                         for (int i = 0; i < numberOfCompositionParts; i++)
                         {
                             var type = attribute.ConstructorArguments[i * 2].Value.ToString();
-                            if (type.StartsWith("Quantify.NET.Quantities."))
+                            if (!type.Contains("."))
                             {
-                                type = type.Remove(0, "Quantify.NET.Quantities.".Length);
+                                type = $"{quantityNamespace}.{type}";
                             }
                             typeDependencies.Add(type);
                         }
@@ -251,81 +285,48 @@ namespace Quantify.NET.SourceGenerators.Generators
             return typeDependencies.ToArray();
         }
 
-        private string CreateUnitProperty(string propertyName, string abbreviation, string unitContainerName, INamedTypeSymbol metadataSymbol, bool shouldReformat,
-            string genericTypeDefinition, out string accessor)
-        {
-            StringBuilder propertyBuilder = new StringBuilder();
-            StringBuilder propertyAccessorBuilder = new StringBuilder();
-
-            propertyBuilder.AppendLine("\t\t/// <summary>")
-                            .AppendLine($"\t\t/// {abbreviation}")
-                            .AppendLine("\t\t/// </summary>");
-
-            propertyBuilder
-                .Append($"\t\tpublic static {unitContainerName}{genericTypeDefinition} {propertyName}")
-                .Append(" => FromUnit(");
-
-            propertyAccessorBuilder.Append($"{unitContainerName}{genericTypeDefinition}.{propertyName}");
-
-            if (shouldReformat)
-            {
-                propertyBuilder
-                    // Get the metadata
-                    .Append($"{metadataSymbol.Name}{genericTypeDefinition}.Instance")
-                    // call format method
-                    .Append($".FormatUnitAbbreviation($\"{abbreviation}\")");
-            }
-            else
-            {
-                propertyBuilder.Append($"$\"{abbreviation}\"");
-            }
-
-            accessor = propertyAccessorBuilder.ToString();
-            return propertyBuilder.Append(");").ToString();
-        }
-
         private IEnumerable<string> GetTypeConstraints(INamedTypeSymbol metadataSymbol)
         {
             foreach (var typeParameter in metadataSymbol.TypeParameters)
             {
-                StringBuilder definitionBuilder = new StringBuilder();
-                if (HasTypeConstraints(typeParameter))
+                if (!HasTypeConstraints(typeParameter))
                 {
-                    definitionBuilder.Append($"where {typeParameter.Name} :");
-                    var constraints = new List<string>();
-
-                    if (typeParameter.HasValueTypeConstraint)
-                    {
-                        constraints.Add("struct");
-                    }
-
-                    if (typeParameter.HasReferenceTypeConstraint)
-                    {
-                        constraints.Add("class");
-                    }
-
-                    if (typeParameter.HasUnmanagedTypeConstraint)
-                    {
-                        constraints.Add("unmanaged");
-                    }
-
-                    if (typeParameter.HasNotNullConstraint)
-                    {
-                        constraints.Add("notnull");
-                    }
-
-                    foreach (var typeConstraint in typeParameter.ConstraintTypes)
-                    {
-                        constraints.Add($" {typeConstraint.ToDisplayString()}");
-                    }
-
-                    if (typeParameter.HasConstructorConstraint)
-                    {
-                        constraints.Add("new()");
-                    }
-
-                    yield return string.Join(", ", constraints);
+                    continue;
                 }
+
+                var constraints = new List<string>();
+
+                if (typeParameter.HasValueTypeConstraint)
+                {
+                    constraints.Add("struct");
+                }
+
+                if (typeParameter.HasReferenceTypeConstraint)
+                {
+                    constraints.Add("class");
+                }
+
+                if (typeParameter.HasUnmanagedTypeConstraint)
+                {
+                    constraints.Add("unmanaged");
+                }
+
+                if (typeParameter.HasNotNullConstraint)
+                {
+                    constraints.Add("notnull");
+                }
+
+                foreach (var typeConstraint in typeParameter.ConstraintTypes)
+                {
+                    constraints.Add($" {typeConstraint.ToDisplayString()}");
+                }
+
+                if (typeParameter.HasConstructorConstraint)
+                {
+                    constraints.Add("new()");
+                }
+
+                yield return $"where {typeParameter.Name} : {string.Join(", ", constraints)}";
             }
         }
 

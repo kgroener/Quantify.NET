@@ -2,9 +2,9 @@
 using NUnit.Framework;
 using Quantify.NET.Helpers;
 using Quantify.NET.Metadata;
-using Quantify.NET.Metadata.SI;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
+using Quantify.NET.Quantities.Metadata;
 
 namespace Quantify.NET.Tests.Helpers
 {

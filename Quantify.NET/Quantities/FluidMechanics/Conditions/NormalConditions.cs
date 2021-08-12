@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Metadata.Models;
+﻿using Quantify.NET.Quantities.Metadata.Models;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.FluidMechanics.Conditions
 {

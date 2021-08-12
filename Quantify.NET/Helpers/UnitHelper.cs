@@ -1,9 +1,7 @@
 ﻿using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace Quantify.NET.Helpers
 {

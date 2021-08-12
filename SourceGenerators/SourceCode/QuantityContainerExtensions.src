@@ -1,0 +1,9 @@
+﻿##QUANTITY_NAMESPACES##
+
+namespace ##EXTENSIONS_NAMESPACE##
+{
+    public static class QuantityContainerExtensions
+    {
+        ##EXTENSION_METHODS##
+    }
+}

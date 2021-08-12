@@ -1,5 +1,5 @@
 ﻿using System;
-using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities.Metadata.Models;
 
 namespace Quantify.NET.Attributes
 {

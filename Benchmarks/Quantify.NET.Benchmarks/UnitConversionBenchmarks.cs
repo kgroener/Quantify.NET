@@ -3,7 +3,6 @@ using BenchmarkDotNet.Mathematics;
 using System;
 using System.Collections.Generic;
 using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
 
 namespace Quantify.NET.Benchmarks
 {

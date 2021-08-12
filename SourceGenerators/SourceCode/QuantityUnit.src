@@ -89,6 +89,11 @@ namespace ##QUANTITY_NAMESPACE##.Units
             _prefix = prefix;
         }
 
+        private static ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## FromUnit(string abbreviation)
+        {
+            return new ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##($"{_prefix}{abbreviation}");
+        }
+
         ##PREFIXABLE_UNIT_PROPERTIES##
     }
 }

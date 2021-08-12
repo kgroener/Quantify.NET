@@ -7,7 +7,8 @@ using System.Linq;
 
 namespace ##QUANTITY_NAMESPACE##
 {
-    public readonly partial struct ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## : IQuantity<##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION##> ##GENERIC_TYPE_CONSTRAINTS##
+    public readonly partial struct ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## : IQuantity<##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION##> 
+        ##GENERIC_TYPE_CONSTRAINTS##
     {
         private readonly string _originalUnit;
         private readonly double _originalValue;

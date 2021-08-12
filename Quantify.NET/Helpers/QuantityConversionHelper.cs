@@ -7,8 +7,8 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
-using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Metadata.Models;
 
 namespace Quantify.NET.Helpers
 {

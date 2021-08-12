@@ -1,11 +1,11 @@
 ﻿using Quantify.NET.Attributes;
-using Quantify.NET.Metadata.Base;
 using Quantify.NET.Metadata.Models;
 using Quantify.NET.Quantities;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Text;
+using Quantify.NET.Quantities.Metadata.Base;
 
 namespace Quantify.NET.Metadata
 {

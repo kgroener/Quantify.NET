@@ -1,4 +1,6 @@
-﻿namespace Quantify.NET.Quantities
+﻿using Quantify.NET.Quantities.Units;
+
+namespace Quantify.NET.Quantities
 {
     public readonly partial struct Length
     {

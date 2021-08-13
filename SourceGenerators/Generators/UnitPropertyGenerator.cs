@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -24,7 +23,6 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             var unitDefinitionsFromCompositions = GetUnitDefinitionsFromCompositions(referencedAssemblies, constructionData);
 
-
             var unitProperties = unitDefinitions.Concat(unitDefinitionsFromCompositions).ToArray();
 
             foreach (var unitProperty in unitProperties)
@@ -34,8 +32,6 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             _constructedUnits.Add($"{constructionData.QuantityNamespace}.{constructionData.QuantityName}{constructionData.UnconstructedGenericTypeDefinition}", unitProperties);
         }
-
-
 
         private static IEnumerable<UnitProperty> GetUnitPropertiesFromDefinitions(QuantityConstructionData constructionData)
         {
@@ -104,21 +100,102 @@ namespace Quantify.NET.SourceGenerators.Generators
             return $"public static {constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition} {unit.PropertyName} => FromUnit({value});";
         }
 
-        private IEnumerable<UnitProperty> GetUnitDefinitionsFromCompositions(IEnumerable<IAssemblySymbol> referencedAssemblies, QuantityConstructionData constructionData)
+        private static void GenerateUnitProperties(Dictionary<string, (string Abbreviation, int Rank)> units, string propertyValue, UnitProperty unit, int quantityPower, int previousPower)
         {
+            var propertyNameBuilder = new StringBuilder();
+            var abbreviationBuilder = new StringBuilder();
+
+            var power = quantityPower;
+
+            if (power < 0 && previousPower > 0)
+            {
+                propertyNameBuilder.Append("Per");
+            }
+
+            abbreviationBuilder.Append(".");
+
+            var match = Regex.Match(propertyValue, @"\^(?<POWER>-?[0-9]+)$");
+            if (match.Success && Math.Abs(power) == 1)
+            {
+                power *= int.Parse(match.Groups["POWER"].Value);
+                propertyValue = Regex.Replace(propertyValue, @"\^(?<POWER>-?[0-9]+)$", "");
+
+                propertyNameBuilder.Append(unit.PropertyName);
+                abbreviationBuilder.Append(propertyValue).Append($"^{power}");
+            }
+            else
+            {
+                propertyNameBuilder.Append(unit.PropertyName);
+                abbreviationBuilder.Append("{").Append(propertyValue).Append("}");
+
+                switch (power)
+                {
+                    case 0:
+                    case 1:
+                        break;
+
+                    case -1:
+                        abbreviationBuilder.Append($"^{power}");
+                        break;
+
+                    case 2:
+                    case -2:
+                        propertyNameBuilder.Append("Squared");
+                        abbreviationBuilder.Append($"^{power}");
+                        break;
+
+                    case 3:
+                    case -3:
+                        propertyNameBuilder.Append("Cubed");
+                        abbreviationBuilder.Append($"^{power}");
+                        break;
+
+                    default:
+                        propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
+                        abbreviationBuilder.Append($"^{power}");
+                        break;
+                }
+            }
+
+            var key = propertyNameBuilder.ToString();
+            units.Add(key, (abbreviationBuilder.ToString(), 0));
+        }
+
+        private static string GetUnconstructedTypeName(string typeArgument)
+        {
+            const string GENERIC_TYPE_PART = "<(?<GenericType>[a-zA-Z0-9 ]+,?)+>";
+            var genericTypesMatch = Regex.Match(typeArgument, GENERIC_TYPE_PART);
+            if (genericTypesMatch.Success)
+            {
+                var captures = genericTypesMatch.Groups["GenericType"].Captures.Count;
+                var unconstructedGenericPart = $"<{new string(',', captures - 1)}>";
+                return Regex.Replace(typeArgument, GENERIC_TYPE_PART, unconstructedGenericPart);
+            }
+
+            return typeArgument;
+        }
+
+        private IEnumerable<QuantityUnitPartConstructionData> GetUnitDefinitionsFromCompositions(IEnumerable<IAssemblySymbol> referencedAssemblies, QuantityConstructionData constructionData)
+        {
+            // Milli.Gram.Per.Centi.MeterSquared.Second
+
             const string UNIT_COMPOSITION_ATTRIBUTE = "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute";
             const string EXPLICIT_GENERIC_TYPES_ARGUMENT = "ExplicitGenericTypes";
             const string REQUIRES_REFORMAT_ARGUMENT = "RequiresReformatOfAbbreviation";
+
+            List<List<QuantityUnitPartConstructionData>> quanityParts = new List<List<QuantityUnitPartConstructionData>>();
 
             foreach (var attribute in constructionData.MetadataSymbol.GetAttributes()
                 .Where(a => a.AttributeClass.ToDisplayString() == UNIT_COMPOSITION_ATTRIBUTE)
                 .Select((a, i) => new { Definition = a, Index = i }))
             {
+                List<QuantityUnitPartConstructionData> compositionParts = new List<QuantityUnitPartConstructionData>();
+
+                bool shouldReformat = (bool)(GetNamedArgumentValue(attribute.Definition, REQUIRES_REFORMAT_ARGUMENT) ?? false);
                 var numberOfCompositionParts = attribute.Definition.ConstructorArguments.Length / 2;
                 var previousPower = 1;
 
-                var propertyNameBuilder = new StringBuilder();
-                var abbreviationBuilder = new StringBuilder();
+                Dictionary<string, (string Abbreviation, int Rank)> unitBuilders = new Dictionary<string, (string Abbreviation, int Rank)>() { { "", ("", 0) } };
 
                 for (int i = 0; i < numberOfCompositionParts; i++)
                 {
@@ -142,96 +219,38 @@ namespace Quantify.NET.SourceGenerators.Generators
                                     .Select(s => ((string)s.Value).Split(':'))
                                     .ToDictionary(k => k[0], v => v[1]);
 
-
-                    // Constructed units only contains units constructed in the current assembly...
-                    foreach (var unit in _constructedUnits[type])
+                    var units = new Dictionary<string, (string Abbreviation, int Rank)>();
+                    foreach (var unit in _constructedUnits[type].GroupBy(u => u.PropertyName).Select(u => u.First()))
                     {
-                        var power = quantityPower;
+                        var propertyValue = explicitGenericTypes.Aggregate(unit.PropertyValue, (current, genericType) => Regex.Replace(current, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3"));
 
-                        if (power < 0 && previousPower > 0)
-                        {
-                            propertyNameBuilder.Append("Per");
-                        }
-
-                        abbreviationBuilder.Append(".");
-
-                        var abbreviation = explicitGenericTypes
-                            .Aggregate(unit.PropertyValue, (current, genericType) => Regex.Replace(current, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3"));
-
-                        var match = Regex.Match(abbreviation, @"\^(?<POWER>-?[0-9]+)$");
-                        if (match.Success && Math.Abs(power) == 1)
-                        {
-                            power *= int.Parse(match.Groups["POWER"].Value);
-                            abbreviation = Regex.Replace(abbreviation, @"\^(?<POWER>-?[0-9]+)$", "");
-
-                            propertyNameBuilder.Append(unit.PropertyName);
-                            abbreviationBuilder.Append(abbreviation).Append($"^{power}");
-                        }
-                        else
-                        {
-                            var accessor = explicitGenericTypes
-                                .Aggregate(unit.PropertyValue, (current, genericType) => Regex.Replace(current, $"(<|,| )({genericType.Key})(>|,| )", $"$1{genericType.Value}$3"));
-
-                            propertyNameBuilder.Append(unit.PropertyName);
-                            abbreviationBuilder.Append("{").Append(accessor).Append("}");
-
-                            switch (power)
-                            {
-                                case 0:
-                                case 1:
-                                    break;
-
-                                case -1:
-                                    abbreviationBuilder.Append($"^{power}");
-                                    break;
-
-                                case 2:
-                                case -2:
-                                    propertyNameBuilder.Append("Squared");
-                                    abbreviationBuilder.Append($"^{power}");
-                                    break;
-
-                                case 3:
-                                case -3:
-                                    propertyNameBuilder.Append("Cubed");
-                                    abbreviationBuilder.Append($"^{power}");
-                                    break;
-
-                                default:
-                                    propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
-                                    abbreviationBuilder.Append($"^{power}");
-                                    break;
-                            }
-                        }
-
+                        GenerateUnitProperties(units, propertyValue, unit, quantityPower, previousPower);
                     }
+
+                    bool isLastPart = (i + 1 == numberOfCompositionParts);
+                    var unitPartName = typeArgument
+                                                .Replace("<", string.Empty)
+                                                .Replace(">", string.Empty)
+                                                .Replace(",", "_");
+                    var nextType = (!isLastPart
+                        ? attribute.Definition.ConstructorArguments[(i + 1) * 2].Value.ToString()
+                        : $"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}")
+                        .Replace("<", string.Empty).Replace(">", string.Empty).Replace(",", "_"); ;
+
+                    var quantityUnitPart = new QuantityUnitPartConstructionData(constructionData)
+                    {
+                        UnitPartName = unitPartName,
+                        ResultingUnitPart = nextType,
+                        UnitPartProperties = units.Select(u => $"public {nextType} {u.Key} => FromUnit(\"{u.Value.Abbreviation}\");").ToArray()
+                    };
+
+                    compositionParts.Add(quantityUnitPart);
 
                     previousPower = quantityPower;
                 }
 
-                bool shouldReformat = (bool)(GetNamedArgumentValue(attribute.Definition, REQUIRES_REFORMAT_ARGUMENT) ?? false);
-                yield return new UnitProperty()
-                {
-                    PrefixAllowed = false,
-                    PropertyName = propertyNameBuilder.ToString(),
-                    PropertyValue = abbreviationBuilder.ToString(),
-                    RequiresReformatOfUnit = shouldReformat
-                };
+                quanityParts.Add(compositionParts);
             }
-        }
-
-        private static string GetUnconstructedTypeName(string typeArgument)
-        {
-            const string GENERIC_TYPE_PART = "<(?<GenericType>[a-zA-Z0-9 ]+,?)+>";
-            var genericTypesMatch = Regex.Match(typeArgument, GENERIC_TYPE_PART);
-            if (genericTypesMatch.Success)
-            {
-                var captures = genericTypesMatch.Groups["GenericType"].Captures.Count;
-                var unconstructedGenericPart = $"<{new string(',', captures - 1)}>";
-                return Regex.Replace(typeArgument, GENERIC_TYPE_PART, unconstructedGenericPart);
-            }
-
-            return typeArgument;
         }
 
         private class UnitProperty

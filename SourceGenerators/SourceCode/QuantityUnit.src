@@ -96,4 +96,6 @@ namespace ##QUANTITY_NAMESPACE##.Units
 
         ##PREFIXABLE_UNIT_PROPERTIES##
     }
+
+    ##QUANTITY_UNIT_PARTS##
 }

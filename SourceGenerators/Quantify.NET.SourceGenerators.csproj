@@ -16,11 +16,13 @@
     <None Remove="SourceCode\Quantity.src" />
     <None Remove="SourceCode\QuantityContainerExtensions.src" />
     <None Remove="SourceCode\QuantityUnit.src" />
+    <None Remove="SourceCode\QuantityUnitPart.src" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="SourceCode\QuantityContainerExtensions.src" />
     <EmbeddedResource Include="SourceCode\Quantity.src" />
+    <EmbeddedResource Include="SourceCode\QuantityUnitPart.src" />
     <EmbeddedResource Include="SourceCode\QuantityUnit.src" />
   </ItemGroup>
 

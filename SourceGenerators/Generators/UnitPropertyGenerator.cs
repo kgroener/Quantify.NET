@@ -179,6 +179,39 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             // Milli.Gram.Per.Centi.MeterSquared.Second
 
+            // [Per.][Prefix.]Part1.[Per.][Prefix.]Part2
+
+            /*
+                public struct SomeUnit
+                {
+	                UnitPart1 Per => new UnitPart1();
+	                
+	                public struct PrefixUnitPart1 : UnitPart1
+	                {
+		                private readonly string _prefix;
+
+		                UnitPart1(string prefix)
+		                {
+			                _prefix = prefix;
+		                }
+
+		                PrefixedUnitPart1 Milli => new UnitPart1($"{_prefix}m");		
+	                }
+
+	                public struct UnitPart1
+	                {
+		                private readonly string _prefix;
+
+		                PrefixedUnitPart1(string prefix)
+		                {
+			                _prefix = prefix;
+		                }
+
+		                UnitPart2 Gram => new UnitPart2($"{_prefix}g");
+	                }
+                }
+             */
+
             const string UNIT_COMPOSITION_ATTRIBUTE = "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute";
             const string EXPLICIT_GENERIC_TYPES_ARGUMENT = "ExplicitGenericTypes";
             const string REQUIRES_REFORMAT_ARGUMENT = "RequiresReformatOfAbbreviation";

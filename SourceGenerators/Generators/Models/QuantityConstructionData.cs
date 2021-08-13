@@ -52,25 +52,7 @@ namespace Quantify.NET.SourceGenerators.Generators.Models
         }
 
         public string[] UnitProperties { get; set; }
-        public string[] PrefixableUnitProperties { get; set; }
-    }
-
-    internal class QuantityUnitPartConstructionData : QuantityConstructionData
-    {
-        public QuantityUnitPartConstructionData(QuantityConstructionData data)
-        {
-            MetadataSymbol = data.MetadataSymbol;
-            QuantityName = data.QuantityName;
-            MetadataNamespace = data.MetadataNamespace;
-            GenericTypeDefinition = data.GenericTypeDefinition;
-            GenericTypeConstraints = data.GenericTypeConstraints;
-            QuantityDependencies = data.QuantityDependencies;
-            QuantityNamespace = data.QuantityNamespace;
-        }
-
-        public string UnitPartName { get; set; }
-        public string ResultingUnitPart { get; set; }
-
-        public string[] UnitPartProperties { get; set; }
+        public string[] QuantityUnitParts { get; set; }
+        public string[] CompositionProperties { get; set; }
     }
 }

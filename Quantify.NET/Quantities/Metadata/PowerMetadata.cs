@@ -2,7 +2,10 @@
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using Quantify.NET.Attributes;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Metadata.Base;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
@@ -13,11 +16,11 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.Energy / c.Time,
-            (c) => c.Force * c.Velocity,
+            (c) => c.Energy() / c.Time(),
+            (c) => c.Force() * c.Velocity(),
             //(c) => c.ElectricPotential * c.ElectricCurrent,
             //(c) => c.Torque * c.AngularVelocity,
-            (c) => c.Mass * (c.Length^2) * (c.Time^-3)
+            (c) => c.Mass() * (c.Length()^2) * (c.Time()^-3)
         };
 
         public override PowerUnit SI => PowerUnit.Watt;

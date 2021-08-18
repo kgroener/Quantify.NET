@@ -2,8 +2,11 @@
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using Quantify.NET.Attributes;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Metadata.Base;
 using Quantify.NET.Quantities.PressureOffsets.Contracts;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
@@ -19,8 +22,8 @@ namespace Quantify.NET.Quantities.Metadata
 
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.Force / c.Area,
-            (c) => c.Mass / (c.Length * (c.Time^2)),
+            (c) => c.Force() / c.Area(),
+            (c) => c.Mass() / (c.Length() * (c.Time()^2)),
         };
 
         public override PressureUnit<TOffset> SI => PressureUnit<TOffset>.Pascal;
@@ -49,8 +52,8 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.Force / c.Area,
-            (c) => c.Mass / (c.Length * (c.Time^2)),
+            (c) => c.Force() / c.Area(),
+            (c) => c.Mass() / (c.Length() * (c.Time()^2)),
         };
 
         public override PressureUnit SI => PressureUnit.Pascal;

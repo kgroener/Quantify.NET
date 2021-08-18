@@ -219,12 +219,11 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             var constructionData = new QuantityUnitConstructionData(data);
 
-            var unitProperties = _unitPropertyGenerator.GenerateUnitProperties(data).ToArray();
-            var unitCompositionParts = _unitPropertyGenerator.GenerateUnitCompositionProperties(context, data).ToArray();
+            //var unitProperties = _unitPropertyGenerator.GenerateUnitProperties(data).ToArray();
+            var unitCompositionParts = _unitPropertyGenerator.GenerateUnitCompositionProperties(context, data);
 
-            constructionData.UnitProperties = unitProperties;
-            constructionData.CompositionProperties = unitCompositionParts.Select(u => u.CompositionProperties).ToArray();
-            constructionData.QuantityUnitParts = unitCompositionParts.SelectMany(u => u.QuanitityUnitParts).ToArray();
+            constructionData.CompositionProperties = unitCompositionParts.CompositionProperties;
+            constructionData.QuantityUnitParts = unitCompositionParts.QuanitityUnitParts;
 
             return GenerateSourceCode(SourceCodes.QuantityUnit, constructionData);
         }

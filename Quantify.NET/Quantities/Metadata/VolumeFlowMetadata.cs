@@ -2,10 +2,13 @@
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using Quantify.NET.Attributes;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.Metadata.Base;
 using Quantify.NET.Quantities.Metadata.Models;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
@@ -14,10 +17,10 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
                 {
-            (c) => c.Volume / c.Time
+            (c) => c.Volume() / c.Time()
         };
 
-        public override VolumeFlowUnit SI => VolumeFlowUnit.MeterCubedPerSecond;
+        public override VolumeFlowUnit SI => VolumeFlowUnit.MeterCubed.Per.Second;
 
         public override VolumeFlow CreateQuantity(double value, string unit)
         {

@@ -2,8 +2,11 @@
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using Quantify.NET.Attributes;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.Metadata.Base;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
@@ -12,10 +15,10 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.Mass / c.Time
+            (c) => c.Mass() / c.Time()
         };
 
-        public override MassFlowUnit SI => MassFlowUnit.KilogramPerSecond;
+        public override MassFlowUnit SI => MassFlowUnit.Kilo.Gram.Per.Second;
 
         public override MassFlow CreateQuantity(double value, string unit)
         {
@@ -29,10 +32,10 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.Mass / c.Time
+            (c) => c.Mass() / c.Time()
         };
 
-        public override MassFlowUnit<TFluid> SI => MassFlowUnit<TFluid>.KilogramPerSecond;
+        public override MassFlowUnit<TFluid> SI => MassFlowUnit<TFluid>.Kilo.Gram.Per.Second;
 
         public override Quantities.MassFlow<TFluid> CreateQuantity(double value, string unit)
         {

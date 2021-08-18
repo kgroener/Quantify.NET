@@ -4,6 +4,8 @@ using System.Linq.Expressions;
 using Quantify.NET.Attributes;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Metadata.Base;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
@@ -15,7 +17,7 @@ namespace Quantify.NET.Quantities.Metadata
             (c) => c.Mass() / c.Volume()
         };
 
-        public override DensityUnit SI => DensityUnit.KilogramPerMeterCubed;
+        public override DensityUnit SI => DensityUnit.Kilo.Gram.Per.Liter; //TODO
 
         public override Density CreateQuantity(double value, string unit)
         {

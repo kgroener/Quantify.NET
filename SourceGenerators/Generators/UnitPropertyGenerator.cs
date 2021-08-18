@@ -7,7 +7,6 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using static Quantify.NET.SourceGenerators.Generators.UnitPartsGenerator;
 
 namespace Quantify.NET.SourceGenerators.Generators
 {
@@ -21,7 +20,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
     public class CompositionPropertyCode
     {
-        public string CompositionProperties { get; set; }
+        public string[] CompositionProperties { get; set; }
         public string[] QuanitityUnitParts { get; set; }
     }
 
@@ -29,51 +28,32 @@ namespace Quantify.NET.SourceGenerators.Generators
     {
         private readonly Dictionary<string, UnitProperty[]> _constructedUnits = new Dictionary<string, UnitProperty[]>();
 
-        public IEnumerable<string> GenerateUnitProperties(QuantityConstructionData constructionData)
+        private void GenerateUnitProperties(QuantityConstructionData constructionData)
         {
             var unitDefinitions = GetUnitPropertiesFromDefinitions(constructionData).DistinctBy(p => p.PropertyName).ToArray();
 
-            foreach (var unitProperty in unitDefinitions)
-            {
-                yield return CreateUnitPropertySourceCode(unitProperty, constructionData);
-            }
+            //foreach (var unitProperty in unitDefinitions)
+            //{
+            //    yield return CreateUnitPropertySourceCode(unitProperty, constructionData);
+            //}
 
-            _constructedUnits.Add($"{constructionData.QuantityNamespace}.{constructionData.QuantityName}{constructionData.UnconstructedGenericTypeDefinition}", unitDefinitions);
+            _constructedUnits.Add($"{constructionData.GetFullName(false)}", unitDefinitions);
         }
 
         public CompositionPropertyCode GenerateUnitCompositionProperties(GeneratorExecutionContext context, QuantityConstructionData constructionData)
         {
+            GenerateUnitProperties(constructionData);
+
             var referencedAssemblies = context.Compilation.ExternalReferences
                .Select(e => context.Compilation.GetAssemblyOrModuleSymbol(e) as IAssemblySymbol)
                .Where(s => s != null && !s.Name.StartsWith("System."));
 
-            List<UnitPartsItemBase> startingParts = new List<UnitPartsItemBase>();
-            List<string> quantityParts = new List<string>();
-
-            foreach (var unitParts in UnitPartsGenerator.GetUnitPartsFromCompositions(constructionData, _constructedUnits))
-            {
-                var constructedParts = unitParts.ToArray();
-
-                startingParts.Add(constructedParts.First());
-
-                StringBuilder partsSourceCode = new StringBuilder();
-                foreach (var part in constructedParts.Skip(1).Select(p => p.GenerateAsStandaloneSourceCode()))
-                {
-                    partsSourceCode.AppendLine(part);
-                }
-
-                quantityParts.Add(partsSourceCode.ToString());
-            }
-
-            foreach (var startingPartGroup in startingParts.GroupBy(p => p.GetType()))
-            {
-                //TODO merge starting properties when duplicate properties arise
-            }
+            var compositionParts = UnitPartsGenerator.GetUnitPartsFromCompositions(constructionData, _constructedUnits);
 
             return new CompositionPropertyCode()
             {
-                CompositionProperties = startingProperties,
-                QuanitityUnitParts = quantityParts.ToArray()
+                CompositionProperties = compositionParts.Start.Select(p => p.GenerateAsContainedCode()).ToArray(),
+                QuanitityUnitParts = compositionParts.Parts.Select(p => p.GenerateAsStandaloneSourceCode()).ToArray()
             };
         }
 
@@ -133,16 +113,16 @@ namespace Quantify.NET.SourceGenerators.Generators
             return unitNameBuilder.ToString();
         }
 
-        private static string CreateUnitPropertySourceCode(UnitProperty unit, QuantityConstructionData constructionData)
-        {
-            var value = $"\"{unit.PropertyValue}\"";
-            if (unit.RequiresReformatOfUnit)
-            {
-                value = $"{constructionData.QuantityName}{constructionData.GenericTypeDefinition}.Metadata.FormatUnitAbbreviation({value})";
-            }
+        //private static string CreateUnitPropertySourceCode(UnitProperty unit, QuantityConstructionData constructionData)
+        //{
+        //    var value = $"\"{unit.PropertyValue}\"";
+        //    if (unit.RequiresReformatOfUnit)
+        //    {
+        //        value = $"{constructionData.QuantityName}{constructionData.GenericTypeDefinition}.Metadata.FormatUnitAbbreviation({value})";
+        //    }
 
-            return $"public static {constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition} {unit.PropertyName} => FromUnit({value});";
-        }
+        //    return $"public static {constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition} {unit.PropertyName} => FromUnit({value});";
+        //}
 
         private static void GenerateUnitProperties(Dictionary<string, (string Abbreviation, int Rank)> units, string propertyValue, UnitProperty unit, int quantityPower, int previousPower)
         {

@@ -6,13 +6,13 @@ using Quantify.NET.Attributes;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.Metadata.Base;
+using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
     [UnitDefinition("l", "liter", Factor = 1E-3, AllowPrefixes = true)]
     [UnitDefinition("cc", "cubic centimeter", Factor = 1E-6)]
-    [UnitDefinitionFromComposition(typeof(Length), 3)]
     [UnitDefinition("gal (imperial)", "imperial gallon", Factor = 0.00454609)]
     [UnitDefinition("gal (US)", "US liquid gallon", Factor = 0.003785411784)]
     [UnitDefinition("gal (dry)", "dry gallon", Factor = 1 / 227.0)]
@@ -25,6 +25,7 @@ namespace Quantify.NET.Quantities.Metadata
     [UnitDefinition("cup", "cup", Factor = 4E-3)]
     [UnitDefinition("tsp", "teaspoon", Factor = 0.5e-5)]
     [UnitDefinition("tbs", "tablespoon", Factor = 1.5e-5)]
+    [UnitDefinitionFromComposition(typeof(Length), 3)]
     internal class VolumeMetadata : QuantityMetadataBase<Volume, VolumeUnit, VolumeMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
@@ -49,7 +50,7 @@ namespace Quantify.NET.Quantities.Metadata
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => VolumeMetadata.Instance.Compositions
             .Concat(new Expression<Func<QuantityContainer, double>>[]
             {
-                (c) => c.Volume
+                (c) => c.Volume()
             });
 
         public override VolumeUnit<TFluid, TFluidConditions> SI => VolumeUnit<TFluid, TFluidConditions>.MeterCubed;

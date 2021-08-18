@@ -1,5 +1,7 @@
 ﻿using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Metadata.Base;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {

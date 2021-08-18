@@ -4,12 +4,14 @@ using System.Linq.Expressions;
 using Quantify.NET.Attributes;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Metadata.Base;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
-    [UnitDefinition("J", "Joule")]
-    [UnitDefinition("cal", "calorie", Factor = 4.184)]
-    [UnitDefinition("eV", "electronvolt", Factor = 1.602176634E-19)]
+    [UnitDefinition("J", "Joule", AllowPrefixes = true)]
+    [UnitDefinition("cal", "calorie", Factor = 4.184, AllowPrefixes = true)]
+    [UnitDefinition("eV", "electronvolt", Factor = 1.602176634E-19, AllowPrefixes = true)]
     [UnitDefinition("BTU", "British thermal unit", Factor = 1055.06)]
     [UnitDefinition("erg", "erg", Factor = 1E-7)]
     [UnitDefinition("foe", "foe", Alias = "erg", Factor = 1E51)] //Fifty-one-ergs -> foe

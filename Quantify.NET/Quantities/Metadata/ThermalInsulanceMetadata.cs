@@ -2,7 +2,10 @@
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using Quantify.NET.Attributes;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Metadata.Base;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
@@ -11,10 +14,10 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<System.Linq.Expressions.Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            c => c.Area * c.Temperature * (c.Power^-1)
+            c => c.Area() * c.Temperature() * (c.Power()^-1)
         };
 
-        public override ThermalInsulanceUnit SI => ThermalInsulanceUnit.MeterSquaredKelvinPerWatt;
+        public override ThermalInsulanceUnit SI => ThermalInsulanceUnit.MeterSquared.Kelvin.Per.Watt;
 
         public override ThermalInsulance CreateQuantity(double value, string unit)
         {

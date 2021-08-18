@@ -11,18 +11,79 @@ namespace Quantify.NET.SourceGenerators.Generators
 {
     internal static class UnitPartsGenerator
     {
-        public static IEnumerable<IEnumerable<UnitPartsItemBase>> GetUnitPartsFromCompositions(
-                            QuantityConstructionData constructionData,
+        public static (UnitPartsItemBase[] Start, UnitPartsItemBase[] Parts) GetUnitPartsFromCompositions(
+            QuantityConstructionData constructionData,
             Dictionary<string, UnitProperty[]> constructedUnits)
         {
             const string UNIT_COMPOSITION_ATTRIBUTE = "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute";
 
-            foreach (var attribute in constructionData.MetadataSymbol.GetAttributes()
+
+            List<IEnumerable<UnitPartsItemBase>> unitCompositions = constructionData.MetadataSymbol.GetAttributes()
                 .Where(a => a.AttributeClass.ToDisplayString() == UNIT_COMPOSITION_ATTRIBUTE)
-                .Select((a, i) => new { Definition = a, Index = i }))
+                .Select((a, i) => new { Definition = a, Index = i })
+                .Select(attribute => GenerateUnitPartsFromCompositionAttribute(attribute.Definition, constructionData, constructedUnits))
+                .ToList();
+
+            unitCompositions.Add(CreateUnitCompositionFromUnitDefinition(constructionData, constructedUnits[constructionData.GetFullName(false)]));
+
+            if (unitCompositions.Count == 1)
             {
-                yield return GenerateUnitPartsFromCompositionAttribute(attribute.Definition, constructionData, constructedUnits);
+                return (Start: unitCompositions.Select(u => u.First()).ToArray(), Parts: unitCompositions.Single().Skip(1).ToArray());
             }
+
+            var startingCompositions = unitCompositions.Select(u => u.First()).GroupBy(u => u.GetType());
+            var mergedStartingCompositions = new List<UnitPartsItemBase>();
+            var parts = unitCompositions.SelectMany(u => u.Skip(1))
+                .DistinctBy(u => u.UnitPartTypeName)
+                .ToDictionary(kv => kv.UnitPartTypeName, kv => kv);
+
+            foreach (var startingCompositionType in startingCompositions)
+            {
+                if (startingCompositionType.Count() <= 1)
+                {
+                    mergedStartingCompositions.AddRange(startingCompositionType);
+                    continue;
+                }
+
+                MergedUnitPartsItem mergedParts;
+                UnitPartsItemBase startingUnitPartItem;
+                if (startingCompositionType.Key == typeof(UnitPartItem))
+                {
+                    var prefixTypes = startingCompositionType.Cast<UnitPartItem>().Select(t => t.PrefixType).ToArray();
+                    var prefixParts = prefixTypes.Select(p => parts[p]).ToArray();
+
+                    mergedParts = new MergedUnitPartsItem(prefixParts);
+                    startingUnitPartItem = new UnitPartItem("Start", mergedParts.UnitPartTypeName, startingCompositionType.SelectMany(s => s.Properties).ToArray());
+                    
+                    foreach (var prefixType in prefixTypes)
+                    {
+                        parts.Remove(prefixType);
+                    }
+                }
+                else if (startingCompositionType.Key == typeof(PerUnitPartsItem))
+                {
+                    mergedParts = new MergedUnitPartsItem(startingCompositionType.ToArray());
+                    startingUnitPartItem = new PerUnitPartsItem("Start", mergedParts.UnitPartTypeName);
+                }
+                else
+                {
+                    throw new NotSupportedException();
+                }
+
+                parts.Add(mergedParts.UnitPartTypeName, mergedParts);
+                mergedStartingCompositions.Add(startingUnitPartItem);
+            }
+
+            return (Start: mergedStartingCompositions.ToArray(), Parts: parts.Values.ToArray());
+
+        }
+
+        private static IEnumerable<UnitPartsItemBase> CreateUnitCompositionFromUnitDefinition(QuantityConstructionData constructionData, UnitProperty[] constructedUnit)
+        {
+            var units = ConstructProperties(constructedUnit, $"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}");
+
+            yield return new UnitPartItem(constructionData.QuantityName, units.Select(u => u.PropertyCode).ToArray());
+            yield return new PrefixUnitPartItem(constructionData.QuantityName, units.Where(u => u.PrefixAllowed).Select(u => u.PropertyCode).ToArray());
         }
 
         private static string GetUnconstructedTypeName(string typeArgument)
@@ -77,11 +138,11 @@ namespace Quantify.NET.SourceGenerators.Generators
                 var power = (int)(definition.ConstructorArguments[(i * 2) + 1].Value ?? 1);
 
                 var nextType = DetermineNextType(definition, constructionData, numberOfCompositionParts, i, power);
-                var simpleTypeName = typeArgument.Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
+                var compositionPartName = typeArgument.Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
 
                 if (previousPower > 0 && power < 0)
                 {
-                    yield return new PerUnitPartsItem(simpleTypeName);
+                    yield return new PerUnitPartsItem(compositionPartName);
                 }
 
                 var type = GetUnconstructedTypeName(typeArgument);
@@ -98,51 +159,65 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                 var properties = constructedUnits[type];
 
-                List<(string PropertyCode, bool PrefixAllowed)> allConstructedProperties = new List<(string PropertyCode, bool PrefixAllowed)>();
+                (string PropertyCode, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(properties, nextType, power, previousPower);
 
-                foreach (var property in properties.DistinctBy(p => p.PropertyName))
+                yield return new UnitPartItem(compositionPartName, allConstructedProperties.Select(p => p.PropertyCode).ToArray());
+                yield return new PrefixUnitPartItem(compositionPartName, allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.PropertyCode).ToArray());
+
+                previousPower = power;
+            }
+        }
+
+        private static (string PropertyCode, bool PrefixAllowed)[] ConstructProperties(UnitProperty[] properties, string nextType, int power = 1, int previousPower = 1)
+        {
+            List<(string PropertyCode, bool PrefixAllowed)> allConstructedProperties = new List<(string PropertyCode, bool PrefixAllowed)>();
+
+            foreach (var property in properties.DistinctBy(p => p.PropertyName))
+            {
+                string propertyName;
+                string propertyValue;
+
+                switch (power)
                 {
-                    string propertyName;
-                    string propertyValue;
+                    case 0:
+                    case 1:
+                        propertyName = property.PropertyName;
+                        propertyValue = property.PropertyValue;
+                        break;
 
-                    switch (power)
-                    {
-                        case 0:
-                        case 1:
-                            propertyName = property.PropertyName;
-                            propertyValue = property.PropertyValue;
-                            break;
+                    case -1:
+                        propertyName = property.PropertyName;
+                        propertyValue = $"{property.PropertyValue}^{power}";
+                        break;
 
-                        case -1:
-                            propertyName = property.PropertyName;
-                            propertyValue = $"{property.PropertyValue}^{power}";
-                            break;
+                    case 2:
+                    case -2:
+                        propertyName = $"{property.PropertyName}Squared";
+                        propertyValue = $"{property.PropertyValue}^{power}";
+                        break;
 
-                        case 2:
-                        case -2:
-                            propertyName = $"{property.PropertyName}Squared";
-                            propertyValue = $"{property.PropertyValue}^{power}";
-                            break;
+                    case 3:
+                    case -3:
+                        propertyName = $"{property.PropertyName}Cubed";
+                        propertyValue = $"{property.PropertyValue}^{power}";
+                        break;
 
-                        case 3:
-                        case -3:
-                            propertyName = $"{property.PropertyName}Cubed";
-                            propertyValue = $"{property.PropertyValue}^{power}";
-                            break;
-
-                        default:
-                            propertyName = $"{property.PropertyName}ToThe{Math.Abs(power)}thPower";
-                            propertyValue = $"{property.PropertyValue}^{power}";
-                            break;
-                    }
-
-                    var propertyCode = $"public {nextType} {propertyName} => new {nextType}(\"{{_prefix}}{propertyValue}\");";
-                    allConstructedProperties.Add((propertyCode, property.PrefixAllowed));
+                    default:
+                        propertyName = $"{property.PropertyName}ToThe{Math.Abs(power)}thPower";
+                        propertyValue = $"{property.PropertyValue}^{power}";
+                        break;
                 }
 
-                yield return new UnitPartItem(simpleTypeName, allConstructedProperties.Select(p => p.PropertyCode).ToArray());
-                yield return new PrefixUnitPartItem(simpleTypeName, allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.PropertyCode).ToArray());
+                //if (previousPower > 0 && power < 0)
+                //{
+                //    propertyName = $"Per{propertyName}";
+                //}
+
+                var propertyCode = $"public {nextType} {propertyName} => new {nextType}(\"{{_prefix}}{propertyValue}\");";
+                allConstructedProperties.Add((propertyCode, property.PrefixAllowed));
             }
+
+            return allConstructedProperties.ToArray();
         }
 
         internal abstract class UnitPartsItemBase
@@ -153,46 +228,94 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
 
             public string UnitPartTypeName { get; }
+            public string[] Properties { get; protected set; }
 
             public abstract string GenerateAsStandaloneSourceCode();
 
             public abstract string GenerateAsContainedCode();
+
         }
 
-        private class UnitPartItem : UnitPartsItemBase
+        private class MergedUnitPartsItem : UnitPartsItemBase
         {
-            private readonly string[] _properties;
-
-            public UnitPartItem(string typeName, string[] properties) : base(typeName)
+            public MergedUnitPartsItem(params UnitPartsItemBase[] startingParts) : base(GetMergedName(startingParts))
             {
-                _properties = properties;
+                Properties = startingParts.SelectMany(p => p.Properties).ToArray();
+            }
+
+            private static string GetMergedName(UnitPartsItemBase[] parts)
+            {
+                return $"Merged{string.Join("And", parts.Select(p => p.UnitPartTypeName.Replace("UnitPart", "")))}";
+            }
+
+            public override string GenerateAsStandaloneSourceCode()
+            {
+                return $@"
+        public readonly struct {UnitPartTypeName}
+        {{
+            private readonly string _prefix;
+
+            internal {UnitPartTypeName}(string prefix)
+            {{
+                _prefix = string.IsNullOrEmpty(prefix) ? string.Empty : ""{{prefix}}."";
+            }}
+
+            {string.Join($"{Environment.NewLine}\t\t\t", Properties)}
+        }}
+";
             }
 
             public override string GenerateAsContainedCode()
             {
-                return $@"
-        public static Prefix{UnitPartTypeName} Yotta => new Prefix{UnitPartTypeName}($""Y"");
-        public static Prefix{UnitPartTypeName} Zetta => new Prefix{UnitPartTypeName}($""Z"");
-        public static Prefix{UnitPartTypeName} Exa => new Prefix{UnitPartTypeName}($""E"");
-        public static Prefix{UnitPartTypeName} Peta => new Prefix{UnitPartTypeName}($""P"");
-        public static Prefix{UnitPartTypeName} Tera => new Prefix{UnitPartTypeName}($""T"");
-        public static Prefix{UnitPartTypeName} Giga => new Prefix{UnitPartTypeName}($""G"");
-        public static Prefix{UnitPartTypeName} Mega => new Prefix{UnitPartTypeName}($""M"");
-        public static Prefix{UnitPartTypeName} Kilo => new Prefix{UnitPartTypeName}($""k"");
-        public static Prefix{UnitPartTypeName} Hecto => new Prefix{UnitPartTypeName}($""h"");
-        public static Prefix{UnitPartTypeName} Deca => new Prefix{UnitPartTypeName}($""da"");
-        public static Prefix{UnitPartTypeName} Deci => new Prefix{UnitPartTypeName}($""d"");
-        public static Prefix{UnitPartTypeName} Centi => new Prefix{UnitPartTypeName}($""c"");
-        public static Prefix{UnitPartTypeName} Milli => new Prefix{UnitPartTypeName}($""m"");
-        public static Prefix{UnitPartTypeName} Micro => new Prefix{UnitPartTypeName}($""µ"");
-        public static Prefix{UnitPartTypeName} Nano => new Prefix{UnitPartTypeName}($""n"");
-        public static Prefix{UnitPartTypeName} Pico => new Prefix{UnitPartTypeName}($""p"");
-        public static Prefix{UnitPartTypeName} Femto => new Prefix{UnitPartTypeName}($""f"");
-        public static Prefix{UnitPartTypeName} Atto => new Prefix{UnitPartTypeName}($""a"");
-        public static Prefix{UnitPartTypeName} Zepto => new Prefix{UnitPartTypeName}($""z"");
-        public static Prefix{UnitPartTypeName} Yocto => new Prefix{UnitPartTypeName}($""y"");
+                return string.Join($"{Environment.NewLine}\t\t", Properties
+                    .Select(p => p
+                        .Replace("public ", "public static ")
+                        .Replace("{_prefix}", "")));
+            }
+        }
 
-        {string.Join($"{Environment.NewLine}\t\t", _properties
+        private class UnitPartItem : UnitPartsItemBase
+        {
+
+            public UnitPartItem(string typeName, string prefixType, string[] properties) : base(typeName)
+            {
+                Properties = properties;
+                PrefixType = prefixType;
+            }
+
+            public UnitPartItem(string typeName, string[] properties) : base(typeName)
+            {
+                Properties = properties;
+                PrefixType = $"Prefix{UnitPartTypeName}";
+            }
+
+            public string PrefixType { get; }
+
+            public override string GenerateAsContainedCode()
+            {
+                return $@"
+        public static {PrefixType} Yotta => new {PrefixType}($""Y"");
+        public static {PrefixType} Zetta => new {PrefixType}($""Z"");
+        public static {PrefixType} Exa => new {PrefixType}($""E"");
+        public static {PrefixType} Peta => new {PrefixType}($""P"");
+        public static {PrefixType} Tera => new {PrefixType}($""T"");
+        public static {PrefixType} Giga => new {PrefixType}($""G"");
+        public static {PrefixType} Mega => new {PrefixType}($""M"");
+        public static {PrefixType} Kilo => new {PrefixType}($""k"");
+        public static {PrefixType} Hecto => new {PrefixType}($""h"");
+        public static {PrefixType} Deca => new {PrefixType}($""da"");
+        public static {PrefixType} Deci => new {PrefixType}($""d"");
+        public static {PrefixType} Centi => new {PrefixType}($""c"");
+        public static {PrefixType} Milli => new {PrefixType}($""m"");
+        public static {PrefixType} Micro => new {PrefixType}($""µ"");
+        public static {PrefixType} Nano => new {PrefixType}($""n"");
+        public static {PrefixType} Pico => new {PrefixType}($""p"");
+        public static {PrefixType} Femto => new {PrefixType}($""f"");
+        public static {PrefixType} Atto => new {PrefixType}($""a"");
+        public static {PrefixType} Zepto => new {PrefixType}($""z"");
+        public static {PrefixType} Yocto => new {PrefixType}($""y"");
+
+        {string.Join($"{Environment.NewLine}\t\t", Properties
         .Select(p => p
         .Replace("public ", "public static ")
         .Replace("{_prefix}", "")))}
@@ -232,7 +355,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             public Prefix{UnitPartTypeName} Zepto => new Prefix{UnitPartTypeName}($""{{_prefix}}z"");
             public Prefix{UnitPartTypeName} Yocto => new Prefix{UnitPartTypeName}($""{{_prefix}}y"");
 
-            {string.Join($"{Environment.NewLine}\t\t\t", _properties)}
+            {string.Join($"{Environment.NewLine}\t\t\t", Properties)}
         }}
 ";
             }
@@ -240,16 +363,14 @@ namespace Quantify.NET.SourceGenerators.Generators
 
         private class PrefixUnitPartItem : UnitPartsItemBase
         {
-            private readonly string[] _properties;
-
             public PrefixUnitPartItem(string typeName, string[] properties) : base($"Prefix{typeName}")
             {
-                _properties = properties;
+                Properties = properties;
             }
 
             public override string GenerateAsContainedCode()
             {
-                return "\t\t" + string.Join($"{Environment.NewLine}\t\t", _properties
+                return "\t\t" + string.Join($"{Environment.NewLine}\t\t", Properties
                             .Select(p => p
                             .Replace("public ", "public static ")
                             .Replace("{_prefix}", "")));
@@ -267,7 +388,7 @@ namespace Quantify.NET.SourceGenerators.Generators
                 _prefix = prefix
             }}
 
-            {string.Join($"{Environment.NewLine}\t\t\t", _properties)}
+            {string.Join($"{Environment.NewLine}\t\t\t", Properties)}
         }}
 ";
             }
@@ -277,14 +398,15 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             private readonly string _nextType;
 
-            public PerUnitPartsItem(string unitPartType) : base($"Per{unitPartType}")
+            public PerUnitPartsItem(string unitPartType, string nextType = null) : base($"Per{unitPartType}")
             {
-                _nextType = $"{unitPartType}UnitPart";
+                _nextType = nextType ?? $"{unitPartType}UnitPart";
+                Properties = new[] { $"public {_nextType} Per => new {_nextType}(string.Empty)" };
             }
 
             public override string GenerateAsContainedCode()
             {
-                return $"public {_nextType} Per => new {_nextType}(string.Empty)";
+                return string.Join(Environment.NewLine, Properties);
             }
 
             public override string GenerateAsStandaloneSourceCode()

@@ -36,6 +36,16 @@ namespace Quantify.NET.SourceGenerators.Generators.Models
         public string[] GenericTypeConstraints { get; set; }
 
         public string[] QuantityDependencies { get; set; }
+
+        public string GetFullName(bool constructedGenerics)
+        {
+            return $"{QuantityNamespace}.{QuantityName}{(constructedGenerics ? GenericTypeDefinition : UnconstructedGenericTypeDefinition)}";
+        }
+
+        public string GetFullUnitName(bool constructedGenerics)
+        {
+            return $"{QuantityNamespace}.Units.{QuantityUnitName}{(constructedGenerics ? GenericTypeDefinition : UnconstructedGenericTypeDefinition)}";
+        }
     }
 
     internal class QuantityUnitConstructionData : QuantityConstructionData
@@ -51,7 +61,6 @@ namespace Quantify.NET.SourceGenerators.Generators.Models
             QuantityNamespace = data.QuantityNamespace;
         }
 
-        public string[] UnitProperties { get; set; }
         public string[] QuantityUnitParts { get; set; }
         public string[] CompositionProperties { get; set; }
     }

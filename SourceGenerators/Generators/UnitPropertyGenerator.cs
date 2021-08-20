@@ -28,18 +28,6 @@ namespace Quantify.NET.SourceGenerators.Generators
     {
         private readonly Dictionary<string, UnitProperty[]> _constructedUnits = new Dictionary<string, UnitProperty[]>();
 
-        private void GenerateUnitProperties(QuantityConstructionData constructionData)
-        {
-            var unitDefinitions = GetUnitPropertiesFromDefinitions(constructionData).DistinctBy(p => p.PropertyName).ToArray();
-
-            //foreach (var unitProperty in unitDefinitions)
-            //{
-            //    yield return CreateUnitPropertySourceCode(unitProperty, constructionData);
-            //}
-
-            _constructedUnits.Add($"{constructionData.GetFullName(false)}", unitDefinitions);
-        }
-
         public CompositionPropertyCode GenerateUnitCompositionProperties(GeneratorExecutionContext context, QuantityConstructionData constructionData)
         {
             GenerateUnitProperties(constructionData);
@@ -113,90 +101,11 @@ namespace Quantify.NET.SourceGenerators.Generators
             return unitNameBuilder.ToString();
         }
 
-        //private static string CreateUnitPropertySourceCode(UnitProperty unit, QuantityConstructionData constructionData)
-        //{
-        //    var value = $"\"{unit.PropertyValue}\"";
-        //    if (unit.RequiresReformatOfUnit)
-        //    {
-        //        value = $"{constructionData.QuantityName}{constructionData.GenericTypeDefinition}.Metadata.FormatUnitAbbreviation({value})";
-        //    }
-
-        //    return $"public static {constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition} {unit.PropertyName} => FromUnit({value});";
-        //}
-
-        private static void GenerateUnitProperties(Dictionary<string, (string Abbreviation, int Rank)> units, string propertyValue, UnitProperty unit, int quantityPower, int previousPower)
+        private void GenerateUnitProperties(QuantityConstructionData constructionData)
         {
-            var propertyNameBuilder = new StringBuilder();
-            var abbreviationBuilder = new StringBuilder();
+            var unitDefinitions = GetUnitPropertiesFromDefinitions(constructionData).DistinctBy(p => p.PropertyName).ToArray();
 
-            var power = quantityPower;
-
-            if (power < 0 && previousPower > 0)
-            {
-                propertyNameBuilder.Append("Per");
-            }
-
-            abbreviationBuilder.Append(".");
-
-            var match = Regex.Match(propertyValue, @"\^(?<POWER>-?[0-9]+)$");
-            if (match.Success && Math.Abs(power) == 1)
-            {
-                power *= int.Parse(match.Groups["POWER"].Value);
-                propertyValue = Regex.Replace(propertyValue, @"\^(?<POWER>-?[0-9]+)$", "");
-
-                propertyNameBuilder.Append(unit.PropertyName);
-                abbreviationBuilder.Append(propertyValue).Append($"^{power}");
-            }
-            else
-            {
-                propertyNameBuilder.Append(unit.PropertyName);
-                abbreviationBuilder.Append("{").Append(propertyValue).Append("}");
-
-                switch (power)
-                {
-                    case 0:
-                    case 1:
-                        break;
-
-                    case -1:
-                        abbreviationBuilder.Append($"^{power}");
-                        break;
-
-                    case 2:
-                    case -2:
-                        propertyNameBuilder.Append("Squared");
-                        abbreviationBuilder.Append($"^{power}");
-                        break;
-
-                    case 3:
-                    case -3:
-                        propertyNameBuilder.Append("Cubed");
-                        abbreviationBuilder.Append($"^{power}");
-                        break;
-
-                    default:
-                        propertyNameBuilder.Append($"ToThe{Math.Abs(power)}thPower");
-                        abbreviationBuilder.Append($"^{power}");
-                        break;
-                }
-            }
-
-            var key = propertyNameBuilder.ToString();
-            units.Add(key, (abbreviationBuilder.ToString(), 0));
-        }
-
-        private static string GetUnconstructedTypeName(string typeArgument)
-        {
-            const string GENERIC_TYPE_PART = "<(?<GenericType>[a-zA-Z0-9 ]+,?)+>";
-            var genericTypesMatch = Regex.Match(typeArgument, GENERIC_TYPE_PART);
-            if (genericTypesMatch.Success)
-            {
-                var captures = genericTypesMatch.Groups["GenericType"].Captures.Count;
-                var unconstructedGenericPart = $"<{new string(',', captures - 1)}>";
-                return Regex.Replace(typeArgument, GENERIC_TYPE_PART, unconstructedGenericPart);
-            }
-
-            return typeArgument;
+            _constructedUnits.Add($"{constructionData.GetFullName(false)}", unitDefinitions);
         }
     }
 }

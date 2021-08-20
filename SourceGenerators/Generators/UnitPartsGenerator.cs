@@ -11,17 +11,23 @@ namespace Quantify.NET.SourceGenerators.Generators
 {
     internal static class UnitPartsGenerator
     {
+        private static readonly Dictionary<string, CompositionData[]> QuantityCompositions = new Dictionary<string, CompositionData[]>();
+
         public static (UnitPartsItemBase[] Start, UnitPartsItemBase[] Parts) GetUnitPartsFromCompositions(
             QuantityConstructionData constructionData,
             Dictionary<string, UnitProperty[]> constructedUnits)
         {
             const string UNIT_COMPOSITION_ATTRIBUTE = "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute";
 
-
-            List<IEnumerable<UnitPartsItemBase>> unitCompositions = constructionData.MetadataSymbol.GetAttributes()
+            var compositions = constructionData.MetadataSymbol.GetAttributes()
                 .Where(a => a.AttributeClass.ToDisplayString() == UNIT_COMPOSITION_ATTRIBUTE)
-                .Select((a, i) => new { Definition = a, Index = i })
-                .Select(attribute => GenerateUnitPartsFromCompositionAttribute(attribute.Definition, constructionData, constructedUnits))
+                .Select(a => new CompositionData(a, constructionData))
+                .ToArray();
+
+            QuantityCompositions.Add(constructionData.GetFullName(false), compositions);
+
+            List<IEnumerable<UnitPartsItemBase>> unitCompositions = compositions
+                .Select(composition => GenerateUnitPartsFromCompositionAttribute(composition, constructionData, constructedUnits))
                 .ToList();
 
             unitCompositions.Add(CreateUnitCompositionFromUnitDefinition(constructionData, constructedUnits[constructionData.GetFullName(false)]));
@@ -54,7 +60,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                     mergedParts = new MergedUnitPartsItem(prefixParts);
                     startingUnitPartItem = new UnitPartItem("Start", mergedParts.UnitPartTypeName, startingCompositionType.SelectMany(s => s.Properties).ToArray());
-                    
+
                     foreach (var prefixType in prefixTypes)
                     {
                         parts.Remove(prefixType);
@@ -75,7 +81,6 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
 
             return (Start: mergedStartingCompositions.ToArray(), Parts: parts.Values.ToArray());
-
         }
 
         private static IEnumerable<UnitPartsItemBase> CreateUnitCompositionFromUnitDefinition(QuantityConstructionData constructionData, UnitProperty[] constructedUnit)
@@ -100,7 +105,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             return typeArgument;
         }
 
-        private static string DetermineNextType(AttributeData definition, QuantityConstructionData constructionData, int numberOfCompositionParts, int i, int power)
+        private static string DetermineNextType(CompositionData definition, QuantityConstructionData constructionData, int numberOfCompositionParts, int i, int power)
         {
             string nextType;
             if (i + 1 >= numberOfCompositionParts)
@@ -109,8 +114,8 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
             else
             {
-                var nextPower = (int)(definition.ConstructorArguments[((i + 1) * 2) + 1].Value ?? 1);
-                nextType = definition.ConstructorArguments[(i + 1) * 2].Value.ToString()
+                var nextPower = definition.Definition[i + 1].Power;
+                nextType = definition.Definition[i + 1].Type
                     .Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
 
                 nextType = $"{nextType}UnitPart";
@@ -125,50 +130,69 @@ namespace Quantify.NET.SourceGenerators.Generators
         }
 
         private static IEnumerable<UnitPartsItemBase> GenerateUnitPartsFromCompositionAttribute(
-            AttributeData definition,
+            CompositionData compositionData,
             QuantityConstructionData constructionData,
             Dictionary<string, UnitProperty[]> constructedUnits)
         {
-            var numberOfCompositionParts = definition.ConstructorArguments.Length / 2;
+            var numberOfCompositionParts = compositionData.Definition.Length;
             var previousPower = 1;
 
-            for (int i = 0; i < numberOfCompositionParts; i++)
+            List<(string Type, int Power)[]> compositions = new List<(string Type, int Power)[]>();
+            compositions.Add(compositionData.Definition);
+
+            while (compositions.Any())
             {
-                var typeArgument = definition.ConstructorArguments[i * 2].Value.ToString();
-                var power = (int)(definition.ConstructorArguments[(i * 2) + 1].Value ?? 1);
+                var currentComposition = compositions.First();
+                compositions.RemoveAt(0);
 
-                var nextType = DetermineNextType(definition, constructionData, numberOfCompositionParts, i, power);
-                var compositionPartName = typeArgument.Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
-
-                if (previousPower > 0 && power < 0)
+                foreach (var composition in currentComposition.Select((c, i) => new { Composition = c, Index = i }))
                 {
-                    yield return new PerUnitPartsItem(compositionPartName);
+                    var typeArgument = composition.Composition.Type;
+                    var power = composition.Composition.Power;
+
+                    var nextType = DetermineNextType(compositionData, constructionData, numberOfCompositionParts, composition.Index, power);
+                    var compositionPartName = typeArgument.Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
+
+                    if (previousPower > 0 && power < 0)
+                    {
+                        yield return new PerUnitPartsItem(compositionPartName);
+                    }
+
+                    var type = GetUnconstructedTypeName(typeArgument);
+                    if (!type.Contains("."))
+                    {
+                        type = $"{constructionData.QuantityNamespace}.{type}";
+                    }
+
+                    if (!constructedUnits.ContainsKey(type))
+                    {
+                        throw new InvalidOperationException();
+                    }
+
+                    if (QuantityCompositions.ContainsKey(type))
+                    {
+                        foreach (var qc in QuantityCompositions[type])
+                        {
+                            var compositionCopy = currentComposition.ToList();
+                            compositionCopy.RemoveAt(composition.Index);
+                            compositionCopy.InsertRange(composition.Index, qc.Definition.Select(x => (x.Type, x.Power * power)));
+                            compositions.Add(compositionCopy.ToArray());
+                        }
+                    }
+
+                    var properties = constructedUnits[type];
+
+                    (string PropertyCode, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(properties, nextType, power);
+
+                    yield return new UnitPartItem(compositionPartName, allConstructedProperties.Select(p => p.PropertyCode).ToArray());
+                    yield return new PrefixUnitPartItem(compositionPartName, allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.PropertyCode).ToArray());
+
+                    previousPower = power;
                 }
-
-                var type = GetUnconstructedTypeName(typeArgument);
-
-                if (!type.Contains("."))
-                {
-                    type = $"{constructionData.QuantityNamespace}.{type}";
-                }
-
-                if (!constructedUnits.ContainsKey(type))
-                {
-                    throw new InvalidOperationException();
-                }
-
-                var properties = constructedUnits[type];
-
-                (string PropertyCode, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(properties, nextType, power, previousPower);
-
-                yield return new UnitPartItem(compositionPartName, allConstructedProperties.Select(p => p.PropertyCode).ToArray());
-                yield return new PrefixUnitPartItem(compositionPartName, allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.PropertyCode).ToArray());
-
-                previousPower = power;
             }
         }
 
-        private static (string PropertyCode, bool PrefixAllowed)[] ConstructProperties(UnitProperty[] properties, string nextType, int power = 1, int previousPower = 1)
+        private static (string PropertyCode, bool PrefixAllowed)[] ConstructProperties(UnitProperty[] properties, string nextType, int power = 1)
         {
             List<(string PropertyCode, bool PrefixAllowed)> allConstructedProperties = new List<(string PropertyCode, bool PrefixAllowed)>();
 
@@ -208,11 +232,6 @@ namespace Quantify.NET.SourceGenerators.Generators
                         break;
                 }
 
-                //if (previousPower > 0 && power < 0)
-                //{
-                //    propertyName = $"Per{propertyName}";
-                //}
-
                 var propertyCode = $"public {nextType} {propertyName} => new {nextType}(\"{{_prefix}}{propertyValue}\");";
                 allConstructedProperties.Add((propertyCode, property.PrefixAllowed));
             }
@@ -220,6 +239,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             return allConstructedProperties.ToArray();
         }
 
+        [Serializable]
         internal abstract class UnitPartsItemBase
         {
             public UnitPartsItemBase(string name)
@@ -233,19 +253,41 @@ namespace Quantify.NET.SourceGenerators.Generators
             public abstract string GenerateAsStandaloneSourceCode();
 
             public abstract string GenerateAsContainedCode();
-
         }
 
+        private class CompositionData
+        {
+            public CompositionData(AttributeData attributeData, QuantityConstructionData data)
+            {
+                var numberOfCompositionParts = attributeData.ConstructorArguments.Count() / 2;
+
+                Definition = Enumerable.Range(0, numberOfCompositionParts)
+                    .Select(i => (
+                        Type: GetQuantityType(attributeData, i, data),
+                        Power: (int)(attributeData.ConstructorArguments[(i * 2) + 1].Value ?? 1)))
+                    .ToArray();
+            }
+
+            public (string Type, int Power)[] Definition { get; }
+
+            private static string GetQuantityType(AttributeData attributeData, int i, QuantityConstructionData data)
+            {
+                var type = attributeData.ConstructorArguments[i * 2].Value.ToString();
+                if (!type.Contains("."))
+                {
+                    return $"{data.QuantityNamespace}.{type}";
+                }
+
+                return type;
+            }
+        }
+
+        [Serializable]
         private class MergedUnitPartsItem : UnitPartsItemBase
         {
             public MergedUnitPartsItem(params UnitPartsItemBase[] startingParts) : base(GetMergedName(startingParts))
             {
                 Properties = startingParts.SelectMany(p => p.Properties).ToArray();
-            }
-
-            private static string GetMergedName(UnitPartsItemBase[] parts)
-            {
-                return $"Merged{string.Join("And", parts.Select(p => p.UnitPartTypeName.Replace("UnitPart", "")))}";
             }
 
             public override string GenerateAsStandaloneSourceCode()
@@ -272,11 +314,16 @@ namespace Quantify.NET.SourceGenerators.Generators
                         .Replace("public ", "public static ")
                         .Replace("{_prefix}", "")));
             }
+
+            private static string GetMergedName(UnitPartsItemBase[] parts)
+            {
+                return $"Merged{string.Join("And", parts.Select(p => p.UnitPartTypeName.Replace("UnitPart", "")))}";
+            }
         }
 
+        [Serializable]
         private class UnitPartItem : UnitPartsItemBase
         {
-
             public UnitPartItem(string typeName, string prefixType, string[] properties) : base(typeName)
             {
                 Properties = properties;
@@ -361,6 +408,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
         }
 
+        [Serializable]
         private class PrefixUnitPartItem : UnitPartsItemBase
         {
             public PrefixUnitPartItem(string typeName, string[] properties) : base($"Prefix{typeName}")
@@ -394,6 +442,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
         }
 
+        [Serializable]
         private class PerUnitPartsItem : UnitPartsItemBase
         {
             private readonly string _nextType;

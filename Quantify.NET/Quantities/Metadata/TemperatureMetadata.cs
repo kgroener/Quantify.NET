@@ -8,7 +8,7 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
-    [UnitDefinition("K", "Kelvin")]
+    [UnitDefinition("K", "Kelvin", AllowPrefixes = true)]
     [UnitDefinition("°C", "degree Celsius", PostOffset = 273.15)]
     [UnitDefinition("°F", "degree Fahrenheit", Factor = 5d / 9d, PreOffset = -32, PostOffset = 273.15)]
     [UnitDefinition("°R", "degree Rankine", Factor = 5d / 9d)]

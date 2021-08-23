@@ -35,10 +35,10 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.VolumeOf<TFluid, TFluidConditions>() / c.Time
+            (c) => c.Volume<TFluid, TFluidConditions>() / c.Time()
         };
 
-        public override VolumeFlowUnit<TFluid, TFluidConditions> SI => VolumeFlowUnit<TFluid, TFluidConditions>.MeterCubedPerSecond;
+        public override VolumeFlowUnit<TFluid, TFluidConditions> SI => VolumeFlowUnit<TFluid, TFluidConditions>.MeterCubed.Per.Second;
 
         public override Quantities.VolumeFlow<TFluid, TFluidConditions> CreateQuantity(double value, string unit)
         {
@@ -54,10 +54,10 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.VolumeOf<TFluid, NormalConditions>() / c.Time
+            (c) => c.Volume<TFluid, NormalConditions>() / c.Time()
         };
 
-        public override NormalVolumeFlowUnit<TFluid> SI => NormalVolumeFlowUnit<TFluid>.MeterCubedPerSecond;
+        public override NormalVolumeFlowUnit<TFluid> SI => NormalVolumeFlowUnit<TFluid>.MeterCubed.Per.Second;
 
         public override NormalVolumeFlow<TFluid> CreateQuantity(double value, string unit)
         {
@@ -72,10 +72,10 @@ namespace Quantify.NET.Quantities.Metadata
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
-            (c) => c.VolumeOf<TFluid, StandardConditions>() / c.Time
+            (c) => c.Volume<TFluid, StandardConditions>() / c.Time()
         };
 
-        public override StandardVolumeFlowUnit<TFluid> SI => StandardVolumeFlowUnit<TFluid>.MeterCubedPerSecond;
+        public override StandardVolumeFlowUnit<TFluid> SI => StandardVolumeFlowUnit<TFluid>.MeterCubed.Per.Second;
 
         public override StandardVolumeFlow<TFluid> CreateQuantity(double value, string unit)
         {

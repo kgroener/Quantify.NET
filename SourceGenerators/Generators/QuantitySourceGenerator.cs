@@ -68,54 +68,62 @@ namespace Quantify.NET.SourceGenerators.Generators
                 Debugger.Launch();
             }
 #endif
-
-            var quantityConstructionDatas = GetQuantityConstructionDatas(quantitySyntax)
-                .OrderBy(q => q.QuantityDependencies.Length)
-                .ToList();
-
-            //The order in which units get constructed is imported, due to the fact that
-            //generic types that have not been generated yet will have a non-generic name
-            //(e.g. Something<SomeType, int> will result in Something)
-            //in the constructor arguments of the UnitDefinitionFromCompositionAttribute attribute
-            //which will cause all sorts of problems
-            Dictionary<string, QuantityConstructionData> constructedUnits = new Dictionary<string, QuantityConstructionData>();
-            int unconstructableItems = 0;
-
-            while (quantityConstructionDatas.Any())
+            try
             {
-                var currentConstructionData = quantityConstructionDatas[0];
-                quantityConstructionDatas.RemoveAt(0);
+                var quantityConstructionDatas = GetQuantityConstructionDatas(quantitySyntax)
+                    .OrderBy(q => q.QuantityDependencies.Length)
+                    .ToList();
 
-                bool canConstruct = currentConstructionData.QuantityDependencies.All(dependency => constructedUnits.ContainsKey(dependency));
+                //The order in which units get constructed is imported, due to the fact that
+                //generic types that have not been generated yet will have a non-generic name
+                //(e.g. Something<SomeType, int> will result in Something)
+                //in the constructor arguments of the UnitDefinitionFromCompositionAttribute attribute
+                //which will cause all sorts of problems
+                Dictionary<string, QuantityConstructionData> constructedUnits = new Dictionary<string, QuantityConstructionData>();
+                int unconstructableItems = 0;
 
-                if (!canConstruct)
+                while (quantityConstructionDatas.Any())
                 {
-                    //Place the current data back into the line
-                    quantityConstructionDatas.Add(currentConstructionData);
-                    if (unconstructableItems++ >= quantityConstructionDatas.Count)
+                    var currentConstructionData = quantityConstructionDatas[0];
+                    quantityConstructionDatas.RemoveAt(0);
+
+                    bool canConstruct = currentConstructionData.QuantityDependencies.All(dependency => constructedUnits.ContainsKey(dependency));
+
+                    if (!canConstruct)
                     {
-                        break;
+                        //Place the current data back into the line
+                        quantityConstructionDatas.Add(currentConstructionData);
+                        if (unconstructableItems++ >= quantityConstructionDatas.Count)
+                        {
+                            break;
+                        }
+
+                        continue;
                     }
 
-                    continue;
+                    unconstructableItems = 0;
+
+                    ConstructQuantity(context, currentConstructionData);
+                    var nameWithoutNamespace = $"{currentConstructionData.QuantityName}{currentConstructionData.UnconstructedGenericTypeDefinition}";
+                    constructedUnits.Add($"{currentConstructionData.QuantityNamespace}.{nameWithoutNamespace}", currentConstructionData);
                 }
 
-                unconstructableItems = 0;
+                var extensionsData = new QuantityContainerExtensionData()
+                {
+                    ExtensionsNamespace = $"{context.Compilation.AssemblyName ?? constructedUnits.Values.FirstOrDefault()?.QuantityNamespace }.Extensions",
+                    ExtensionMethods = GenerateExtensionMethods(constructedUnits.Values).ToArray(),
+                    QuantityNamespaces = constructedUnits.Values.Select(c => $"using {c.QuantityNamespace};").Distinct().ToArray()
+                };
 
-                ConstructQuantity(context, currentConstructionData);
-                var nameWithoutNamespace = $"{currentConstructionData.QuantityName}{currentConstructionData.UnconstructedGenericTypeDefinition}";
-                constructedUnits.Add($"{currentConstructionData.QuantityNamespace}.{nameWithoutNamespace}", currentConstructionData);
-            }
-
-            var extensionsData = new QuantityContainerExtensionData()
+                var extensionsSourceCode = GenerateSourceCode(SourceCodes.QuantityContainerExtensions, extensionsData);
+                context.AddSource("QuantityContainerExtensions.cs", extensionsSourceCode);
+            }catch(Exception ex)
             {
-                ExtensionsNamespace = $"{context.Compilation.AssemblyName ?? constructedUnits.Values.FirstOrDefault()?.QuantityNamespace }.Extensions",
-                ExtensionMethods = GenerateExtensionMethods(constructedUnits.Values).ToArray(),
-                QuantityNamespaces = constructedUnits.Values.Select(c => $"using {c.QuantityNamespace};").Distinct().ToArray()
-            };
-
-            var extensionsSourceCode = GenerateSourceCode(SourceCodes.QuantityContainerExtensions, extensionsData);
-            context.AddSource("QuantityContainerExtensions.cs", extensionsSourceCode);
+#if DEBUG
+                throw new Exception(ex.ToString());
+#endif
+                throw;
+            }
         }
 
         private static string GetQuantitySourceCode(QuantityConstructionData data)

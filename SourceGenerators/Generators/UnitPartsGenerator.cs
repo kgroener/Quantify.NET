@@ -21,13 +21,22 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             const string UNIT_COMPOSITION_ATTRIBUTE = "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute";
 
-            var compositions = constructionData.MetadataSymbol.GetAttributes()
-                .Where(a => a.AttributeClass.ToDisplayString() == UNIT_COMPOSITION_ATTRIBUTE)
-                .SelectMany(a => GetCompositions(a, constructionData))
-                .DistinctBy(d => d.ToString())
-                .ToArray();
+            var key = constructionData.GetFullName(false);
+            CompositionData[] compositions;
+            if (QuantityCompositions.ContainsKey(key))
+            {
+                compositions = QuantityCompositions[key];
+            }
+            else
+            {
+                compositions = constructionData.MetadataSymbol.GetAttributes()
+                    .Where(a => a.AttributeClass.ToDisplayString() == UNIT_COMPOSITION_ATTRIBUTE)
+                    .SelectMany(a => GetCompositions(a, constructionData))
+                    .DistinctBy(d => d.ToString())
+                    .ToArray();
 
-            QuantityCompositions.Add(constructionData.GetFullName(false), compositions);
+                QuantityCompositions.Add(constructionData.GetFullName(false), compositions);
+            }
 
             List<IEnumerable<UnitPartsItemBase>> unitCompositions = compositions
                 .Select(composition => GenerateUnitPartsFromCompositionAttribute(composition, constructionData, constructedUnits))
@@ -40,19 +49,27 @@ namespace Quantify.NET.SourceGenerators.Generators
                 return (Start: unitCompositions.Select(u => u.First()).ToArray(), Parts: unitCompositions.Single().Skip(1).ToArray());
             }
 
-            var startingCompositions = unitCompositions.Select(u => u.First()).GroupBy(u => u.GetType());
+            var startingCompositions = unitCompositions.Select(u => u.First()).ToArray();
             var parts = unitCompositions.SelectMany(u => u.Skip(1))
                 .DistinctBy(u => u.UnitPartTypeName)
                 .ToDictionary(kv => kv.UnitPartTypeName, kv => kv);
-            var mergedStartingCompositions = new List<UnitPartsItemBase>();
 
-            var mergedCompositions = MergeDuplicateCompositions(unitCompositions.Select(u => u.First()).ToArray(), parts);
+            var mergedCompositions = MergeDuplicateCompositions(startingCompositions, parts);
+
+            string mergedName = $"Merged{string.Join("And", mergedCompositions.Values.Select(t => t.UnitPartTypeName.Replace("UnitPart", "")))}";
+            var finalMergedPart = new MergedUnitPartsItem(mergedName, startingCompositions.SelectMany(v => v.Properties).DistinctBy(v => v.Name)
+                .Select(n => new UnitPartProperty(
+                    n.Name,
+                    mergedCompositions.ContainsKey(n.PropertyType) ? mergedCompositions[n.PropertyType].UnitPartTypeName : n.PropertyType,
+                    n.Value))
+                .ToArray());
+
 
             return (
-                Start: mergedCompositions.Values.Distinct().ToArray(),
+                Start: new[] { finalMergedPart },
                 Parts: parts.Values
                     //.Where(p => p.Properties.Any())
-                    .Except(mergedCompositions.Values)
+                    //.Except(mergedCompositions.Values)
                     .ToArray());
         }
 
@@ -105,7 +122,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             var overlappingTypeGroups = GetOverlappingTypeGroups(composition);
 
-            foreach(var nonOverlappingType in composition.Except(overlappingTypeGroups.SelectMany(x => x)))
+            foreach (var nonOverlappingType in composition.Except(overlappingTypeGroups.SelectMany(x => x)))
             {
                 mappings[nonOverlappingType.UnitPartTypeName] = nonOverlappingType;
             }
@@ -114,7 +131,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             {
                 if (typesToMerge.Count == 1)
                 {
-                    mappings.Add(typesToMerge.Single().UnitPartTypeName, typesToMerge.Single());
+                    mappings[typesToMerge.Single().UnitPartTypeName] = typesToMerge.Single();
                     continue;
                 }
 
@@ -125,7 +142,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                 if (propertyPartTypes.Count() == 1)
                 {
-                    mappings.Add(propertyPartTypes.Single().UnitPartTypeName, propertyPartTypes.Single());
+                    mappings[propertyPartTypes.Single().UnitPartTypeName] = propertyPartTypes.Single();
                     continue;
                 }
 
@@ -565,7 +582,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             internal {UnitPartTypeName}(string prefix)
             {{
-                _prefix = prefix
+                _prefix = prefix;
             }}
 
             {string.Join($"{Environment.NewLine}\t\t\t", Properties.Select(p => p.AsInstanceProperty()))}

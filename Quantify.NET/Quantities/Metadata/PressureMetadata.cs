@@ -11,7 +11,7 @@ using Quantify.NET.Quantities.Units;
 namespace Quantify.NET.Quantities.Metadata
 {
     [UnitDefinitionFromComposition(typeof(Pressure), 1, RequiresReformatOfAbbreviation = true)]
-    internal class PressureMetadata<TOffset> : QuantityMetadataBase<Quantities.Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
+    internal class PressureMetadata<TOffset> : QuantityMetadataBase<Pressure<TOffset>, PressureUnit<TOffset>, PressureMetadata<TOffset>> where TOffset : IPressureOffset, new()
     {
         private readonly TOffset _offset;
 
@@ -28,9 +28,9 @@ namespace Quantify.NET.Quantities.Metadata
 
         public override PressureUnit<TOffset> SI => PressureUnit<TOffset>.Pascal;
 
-        public override Quantities.Pressure<TOffset> CreateQuantity(double value, string unit)
+        public override Pressure<TOffset> CreateQuantity(double value, string unit)
         {
-            return new Quantities.Pressure<TOffset>(value, (PressureUnit<TOffset>)unit);
+            return new Pressure<TOffset>(value, (PressureUnit<TOffset>)unit);
         }
     }
 

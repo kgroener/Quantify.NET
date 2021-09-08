@@ -56,13 +56,21 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             var mergedCompositions = MergeDuplicateCompositions(startingCompositions, parts);
 
+            var finalMergedPart = CreatedRootMergedUnitParts(mergedCompositions, parts, startingCompositions);
+
+            var propertyTypes = parts.Values.Concat(new[] { finalMergedPart }).SelectMany(v => v.Properties).Select(p => p.PropertyType).Distinct();
+            var requiredParts = parts.Values
+                    .Where(v => propertyTypes.Contains(v.UnitPartTypeName))
+                    .ToArray();
+
+            return (
+                Start: new[] { finalMergedPart },
+                Parts: requiredParts);
+        }
+
+        private static MergedUnitPartsItem CreatedRootMergedUnitParts(IDictionary<UnitPartsItemBase, UnitPartsItemBase> mergedCompositions, Dictionary<string, UnitPartsItemBase> parts, UnitPartsItemBase[] startingCompositions)
+        {
             string mergedName = $"Merged{string.Join("And", mergedCompositions.Values.Select(t => t.UnitPartTypeName.Replace("UnitPart", "")))}";
-            //var finalMergedPart = new MergedUnitPartsItem(mergedName, startingCompositions.SelectMany(v => v.Properties).DistinctBy(v => v.Name)
-            //    .Select(n => new UnitPartProperty(
-            //        n.Name,
-            //        mergedCompositions.ContainsKey(n.PropertyType) ? mergedCompositions[n.PropertyType].UnitPartTypeName : n.PropertyType,
-            //        n.Value))
-            //    .ToArray());
 
             foreach (var property in parts.SelectMany(t => t.Value.Properties).Where(p => mergedCompositions.Any(kv => kv.Key.UnitPartTypeName == p.PropertyType)))
             {
@@ -70,22 +78,12 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
 
             var finalMergedPart = new MergedUnitPartsItem(mergedName, startingCompositions.SelectMany(v => v.Properties).DistinctBy(v => v.Name)
-                    .Select(n => new UnitPartProperty(
-                        n.Name,
-                        mergedCompositions.FirstOrDefault(kv => kv.Key.UnitPartTypeName == n.PropertyType).Value?.UnitPartTypeName ?? n.PropertyType,
-                        n.Value))
-                    .ToArray());
-
-            var propertyTypes = parts.Values.Concat(new[] { finalMergedPart }).SelectMany(v => v.Properties).Select(p => p.PropertyType).Distinct();
-            var requiredParts = parts.Values
-                    //.Where(p => p.Properties.Any())
-                    //.Except(mergedCompositions.Values)
-                    .Where(v => propertyTypes.Contains(v.UnitPartTypeName))
-                    .ToArray();
-
-            return (
-                Start: new[] { finalMergedPart },
-                Parts: requiredParts);
+                .Select(n => new UnitPartProperty(
+                    n.Name,
+                    mergedCompositions.FirstOrDefault(kv => kv.Key.UnitPartTypeName == n.PropertyType).Value?.UnitPartTypeName ?? n.PropertyType,
+                    n.Value))
+                .ToArray());
+            return finalMergedPart;
         }
 
         private static IEnumerable<CompositionData> GetCompositions(AttributeData attribute, QuantityConstructionData constructionData)
@@ -141,54 +139,21 @@ namespace Quantify.NET.SourceGenerators.Generators
             {
                 if (typesToMerge.Count == 1)
                 {
-                    //mappings[typesToMerge.Single()] = typesToMerge.Single();
                     continue;
                 }
 
                 // Get types that are overlapping with their property names
-                var propertyNamesWithCorrespondingTypes = typesToMerge.SelectMany(t => t.Properties).GroupBy(p => p.Name, e => e.PropertyType);
+                var overlappingPropertyTypes = GetOverlappingPropertyTypes(typesToMerge);
 
-                var processedTypes = new Dictionary<string, Guid>();
-                var overlappingTypes = new Dictionary<Guid, HashSet<string>>();
-
-                foreach (var propertyNameTypes in propertyNamesWithCorrespondingTypes)
+                foreach (var overlappingTypes in overlappingPropertyTypes)
                 {
-                    if (propertyNameTypes.All(t => processedTypes.ContainsKey(t)))
-                    {
-                        continue;
-                    }
-
-                    var existingIndexes = propertyNameTypes.Where(t => processedTypes.ContainsKey(t)).Select(t => processedTypes[t]).Distinct().ToArray();
-
-                    var types = new HashSet<string>(existingIndexes.SelectMany(g => overlappingTypes[g]).Concat(propertyNameTypes));
-
-                    var newGuid = Guid.NewGuid();
-                    overlappingTypes[newGuid] = types;
-
-                    foreach (var type in types)
-                    {
-                        processedTypes[type] = newGuid;
-                    }
-
-                    foreach (var existingIndex in existingIndexes)
-                    {
-                        overlappingTypes.Remove(existingIndex);
-                    }
-                }
-
-                foreach (var overlapping in overlappingTypes.Values)
-                {
-                    var partTypes = overlapping.Where(parts.ContainsKey).Select(t => parts[t]).ToArray();
-
                     // If there is only one type 'overlapping', no need to merge
-                    if (overlapping.Count == 1)
+                    if (overlappingTypes.Count == 1)
                     {
-                        //if (partTypes.Length > 0)
-                        //{
-                        //    mappings[overlapping.Single()] = partTypes[0];
-                        //}
                         continue;
                     }
+
+                    var partTypes = overlappingTypes.Where(parts.ContainsKey).Select(t => parts[t]).ToArray();
 
                     // Merge overlapping types
                     var mergedTypesMapping = MergeDuplicateCompositions(partTypes, parts);
@@ -217,43 +182,8 @@ namespace Quantify.NET.SourceGenerators.Generators
                     }
                 }
 
-
-                //var distinctProperties = typesToMerge.SelectMany(t => t.Properties).GroupBy(p => new { p.Name, p.PropertyType });
                 var distinctPropertiesNames = typesToMerge.SelectMany(m => m.Properties).DistinctBy(p => p.Name).ToArray();
-                //var distinctPropertyTypes = distinctProperties.Select(g => g.Key.PropertyType).Distinct().ToArray();
-                //var propertyPartTypes = distinctPropertyTypes.Where(parts.ContainsKey).Select(t => parts[t]).ToArray(); //.GroupBy(p => p.GetType());
-
-                //if (propertyPartTypes.Length == 1)
-                //{
-                //    mappings[propertyPartTypes[0].UnitPartTypeName] = propertyPartTypes[0];
-                //    continue;
-                //}
-
-                //var mergedTypesMapping = MergeDuplicateCompositions(propertyPartTypes, parts);
-
-                //foreach(var mapping in mergedTypesMapping)
-                //{
-                //    mappings[mapping.Key] = mapping.Value;
-                //}
-
-                //foreach (var d in mergedTypesMapping.Values
-                //    .Distinct()
-                //    .GroupBy(v => v.GetType())
-                //    .Where(v => v.Key != typeof(MergedUnitPartsItem) && v.Count() > 1)
-                //    .ToArray())
-                //{
-                //    var sameTypeParts = d.ToArray();
-                //    var mergedTypes = new MergedUnitPartsItem(d.ToArray());
-                //    parts.Add(mergedTypes.UnitPartTypeName, mergedTypes);
-
-                //    foreach (var part in sameTypeParts)
-                //    {
-                //        mergedTypesMapping[part.UnitPartTypeName] = mergedTypes;
-                //        mappings[part.UnitPartTypeName] = mergedTypes;
-                //        parts.Remove(part.UnitPartTypeName);
-                //    }
-                //}
-
+                
                 string mergedName = $"Merged{string.Join("And", typesToMerge.Select(t => t.UnitPartTypeName.Replace("UnitPart", "")))}";
                 var finalMergedPart = new MergedUnitPartsItem(mergedName, distinctPropertiesNames
                     .Select(n => new UnitPartProperty(
@@ -271,12 +201,45 @@ namespace Quantify.NET.SourceGenerators.Generators
                 parts.Add(finalMergedPart.UnitPartTypeName, finalMergedPart);
             }
 
-            
-
             return mappings;
         }
 
-        private static List<HashSet<UnitPartsItemBase>> GetOverlappingTypeGroups(IEnumerable<UnitPartsItemBase> composition)
+        private static IEnumerable<HashSet<string>> GetOverlappingPropertyTypes(HashSet<UnitPartsItemBase> typesToMerge)
+        {
+            var propertyNamesWithCorrespondingTypes = typesToMerge.SelectMany(t => t.Properties).GroupBy(p => p.Name, e => e.PropertyType);
+
+            var processedTypes = new Dictionary<string, Guid>();
+            var overlappingTypes = new Dictionary<Guid, HashSet<string>>();
+
+            foreach (var propertyNameTypes in propertyNamesWithCorrespondingTypes)
+            {
+                if (propertyNameTypes.All(t => processedTypes.ContainsKey(t)))
+                {
+                    continue;
+                }
+
+                var existingIndexes = propertyNameTypes.Where(t => processedTypes.ContainsKey(t)).Select(t => processedTypes[t]).Distinct().ToArray();
+
+                var types = new HashSet<string>(existingIndexes.SelectMany(g => overlappingTypes[g]).Concat(propertyNameTypes));
+
+                var newGuid = Guid.NewGuid();
+                overlappingTypes[newGuid] = types;
+
+                foreach (var type in types)
+                {
+                    processedTypes[type] = newGuid;
+                }
+
+                foreach (var existingIndex in existingIndexes)
+                {
+                    overlappingTypes.Remove(existingIndex);
+                }
+            }
+
+            return overlappingTypes.Values;
+        }
+
+        private static IEnumerable<HashSet<UnitPartsItemBase>> GetOverlappingTypeGroups(IEnumerable<UnitPartsItemBase> composition)
         {
             var typesPerProperty = composition
                             .SelectMany(c => c.Properties.Select(p => new { Property = p, Instance = c }))
@@ -373,7 +336,7 @@ namespace Quantify.NET.SourceGenerators.Generators
                 var nextType = DetermineNextType(compositionData, constructionData, numberOfCompositionParts, composition.Index, power);
                 var compositionPartName = typeArgument.Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
 
-                if (/*previousPower > 0 &&*/ power < 0)
+                if (previousPower > 0 && power < 0)
                 {
                     var part = new PerUnitPartsItem(compositionPartName) { Parent = parent };
                     parent = part;

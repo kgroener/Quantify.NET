@@ -17,7 +17,7 @@ namespace Quantify.NET.Quantities.Metadata
             (c) => c.HeatCapacity() / c.Mass()
         };
 
-        public override SpecificHeatCapacityUnit SI => SpecificHeatCapacityUnit.Joule.Per.Kelvin.Per.Kilo.Gram;
+        public override SpecificHeatCapacityUnit SI => SpecificHeatCapacityUnit.Joule.Per.Kelvin.Kilo.Gram;
 
         public override SpecificHeatCapacity CreateQuantity(double value, string unit)
         {

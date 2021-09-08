@@ -12,7 +12,7 @@ namespace Quantify.NET.Quantities.Metadata
     [UnitDefinitionFromComposition(typeof(Power), 1, typeof(Length), -1, typeof(Temperature), -1)]
     internal class ThermalConductivityMetadata : QuantityMetadataBase<ThermalConductivity, ThermalConductivityUnit, ThermalConductivityMetadata>
     {
-        public override IEnumerable<System.Linq.Expressions.Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
+        public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
             c => c.Power() * (c.Length()^-1) *  (c.Temperature()^-1)
         };

@@ -17,7 +17,7 @@ namespace Quantify.NET.Quantities.Metadata
             (c) => c.HeatCapacity() / c.AmountOfSubstance()
         };
 
-        public override MolarHeatCapacityUnit SI => MolarHeatCapacityUnit.Joule.Per.Kelvin.Per.Mole;
+        public override MolarHeatCapacityUnit SI => MolarHeatCapacityUnit.Joule.Per.Kelvin.Mole;
         public override MolarHeatCapacity CreateQuantity(double value, string unit)
         {
             return new MolarHeatCapacity(value, (MolarHeatCapacityUnit)unit);

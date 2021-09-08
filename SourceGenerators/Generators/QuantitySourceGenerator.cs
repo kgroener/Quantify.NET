@@ -52,7 +52,6 @@ namespace Quantify.NET.SourceGenerators.Generators
         public void Initialize(GeneratorInitializationContext context)
         {
             context.RegisterForSyntaxNotifications(() => new QuantityMetadataSyntaxReceiver());
-            _unitPropertyGenerator = new UnitPropertyGenerator();
         }
 
         public void Execute(GeneratorExecutionContext context)
@@ -82,12 +81,22 @@ namespace Quantify.NET.SourceGenerators.Generators
                 Dictionary<string, QuantityConstructionData> constructedUnits = new Dictionary<string, QuantityConstructionData>();
                 int unconstructableItems = 0;
 
+                var quantitiesFromReferences = new HashSet<Type>(context.Compilation.References
+                    .OfType<PortableExecutableReference>()
+                    .Where(r => IsQuantityProvider(r, quantityConstructionDatas))
+                    .Select(r => Assembly.LoadFile(r.FilePath))
+                    .SelectMany(a => a.ExportedTypes.Where(IsQuantityType)));
+
+                var quantityNamesFromReferences = new HashSet<string>(quantitiesFromReferences.Select(q => q.FullName));
+
+                _unitPropertyGenerator = new UnitPropertyGenerator(quantitiesFromReferences.ToArray());
+
                 while (quantityConstructionDatas.Any())
                 {
                     var currentConstructionData = quantityConstructionDatas[0];
                     quantityConstructionDatas.RemoveAt(0);
 
-                    bool canConstruct = currentConstructionData.QuantityDependencies.All(dependency => constructedUnits.ContainsKey(dependency));
+                    bool canConstruct = currentConstructionData.QuantityDependencies.All(dependency => constructedUnits.ContainsKey(dependency) || quantityNamesFromReferences.Contains(dependency));
 
                     if (!canConstruct)
                     {
@@ -124,6 +133,23 @@ namespace Quantify.NET.SourceGenerators.Generators
 #endif
                 throw;
             }
+        }
+
+        private bool IsQuantityType(Type type)
+        {
+            if (type == null)
+            {
+                return false;
+            }
+
+            return type.GetInterface("Quantify.NET.Contracts.IQuantity") != null || IsQuantityType(type.BaseType);
+        }
+
+        private bool IsQuantityProvider(PortableExecutableReference portableExecutableReference, List<QuantityConstructionData> quantityConstructionDatas)
+        {
+            var fileName = Path.GetFileNameWithoutExtension(portableExecutableReference.FilePath);
+
+            return quantityConstructionDatas.Any(d => d.MetadataNamespace.StartsWith(fileName));
         }
 
         private static string GetQuantitySourceCode(QuantityConstructionData data)

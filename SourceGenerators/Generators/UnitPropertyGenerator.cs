@@ -28,6 +28,11 @@ namespace Quantify.NET.SourceGenerators.Generators
     {
         private readonly Dictionary<string, UnitProperty[]> _constructedUnits = new Dictionary<string, UnitProperty[]>();
 
+        public UnitPropertyGenerator(Type[] externalQuantityTypes)
+        {
+            //TODO add unit properties from external types to constructed units
+        }
+
         public CompositionPropertyCode GenerateUnitCompositionProperties(GeneratorExecutionContext context, QuantityConstructionData constructionData)
         {
             GenerateUnitProperties(constructionData);

@@ -4,7 +4,8 @@ using System.Linq.Expressions;
 using Quantify.NET.Attributes;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities;
-using Quantify.NET.Electricity.Quantities;
+using Quantify.NET.Electricity;
+using Quantify.NET.Electricity.Units;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Metadata.Base;
 

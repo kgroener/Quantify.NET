@@ -2,6 +2,7 @@
 using ##QUANTITY_NAMESPACE##.Units;
 using Quantify.NET.Contracts;
 using Quantify.NET.Helpers;
+using Quantify.NET.Quantities;
 using System;
 using System.Linq;
 

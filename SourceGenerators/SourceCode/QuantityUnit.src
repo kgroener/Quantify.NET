@@ -1,5 +1,6 @@
 ﻿using ##QUANTITY_NAMESPACE##;
 using Quantify.NET.Quantities.Metadata.Models;
+using Quantify.NET.Quantities.Units;
 using Quantify.NET.Helpers;
 using System;
 

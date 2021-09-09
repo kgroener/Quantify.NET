@@ -41,6 +41,7 @@ namespace Quantify.NET.SourceGenerators.Generators
         };
 
         private UnitPropertyGenerator _unitPropertyGenerator;
+        private static readonly Dictionary<string, Assembly> LoadedExternalAssemblies = new Dictionary<string, Assembly>();
 
         private enum SourceCodes
         {
@@ -60,6 +61,10 @@ namespace Quantify.NET.SourceGenerators.Generators
             {
                 return;
             }
+
+            var externalAssemblies = LoadExternalAssemblies(context.Compilation.References
+                .OfType<PortableExecutableReference>()
+                .ToDictionary(k => Path.GetFileNameWithoutExtension(k.FilePath), v => v.FilePath));
 
 #if DEBUG_SOURCE_GENERATOR
             if (!Debugger.IsAttached)
@@ -81,11 +86,19 @@ namespace Quantify.NET.SourceGenerators.Generators
                 Dictionary<string, QuantityConstructionData> constructedUnits = new Dictionary<string, QuantityConstructionData>();
                 int unconstructableItems = 0;
 
-                var quantitiesFromReferences = new HashSet<Type>(context.Compilation.References
-                    .OfType<PortableExecutableReference>()
-                    .Where(r => IsQuantityProvider(r, quantityConstructionDatas))
-                    .Select(r => Assembly.LoadFile(r.FilePath))
-                    .SelectMany(a => a.ExportedTypes.Where(IsQuantityType)));
+                var quantitiesFromReferences = new HashSet<Type>(externalAssemblies
+                    .Where(a => IsQuantityProvider(a, quantityConstructionDatas))
+                    .SelectMany(a =>
+                    {
+                        try
+                        {
+                            return a.ExportedTypes.Where(IsQuantityType);
+                        }
+                        catch (Exception ex)
+                        {
+                            return Enumerable.Empty<Type>();
+                        }
+                    }));
 
                 var quantityNamesFromReferences = new HashSet<string>(quantitiesFromReferences.Select(q => q.FullName));
 
@@ -96,7 +109,8 @@ namespace Quantify.NET.SourceGenerators.Generators
                     var currentConstructionData = quantityConstructionDatas[0];
                     quantityConstructionDatas.RemoveAt(0);
 
-                    bool canConstruct = currentConstructionData.QuantityDependencies.All(dependency => constructedUnits.ContainsKey(dependency) || quantityNamesFromReferences.Contains(dependency));
+                    bool canConstruct = currentConstructionData.QuantityDependencies.All(dependency =>
+                        constructedUnits.ContainsKey(dependency) || quantityNamesFromReferences.Contains(dependency));
 
                     if (!canConstruct)
                     {
@@ -119,21 +133,60 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                 var extensionsData = new QuantityContainerExtensionData()
                 {
-                    ExtensionsNamespace = $"{context.Compilation.AssemblyName ?? constructedUnits.Values.FirstOrDefault()?.QuantityNamespace }.Extensions",
+                    ExtensionsNamespace = $"{context.Compilation.AssemblyName ?? constructedUnits.Values.FirstOrDefault()?.QuantityNamespace}.Extensions",
                     ExtensionMethods = GenerateExtensionMethods(constructedUnits.Values).ToArray(),
                     QuantityNamespaces = constructedUnits.Values.Select(c => $"using {c.QuantityNamespace};").Distinct().ToArray()
                 };
 
                 var extensionsSourceCode = GenerateSourceCode(SourceCodes.QuantityContainerExtensions, extensionsData);
                 context.AddSource("QuantityContainerExtensions.cs", extensionsSourceCode);
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
 #if DEBUG
                 throw new Exception(ex.ToString());
 #endif
-                throw;
             }
         }
+
+        private static bool IsMicrosoftAssembly(Assembly assembly)
+        {
+            return assembly.FullName.StartsWith("System.")
+                   || assembly.FullName.StartsWith("mscorlib")
+                   || assembly.FullName.StartsWith("netstandard")
+                   || assembly.FullName.StartsWith("Microsoft");
+        }
+
+        private IEnumerable<Assembly> LoadExternalAssemblies(Dictionary<string, string> references)
+        {
+            Assembly CurrentDomainOnAssemblyResolve(object sender, ResolveEventArgs args)
+            {
+                return Assembly.Load(args.Name);
+            }
+
+            AppDomain.CurrentDomain.AssemblyResolve += CurrentDomainOnAssemblyResolve;
+            
+            foreach (var reference in references)
+            {
+                yield return LoadAssemblyFromFile(reference.Value);
+            }
+
+            AppDomain.CurrentDomain.AssemblyResolve -= CurrentDomainOnAssemblyResolve;
+        }
+
+        private static Assembly LoadAssemblyFromFile(string file)
+        {
+            if (!LoadedExternalAssemblies.ContainsKey(file))
+            {
+                var bytes = File.ReadAllBytes(file);
+
+                var assembly = Assembly.Load(bytes);
+                LoadedExternalAssemblies[file] = assembly;
+            }
+
+            return LoadedExternalAssemblies[file];
+        }
+
 
         private bool IsQuantityType(Type type)
         {
@@ -142,14 +195,21 @@ namespace Quantify.NET.SourceGenerators.Generators
                 return false;
             }
 
-            return type.GetInterface("Quantify.NET.Contracts.IQuantity") != null || IsQuantityType(type.BaseType);
+            try
+            {
+                return type.GetInterface("Quantify.NET.Contracts.IQuantity") != null || IsQuantityType(type.BaseType);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
-        private bool IsQuantityProvider(PortableExecutableReference portableExecutableReference, List<QuantityConstructionData> quantityConstructionDatas)
+        private bool IsQuantityProvider(Assembly assembly, List<QuantityConstructionData> quantityConstructionDatas)
         {
-            var fileName = Path.GetFileNameWithoutExtension(portableExecutableReference.FilePath);
+            var assemblyName = assembly.GetName().Name;
 
-            return quantityConstructionDatas.Any(d => d.MetadataNamespace.StartsWith(fileName));
+            return quantityConstructionDatas.Any(d => d.MetadataNamespace.StartsWith(assemblyName));
         }
 
         private static string GetQuantitySourceCode(QuantityConstructionData data)

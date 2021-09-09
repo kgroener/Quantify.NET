@@ -1,4 +1,5 @@
 ﻿##QUANTITY_NAMESPACES##
+using Quantify.NET.Quantities;
 
 namespace ##EXTENSIONS_NAMESPACE##
 {

@@ -8,6 +8,7 @@ using NUnit.Framework;
 using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Tests.Units
 {
@@ -16,8 +17,8 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void VolumeWithNormalConditions_FromUnitType_CorrectlyFormatted()
         {
-            var unit1 =  VolumeUnit<Air, NormalConditions>.Milliliter;
-            var unit2 =  VolumeUnit<Air, NormalConditions>.CentimeterCubed;
+            var unit1 =  VolumeUnit<Air, NormalConditions>.Milli.Liter;
+            var unit2 =  VolumeUnit<Air, NormalConditions>.Centi.MeterCubed;
 
             Assert.AreEqual("mln", unit1.ToString());
             Assert.AreEqual("cm^3n", unit2.ToString());
@@ -26,8 +27,8 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void VolumeWithStandardConditions_FromUnitType_CorrectlyFormatted()
         {
-            var unit1 =  VolumeUnit<Air, StandardConditions>.Milliliter;
-            var unit2 =  VolumeUnit<Air, StandardConditions>.CentimeterCubed;
+            var unit1 =  VolumeUnit<Air, StandardConditions>.Milli.Liter;
+            var unit2 =  VolumeUnit<Air, StandardConditions>.Centi.MeterCubed;
 
             Assert.AreEqual("mls", unit1.ToString());
             Assert.AreEqual("cm^3s", unit2.ToString());

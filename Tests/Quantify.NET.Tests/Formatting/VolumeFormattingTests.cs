@@ -7,6 +7,7 @@ using Quantify.NET.Quantities;
 using NUnit.Framework;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Tests.Formatting
 {

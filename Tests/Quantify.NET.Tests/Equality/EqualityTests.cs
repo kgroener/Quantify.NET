@@ -1,6 +1,6 @@
 ﻿using Quantify.NET.Quantities;
 using NUnit.Framework;
-using Length = Quantify.NET.Quantities.Length;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Tests.Equality
 {

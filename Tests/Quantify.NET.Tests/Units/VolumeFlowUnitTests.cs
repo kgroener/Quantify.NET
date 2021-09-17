@@ -9,6 +9,7 @@ using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Tests.Units
 {

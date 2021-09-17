@@ -84,7 +84,7 @@ namespace Quantify.NET.Helpers
                     if (unitToDefinition.LogarithmicScale.HasValue)
                     {
                         var p2 = unitToDefinition.LogarithmicScale.Value;
-                        fromSI = (v) => (Math.Log(v-b2)/(f2*Math.Log(p2)))-a2;
+                        fromSI = (v) => (Math.Log(v - b2) / (f2 * Math.Log(p2))) - a2;
                     }
                     else
                     {
@@ -491,19 +491,26 @@ namespace Quantify.NET.Helpers
                     }
                     break;
 
+
                 default:
                     throw new InvalidOperationException("Only powers to a constant integer or readonly field are allowed");
             }
 
-            if (!(leftBody is MemberExpression memberExpression))
+            switch (leftBody)
             {
-                throw new InvalidOperationException("Only powers on a Quantity are allowed");
+                case MemberExpression memberExpression:
+                    {
+                        var quantityMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
+                        return new QuantityCompositionPart(quantityMetadata) { Power = powerValue };
+                    }
+                case MethodCallExpression methodCallExpression:
+                    {
+                        var quantityMetadata = GetQuantityMetadataFromMethodExpression(methodCallExpression);
+                        return new QuantityCompositionPart(quantityMetadata) { Power = powerValue };
+                    }
+                default:
+                    throw new InvalidOperationException($"Only powers on a quantity member or method are allowed");
             }
-
-            var memberMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
-
-            var quantityPart = new QuantityCompositionPart(memberMetadata) { Power = powerValue };
-            return quantityPart;
         }
 
         private static bool IsPowerNotation(BinaryExpression binaryExpression)

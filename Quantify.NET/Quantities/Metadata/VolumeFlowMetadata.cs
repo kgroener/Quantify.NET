@@ -46,7 +46,8 @@ namespace Quantify.NET.Quantities.Metadata
         }
     }
 
-    [UnitDefinition("sccm", "cubic centimeter per minute", Alias = "cc.m^-1", AllowPrefixes = false, Flags = UnitMetadataFlags.AmericanNotation)]
+    [UnitDefinition("sccm", "standard cubic centimeter per minute", Alias = "cc.m^-1", AllowPrefixes = false, Flags = UnitMetadataFlags.AmericanNotation)]
+    [UnitDefinition("slm", "standard liter per minute", Alias = "l.m^-1", AllowPrefixes = false, Flags = UnitMetadataFlags.AmericanNotation)]
     [UnitDefinitionFromComposition(typeof(Volume<,>), 1, typeof(Time), -1,
         ExplicitGenericTypes = new []{ "TFluidConditions:Quantify.NET.Quantities.FluidMechanics.Conditions.NormalConditions"})]
     internal sealed class NormalVolumeFlowMetadata<TFluid> : QuantityMetadataBase<NormalVolumeFlow<TFluid>, NormalVolumeFlowUnit<TFluid>, NormalVolumeFlowMetadata<TFluid>>

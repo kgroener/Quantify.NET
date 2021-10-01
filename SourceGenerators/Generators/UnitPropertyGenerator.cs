@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using Quantify.NET.SourceGenerators.Helpers;
 
 namespace Quantify.NET.SourceGenerators.Generators
 {
@@ -34,16 +35,24 @@ namespace Quantify.NET.SourceGenerators.Generators
 
         private readonly Dictionary<string, UnitProperty[]> _constructedUnits = new Dictionary<string, UnitProperty[]>();
 
-        public UnitPropertyGenerator(Type[] externalQuantityTypes)
+        public UnitPropertyGenerator(INamedTypeSymbol[] externalQuantityTypes)
         {
             foreach (var externalQuantityType in externalQuantityTypes)
             {
-                var properties = GetUnitPropertiesFromExternalType(externalQuantityType);
-                _constructedUnits[externalQuantityType.FullName!] = properties.ToArray();
+                var metadataType = ExternalQuantityTypeHelper.GetMetadataSymbolFromQuantitySymbol(externalQuantityType);
+                if (metadataType == null)
+                {
+                    continue;
+                }
+
+                var properties = GetUnitPropertiesFromMetadataSymbol(metadataType);
+                _constructedUnits[externalQuantityType.ToString()] = properties.ToArray();
             }
+
+            UnitPartsGenerator.RegisterCompositionsFromExternalTypes(externalQuantityTypes);
         }
 
-        public CompositionPropertyCode GenerateUnitCompositionProperties(GeneratorExecutionContext context, QuantityConstructionData constructionData)
+        public CompositionPropertyCode GenerateUnitCompositionProperties(QuantityConstructionData constructionData)
         {
             GenerateUnitProperties(constructionData);
 
@@ -56,25 +65,22 @@ namespace Quantify.NET.SourceGenerators.Generators
             };
         }
 
-        public static IEnumerable<UnitProperty> GetUnitPropertiesFromExternalType(Type quantityType)
+        public static IEnumerable<UnitProperty> GetUnitPropertiesFromMetadataSymbol(INamedTypeSymbol metadataSymol)
         {
-            var metadataProperty = quantityType.GetProperty("Metadata", BindingFlags.Static | BindingFlags.NonPublic);
-            if (metadataProperty == null)
+            foreach (var attribute in metadataSymol.GetAttributes()
+                .Where(a => a.AttributeClass?.ToDisplayString() == UNIT_DEFINITION_ATTRIBUTE)
+                .Select((a, i) => new { Definition = a, Index = i }))
             {
-                yield break;
-            }
+                var abbreviation = attribute.Definition.ConstructorArguments[ABBREVIATION_ARGUMENT_INDEX].Value?.ToString();
+                var unitName = attribute.Definition.ConstructorArguments[NAME_ARGUMENT_INDEX].Value?.ToString();
 
-            var metadataType = metadataProperty.PropertyType;
+                if (abbreviation == null || unitName == null)
+                {
+                    continue;
+                }
 
-            var unitDefinitionAttributes = metadataType.GetCustomAttributesData().Where(a => a.AttributeType.FullName == UNIT_DEFINITION_ATTRIBUTE);
-
-            foreach (var unitDefinitionAttribute in unitDefinitionAttributes)
-            {
-                var abbreviation = unitDefinitionAttribute.ConstructorArguments[ABBREVIATION_ARGUMENT_INDEX].Value.ToString();
-                var unitName = unitDefinitionAttribute.ConstructorArguments[NAME_ARGUMENT_INDEX].Value.ToString();
-
-                var prefixAllowed = (bool)(unitDefinitionAttribute.NamedArguments?.SingleOrDefault(n => n.MemberName == ALLOW_PREFIXES_ARGUMENT).TypedValue.Value ?? false);
-                var shouldReformat = metadataType.IsGenericType;
+                var prefixAllowed = (bool)(GetNamedArgumentValue(attribute.Definition, ALLOW_PREFIXES_ARGUMENT) ?? false);
+                bool shouldReformat = metadataSymol.IsGenericType;
 
                 var propertyName = GetUnitPropertyName(unitName);
 
@@ -88,34 +94,9 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
         }
 
-
         private static IEnumerable<UnitProperty> GetUnitPropertiesFromDefinitions(QuantityConstructionData constructionData)
         {
-            foreach (var attribute in constructionData.MetadataSymbol.GetAttributes()
-                .Where(a => a.AttributeClass?.ToDisplayString() == UNIT_DEFINITION_ATTRIBUTE)
-                .Select((a, i) => new { Definition = a, Index = i }))
-            {
-                var abbreviation = attribute.Definition.ConstructorArguments[ABBREVIATION_ARGUMENT_INDEX].Value?.ToString();
-                var unitName = attribute.Definition.ConstructorArguments[NAME_ARGUMENT_INDEX].Value?.ToString();
-
-                if (abbreviation == null || unitName == null)
-                {
-                    continue;
-                }
-
-                var prefixAllowed = (bool)(GetNamedArgumentValue(attribute.Definition, ALLOW_PREFIXES_ARGUMENT) ?? false);
-                bool shouldReformat = constructionData.MetadataSymbol.IsGenericType;
-
-                var propertyName = GetUnitPropertyName(unitName);
-
-                yield return new UnitProperty()
-                {
-                    PropertyName = propertyName,
-                    RequiresReformatOfUnit = shouldReformat,
-                    PrefixAllowed = prefixAllowed,
-                    PropertyValue = abbreviation
-                };
-            }
+            return GetUnitPropertiesFromMetadataSymbol(constructionData.MetadataSymbol);
         }
 
         private static object? GetNamedArgumentValue(AttributeData attribute, string name)

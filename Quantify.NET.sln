@@ -17,7 +17,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Benchmark", "Benchmark", "{
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quantify.NET.Benchmarks", "Benchmarks\Quantify.NET.Benchmarks\Quantify.NET.Benchmarks.csproj", "{2648D3A6-FFC1-4257-AA51-49051606F929}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Quantify.NET.Electricity", "Quantify.NET.Electricity\Quantify.NET.Electricity.csproj", "{726675B8-43E4-4DA5-80C7-C64D811004F1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quantify.NET.Electricity", "Quantify.NET.Electricity\Quantify.NET.Electricity.csproj", "{726675B8-43E4-4DA5-80C7-C64D811004F1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

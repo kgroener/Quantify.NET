@@ -13,6 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Quantify.NET.SourceGenerators.QuantityFinder.dll" />
     <None Remove="SourceCode\Quantity.src" />
     <None Remove="SourceCode\QuantityContainerExtensions.src" />
     <None Remove="SourceCode\QuantityUnit.src" />
@@ -20,10 +21,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Quantify.NET.SourceGenerators.QuantityFinder.dll" />
     <EmbeddedResource Include="SourceCode\QuantityContainerExtensions.src" />
     <EmbeddedResource Include="SourceCode\Quantity.src" />
     <EmbeddedResource Include="SourceCode\QuantityUnitPart.src" />
     <EmbeddedResource Include="SourceCode\QuantityUnit.src" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\Quantify.NET.SourceGenerators.QuantityFinder\bin\Debug\netcoreapp3.1\Quantify.NET.SourceGenerators.QuantityFinder.exe" Link="Quantify.NET.SourceGenerators.QuantityFinder.exe" />
+    <Resource Include="Quantify.NET.SourceGenerators.QuantityFinder.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
   </ItemGroup>
 
   <ItemGroup>
@@ -35,7 +44,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Helpers\" />
+    <Page Include="Quantify.NET.SourceGenerators.QuantityFinder.exe" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="readme.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

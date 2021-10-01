@@ -9,7 +9,9 @@ using System.Text.RegularExpressions;
 using System.Reflection;
 using System.IO;
 using System.Runtime.InteropServices.ComTypes;
+using System.Threading;
 using Quantify.NET.SourceGenerators.Generators.Models;
+using Quantify.NET.SourceGenerators.Generators.Visitors;
 
 namespace Quantify.NET.SourceGenerators.Generators
 {
@@ -62,9 +64,6 @@ namespace Quantify.NET.SourceGenerators.Generators
                 return;
             }
 
-            var externalAssemblies = LoadExternalAssemblies(context.Compilation.References
-                .OfType<PortableExecutableReference>()
-                .ToDictionary(k => Path.GetFileNameWithoutExtension(k.FilePath), v => v.FilePath));
 
 #if DEBUG_SOURCE_GENERATOR
             if (!Debugger.IsAttached)
@@ -72,6 +71,11 @@ namespace Quantify.NET.SourceGenerators.Generators
                 Debugger.Launch();
             }
 #endif
+
+            var collector = new ExportedTypesCollector(CancellationToken.None);
+            collector.Visit(context.Compilation.GlobalNamespace);
+            var externalQuantityTypes = collector.GetPublicTypes().Where(t => IsExternalQuantityType(t, context.Compilation.Assembly)).ToArray();
+
             try
             {
                 var quantityConstructionDatas = GetQuantityConstructionDatas(quantitySyntax)
@@ -86,23 +90,9 @@ namespace Quantify.NET.SourceGenerators.Generators
                 Dictionary<string, QuantityConstructionData> constructedUnits = new Dictionary<string, QuantityConstructionData>();
                 int unconstructableItems = 0;
 
-                var quantitiesFromReferences = new HashSet<Type>(externalAssemblies
-                    .Where(a => IsQuantityProvider(a, quantityConstructionDatas))
-                    .SelectMany(a =>
-                    {
-                        try
-                        {
-                            return a.ExportedTypes.Where(IsQuantityType);
-                        }
-                        catch (Exception ex)
-                        {
-                            return Enumerable.Empty<Type>();
-                        }
-                    }));
+                var quantityNamesFromReferences = new HashSet<string>(externalQuantityTypes.Select(t => t.ToString()));
 
-                var quantityNamesFromReferences = new HashSet<string>(quantitiesFromReferences.Select(q => q.FullName));
-
-                _unitPropertyGenerator = new UnitPropertyGenerator(quantitiesFromReferences.ToArray());
+                _unitPropertyGenerator = new UnitPropertyGenerator(externalQuantityTypes);
 
                 while (quantityConstructionDatas.Any())
                 {
@@ -149,67 +139,15 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
         }
 
-        private static bool IsMicrosoftAssembly(Assembly assembly)
+        private bool IsExternalQuantityType(INamedTypeSymbol namedTypeSymbol, IAssemblySymbol currentAssembly)
         {
-            return assembly.FullName.StartsWith("System.")
-                   || assembly.FullName.StartsWith("mscorlib")
-                   || assembly.FullName.StartsWith("netstandard")
-                   || assembly.FullName.StartsWith("Microsoft");
-        }
+            const string QUANTITY_INTERFACE = "Quantify.NET.Contracts.IQuantity";
 
-        private IEnumerable<Assembly> LoadExternalAssemblies(Dictionary<string, string> references)
-        {
-            Assembly CurrentDomainOnAssemblyResolve(object sender, ResolveEventArgs args)
-            {
-                return Assembly.Load(args.Name);
-            }
+            var interfaces = namedTypeSymbol.AllInterfaces.Select(i => i.ToString()).ToArray();
 
-            AppDomain.CurrentDomain.AssemblyResolve += CurrentDomainOnAssemblyResolve;
-            
-            foreach (var reference in references)
-            {
-                yield return LoadAssemblyFromFile(reference.Value);
-            }
-
-            AppDomain.CurrentDomain.AssemblyResolve -= CurrentDomainOnAssemblyResolve;
-        }
-
-        private static Assembly LoadAssemblyFromFile(string file)
-        {
-            if (!LoadedExternalAssemblies.ContainsKey(file))
-            {
-                var bytes = File.ReadAllBytes(file);
-
-                var assembly = Assembly.Load(bytes);
-                LoadedExternalAssemblies[file] = assembly;
-            }
-
-            return LoadedExternalAssemblies[file];
-        }
-
-
-        private bool IsQuantityType(Type type)
-        {
-            if (type == null)
-            {
-                return false;
-            }
-
-            try
-            {
-                return type.GetInterface("Quantify.NET.Contracts.IQuantity") != null || IsQuantityType(type.BaseType);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
-        private bool IsQuantityProvider(Assembly assembly, List<QuantityConstructionData> quantityConstructionDatas)
-        {
-            var assemblyName = assembly.GetName().Name;
-
-            return quantityConstructionDatas.Any(d => d.MetadataNamespace.StartsWith(assemblyName));
+            return !namedTypeSymbol.IsAbstract
+                   && !namedTypeSymbol.ContainingAssembly.Equals(currentAssembly, SymbolEqualityComparer.Default)
+                   && interfaces.Any(i => i == QUANTITY_INTERFACE);
         }
 
         private static string GetQuantitySourceCode(QuantityConstructionData data)
@@ -314,7 +252,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             var constructionData = new QuantityUnitConstructionData(data);
 
             //var unitProperties = _unitPropertyGenerator.GenerateUnitProperties(data).ToArray();
-            var unitCompositionParts = _unitPropertyGenerator.GenerateUnitCompositionProperties(context, data);
+            var unitCompositionParts = _unitPropertyGenerator.GenerateUnitCompositionProperties(data);
 
             constructionData.CompositionProperties = unitCompositionParts.CompositionProperties;
             constructionData.QuantityUnitParts = unitCompositionParts.QuanitityUnitParts;

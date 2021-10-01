@@ -17,8 +17,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Benchmark", "Benchmark", "{
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quantify.NET.Benchmarks", "Benchmarks\Quantify.NET.Benchmarks\Quantify.NET.Benchmarks.csproj", "{2648D3A6-FFC1-4257-AA51-49051606F929}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quantify.NET.Electricity", "Quantify.NET.Electricity\Quantify.NET.Electricity.csproj", "{726675B8-43E4-4DA5-80C7-C64D811004F1}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug Source Generation|Any CPU = Debug Source Generation|Any CPU
@@ -50,12 +48,6 @@ Global
 		{2648D3A6-FFC1-4257-AA51-49051606F929}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2648D3A6-FFC1-4257-AA51-49051606F929}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2648D3A6-FFC1-4257-AA51-49051606F929}.Release|Any CPU.Build.0 = Release|Any CPU
-		{726675B8-43E4-4DA5-80C7-C64D811004F1}.Debug Source Generation|Any CPU.ActiveCfg = Debug|Any CPU
-		{726675B8-43E4-4DA5-80C7-C64D811004F1}.Debug Source Generation|Any CPU.Build.0 = Debug|Any CPU
-		{726675B8-43E4-4DA5-80C7-C64D811004F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{726675B8-43E4-4DA5-80C7-C64D811004F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{726675B8-43E4-4DA5-80C7-C64D811004F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{726675B8-43E4-4DA5-80C7-C64D811004F1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

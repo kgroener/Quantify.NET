@@ -8,11 +8,12 @@ using Quantify.NET.Quantities.FluidMechanics;
 using Quantify.NET.Quantities.Metadata.Base;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Metadata.Models;
 
 namespace Quantify.NET.Quantities.Metadata
 {
     [UnitDefinition("l", "liter", Factor = 1E-3, AllowPrefixes = true)]
-    [UnitDefinition("cc", "cubic centimeter", Factor = 1E-6)]
+    [UnitDefinition("cc", "cubic centimeter", Factor = 1E-6, Flags = UnitMetadataFlags.AmericanNotation)]
     [UnitDefinition("gal (imperial)", "imperial gallon", Factor = 0.00454609)]
     [UnitDefinition("gal (US)", "US liquid gallon", Factor = 0.003785411784)]
     [UnitDefinition("gal (dry)", "dry gallon", Factor = 1 / 227.0)]

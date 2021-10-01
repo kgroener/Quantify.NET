@@ -8,9 +8,9 @@ namespace ##QUANTITY_NAMESPACE##.Units
 {
     public readonly struct ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## ##GENERIC_TYPE_CONSTRAINTS##
     {
-        private ##QUANTITY_UNIT_NAME##(string abbreviation)
+        private ##QUANTITY_UNIT_NAME##(string abbreviation, bool isFormatted = false)
         {
-            if (string.IsNullOrWhiteSpace("##GENERIC_TYPE_DEFINITION##"))
+            if (string.IsNullOrWhiteSpace("##GENERIC_TYPE_DEFINITION##") || isFormatted)
             {
                 Abbreviation = abbreviation;
             }else
@@ -23,7 +23,7 @@ namespace ##QUANTITY_NAMESPACE##.Units
 
         private static ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## FromUnit(string abbreviation)
         {
-            return new ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##(abbreviation);
+            return new ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##(abbreviation, true);
         }
 
         public static bool TryParse(string abbreviation, out ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## unitDefinition)

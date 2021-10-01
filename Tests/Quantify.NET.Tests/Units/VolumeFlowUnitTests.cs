@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -15,6 +16,11 @@ namespace Quantify.NET.Tests.Units
 {
     public class VolumeFlowUnitTests : UnitTestsBase
     {
+        public static IEnumerable GetNormalVolumeFlowUnits()
+        {
+            return GetVolumeFlowUnits<Air, NormalConditions>();
+        }
+
         [TestCaseSource(nameof(GetNormalVolumeFlowUnits))]
         public void ValidateAllUnitsAreValid(VolumeFlowUnit<Air, NormalConditions> unit)
         {
@@ -23,16 +29,11 @@ namespace Quantify.NET.Tests.Units
             Assert.AreEqual($"1 {unit}", volumeFlow.ToString());
         }
 
-        public static IEnumerable<VolumeFlowUnit<Air, NormalConditions>> GetNormalVolumeFlowUnits()
-        {
-            return GetVolumeFlowUnits<Air, NormalConditions>();
-        }
-
-        private static IEnumerable<VolumeFlowUnit<TFluid, TConditions>> GetVolumeFlowUnits<TFluid, TConditions>()
+        private static IEnumerable GetVolumeFlowUnits<TFluid, TConditions>()
             where TFluid : IFluid, new()
             where TConditions : FluidConditions, new()
         {
-            return GetUnits<VolumeFlowUnit<TFluid, TConditions>>();
+            return GetUnitTestCases<VolumeFlowUnit<TFluid, TConditions>>();
         }
     }
 }

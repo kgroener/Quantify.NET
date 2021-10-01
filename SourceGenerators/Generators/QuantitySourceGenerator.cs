@@ -18,32 +18,7 @@ namespace Quantify.NET.SourceGenerators.Generators
     [Generator]
     public class QuantitySourceGenerator : ISourceGenerator
     {
-        private static readonly IReadOnlyDictionary<string, (string Name, int Rank)> Prefixes = new Dictionary<string, (string Name, int Rank)>
-        {
-            {"Y", ("Yotta", 10)},
-            {"Z", ("Zetta", 9)},
-            {"E", ("Exa"  , 8)} ,
-            {"P", ("Peta" , 7)},
-            {"T", ("Tera" , 6)},
-            {"G", ("Giga" , 5)},
-            {"M", ("Mega" , 4)},
-            {"k", ("Kilo" , 1)},
-            {"h", ("Hecto", 2)},
-            {"da",("Deca",  2)},
-            {"d", ("Deci" , 2)},
-            {"c", ("Centi", 1)},
-            {"m", ("Milli", 1)},
-            {"µ", ("Micro", 2)},
-            {"n", ("Nano" , 4)},
-            {"p", ("Pico" , 6)},
-            {"f", ("Femto", 7)},
-            {"a", ("Atto" , 8)},
-            {"z", ("Zepto", 9)},
-            {"y", ("Yocto", 10)}
-        };
-
         private UnitPropertyGenerator _unitPropertyGenerator;
-        private static readonly Dictionary<string, Assembly> LoadedExternalAssemblies = new Dictionary<string, Assembly>();
 
         private enum SourceCodes
         {
@@ -251,7 +226,6 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             var constructionData = new QuantityUnitConstructionData(data);
 
-            //var unitProperties = _unitPropertyGenerator.GenerateUnitProperties(data).ToArray();
             var unitCompositionParts = _unitPropertyGenerator.GenerateUnitCompositionProperties(data);
 
             constructionData.CompositionProperties = unitCompositionParts.CompositionProperties;
@@ -270,10 +244,10 @@ namespace Quantify.NET.SourceGenerators.Generators
 
         private IEnumerable<QuantityConstructionData> GetQuantityConstructionDatas(QuantityMetadataSyntaxReceiver quantitySyntax)
         {
-            foreach (var metadataSymbol in quantitySyntax.Classes)
-            {
-                var dependencies = GetQuantityDependencies(metadataSymbol);
-                yield return new QuantityConstructionData()
+            return 
+                from metadataSymbol in quantitySyntax.Classes 
+                let dependencies = GetQuantityDependencies(metadataSymbol) 
+                select new QuantityConstructionData()
                 {
                     MetadataSymbol = metadataSymbol,
                     QuantityName = metadataSymbol.Name.Replace("Metadata", string.Empty),
@@ -283,7 +257,6 @@ namespace Quantify.NET.SourceGenerators.Generators
                     QuantityNamespace = GetQuantityNamespace(metadataSymbol.ContainingNamespace.ToString()),
                     QuantityDependencies = dependencies
                 };
-            }
         }
 
         private string[] GetQuantityDependencies(INamedTypeSymbol metadataSymbol)

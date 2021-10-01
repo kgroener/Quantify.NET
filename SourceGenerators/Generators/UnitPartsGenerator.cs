@@ -9,6 +9,7 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Quantify.NET.SourceGenerators.Generators.UnitParts;
 using Quantify.NET.SourceGenerators.Helpers;
 
 namespace Quantify.NET.SourceGenerators.Generators
@@ -100,7 +101,8 @@ namespace Quantify.NET.SourceGenerators.Generators
                 .Select(n => new UnitPartProperty(
                     n.Name,
                     mergedCompositions.FirstOrDefault(kv => kv.Key.UnitPartTypeName == n.PropertyType).Value?.UnitPartTypeName ?? n.PropertyType,
-                    n.Value))
+                    n.Value,
+                    n.AddDot))
                 .ToArray());
             return finalMergedPart;
         }
@@ -213,7 +215,8 @@ namespace Quantify.NET.SourceGenerators.Generators
                     .Select(n => new UnitPartProperty(
                         n.Name,
                         mappings.FirstOrDefault(kv => kv.Key.UnitPartTypeName == n.PropertyType).Value?.UnitPartTypeName ?? n.PropertyType,
-                        n.Value))
+                        n.Value,
+                        n.AddDot))
                     .ToArray());
 
                 foreach (var type in typesToMerge)
@@ -350,7 +353,6 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             var numberOfCompositionParts = compositionData.Definition.Length;
             var previousPower = 1;
-            UnitPartsItemBase parent = null;
 
             foreach (var composition in compositionData.Definition.Select((c, i) => new { Composition = c, Index = i }))
             {
@@ -362,8 +364,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                 if (previousPower > 0 && power < 0)
                 {
-                    var part = new PerUnitPartsItem(compositionPartName) { Parent = parent };
-                    parent = part;
+                    var part = new PerUnitPartItem(compositionPartName);
                     yield return part;
                 }
 
@@ -382,10 +383,9 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                 (UnitPartProperty Property, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(properties, nextType, power);
 
-                var unitPart = new UnitPartItem(compositionPartName, allConstructedProperties.Select(p => p.Property).ToArray()) { Parent = parent };
-                var prefixPart = new PrefixUnitPartItem(compositionPartName, allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.Property).ToArray()) { Parent = unitPart };
+                var unitPart = new UnitPartItem(compositionPartName, allConstructedProperties.Select(p => p.Property).ToArray());
+                var prefixPart = new PrefixUnitPartItem(compositionPartName, allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.Property).ToArray());
 
-                parent = prefixPart;
                 previousPower = power;
 
                 yield return unitPart;
@@ -441,58 +441,6 @@ namespace Quantify.NET.SourceGenerators.Generators
             return allConstructedProperties.ToArray();
         }
 
-        internal class UnitPartProperty
-        {
-            public UnitPartProperty(string name, string type, string value)
-            {
-                Name = name;
-                PropertyType = type;
-                Value = value;
-            }
-
-            public string PropertyType { get; set; }
-            public string Name { get; }
-            public string Value { get; }
-
-            public override string ToString()
-            {
-                return AsInstanceProperty();
-            }
-
-            public string AsStaticProperty()
-            {
-                return $"public static {PropertyType} {Name} => new {PropertyType}(\"{Value}\");";
-            }
-
-            public string AsInstanceProperty()
-            {
-                return $"public {PropertyType} {Name} => new {PropertyType}($\"{{_prefix}}{Value}\");";
-            }
-        }
-
-        internal abstract class UnitPartsItemBase
-        {
-            public UnitPartsItemBase(string name)
-            {
-                UnitPartTypeName = $"{name}UnitPart";
-            }
-
-            public string UnitPartTypeName { get; }
-            public UnitPartProperty[] Properties { get; protected set; }
-            public UnitPartsItemBase Parent { get; set; }
-
-            public abstract string GenerateAsStandaloneSourceCode();
-
-            public abstract string GenerateAsContainedCode();
-
-            public abstract string[] GetChildPartTypes();
-
-            public override string ToString()
-            {
-                return UnitPartTypeName;
-            }
-        }
-
         private class CompositionData
         {
             public CompositionData(AttributeData attributeData, string quanityNamespace)
@@ -527,191 +475,6 @@ namespace Quantify.NET.SourceGenerators.Generators
                 }
 
                 return type;
-            }
-        }
-
-        private class MergedUnitPartsItem : UnitPartsItemBase
-        {
-            public MergedUnitPartsItem(params UnitPartsItemBase[] startingParts) : base(GetMergedName(startingParts))
-            {
-                Properties = startingParts.SelectMany(p => p.Properties).ToArray();
-            }
-
-            public MergedUnitPartsItem(string mergedName, params UnitPartProperty[] properties) : base(mergedName)
-            {
-                Properties = properties;
-            }
-
-            public override string GenerateAsStandaloneSourceCode()
-            {
-                return $@"
-        public readonly struct {UnitPartTypeName}
-        {{
-            private readonly string _prefix;
-
-            internal {UnitPartTypeName}(string prefix)
-            {{
-                _prefix = string.IsNullOrEmpty(prefix) ? string.Empty : $""{{prefix}}."";
-            }}
-
-            {string.Join($"{Environment.NewLine}\t\t\t", Properties.Select(p => p.AsInstanceProperty()))}
-        }}
-";
-            }
-
-            public override string GenerateAsContainedCode()
-            {
-                return string.Join($"{Environment.NewLine}\t\t", Properties
-                    .Select(p => p.AsStaticProperty()));
-            }
-
-            public override string[] GetChildPartTypes()
-            {
-                return Properties.Select(p => p.PropertyType).ToArray();
-            }
-
-            private static string GetMergedName(UnitPartsItemBase[] parts)
-            {
-                return $"Merged{string.Join("And", parts.Select(p => p.UnitPartTypeName.Replace("UnitPart", "")))}";
-            }
-        }
-
-        private class UnitPartItem : UnitPartsItemBase
-        {
-            public UnitPartItem(string typeName, string prefixType, UnitPartProperty[] properties) : base(typeName)
-            {
-                Properties = properties.Concat(GetPrefixProperties(prefixType)).ToArray();
-                PrefixType = prefixType;
-            }
-
-            public UnitPartItem(string typeName, UnitPartProperty[] properties) : this(typeName, $"Prefix{typeName}UnitPart", properties)
-            { }
-
-            public string PrefixType { get; }
-
-            public override string[] GetChildPartTypes()
-            {
-                return Properties.Select(p => p.PropertyType).Concat(new[] { PrefixType }).ToArray();
-            }
-
-            public override string GenerateAsContainedCode()
-            {
-                return $@"{string.Join($"{Environment.NewLine}\t\t", Properties.Select(p => p.AsStaticProperty()))}";
-            }
-
-            public override string GenerateAsStandaloneSourceCode()
-            {
-                return $@"
-        public readonly struct {UnitPartTypeName}
-        {{
-            private readonly string _prefix;
-
-            internal {UnitPartTypeName}(string prefix)
-            {{
-                _prefix = string.IsNullOrEmpty(prefix) ? string.Empty : $""{{prefix}}."";
-            }}
-
-            {string.Join($"{Environment.NewLine}\t\t\t", Properties.Select(p => p.AsInstanceProperty()))}
-        }}
-";
-            }
-
-            private static IEnumerable<UnitPartProperty> GetPrefixProperties(string prefixType)
-            {
-                yield return new UnitPartProperty("Yotta", prefixType, "Y");
-                yield return new UnitPartProperty("Zetta", prefixType, "Z");
-                yield return new UnitPartProperty("Exa", prefixType, "E");
-                yield return new UnitPartProperty("Peta", prefixType, "P");
-                yield return new UnitPartProperty("Tera", prefixType, "T");
-                yield return new UnitPartProperty("Giga", prefixType, "G");
-                yield return new UnitPartProperty("Mega", prefixType, "M");
-                yield return new UnitPartProperty("Kilo", prefixType, "k");
-                yield return new UnitPartProperty("Hecto", prefixType, "h");
-                yield return new UnitPartProperty("Deca", prefixType, "da");
-                yield return new UnitPartProperty("Deci", prefixType, "d");
-                yield return new UnitPartProperty("Centi", prefixType, "c");
-                yield return new UnitPartProperty("Milli", prefixType, "m");
-                yield return new UnitPartProperty("Micro", prefixType, "µ");
-                yield return new UnitPartProperty("Nano", prefixType, "n");
-                yield return new UnitPartProperty("Pico", prefixType, "p");
-                yield return new UnitPartProperty("Femto", prefixType, "f");
-                yield return new UnitPartProperty("Atto", prefixType, "a");
-                yield return new UnitPartProperty("Zepto", prefixType, "z");
-                yield return new UnitPartProperty("Yocto", prefixType, "y");
-            }
-        }
-
-        private class PrefixUnitPartItem : UnitPartsItemBase
-        {
-            public PrefixUnitPartItem(string typeName, UnitPartProperty[] properties) : base($"Prefix{typeName}")
-            {
-                Properties = properties;
-            }
-
-            public override string[] GetChildPartTypes()
-            {
-                return Properties.Select(p => p.PropertyType).ToArray();
-            }
-
-            public override string GenerateAsContainedCode()
-            {
-                return "\t\t" + string.Join($"{Environment.NewLine}\t\t", Properties.Select(p => p.AsStaticProperty()));
-            }
-
-            public override string GenerateAsStandaloneSourceCode()
-            {
-                return $@"
-        public readonly struct {UnitPartTypeName}
-        {{
-            private readonly string _prefix;
-
-            internal {UnitPartTypeName}(string prefix)
-            {{
-                _prefix = prefix;
-            }}
-
-            {string.Join($"{Environment.NewLine}\t\t\t", Properties.Select(p => p.AsInstanceProperty()))}
-        }}
-";
-            }
-        }
-
-        private class PerUnitPartsItem : UnitPartsItemBase
-        {
-            private readonly string _nextType;
-
-            public PerUnitPartsItem(string unitPartType, string nextType = null) : base($"Per{unitPartType}")
-            {
-                _nextType = nextType ?? $"{unitPartType}UnitPart";
-
-                Properties = new[] { new UnitPartProperty("Per", _nextType, string.Empty) };
-            }
-
-            public override string[] GetChildPartTypes()
-            {
-                return Properties.Select(p => p.PropertyType).ToArray();
-            }
-
-            public override string GenerateAsContainedCode()
-            {
-                return string.Join(Environment.NewLine, Properties.Select(p => p.AsStaticProperty()));
-            }
-
-            public override string GenerateAsStandaloneSourceCode()
-            {
-                return $@"
-        public readonly struct {UnitPartTypeName}
-        {{
-            private readonly string _prefix;
-
-            internal {UnitPartTypeName}(string prefix)
-            {{
-                _prefix = prefix;
-            }}
-
-            {string.Join($"{Environment.NewLine}\t\t\t", Properties.Select(p => p.AsInstanceProperty()))}
-        }}
-";
             }
         }
     }

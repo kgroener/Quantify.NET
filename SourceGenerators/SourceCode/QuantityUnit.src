@@ -8,9 +8,15 @@ namespace ##QUANTITY_NAMESPACE##.Units
 {
     public readonly struct ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## ##GENERIC_TYPE_CONSTRAINTS##
     {
-        internal ##QUANTITY_UNIT_NAME##(string abbreviation)
+        private ##QUANTITY_UNIT_NAME##(string abbreviation)
         {
-            Abbreviation = abbreviation;
+            if (string.IsNullOrWhiteSpace("##GENERIC_TYPE_DEFINITION##"))
+            {
+                Abbreviation = abbreviation;
+            }else
+            {
+                Abbreviation = ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##.Metadata.FormatUnitAbbreviation(abbreviation);
+            }
         }
 
         public string Abbreviation { get; }

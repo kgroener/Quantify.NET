@@ -1,10 +1,13 @@
-﻿using Quantify.NET.Quantities.Units;
+﻿
+
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.FluidMechanics.Fluids
 {
     public sealed class Air : IFluid
     {
         private const double SPECIFIC_GAS_CONSTANT = 287.05;
+
 
         public Fluid<TFluidConditions> AtConditions<TFluidConditions>() where TFluidConditions : FluidConditions, new()
         {

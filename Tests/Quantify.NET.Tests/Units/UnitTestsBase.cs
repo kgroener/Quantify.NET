@@ -13,7 +13,7 @@ namespace Quantify.NET.Tests.Units
 {
     public abstract class UnitTestsBase
     {
-        protected static IEnumerable GetUnitTestCases<T>()
+        protected static IEnumerable GetUnitTestCases<T>() where T : IQuantityUnit
         {
             var type = typeof(T);
             var properties = type.GetProperties(BindingFlags.Static | BindingFlags.Public);
@@ -31,7 +31,7 @@ namespace Quantify.NET.Tests.Units
 
                 // ReSharper disable once PossibleNullReferenceException
                 var value = (T)property.GetValue(null);
-                yield return new TestCaseData(value).SetName(value.ToString());
+                yield return new TestCaseData(value).SetName(value.Name);
             }
         }
 

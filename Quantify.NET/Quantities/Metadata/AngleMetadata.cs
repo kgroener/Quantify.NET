@@ -14,8 +14,11 @@ namespace Quantify.NET.Quantities.Metadata
     [UnitDefinition("°", "degree", Alias = "deg", AllowPrefixes = true)]
     [UnitDefinition("turn", "turn", Factor = Math.PI * 2)]
     [UnitDefinition("grad", "gradian", Factor = Math.PI / 200, AllowPrefixes = true)]
-    [UnitDefinition("'", "arcminute", Factor = Math.PI / (180 * 60), AllowPrefixes = true)]
-    [UnitDefinition("\"", "arcsecond", Factor = Math.PI / (180 * 3600), AllowPrefixes = true)]
+    [UnitDefinition("'", "arcminute", Factor = Math.PI / (180 * 60))]
+    [UnitDefinition("am", "arcminute", AllowPrefixes = true, Alias = "'")]
+    [UnitDefinition("\"", "arcsecond", Factor = Math.PI / (180 * 3600))]
+    [UnitDefinition("as", "arcsecond", AllowPrefixes = true, Alias = "\"")]
+
     internal class AngleMetadata : QuantityMetadataBase<Angle, AngleUnit, AngleMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions =>

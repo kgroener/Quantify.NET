@@ -19,14 +19,12 @@ namespace Quantify.NET.Quantities.Metadata.Base
     {
         private static readonly Lazy<TQuantityMetadata> LazyInstance = new Lazy<TQuantityMetadata>(() => new TQuantityMetadata());
         private static readonly IUnitFormatExtension[] UnitFormatters;
-        private static readonly Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> LazyUnits;
+        private static readonly IReadOnlyDictionary<string, Lazy<UnitDefinition>> LazyUnits;
         private static readonly IReadOnlyDictionary<string, string> FormattedAbbreviationLookup;
 
         static QuantityMetadataBase()
         {
             var unitDefinitions = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionAttribute>(true).ToArray();
-
-            LazyUnits = CreateUnits(unitDefinitions);
 
             UnitFormatters = typeof(TQuantityMetadata).GenericTypeArguments
                                             .Where(a => typeof(IUnitFormatExtension).IsAssignableFrom(a) && (a.IsValueType || a.GetConstructor(Type.EmptyTypes) != null))
@@ -37,6 +35,8 @@ namespace Quantify.NET.Quantities.Metadata.Base
                 u => u.Abbreviation,
                 u => Instance.FormatUnitAbbreviation(u.Abbreviation, u.Flags | (u.AllowPrefixes ? UnitMetadataFlags.None : UnitMetadataFlags.NoPrefixAllowed)));
 
+
+            LazyUnits = CreateUnits(unitDefinitions);
         }
 
         public static TQuantityMetadata Instance => LazyInstance.Value;
@@ -47,7 +47,7 @@ namespace Quantify.NET.Quantities.Metadata.Base
 
         public abstract TUnit SI { get; }
 
-        public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits.Value;
+        public IReadOnlyDictionary<string, Lazy<UnitDefinition>> Units => LazyUnits;
 
         public IQuantity Create(double value, string unit)
         {
@@ -111,15 +111,15 @@ namespace Quantify.NET.Quantities.Metadata.Base
                 return new UnitDefinition(attribute.Name, alias.FactorToSI, alias.PreFactorOffset, alias.PostFactorOffset, alias.LogarithmicScale, prefixAllowedFlag | attribute.Flags);
             }
 
-            var otherUnit = LazyUnits.Value[attribute.UnitTo].Value;
+            var otherUnit = LazyUnits[attribute.UnitTo];
 
             var f1 = attribute.Factor;
             var a1 = attribute.PreOffset;
             var b1 = attribute.PostOffset;
 
-            var f2 = otherUnit.FactorToSI;
-            var a2 = otherUnit.PreFactorOffset;
-            var b2 = otherUnit.PostFactorOffset;
+            var f2 = otherUnit.Value.FactorToSI;
+            var a2 = otherUnit.Value.PreFactorOffset;
+            var b2 = otherUnit.Value.PostFactorOffset;
 
             var f = f1 * f2;
             var a = a2;
@@ -131,42 +131,39 @@ namespace Quantify.NET.Quantities.Metadata.Base
                     prefixAllowedFlag);
         }
 
-        private static Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>> CreateUnits(IEnumerable<UnitDefinitionAttribute> unitDefinitions)
+        private static IReadOnlyDictionary<string, Lazy<UnitDefinition>> CreateUnits(IEnumerable<UnitDefinitionAttribute> unitDefinitions)
         {
-            return new Lazy<IReadOnlyDictionary<string, Lazy<UnitDefinition>>>(() =>
-            {
-                var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
-                    .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
-                    .Select(a =>
-                        new
-                        {
-                            a.RequiresReformatOfAbbreviation,
-                            Metadata = QuantityMetadataHelper.GetMetadata(a.Components[0].Type)
-                        })
-                    .Where(a => a.Metadata != null);
-
-                Dictionary<string, Lazy<UnitDefinition>> definitions = new Dictionary<string, Lazy<UnitDefinition>>(
-                    unitDefinitions.ToDictionary(
-                        (k) => FormattedAbbreviationLookup[k.Abbreviation],
-                        (v) => new Lazy<UnitDefinition>(() => CreateUnitDefinition(v))));
-
-                foreach (var metadata in baseUnitMetadatas)
-                {
-                    foreach (var unit in metadata.Metadata.Units)
+            var baseUnitMetadatas = typeof(TQuantityMetadata).GetCustomAttributes<UnitDefinitionFromCompositionAttribute>(true)
+                .Where(a => a.Components.Length == 1 && a.Components[0].Power == 1)
+                .Select(a =>
+                    new
                     {
-                        var abbreviation = unit.Key;
+                        a.RequiresReformatOfAbbreviation,
+                        Metadata = QuantityMetadataHelper.GetMetadata(a.Components[0].Type)
+                    })
+                .Where(a => a.Metadata != null);
 
-                        if (metadata.RequiresReformatOfAbbreviation)
-                        {
-                            abbreviation = Instance.FormatUnitAbbreviation(abbreviation, unit.Value.Value.Flags);
-                        }
+            Dictionary<string, Lazy<UnitDefinition>> definitions = new Dictionary<string, Lazy<UnitDefinition>>(
+                unitDefinitions.ToDictionary(
+                    (k) => FormattedAbbreviationLookup[k.Abbreviation],
+                    u => new Lazy<UnitDefinition>(() => CreateUnitDefinition(u))));
 
-                        definitions.Add(abbreviation, unit.Value);
+            foreach (var metadata in baseUnitMetadatas)
+            {
+                foreach (var unit in metadata.Metadata.Units)
+                {
+                    var abbreviation = unit.Key;
+
+                    if (metadata.RequiresReformatOfAbbreviation)
+                    {
+                        abbreviation = Instance.FormatUnitAbbreviation(abbreviation, unit.Value.Value.Flags);
                     }
-                }
 
-                return definitions;
-            });
+                    definitions.Add(abbreviation, unit.Value);
+                }
+            }
+
+            return definitions;
         }
     }
 }

@@ -29,11 +29,14 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
         public readonly struct {UnitPartTypeName}
         {{
             private readonly string _prefix;
+            private readonly string _name;
 
-            internal {UnitPartTypeName}(string prefix)
+            internal {UnitPartTypeName}(string prefix, string name)
             {{
                 _prefix = string.IsNullOrEmpty(prefix) ? string.Empty : $""{{prefix}}"";
-            }}
+                _name = $""{{name}} "";
+            }}                
+
 
             {string.Join($"{Environment.NewLine}\t\t\t", Properties.Select(p => p.AsInstanceProperty()))}
         }}

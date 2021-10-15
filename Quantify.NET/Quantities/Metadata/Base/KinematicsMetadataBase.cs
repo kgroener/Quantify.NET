@@ -4,6 +4,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using Quantify.NET.Contracts;
 using Quantify.NET.Extensions;
+using Quantify.NET.Helpers;
 
 namespace Quantify.NET.Quantities.Metadata.Base
 {
@@ -22,7 +23,10 @@ namespace Quantify.NET.Quantities.Metadata.Base
 
         protected KinematicsMetadataBase(int timePower)
         {
-            SI = (TUnit)_createUnitMethod.Invoke(null, new object[] { timePower == 1 ? "m.s" : $"m.s^{timePower}" });
+            var siAbbreviation = timePower == 1 ? "m.s" : $"m.s^{timePower}";
+            var siName = "";
+
+            SI = (TUnit)_createUnitMethod.Invoke(null, new object[] { timePower == 1 ? "m.s" : $"m.s^{timePower}", siName });
             _timePower = timePower;
         }
 

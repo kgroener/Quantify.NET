@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Quantify.NET.SourceGenerators.Generators.UnitParts
 {
@@ -18,6 +20,16 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
 
         public string PropertyType { get; set; }
         public string Name { get; }
+
+        public string ReadableName
+        {
+            get
+            {
+                var splittedName = Regex.Split(Name, @"(?<=\p{Lu})(?=\p{Lu}\p{Ll})|(?<=\P{Lu})(?=\p{Lu})|(?<=\p{L})(?=\P{L})");
+                return string.Join(" ", splittedName.Select(n => n.ToLowerInvariant()));
+            }
+        }
+
         public string Value { get; }
 
         public override string ToString()
@@ -27,12 +39,12 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
 
         public string AsStaticProperty()
         {
-            return $"public static {PropertyType} {Name} => new {PropertyType}(\"{Value}{(AddDot ? "." : "")}\");";
+            return $"public static {PropertyType} {Name} => new {PropertyType}(\"{Value}{(AddDot ? "." : "")}\", \"{ReadableName}\");";
         }
 
         public string AsInstanceProperty()
         {
-            return $"public {PropertyType} {Name} => new {PropertyType}($\"{{_prefix}}{Value}{(AddDot ? "." : "")}\");";
+            return $"public {PropertyType} {Name} => new {PropertyType}($\"{{_prefix}}{Value}{(AddDot ? "." : "")}\", $\"{{_name}}{ReadableName}\");";
         }
     }
 }

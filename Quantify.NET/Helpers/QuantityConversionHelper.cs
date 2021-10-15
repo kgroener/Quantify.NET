@@ -121,17 +121,17 @@ namespace Quantify.NET.Helpers
         {
             if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefixPart, out var unitWithoutPrefix))
             {
-                var unitDefinition = metadata.Units[unitWithoutPrefix].Value;
-                var name = $"{prefixPart.Name}{unitDefinition.Name}";
+                var unitDefinition = metadata.Units[unitWithoutPrefix];
+                var name = $"{prefixPart.Name}{unitDefinition.Value.Name}";
 
                 formattedAbbreviation = unit;
                 result = new UnitDefinition(
                     name,
-                    unitDefinition.FactorToSI * prefixPart.Factor,
-                    unitDefinition.PreFactorOffset * prefixPart.Factor,
-                    unitDefinition.PostFactorOffset * prefixPart.Factor,
-                    unitDefinition.LogarithmicScale,
-                    unitDefinition.Flags);
+                    unitDefinition.Value.FactorToSI * prefixPart.Factor,
+                    unitDefinition.Value.PreFactorOffset * prefixPart.Factor,
+                    unitDefinition.Value.PostFactorOffset * prefixPart.Factor,
+                    unitDefinition.Value.LogarithmicScale,
+                    unitDefinition.Value.Flags);
 
                 return true;
             }

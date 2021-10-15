@@ -23,7 +23,7 @@ namespace Quantify.NET.Tests.Units
                 {
                     foreach (var unit in GetUnitsRecursive<T>(property.GetValue(null)))
                     {
-                        yield return new TestCaseData(unit).SetName(unit.ToString());
+                        yield return new TestCaseData(unit).SetName(unit.Name);
                     }
 
                     continue;

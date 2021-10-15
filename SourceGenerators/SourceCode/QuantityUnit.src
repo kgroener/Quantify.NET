@@ -9,7 +9,7 @@ namespace ##QUANTITY_NAMESPACE##.Units
 {
     public readonly struct ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## : IQuantityUnit ##GENERIC_TYPE_CONSTRAINTS## 
     {
-        private ##QUANTITY_UNIT_NAME##(string abbreviation, bool isFormatted = false, string name = null)
+        private ##QUANTITY_UNIT_NAME##(string abbreviation, string name = null, bool isFormatted = false)
         {
             if (string.IsNullOrWhiteSpace("##GENERIC_TYPE_DEFINITION##") || isFormatted)
             {
@@ -27,7 +27,7 @@ namespace ##QUANTITY_NAMESPACE##.Units
 
         private static ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## FromUnit(string abbreviation, string name)
         {
-            return new ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##(abbreviation, true, name);
+            return new ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##(abbreviation, name, true);
         }
 
         public static bool TryParse(string abbreviation, out ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## unitDefinition)

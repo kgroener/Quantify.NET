@@ -13,11 +13,42 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Quantify.NET.SourceGenerators.QuantityFinder.dll" />
+    <None Remove="SourceCode\Quantity.src" />
+    <None Remove="SourceCode\QuantityContainerExtensions.src" />
+    <None Remove="SourceCode\QuantityUnit.src" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Quantify.NET.SourceGenerators.QuantityFinder.dll" />
+    <EmbeddedResource Include="SourceCode\QuantityContainerExtensions.src" />
+    <EmbeddedResource Include="SourceCode\Quantity.src" />
+    <EmbeddedResource Include="SourceCode\QuantityUnit.src" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\Quantify.NET.SourceGenerators.QuantityFinder\bin\Debug\netcoreapp3.1\Quantify.NET.SourceGenerators.QuantityFinder.exe" Link="Quantify.NET.SourceGenerators.QuantityFinder.exe" />
+    <Resource Include="Quantify.NET.SourceGenerators.QuantityFinder.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="3.9.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="3.11.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Include="Quantify.NET.SourceGenerators.QuantityFinder.exe" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="readme.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

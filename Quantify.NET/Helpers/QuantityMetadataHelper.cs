@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Reflection;
 using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
 
 namespace Quantify.NET.Helpers
 {

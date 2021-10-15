@@ -1,5 +1,4 @@
 ﻿using System;
-using Quantify.NET.Metadata.Contracts;
 
 namespace Quantify.NET.Contracts
 {
@@ -17,7 +16,7 @@ namespace Quantify.NET.Contracts
         string ToString(IFormatProvider formatProvider);
     }
 
-    internal interface IQuantity<TQuantity, TQuantityUnit, TMetadata> : IQuantity, IEquatable<TQuantity>, IComparable<TQuantity>
+    internal interface IQuantity<TQuantity, in TQuantityUnit, TMetadata> : IQuantity, IEquatable<TQuantity>, IComparable<TQuantity>
             where TQuantity : struct, IQuantity<TQuantity, TQuantityUnit, TMetadata>
         where TMetadata : IQuantityMetadata, new()
         where TQuantityUnit : struct

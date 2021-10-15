@@ -1,8 +1,13 @@
-﻿namespace Quantify.NET.Quantities.FluidMechanics.Fluids
+﻿
+
+using Quantify.NET.Quantities.Units;
+
+namespace Quantify.NET.Quantities.FluidMechanics.Fluids
 {
     public sealed class Air : IFluid
     {
         private const double SPECIFIC_GAS_CONSTANT = 287.05;
+
 
         public Fluid<TFluidConditions> AtConditions<TFluidConditions>() where TFluidConditions : FluidConditions, new()
         {
@@ -15,7 +20,7 @@
         {
             var dens = conditions.Pressure.AsSI() / (SPECIFIC_GAS_CONSTANT * conditions.Temperature.AsSI());
 
-            return new Density(dens, DensityUnit.KilogramPerMeterCubed);
+            return new Density(dens, DensityUnit.Kilo.Gram.Per.MeterCubed);
         }
     }
 }

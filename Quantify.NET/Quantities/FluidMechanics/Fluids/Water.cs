@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.FluidMechanics.Fluids
 {
@@ -24,7 +25,7 @@ namespace Quantify.NET.Quantities.FluidMechanics.Fluids
             var pressPa = conditions.Pressure.AsUnit(PressureUnit.Pascal);
 
             var rho = (A + (B * tempC) + (C * Math.Pow(tempC, 2.0)) + (D * Math.Pow(tempC, 3.0))) / (1 - ((pressPa - 1E05) / 2.15E09));
-            return new Density(rho, DensityUnit.KilogramPerMeterCubed);
+            return new Density(rho, DensityUnit.Kilo.Gram.Per.MeterCubed);
         }
     }
 }

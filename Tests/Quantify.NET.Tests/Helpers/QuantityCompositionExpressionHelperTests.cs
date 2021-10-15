@@ -1,10 +1,10 @@
 ﻿using Quantify.NET.Quantities;
 using NUnit.Framework;
+using Quantify.NET.Extensions;
 using Quantify.NET.Helpers;
-using Quantify.NET.Metadata;
-using Quantify.NET.Metadata.SI;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
+using Quantify.NET.Quantities.Metadata;
 
 namespace Quantify.NET.Tests.Helpers
 {
@@ -15,7 +15,7 @@ namespace Quantify.NET.Tests.Helpers
         [Test]
         public void Test_QuantityComposition_GenericTypedQuantity_CorrectResult()
         {
-            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.VolumeOf<Air, NormalConditions>() / c.Time, null);
+            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Volume<Air, NormalConditions>() / c.Time(), null);
 
             Assert.AreEqual(2, quantityComposition.Length);
 
@@ -29,7 +29,7 @@ namespace Quantify.NET.Tests.Helpers
         [Test]
         public void Test_QuantityComposition_ComplexQuantity_CorrectResult()
         {
-            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Force / c.Area, null);
+            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Force() / c.Area(), null);
 
             Assert.AreEqual(2, quantityComposition.Length);
 
@@ -43,7 +43,7 @@ namespace Quantify.NET.Tests.Helpers
         [Test]
         public void Test_QuantityComposition_ComplexQuantity_UsingField_CorrectResult()
         {
-            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Length ^ _power, this);
+            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Length() ^ _power, this);
 
             Assert.AreEqual(1, quantityComposition.Length);
 
@@ -55,7 +55,7 @@ namespace Quantify.NET.Tests.Helpers
         [Test]
         public void Test_QuantityComposition_ComplexQuantityWithPower_CorrectResult()
         {
-            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Mass / (c.Length * (c.Time ^ 2)), null);
+            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Mass() / (c.Length() * (c.Time() ^ 2)), null);
 
             Assert.AreEqual(3, quantityComposition.Length);
 
@@ -71,7 +71,7 @@ namespace Quantify.NET.Tests.Helpers
         [Test]
         public void Test_QuantityComposition_SingleQuantity_CorrectResult()
         {
-            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Length, null);
+            var quantityComposition = QuantityConversionHelper.ProcessCompositionExpression((c) => c.Length(), null);
 
             Assert.AreEqual(1, quantityComposition.Length);
 

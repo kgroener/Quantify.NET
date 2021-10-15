@@ -2,6 +2,7 @@
 using NUnit.Framework;
 using System;
 using Quantify.NET.Contracts;
+using Quantify.NET.Quantities.Units;
 using Length = Quantify.NET.Quantities.Length;
 
 namespace Quantify.NET.Tests.Types

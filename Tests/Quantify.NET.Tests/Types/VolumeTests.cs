@@ -2,6 +2,7 @@
 using NUnit.Framework;
 using Quantify.NET.Quantities.FluidMechanics.Conditions;
 using Quantify.NET.Quantities.FluidMechanics.Fluids;
+using Quantify.NET.Quantities.Units;
 using Volume = Quantify.NET.Quantities.Volume;
 
 namespace Quantify.NET.Tests.Types

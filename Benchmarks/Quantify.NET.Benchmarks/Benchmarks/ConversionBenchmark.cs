@@ -7,6 +7,7 @@ using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Mathematics;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Benchmarks.Benchmarks
 {
@@ -33,7 +34,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         [Benchmark(Description = "Quantity composed of 2 units")]
         public void ConvertQuantityComposedOf2Units()
         {
-            var to = _velocity.AsUnit(VelocityUnit.FootPerHour);
+            var to = _velocity.AsUnit(VelocityUnit.Foot.Per.Hour);
         }
 
         [Benchmark(Baseline = true, Description = "Quantity composed of 1 unit")]
@@ -45,8 +46,8 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         [GlobalSetup]
         public void Create()
         {
-            _length = new Length(Math.PI, LengthUnit.Millimeter);
-            _velocity = new Velocity(Math.PI, VelocityUnit.MillimeterPerMillisecond);
+            _length = new Length(Math.PI, LengthUnit.Milli.Meter);
+            _velocity = new Velocity(Math.PI, VelocityUnit.Milli.Meter.Per.Milli.Second);
             _force = new Force(Math.PI, (ForceUnit)"mg.mm.ms^-2");
             _pressure = new Pressure(Math.PI, (PressureUnit)"mg.mm.ms^-2.cm^-2");
         }

@@ -7,8 +7,8 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using Quantify.NET.Contracts;
-using Quantify.NET.Metadata.Contracts;
-using Quantify.NET.Metadata.Models;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Metadata.Models;
 
 namespace Quantify.NET.Helpers
 {
@@ -84,7 +84,7 @@ namespace Quantify.NET.Helpers
                     if (unitToDefinition.LogarithmicScale.HasValue)
                     {
                         var p2 = unitToDefinition.LogarithmicScale.Value;
-                        fromSI = (v) => (Math.Log(v-b2)/(f2*Math.Log(p2)))-a2;
+                        fromSI = (v) => (Math.Log(v - b2) / (f2 * Math.Log(p2))) - a2;
                     }
                     else
                     {
@@ -121,17 +121,17 @@ namespace Quantify.NET.Helpers
         {
             if (PrefixHelper.TryGetPrefix(unit, metadata, out var prefixPart, out var unitWithoutPrefix))
             {
-                var unitDefinition = metadata.Units[unitWithoutPrefix].Value;
-                var name = $"{prefixPart.Name}{unitDefinition.Name}";
+                var unitDefinition = metadata.Units[unitWithoutPrefix];
+                var name = $"{prefixPart.Name}{unitDefinition.Value.Name}";
 
                 formattedAbbreviation = unit;
                 result = new UnitDefinition(
                     name,
-                    unitDefinition.FactorToSI * prefixPart.Factor,
-                    unitDefinition.PreFactorOffset * prefixPart.Factor,
-                    unitDefinition.PostFactorOffset * prefixPart.Factor,
-                    unitDefinition.LogarithmicScale,
-                    unitDefinition.Flags);
+                    unitDefinition.Value.FactorToSI * prefixPart.Factor,
+                    unitDefinition.Value.PreFactorOffset * prefixPart.Factor,
+                    unitDefinition.Value.PostFactorOffset * prefixPart.Factor,
+                    unitDefinition.Value.LogarithmicScale,
+                    unitDefinition.Value.Flags);
 
                 return true;
             }
@@ -491,19 +491,26 @@ namespace Quantify.NET.Helpers
                     }
                     break;
 
+
                 default:
                     throw new InvalidOperationException("Only powers to a constant integer or readonly field are allowed");
             }
 
-            if (!(leftBody is MemberExpression memberExpression))
+            switch (leftBody)
             {
-                throw new InvalidOperationException("Only powers on a Quantity are allowed");
+                case MemberExpression memberExpression:
+                    {
+                        var quantityMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
+                        return new QuantityCompositionPart(quantityMetadata) { Power = powerValue };
+                    }
+                case MethodCallExpression methodCallExpression:
+                    {
+                        var quantityMetadata = GetQuantityMetadataFromMethodExpression(methodCallExpression);
+                        return new QuantityCompositionPart(quantityMetadata) { Power = powerValue };
+                    }
+                default:
+                    throw new InvalidOperationException($"Only powers on a quantity member or method are allowed");
             }
-
-            var memberMetadata = GetQuantityMetadataFromMemberExpression(memberExpression);
-
-            var quantityPart = new QuantityCompositionPart(memberMetadata) { Power = powerValue };
-            return quantityPart;
         }
 
         private static bool IsPowerNotation(BinaryExpression binaryExpression)

@@ -37,14 +37,19 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
             return AsInstanceProperty();
         }
 
+        private static string EscapeString(string str)
+        {
+            return str.Replace("\"", "\\\"");
+        }
+
         public string AsStaticProperty()
         {
-            return $"public static {PropertyType} {Name} => new {PropertyType}(\"{Value}{(AddDot ? "." : "")}\", \"{ReadableName}\");";
+            return $"public static {PropertyType} {Name} => new {PropertyType}(\"{EscapeString(Value)}{(AddDot ? "." : "")}\", \"{ReadableName}\");";
         }
 
         public string AsInstanceProperty()
         {
-            return $"public {PropertyType} {Name} => new {PropertyType}($\"{{_prefix}}{Value}{(AddDot ? "." : "")}\", $\"{{_name}}{ReadableName}\");";
+            return $"public {PropertyType} {Name} => new {PropertyType}($\"{{_prefix}}{EscapeString(Value)}{(AddDot ? "." : "")}\", $\"{{_name}}{ReadableName}\");";
         }
     }
 }

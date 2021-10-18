@@ -9,6 +9,7 @@ using Quantify.NET.Extensions;
 
 namespace Quantify.NET.Quantities.Metadata
 {
+    [UnitDefinition("dpt", "dioptre")]
     [UnitDefinitionFromComposition(typeof(Length), -1)]
     internal class OpticalPowerMetadata : QuantityMetadataBase<OpticalPower, OpticalPowerUnit, OpticalPowerMetadata>
     {
@@ -16,7 +17,7 @@ namespace Quantify.NET.Quantities.Metadata
             c => c.Length()^-1
         };
 
-        public override OpticalPowerUnit SI => OpticalPowerUnit.Per.Meter;
+        public override OpticalPowerUnit SI => OpticalPowerUnit.Dioptre;
 
         public override OpticalPower CreateQuantity(double value, string unit)
         {

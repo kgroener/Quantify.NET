@@ -16,9 +16,8 @@ namespace Quantify.NET.SourceGenerators.Generators
 {
     internal static class UnitPartsGenerator
     {
-        private static readonly Dictionary<string, IEnumerable<CompositionData>> QuantityCompositions = new Dictionary<string, IEnumerable<CompositionData>>();
-
         private const string UNIT_COMPOSITION_ATTRIBUTE = "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute";
+        private static readonly Dictionary<string, IEnumerable<CompositionData>> QuantityCompositions = new Dictionary<string, IEnumerable<CompositionData>>();
 
         public static void RegisterCompositionsFromExternalTypes(INamedTypeSymbol[] types)
         {
@@ -40,7 +39,6 @@ namespace Quantify.NET.SourceGenerators.Generators
             QuantityConstructionData constructionData,
             Dictionary<string, UnitProperty[]> constructedUnits)
         {
-
             var key = constructionData.GetFullName(false);
             CompositionData[] compositions;
             if (QuantityCompositions.ContainsKey(key))
@@ -184,7 +182,7 @@ namespace Quantify.NET.SourceGenerators.Generators
                     // Merge overlapping types
                     var mergedTypesMapping = MergeDuplicateCompositions(partTypes, parts);
 
-                    foreach(var map in mergedTypesMapping)
+                    foreach (var map in mergedTypesMapping)
                     {
                         mappings[map.Key] = map.Value;
                     }
@@ -209,7 +207,7 @@ namespace Quantify.NET.SourceGenerators.Generators
                 }
 
                 var distinctPropertiesNames = typesToMerge.SelectMany(m => m.Properties).DistinctBy(p => p.Name).ToArray();
-                
+
                 string mergedName = $"Merged{string.Join("And", typesToMerge.Select(t => t.UnitPartTypeName.Replace("UnitPart", "")))}";
                 var finalMergedPart = new MergedUnitPartsItem(mergedName, distinctPropertiesNames
                     .Select(n => new UnitPartProperty(
@@ -335,6 +333,28 @@ namespace Quantify.NET.SourceGenerators.Generators
                 nextType = definition.Definition[i + 1].Type
                     .Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
 
+                switch (nextPower)
+                {
+                    case 0:
+                    case 1:
+                    case -1:
+                        break;
+
+                    case 2:
+                    case -2:
+                        nextType = $"{nextType}Squared";
+                        break;
+
+                    case 3:
+                    case -3:
+                        nextType = $"{nextType}Cubed";
+                        break;
+
+                    default:
+                        nextType = $"{nextType}ToThe{Math.Abs(nextPower)}thPower";
+                        break;
+                }
+
                 nextType = $"{nextType}UnitPart";
 
                 if (power > 0 && nextPower < 0)
@@ -361,6 +381,28 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                 var nextType = DetermineNextType(compositionData, constructionData, numberOfCompositionParts, composition.Index, power);
                 var compositionPartName = typeArgument.Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
+
+                switch (power)
+                {
+                    case 0:
+                    case 1:
+                    case -1:
+                        break;
+
+                    case 2:
+                    case -2:
+                        compositionPartName = $"{compositionPartName}Squared";
+                        break;
+
+                    case 3:
+                    case -3:
+                        compositionPartName = $"{compositionPartName}Cubed";
+                        break;
+
+                    default:
+                        compositionPartName = $"{compositionPartName}ToThe{Math.Abs(power)}thPower";
+                        break;
+                }
 
                 if (previousPower > 0 && power < 0)
                 {

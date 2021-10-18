@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities.Metadata
     internal class EntropyMetadata : QuantityMetadataBase<Entropy, EntropyUnit, EntropyMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]{
-            c => c.Energy()/c.Temperature()
+            c => c.Energy() / c.Temperature()
         };
 
         public override EntropyUnit SI => EntropyUnit.Joule.Per.Kelvin;

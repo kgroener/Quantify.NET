@@ -1,13 +1,12 @@
-﻿using Quantify.NET.Quantities.Metadata.Base;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using System.Text;
-using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
 using Quantify.NET.Extensions;
+using Quantify.NET.Quantities.Metadata.Base;
+using Quantify.NET.Quantities.Units;
 
-namespace Quantify.NET.Quantities
+namespace Quantify.NET.Quantities.Metadata
 {
     [UnitDefinitionFromComposition(typeof(ElectricalCapacitance), 1, typeof(Length), -1)]
     internal class PermittivityMetadata : QuantityMetadataBase<Permittivity, PermittivityUnit, PermittivityMetadata>

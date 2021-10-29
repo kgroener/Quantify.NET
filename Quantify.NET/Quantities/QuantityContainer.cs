@@ -1,7 +1,15 @@
 ﻿namespace Quantify.NET.Quantities
 {
-    public sealed class QuantityContainer
+    /// <summary>
+    /// Marker class for quantity extension methods
+    /// </summary>
+    public abstract class QuantityContainer
     {
+        private QuantityContainer()
+        {
+
+        }
+
         //Empty class used for extension methods
     }
 }

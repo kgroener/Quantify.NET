@@ -56,6 +56,8 @@ namespace Quantify.NET.SourceGenerators.Generators
                 QuantityCompositions.Add(constructionData.GetFullName(false), compositions);
             }
 
+            UnitPart tree = GenerateUnitPartTreeFromCompositions(compositions, constructionData, constructedUnits);
+
             List<IEnumerable<UnitPartsItemBase>> unitCompositions = compositions
                 .Select(composition => GenerateUnitPartsFromCompositionAttribute(composition, constructionData, constructedUnits))
                 .ToList();
@@ -85,6 +87,8 @@ namespace Quantify.NET.SourceGenerators.Generators
                 Start: new[] { finalMergedPart },
                 Parts: requiredParts);
         }
+
+
 
         private static MergedUnitPartsItem CreatedRootMergedUnitParts(IDictionary<UnitPartsItemBase, UnitPartsItemBase> mergedCompositions, Dictionary<string, UnitPartsItemBase> parts, UnitPartsItemBase[] startingCompositions)
         {
@@ -320,7 +324,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             return typeArgument;
         }
 
-        private static string DetermineNextType(CompositionData definition, QuantityConstructionData constructionData, int numberOfCompositionParts, int i, int power)
+        private static string DetermineNextType((string Type, int Power)[] definition, QuantityConstructionData constructionData, int numberOfCompositionParts, int i, int power)
         {
             string nextType;
             if (i + 1 >= numberOfCompositionParts)
@@ -329,8 +333,8 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
             else
             {
-                var nextPower = definition.Definition[i + 1].Power;
-                nextType = definition.Definition[i + 1].Type
+                var nextPower = definition[i + 1].Power;
+                nextType = definition[i + 1].Type
                     .Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
 
                 switch (nextPower)
@@ -366,6 +370,143 @@ namespace Quantify.NET.SourceGenerators.Generators
             return nextType;
         }
 
+
+
+
+
+
+
+
+        /*
+         
+        Example tree: Force
+
+        [root] --> [Force]
+        [root] --> [PrefixedForce]
+        [root] --> [Mass]
+        [root] --> [PrefixedMass]
+        [PrefixedForce] --> [Force]
+        [PrefixedMass] --> [Mass]
+        [Mass] --> [Length]
+        [Mass] --> [PrefixedLength]
+        [PrefixedLength] --> [Length]
+        [Length] --> [PerTime]
+        [PerTime] --> [Time]
+        [PerTime] --> [PrefixedTime]
+        [PrefixedTime] --> [Time]
+        [Time] --> [Force]
+   
+         */
+
+        public class UnitPart
+        {
+            private readonly string _name;
+            private readonly UnitPartProperty[] _properties;
+            private readonly Dictionary<(string, int), UnitPart> _children;
+
+            public UnitPart(string name, params UnitPartProperty[] properties)
+            {
+                _name = name;
+                _properties = properties;
+                _children = new Dictionary<(string, int), UnitPart>();
+            }
+            public IReadOnlyDictionary<(string, int), UnitPart> Children => _children;
+
+            public UnitPart GetOrAddChild((string, int) id, UnitPart part)
+            {
+                if (_children.ContainsKey(id))
+                {
+                    return _children[id];
+                }
+
+                _children[id] = part;
+                return part;
+            }
+        }
+
+        private static UnitPart GenerateUnitPartTreeFromCompositions(
+            CompositionData[] compositions,
+            QuantityConstructionData constructionData,
+            Dictionary<string, UnitProperty[]> constructedUnits)
+        {
+            var root = new UnitPart("root");
+
+            foreach (var composition in compositions.Select((c,i) => new { Definition = c.Definition, Index = i }))
+            {
+                GenerateUnitPartTree(composition.Definition, composition.Index, 0, root, constructionData, constructedUnits);
+            }
+
+            return root;
+        }
+
+        private static void GenerateUnitPartTree(
+            (string Type, int Power)[] composition, 
+            int compositionIndex,
+            int partIndex,
+            UnitPart parent,
+            QuantityConstructionData constructionData,
+            Dictionary<string, UnitProperty[]> constructedUnits)
+        {
+            if (partIndex == composition.Length)
+            {
+                return;
+            }
+
+            var part = composition[partIndex];
+            var partName = $"UnitPart_{compositionIndex}_{partIndex}";
+
+            var type = part.Type;
+            var nextType = DetermineNextType(composition, constructionData, composition.Length, partIndex + 1, part.Power);
+
+            if ((partIndex == 0 || composition[partIndex - 1].Power > 0) && part.Power < 0)
+            {
+                var perUnitPart = new UnitPart($"Per{partName}", new UnitPartProperty("Per", partName, string.Empty, false));
+                parent = parent.GetOrAddChild(($"Per{part.Type}", part.Power), perUnitPart);
+            }
+
+            var properties = constructedUnits[type];
+
+            (UnitPartProperty Property, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(properties, nextType, part.Power);
+
+            var unitPart = parent.GetOrAddChild(part, new UnitPart(partName, allConstructedProperties.Select(p => p.Property).ToArray()));
+
+            GenerateUnitPartTree(composition, compositionIndex, partIndex + 1, unitPart, constructionData, constructedUnits);
+
+            var prefixProperties = allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.Property).ToArray();
+
+            if (prefixProperties.Any())
+            {
+                var prefixPart = parent.GetOrAddChild(($"Prefix{partName}", part.Power), new UnitPart($"Prefix{partName}"));
+                var prefixedPart = prefixPart.GetOrAddChild(part, new UnitPart($"Prefixed{partName}", prefixProperties));
+
+                GenerateUnitPartTree(composition, compositionIndex, partIndex + 1, prefixedPart, constructionData, constructedUnits);
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         private static IEnumerable<UnitPartsItemBase> GenerateUnitPartsFromCompositionAttribute(
             CompositionData compositionData,
             QuantityConstructionData constructionData,
@@ -379,7 +520,7 @@ namespace Quantify.NET.SourceGenerators.Generators
                 var typeArgument = composition.Composition.Type;
                 var power = composition.Composition.Power;
 
-                var nextType = DetermineNextType(compositionData, constructionData, numberOfCompositionParts, composition.Index, power);
+                var nextType = DetermineNextType(compositionData.Definition, constructionData, numberOfCompositionParts, composition.Index, power);
                 var compositionPartName = typeArgument.Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
 
                 switch (power)

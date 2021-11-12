@@ -9,7 +9,6 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities.Metadata
 {
-    //[UnitDefinitionFromComposition(typeof(Mass), 1, typeof(Acceleration), 1)]
     [UnitDefinition("N", "newton", AllowPrefixes = true)]
     [UnitDefinition("dyn", "dyne", Factor = 1E-5, AllowPrefixes = true)]
     [UnitDefinition("lbf", "pound-force", Factor = 4.4482216)]
@@ -19,6 +18,7 @@ namespace Quantify.NET.Quantities.Metadata
     [UnitDefinition("sn", "sthène", Factor = 1000)]
     [UnitDefinition("gf", "gram-force", Factor = 0.00980665, AllowPrefixes = true)]
     [UnitDefinition("kg.m.s^-2", "kilogram meter per second squared", Alias = "N")]
+    [UnitDefinitionFromComposition(typeof(Mass), 1, typeof(Acceleration), 1)]
     internal class ForceMetadata : QuantityMetadataBase<Force, ForceUnit, ForceMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]

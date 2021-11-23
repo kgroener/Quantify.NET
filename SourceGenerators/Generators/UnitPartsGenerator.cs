@@ -58,6 +58,9 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             UnitPart tree = GenerateUnitPartTreeFromCompositions(compositions, constructionData, constructedUnits);
 
+            UnitPart mergedTree = MergeUnitPartTree(tree);
+
+
             List<IEnumerable<UnitPartsItemBase>> unitCompositions = compositions
                 .Select(composition => GenerateUnitPartsFromCompositionAttribute(composition, constructionData, constructedUnits))
                 .ToList();
@@ -425,13 +428,13 @@ namespace Quantify.NET.SourceGenerators.Generators
         }
 
         private static UnitPart GenerateUnitPartTreeFromCompositions(
-            CompositionData[] compositions,
+            IEnumerable<CompositionData> compositions,
             QuantityConstructionData constructionData,
-            Dictionary<string, UnitProperty[]> constructedUnits)
+            IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
         {
             var root = new UnitPart("root");
 
-            foreach (var composition in compositions.Select((c,i) => new { Definition = c.Definition, Index = i }))
+            foreach (var composition in compositions.Select((c, i) => new { c.Definition, Index = i }))
             {
                 GenerateUnitPartTree(composition.Definition, composition.Index, 0, root, constructionData, constructedUnits);
             }
@@ -440,49 +443,122 @@ namespace Quantify.NET.SourceGenerators.Generators
         }
 
         private static void GenerateUnitPartTree(
-            (string Type, int Power)[] composition, 
+            (string Type, int Power)[] composition,
             int compositionIndex,
             int partIndex,
             UnitPart parent,
             QuantityConstructionData constructionData,
-            Dictionary<string, UnitProperty[]> constructedUnits)
+            IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
         {
             if (partIndex == composition.Length)
             {
                 return;
             }
 
+            // Determine part information
             var part = composition[partIndex];
             var partName = $"UnitPart_{compositionIndex}_{partIndex}";
-
             var type = part.Type;
             var nextType = DetermineNextType(composition, constructionData, composition.Length, partIndex + 1, part.Power);
+            (UnitPartProperty Property, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(constructedUnits[type], nextType, part.Power);
 
+            // Check if a "Per" keyword is needed
             if ((partIndex == 0 || composition[partIndex - 1].Power > 0) && part.Power < 0)
             {
                 var perUnitPart = new UnitPart($"Per{partName}", new UnitPartProperty("Per", partName, string.Empty, false));
                 parent = parent.GetOrAddChild(($"Per{part.Type}", part.Power), perUnitPart);
             }
 
-            var properties = constructedUnits[type];
-
-            (UnitPartProperty Property, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(properties, nextType, part.Power);
-
+            // Add this unit part to the tree
             var unitPart = parent.GetOrAddChild(part, new UnitPart(partName, allConstructedProperties.Select(p => p.Property).ToArray()));
 
+            // Generate the next level of the tree
             GenerateUnitPartTree(composition, compositionIndex, partIndex + 1, unitPart, constructionData, constructedUnits);
 
+            // Check if there are any properties that have prefixes
             var prefixProperties = allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.Property).ToArray();
 
-            if (prefixProperties.Any())
+            if (!prefixProperties.Any())
             {
-                var prefixPart = parent.GetOrAddChild(($"Prefix{partName}", part.Power), new UnitPart($"Prefix{partName}"));
-                var prefixedPart = prefixPart.GetOrAddChild(part, new UnitPart($"Prefixed{partName}", prefixProperties));
-
-                GenerateUnitPartTree(composition, compositionIndex, partIndex + 1, prefixedPart, constructionData, constructedUnits);
+                return;
             }
+
+            // When prefixes are needed, add a specific prefix unit part
+            var prefixedPartName = $"Prefixed{partName}";
+            var prefixPart = parent.GetOrAddChild(($"Prefix{partName}", part.Power), new UnitPart($"Prefix{partName}", GetPrefixProperties(prefixedPartName).ToArray()));
+
+            var prefixedPart = prefixPart.GetOrAddChild(part, new UnitPart($"Prefixed{partName}", prefixProperties));
+
+            // Generate unit part tree for prefixed part
+            GenerateUnitPartTree(composition, compositionIndex, partIndex + 1, prefixedPart, constructionData, constructedUnits);
         }
 
+        private static UnitPart MergeUnitPartTree(UnitPart parent)
+        {
+            foreach (var child in parent.Children)
+            {
+                MergeUnitPartTree(child.Value);
+            }
+
+            if (parent.Children.Count < 1)
+            {
+                return parent;
+            }
+
+            var childrenToMerge = parent.Children.ToList();
+
+            while (childrenToMerge.Any())
+            {
+                var currentChildToMergeWith = childrenToMerge.First();
+                childrenToMerge.Remove(currentChildToMergeWith);
+                var currentChild = currentChildToMergeWith.Value;
+
+                foreach (var child in childrenToMerge.Where(child => CanMergeUnitParts(currentChild, child.Value)).ToArray())
+                {
+                    currentChild = MergeUnitParts(currentChild, child.Value);
+                    childrenToMerge.Remove(child);
+                }
+
+                //TODO: update children in parent
+            }
+
+            return parent;
+        }
+
+        private static UnitPart MergeUnitParts(UnitPart currentChildToMergeWith, UnitPart child)
+        {
+            throw new NotImplementedException();
+        }
+
+        private static bool CanMergeUnitParts(UnitPart currentChildToMergeWith, UnitPart child)
+        {
+            throw new NotImplementedException();
+        }
+
+
+        private static IEnumerable<UnitPartProperty> GetPrefixProperties(string prefixType)
+        {
+            yield return new UnitPartProperty("Yotta", prefixType, "Y", false);
+            yield return new UnitPartProperty("Zetta", prefixType, "Z", false);
+            yield return new UnitPartProperty("Exa", prefixType, "E", false);
+            yield return new UnitPartProperty("Peta", prefixType, "P", false);
+            yield return new UnitPartProperty("Tera", prefixType, "T", false);
+            yield return new UnitPartProperty("Giga", prefixType, "G", false);
+            yield return new UnitPartProperty("Mega", prefixType, "M", false);
+            yield return new UnitPartProperty("Kilo", prefixType, "k", false);
+            yield return new UnitPartProperty("Hecto", prefixType, "h", false);
+            yield return new UnitPartProperty("Deca", prefixType, "da", false);
+            yield return new UnitPartProperty("Deci", prefixType, "d", false);
+            yield return new UnitPartProperty("Centi", prefixType, "c", false);
+            yield return new UnitPartProperty("Milli", prefixType, "m", false);
+            yield return new UnitPartProperty("Micro", prefixType, "µ", false);
+            yield return new UnitPartProperty("Nano", prefixType, "n", false);
+            yield return new UnitPartProperty("Pico", prefixType, "p", false);
+            yield return new UnitPartProperty("Femto", prefixType, "f", false);
+            yield return new UnitPartProperty("Atto", prefixType, "a", false);
+            yield return new UnitPartProperty("Zepto", prefixType, "z", false);
+            yield return new UnitPartProperty("Yocto", prefixType, "y", false);
+        }
 
 
 

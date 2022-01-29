@@ -9,6 +9,7 @@ using System.IO;
 using System.Threading;
 using Quantify.NET.SourceGenerators.Generators.Models;
 using Quantify.NET.SourceGenerators.Generators.Visitors;
+using System.Diagnostics;
 
 namespace Quantify.NET.SourceGenerators.Generators
 {

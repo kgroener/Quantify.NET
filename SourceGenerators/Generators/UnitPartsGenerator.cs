@@ -109,7 +109,7 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             var root = new UnitPart($"Root{constructionData.QuantityUnitName}Part");
 
-            var unitType = new UnitPart($"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}");
+            var unitType = new UnitPart($"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}", true);
 
             var constructedProperties = ConstructProperties(constructedUnits[constructionData.GetFullName(false)], unitType, 1);
             if (constructedProperties.Any())
@@ -167,10 +167,11 @@ namespace Quantify.NET.SourceGenerators.Generators
                     var distinctPropertyNames = propertyGroup.Select(p => p.Name).Distinct();
                     var propertyNameValues = propertyGroup.GroupBy(p => p.Name).ToDictionary(g => g.Key, g => g.Select(p => p.Value).Distinct().Single());
                     var propertyNameAddDot = propertyGroup.GroupBy(p => p.Name).ToDictionary(g => g.Key, g => g.Select(p => p.AddDot).Distinct().Single());
+                    var propertyNameIsPrefix = propertyGroup.GroupBy(p => p.Name).ToDictionary(g => g.Key, g => g.Select(p => p.IsPrefix).Distinct().Single());
 
                     var mergedType = new UnitPart($"{root.Name}_{subPart++}", distinctPropertyTypes.SelectMany(p => p.Properties).ToArray());
 
-                    root.Properties.AddRange(distinctPropertyNames.Select(n => new UnitPartProperty(n, mergedType, propertyNameValues[n], propertyNameAddDot[n])));
+                    root.Properties.AddRange(distinctPropertyNames.Select(n => new UnitPartProperty(n, mergedType, propertyNameValues[n], propertyNameAddDot[n], propertyNameIsPrefix[n])));
                 }
             }
 
@@ -191,7 +192,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             if (partIndex >= compositionLength)
             {
-                return new UnitPart($"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}");
+                return new UnitPart($"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}", true);
             }
 
             var nextType = GenerateUnitPartTree(composition, compositionNumber, partIndex + 1, constructionData, constructedUnits);
@@ -223,26 +224,26 @@ namespace Quantify.NET.SourceGenerators.Generators
 
         private static IEnumerable<UnitPartProperty> GetPrefixProperties(UnitPart prefixType)
         {
-            yield return new UnitPartProperty("Yotta", prefixType, "Y", false);
-            yield return new UnitPartProperty("Zetta", prefixType, "Z", false);
-            yield return new UnitPartProperty("Exa", prefixType, "E", false);
-            yield return new UnitPartProperty("Peta", prefixType, "P", false);
-            yield return new UnitPartProperty("Tera", prefixType, "T", false);
-            yield return new UnitPartProperty("Giga", prefixType, "G", false);
-            yield return new UnitPartProperty("Mega", prefixType, "M", false);
-            yield return new UnitPartProperty("Kilo", prefixType, "k", false);
-            yield return new UnitPartProperty("Hecto", prefixType, "h", false);
-            yield return new UnitPartProperty("Deca", prefixType, "da", false);
-            yield return new UnitPartProperty("Deci", prefixType, "d", false);
-            yield return new UnitPartProperty("Centi", prefixType, "c", false);
-            yield return new UnitPartProperty("Milli", prefixType, "m", false);
-            yield return new UnitPartProperty("Micro", prefixType, "µ", false);
-            yield return new UnitPartProperty("Nano", prefixType, "n", false);
-            yield return new UnitPartProperty("Pico", prefixType, "p", false);
-            yield return new UnitPartProperty("Femto", prefixType, "f", false);
-            yield return new UnitPartProperty("Atto", prefixType, "a", false);
-            yield return new UnitPartProperty("Zepto", prefixType, "z", false);
-            yield return new UnitPartProperty("Yocto", prefixType, "y", false);
+            yield return new UnitPartProperty("Yotta", prefixType, "Y", false, true);
+            yield return new UnitPartProperty("Zetta", prefixType, "Z", false, true);
+            yield return new UnitPartProperty("Exa", prefixType, "E", false, true);
+            yield return new UnitPartProperty("Peta", prefixType, "P", false, true);
+            yield return new UnitPartProperty("Tera", prefixType, "T", false, true);
+            yield return new UnitPartProperty("Giga", prefixType, "G", false, true);
+            yield return new UnitPartProperty("Mega", prefixType, "M", false, true);
+            yield return new UnitPartProperty("Kilo", prefixType, "k", false, true);
+            yield return new UnitPartProperty("Hecto", prefixType, "h", false, true);
+            yield return new UnitPartProperty("Deca", prefixType, "da", false, true);
+            yield return new UnitPartProperty("Deci", prefixType, "d", false, true);
+            yield return new UnitPartProperty("Centi", prefixType, "c", false, true);
+            yield return new UnitPartProperty("Milli", prefixType, "m", false, true);
+            yield return new UnitPartProperty("Micro", prefixType, "µ", false, true);
+            yield return new UnitPartProperty("Nano", prefixType, "n", false, true);
+            yield return new UnitPartProperty("Pico", prefixType, "p", false, true);
+            yield return new UnitPartProperty("Femto", prefixType, "f", false, true);
+            yield return new UnitPartProperty("Atto", prefixType, "a", false, true);
+            yield return new UnitPartProperty("Zepto", prefixType, "z", false, true);
+            yield return new UnitPartProperty("Yocto", prefixType, "y", false, true);
         }
 
         private static (UnitPartProperty Property, bool PrefixAllowed)[] ConstructProperties(UnitProperty[] properties, UnitPart nextType, int power = 1)

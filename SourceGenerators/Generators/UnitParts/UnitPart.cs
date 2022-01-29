@@ -8,7 +8,15 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
     internal class UnitPart
     {
         private readonly string _name;
+        private readonly bool _isFinalUnitType;
         private readonly List<UnitPartProperty> _properties;
+
+        public UnitPart(string name, bool isFinalUnitType = false)
+        {
+            _name = name;
+            _isFinalUnitType = isFinalUnitType;
+            _properties = new List<UnitPartProperty>();
+        }
 
         public UnitPart(string name, params UnitPartProperty[] properties)
         {
@@ -17,6 +25,7 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
         }
         public List<UnitPartProperty> Properties => _properties;
         public string Name => _name;
+        public bool IsFinalUnitType => _isFinalUnitType;
 
         public string GenerateCode(int indentLevel = 0, bool asStatic = true, HashSet<string> buildStructures = null)
         {

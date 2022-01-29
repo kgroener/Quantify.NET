@@ -9,18 +9,19 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
 {
     internal class UnitPartProperty
     {
-        public bool AddDot { get; }
-
-        public UnitPartProperty(string name, UnitPart type, string value, bool addDot = true)
+        public UnitPartProperty(string name, UnitPart type, string value, bool addDot = true, bool isPrefix = false)
         {
             Name = name;
             PropertyType = type;
             Value = value;
-            AddDot = addDot;
+            AddDot = !type.IsFinalUnitType && addDot;
+            IsPrefix = isPrefix;
         }
 
         public UnitPart PropertyType { get; set; }
         public string Name { get; }
+        public bool AddDot { get; }
+        public bool IsPrefix { get; }
 
         public string ReadableName
         {
@@ -45,12 +46,12 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
 
         public string AsStaticProperty()
         {
-            return $"public static {PropertyType.Name} {Name} => new {PropertyType.Name}(\"{EscapeString(Value)}{(AddDot ? "." : "")}\", \"{ReadableName}\");";
+            return $"public static {PropertyType.Name} {Name} => new {PropertyType.Name}(\"{EscapeString(Value)}{(AddDot ? "." : "")}\", \"{ReadableName}{(IsPrefix ? "" : " ")}\");";
         }
 
         public string AsInstanceProperty()
         {
-            return $"public {PropertyType.Name} {Name} => new {PropertyType.Name}($\"{{_prefix}}{EscapeString(Value)}{(AddDot ? "." : "")}\", $\"{{_name}}{ReadableName}\");";
+            return $"public {PropertyType.Name} {Name} => new {PropertyType.Name}($\"{{_prefix}}{EscapeString(Value)}{(AddDot ? "." : "")}\", $\"{{_name}}{ReadableName}{(IsPrefix ? "" : " ")}\");";
         }
     }
 }

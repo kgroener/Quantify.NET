@@ -10,18 +10,18 @@ namespace Quantify.NET.Quantities.Metadata
 {
     [UnitDefinition("F", "farad", AllowPrefixes = true)]
     [UnitDefinitionFromComposition(typeof(ElectricCharge), 1, typeof(ElectricPotential), -1)]
-    internal class CapacitanceMetadata : QuantityMetadataBase<Capacitance, CapacitanceUnit, CapacitanceMetadata>
+    internal class ElectricalCapacitanceMetadata : QuantityMetadataBase<ElectricalCapacitance, ElectricalCapacitanceUnit, ElectricalCapacitanceMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]
         {
             c => c.ElectricCharge() / c.ElectricPotential()
         };
 
-        public override CapacitanceUnit SI => CapacitanceUnit.Farad;
+        public override ElectricalCapacitanceUnit SI => ElectricalCapacitanceUnit.Farad;
 
-        public override Capacitance CreateQuantity(double value, string unit)
+        public override ElectricalCapacitance CreateQuantity(double value, string unit)
         {
-            return new Capacitance(value, (CapacitanceUnit)unit);
+            return new ElectricalCapacitance(value, (ElectricalCapacitanceUnit)unit);
         }
     }
 }

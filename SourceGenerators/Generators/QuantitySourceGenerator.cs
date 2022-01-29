@@ -2,16 +2,14 @@
 using Microsoft.CodeAnalysis;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Reflection;
 using System.IO;
-using System.Runtime.InteropServices.ComTypes;
 using System.Threading;
 using Quantify.NET.SourceGenerators.Generators.Models;
 using Quantify.NET.SourceGenerators.Generators.Visitors;
+using System.Diagnostics;
 
 namespace Quantify.NET.SourceGenerators.Generators
 {
@@ -226,10 +224,9 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             var constructionData = new QuantityUnitConstructionData(data);
 
-            var unitCompositionParts = _unitPropertyGenerator.GenerateUnitCompositionProperties(data);
+            var unitCompositionParts = _unitPropertyGenerator.GenerateUnitPropertiesCode(data);
 
-            constructionData.CompositionProperties = unitCompositionParts.CompositionProperties;
-            constructionData.QuantityUnitParts = unitCompositionParts.QuanitityUnitParts;
+            constructionData.QuantityUnitParts = unitCompositionParts.QuantityUnitParts;
 
             return GenerateSourceCode(SourceCodes.QuantityUnit, constructionData);
         }

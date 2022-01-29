@@ -35,6 +35,29 @@ namespace Quantify.NET.SourceGenerators.Generators.Visitors
             }
         }
 
+        public override void VisitNamedType(INamedTypeSymbol type)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            if (!IsAccessibleOutsideOfAssembly(type) || !_exportedTypes.Add(type))
+            {
+                return;
+            }
+
+            var nestedTypes = type.GetTypeMembers();
+
+            if (nestedTypes.IsDefaultOrEmpty)
+            {
+                return;
+            }
+
+            foreach (INamedTypeSymbol nestedType in nestedTypes)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                nestedType.Accept(this);
+            }
+        }
+
         private static bool IsAccessibleOutsideOfAssembly(ISymbol symbol) =>
             symbol.DeclaredAccessibility switch
             {
@@ -46,24 +69,5 @@ namespace Quantify.NET.SourceGenerators.Generators.Visitors
                 Accessibility.Public => true,
                 _ => false,
             };
-
-        public override void VisitNamedType(INamedTypeSymbol type)
-        {
-            _cancellationToken.ThrowIfCancellationRequested();
-
-            if (!IsAccessibleOutsideOfAssembly(type) || !_exportedTypes.Add(type))
-                return;
-
-            var nestedTypes = type.GetTypeMembers();
-
-            if (nestedTypes.IsDefaultOrEmpty)
-                return;
-
-            foreach (INamedTypeSymbol nestedType in nestedTypes)
-            {
-                _cancellationToken.ThrowIfCancellationRequested();
-                nestedType.Accept(this);
-            }
-        }
     }
 }

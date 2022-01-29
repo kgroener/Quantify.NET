@@ -67,8 +67,6 @@ namespace ##QUANTITY_NAMESPACE##.Units
             return Abbreviation;
         }
 
-        ##COMPOSITION_PROPERTIES##
-
         ##QUANTITY_UNIT_PARTS##
     }
    

@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Quantify.NET.SourceGenerators.Generators.UnitParts;
 using Quantify.NET.SourceGenerators.Helpers;
+using System.Collections.Concurrent;
 
 namespace Quantify.NET.SourceGenerators.Generators
 {
@@ -35,7 +36,7 @@ namespace Quantify.NET.SourceGenerators.Generators
             }
         }
 
-        public static (UnitPartsItemBase[] Start, UnitPartsItemBase[] Parts) GetUnitPartsFromCompositions(
+        public static UnitPart GetUnitPartsFromCompositions(
             QuantityConstructionData constructionData,
             Dictionary<string, UnitProperty[]> constructedUnits)
         {
@@ -56,60 +57,7 @@ namespace Quantify.NET.SourceGenerators.Generators
                 QuantityCompositions.Add(constructionData.GetFullName(false), compositions);
             }
 
-            UnitPart tree = GenerateUnitPartTreeFromCompositions(compositions, constructionData, constructedUnits);
-
-            UnitPart mergedTree = MergeUnitPartTree(tree);
-
-
-            List<IEnumerable<UnitPartsItemBase>> unitCompositions = compositions
-                .Select(composition => GenerateUnitPartsFromCompositionAttribute(composition, constructionData, constructedUnits))
-                .ToList();
-
-            unitCompositions.Add(CreateUnitCompositionFromUnitDefinition(constructionData, constructedUnits[constructionData.GetFullName(false)]));
-
-            if (unitCompositions.Count == 1)
-            {
-                return (Start: unitCompositions.Select(u => u.First()).ToArray(), Parts: unitCompositions.Single().Skip(1).ToArray());
-            }
-
-            var startingCompositions = unitCompositions.Select(u => u.First()).ToArray();
-            var parts = unitCompositions.SelectMany(u => u.Skip(1))
-                .DistinctBy(u => u.UnitPartTypeName)
-                .ToDictionary(kv => kv.UnitPartTypeName, kv => kv);
-
-            var mergedCompositions = MergeDuplicateCompositions(startingCompositions, parts);
-
-            var finalMergedPart = CreatedRootMergedUnitParts(mergedCompositions, parts, startingCompositions);
-
-            var propertyTypes = parts.Values.Concat(new[] { finalMergedPart }).SelectMany(v => v.Properties).Select(p => p.PropertyType).Distinct();
-            var requiredParts = parts.Values
-                    .Where(v => propertyTypes.Contains(v.UnitPartTypeName))
-                    .ToArray();
-
-            return (
-                Start: new[] { finalMergedPart },
-                Parts: requiredParts);
-        }
-
-
-
-        private static MergedUnitPartsItem CreatedRootMergedUnitParts(IDictionary<UnitPartsItemBase, UnitPartsItemBase> mergedCompositions, Dictionary<string, UnitPartsItemBase> parts, UnitPartsItemBase[] startingCompositions)
-        {
-            string mergedName = $"Merged{string.Join("And", mergedCompositions.Values.Select(t => t.UnitPartTypeName.Replace("UnitPart", "")))}";
-
-            foreach (var property in parts.SelectMany(t => t.Value.Properties).Where(p => mergedCompositions.Any(kv => kv.Key.UnitPartTypeName == p.PropertyType)))
-            {
-                property.PropertyType = mergedCompositions.FirstOrDefault(p => p.Key.UnitPartTypeName == property.PropertyType).Value.UnitPartTypeName;
-            }
-
-            var finalMergedPart = new MergedUnitPartsItem(mergedName, startingCompositions.SelectMany(v => v.Properties).DistinctBy(v => v.Name)
-                .Select(n => new UnitPartProperty(
-                    n.Name,
-                    mergedCompositions.FirstOrDefault(kv => kv.Key.UnitPartTypeName == n.PropertyType).Value?.UnitPartTypeName ?? n.PropertyType,
-                    n.Value,
-                    n.AddDot))
-                .ToArray());
-            return finalMergedPart;
+            return GenerateUnitPartTreeFromCompositions(compositions, constructionData, constructedUnits);
         }
 
         private static IEnumerable<CompositionData> GetCompositions(CompositionData mainComposition)
@@ -160,383 +108,126 @@ namespace Quantify.NET.SourceGenerators.Generators
             return GetCompositions(mainComposition);
         }
 
-        private static IDictionary<UnitPartsItemBase, UnitPartsItemBase> MergeDuplicateCompositions(UnitPartsItemBase[] composition, Dictionary<string, UnitPartsItemBase> parts)
-        {
-            var mappings = composition.ToDictionary(kv => kv, kv => kv);
-
-            var overlappingTypeGroups = GetOverlappingTypeGroups(mappings.Values);
-
-            foreach (var typesToMerge in overlappingTypeGroups.OrderByDescending(t => t.Count))
-            {
-                if (typesToMerge.Count == 1)
-                {
-                    continue;
-                }
-
-                // Get types that are overlapping with their property names
-                var overlappingPropertyTypes = GetOverlappingPropertyTypes(typesToMerge);
-
-                foreach (var overlappingTypes in overlappingPropertyTypes)
-                {
-                    // If there is only one type 'overlapping', no need to merge
-                    if (overlappingTypes.Count == 1)
-                    {
-                        continue;
-                    }
-
-                    var partTypes = overlappingTypes.Where(parts.ContainsKey).Select(t => parts[t]).ToArray();
-
-                    // Merge overlapping types
-                    var mergedTypesMapping = MergeDuplicateCompositions(partTypes, parts);
-
-                    foreach (var map in mergedTypesMapping)
-                    {
-                        mappings[map.Key] = map.Value;
-                    }
-
-                    // Update mappings and parts
-                    foreach (var d in mergedTypesMapping.Values
-                        .Distinct()
-                        .GroupBy(v => v.GetType())
-                        .Where(v => v.Key != typeof(MergedUnitPartsItem) && v.Count() > 1)
-                        .ToArray())
-                    {
-                        var sameTypeParts = d.ToArray();
-                        var mergedTypes = new MergedUnitPartsItem(d.ToArray());
-                        parts.Add(mergedTypes.UnitPartTypeName, mergedTypes);
-
-                        foreach (var part in sameTypeParts)
-                        {
-                            mappings[part] = mergedTypes;
-                            parts.Remove(part.UnitPartTypeName);
-                        }
-                    }
-                }
-
-                var distinctPropertiesNames = typesToMerge.SelectMany(m => m.Properties).DistinctBy(p => p.Name).ToArray();
-
-                string mergedName = $"Merged{string.Join("And", typesToMerge.Select(t => t.UnitPartTypeName.Replace("UnitPart", "")))}";
-                var finalMergedPart = new MergedUnitPartsItem(mergedName, distinctPropertiesNames
-                    .Select(n => new UnitPartProperty(
-                        n.Name,
-                        mappings.FirstOrDefault(kv => kv.Key.UnitPartTypeName == n.PropertyType).Value?.UnitPartTypeName ?? n.PropertyType,
-                        n.Value,
-                        n.AddDot))
-                    .ToArray());
-
-                foreach (var type in typesToMerge)
-                {
-                    mappings[type] = finalMergedPart;
-                    parts.Remove(type.UnitPartTypeName);
-                }
-
-                parts.Add(finalMergedPart.UnitPartTypeName, finalMergedPart);
-            }
-
-            return mappings;
-        }
-
-        private static IEnumerable<HashSet<string>> GetOverlappingPropertyTypes(HashSet<UnitPartsItemBase> typesToMerge)
-        {
-            var propertyNamesWithCorrespondingTypes = typesToMerge.SelectMany(t => t.Properties).GroupBy(p => p.Name, e => e.PropertyType);
-
-            var processedTypes = new Dictionary<string, Guid>();
-            var overlappingTypes = new Dictionary<Guid, HashSet<string>>();
-
-            foreach (var propertyNameTypes in propertyNamesWithCorrespondingTypes)
-            {
-                if (propertyNameTypes.All(t => processedTypes.ContainsKey(t)))
-                {
-                    continue;
-                }
-
-                var existingIndexes = propertyNameTypes.Where(t => processedTypes.ContainsKey(t)).Select(t => processedTypes[t]).Distinct().ToArray();
-
-                var types = new HashSet<string>(existingIndexes.SelectMany(g => overlappingTypes[g]).Concat(propertyNameTypes));
-
-                var newGuid = Guid.NewGuid();
-                overlappingTypes[newGuid] = types;
-
-                foreach (var type in types)
-                {
-                    processedTypes[type] = newGuid;
-                }
-
-                foreach (var existingIndex in existingIndexes)
-                {
-                    overlappingTypes.Remove(existingIndex);
-                }
-            }
-
-            return overlappingTypes.Values;
-        }
-
-        private static IEnumerable<HashSet<UnitPartsItemBase>> GetOverlappingTypeGroups(IEnumerable<UnitPartsItemBase> composition)
-        {
-            var typesPerProperty = composition
-                            .SelectMany(c => c.Properties.Select(p => new { Property = p, Instance = c }))
-                            .GroupBy(g => g.Property.Name);
-            List<HashSet<UnitPartsItemBase>> groupedTypes = new List<HashSet<UnitPartsItemBase>>();
-            foreach (var typesWithIdenticalPropertyNames in typesPerProperty)
-            {
-                bool merged = false;
-                foreach (var typesToMerge in groupedTypes)
-                {
-                    if (!typesWithIdenticalPropertyNames.Any(t => typesToMerge.Contains(t.Instance)))
-                    {
-                        continue;
-                    }
-
-                    foreach (var type in typesWithIdenticalPropertyNames.Select(t => t.Instance))
-                    {
-                        typesToMerge.Add(type);
-                    }
-
-                    merged = true;
-                    break;
-                }
-
-                if (!merged)
-                {
-                    groupedTypes.Add(new HashSet<UnitPartsItemBase>(typesWithIdenticalPropertyNames.Select(t => t.Instance)));
-                }
-            }
-
-            return groupedTypes;
-        }
-
-        private static IEnumerable<UnitPartsItemBase> CreateUnitCompositionFromUnitDefinition(QuantityConstructionData constructionData, UnitProperty[] constructedUnit)
-        {
-            var units = ConstructProperties(constructedUnit, $"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}");
-
-            yield return new UnitPartItem(constructionData.QuantityName, units.Select(u => u.PropertyCode).ToArray());
-            yield return new PrefixUnitPartItem(constructionData.QuantityName, units.Where(u => u.PrefixAllowed).Select(u => u.PropertyCode).ToArray());
-        }
-
-        private static string GetUnconstructedTypeName(string typeArgument)
-        {
-            const string GENERIC_TYPE_PART = "<(?<GenericType>[a-zA-Z0-9 ]+,?)+>";
-            var genericTypesMatch = Regex.Match(typeArgument, GENERIC_TYPE_PART);
-            if (genericTypesMatch.Success)
-            {
-                var captures = genericTypesMatch.Groups["GenericType"].Captures.Count;
-                var unconstructedGenericPart = $"<{new string(',', captures - 1)}>";
-                return Regex.Replace(typeArgument, GENERIC_TYPE_PART, unconstructedGenericPart);
-            }
-
-            return typeArgument;
-        }
-
-        private static string DetermineNextType((string Type, int Power)[] definition, QuantityConstructionData constructionData, int numberOfCompositionParts, int i, int power)
-        {
-            string nextType;
-            if (i + 1 >= numberOfCompositionParts)
-            {
-                nextType = $"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}";
-            }
-            else
-            {
-                var nextPower = definition[i + 1].Power;
-                nextType = definition[i + 1].Type
-                    .Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
-
-                switch (nextPower)
-                {
-                    case 0:
-                    case 1:
-                    case -1:
-                        break;
-
-                    case 2:
-                    case -2:
-                        nextType = $"{nextType}Squared";
-                        break;
-
-                    case 3:
-                    case -3:
-                        nextType = $"{nextType}Cubed";
-                        break;
-
-                    default:
-                        nextType = $"{nextType}ToThe{Math.Abs(nextPower)}thPower";
-                        break;
-                }
-
-                nextType = $"{nextType}UnitPart";
-
-                if (power > 0 && nextPower < 0)
-                {
-                    nextType = $"Per{nextType}";
-                }
-            }
-
-            return nextType;
-        }
-
-
-
-
-
-
-
-
-        /*
-         
-        Example tree: Force
-
-        [root] --> [Force]
-        [root] --> [PrefixedForce]
-        [root] --> [Mass]
-        [root] --> [PrefixedMass]
-        [PrefixedForce] --> [Force]
-        [PrefixedMass] --> [Mass]
-        [Mass] --> [Length]
-        [Mass] --> [PrefixedLength]
-        [PrefixedLength] --> [Length]
-        [Length] --> [PerTime]
-        [PerTime] --> [Time]
-        [PerTime] --> [PrefixedTime]
-        [PrefixedTime] --> [Time]
-        [Time] --> [Force]
-   
-         */
-
-        public class UnitPart
-        {
-            private readonly string _name;
-            private readonly UnitPartProperty[] _properties;
-            private readonly Dictionary<(string, int), UnitPart> _children;
-
-            public UnitPart(string name, params UnitPartProperty[] properties)
-            {
-                _name = name;
-                _properties = properties;
-                _children = new Dictionary<(string, int), UnitPart>();
-            }
-            public IReadOnlyDictionary<(string, int), UnitPart> Children => _children;
-
-            public UnitPart GetOrAddChild((string, int) id, UnitPart part)
-            {
-                if (_children.ContainsKey(id))
-                {
-                    return _children[id];
-                }
-
-                _children[id] = part;
-                return part;
-            }
-        }
-
         private static UnitPart GenerateUnitPartTreeFromCompositions(
             IEnumerable<CompositionData> compositions,
             QuantityConstructionData constructionData,
             IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
         {
-            var root = new UnitPart("root");
+            var root = new UnitPart($"Root{constructionData.QuantityUnitName}Part");
+
+            var unitType = new UnitPart($"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}");
+
+            var constructedProperties = ConstructProperties(constructedUnits[constructionData.GetFullName(false)], unitType, 1);
+            if (constructedProperties.Any())
+            {
+                root.Properties.AddRange(constructedProperties.Select(p => p.Property));
+
+                var prefixProperties = constructedProperties.Where(p => p.PrefixAllowed).Select(p => p.Property).ToArray();
+                if (prefixProperties.Any())
+                {
+                    var prefixedPart = new UnitPart($"Prefixed{constructionData.QuantityUnitName}Part", prefixProperties);
+
+                    root.Properties.AddRange(GetPrefixProperties(prefixedPart).ToArray());
+                }
+            }
 
             foreach (var composition in compositions.Select((c, i) => new { c.Definition, Index = i }))
             {
-                GenerateUnitPartTree(composition.Definition, composition.Index, 0, root, constructionData, constructedUnits);
+                var compositionRoot = GenerateUnitPartTree(composition.Definition, composition.Index, 0, constructionData, constructedUnits);
+                root.Properties.AddRange(compositionRoot.Properties);
             }
+
+            MergeUnitPartTree(root);
 
             return root;
         }
 
-        private static void GenerateUnitPartTree(
+        private static void MergeUnitPartTree(UnitPart root)
+        {
+            var duplicatePropertyNames = root.Properties
+                .GroupBy(p => p.Name)
+                .ToDictionary(g => g.Key, g => g.ToArray());
+
+            var propertiesToMerge = duplicatePropertyNames.Where(g => g.Value.Length > 1).SelectMany(g => g.Value).ToArray();
+
+            if (propertiesToMerge.Any())
+            {
+                root.Properties.RemoveAll(p => propertiesToMerge.Contains(p));
+
+                var propertiesToMergeGroupedByType = propertiesToMerge
+                    .GroupBy(p => p.PropertyType)
+                    .ToDictionary(g => g.Key, g => g.ToArray());
+
+                var propertyMergeGroups = propertiesToMerge
+                    .GroupBy(p => string.Join(";",
+                            duplicatePropertyNames[p.Name]
+                            .SelectMany(t => propertiesToMergeGroupedByType[t.PropertyType])
+                            .Select(p => p.Name)
+                            .Distinct()
+                            .OrderBy(p => p)));
+
+                int subPart = 0;
+                foreach (var propertyGroup in propertyMergeGroups)
+                {
+                    var distinctPropertyTypes = propertyGroup.Select(p => p.PropertyType).Distinct();
+                    var distinctPropertyNames = propertyGroup.Select(p => p.Name).Distinct();
+                    var propertyNameValues = propertyGroup.GroupBy(p => p.Name).ToDictionary(g => g.Key, g => g.Select(p => p.Value).Distinct().Single());
+                    var propertyNameAddDot = propertyGroup.GroupBy(p => p.Name).ToDictionary(g => g.Key, g => g.Select(p => p.AddDot).Distinct().Single());
+
+                    var mergedType = new UnitPart($"{root.Name}_{subPart++}", distinctPropertyTypes.SelectMany(p => p.Properties).ToArray());
+
+                    root.Properties.AddRange(distinctPropertyNames.Select(n => new UnitPartProperty(n, mergedType, propertyNameValues[n], propertyNameAddDot[n])));
+                }
+            }
+
+            foreach (var propertyType in root.Properties.Select(p => p.PropertyType).Distinct())
+            {
+                MergeUnitPartTree(propertyType);
+            }
+        }
+
+        private static UnitPart GenerateUnitPartTree(
             (string Type, int Power)[] composition,
-            int compositionIndex,
+            int compositionNumber,
             int partIndex,
-            UnitPart parent,
             QuantityConstructionData constructionData,
             IReadOnlyDictionary<string, UnitProperty[]> constructedUnits)
         {
-            if (partIndex == composition.Length)
+            var compositionLength = composition.Length;
+
+            if (partIndex >= compositionLength)
             {
-                return;
+                return new UnitPart($"{constructionData.QuantityUnitName}{constructionData.GenericTypeDefinition}");
             }
 
-            // Determine part information
+            var nextType = GenerateUnitPartTree(composition, compositionNumber, partIndex + 1, constructionData, constructedUnits);
+
             var part = composition[partIndex];
-            var partName = $"UnitPart_{compositionIndex}_{partIndex}";
+            var partName = $"{constructionData.QuantityUnitName}Part_{compositionNumber}_{partIndex}";
             var type = part.Type;
-            var nextType = DetermineNextType(composition, constructionData, composition.Length, partIndex + 1, part.Power);
-            (UnitPartProperty Property, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(constructedUnits[type], nextType, part.Power);
 
-            // Check if a "Per" keyword is needed
-            if ((partIndex == 0 || composition[partIndex - 1].Power > 0) && part.Power < 0)
+            var constructedProperties = ConstructProperties(constructedUnits[type], nextType, part.Power);
+            var allProperties = constructedProperties.Select(c => c.Property).ToArray();
+            var prefixableProperties = constructedProperties.Where(c => c.PrefixAllowed).Select(c => c.Property).ToArray();
+
+            var unitPart = new UnitPart(partName, allProperties.ToArray());
+
+            if (prefixableProperties.Any())
             {
-                var perUnitPart = new UnitPart($"Per{partName}", new UnitPartProperty("Per", partName, string.Empty, false));
-                parent = parent.GetOrAddChild(($"Per{part.Type}", part.Power), perUnitPart);
+                var prefixUnitPart = new UnitPart($"Prefixed{partName}", prefixableProperties);
+                unitPart.Properties.AddRange(GetPrefixProperties(prefixUnitPart));
             }
 
-            // Add this unit part to the tree
-            var unitPart = parent.GetOrAddChild(part, new UnitPart(partName, allConstructedProperties.Select(p => p.Property).ToArray()));
-
-            // Generate the next level of the tree
-            GenerateUnitPartTree(composition, compositionIndex, partIndex + 1, unitPart, constructionData, constructedUnits);
-
-            // Check if there are any properties that have prefixes
-            var prefixProperties = allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.Property).ToArray();
-
-            if (!prefixProperties.Any())
+            var isPerKeywordRequired = (partIndex == 0 || composition[partIndex - 1].Power > 0) && part.Power < 0;
+            if (isPerKeywordRequired)
             {
-                return;
+                return new UnitPart($"Per{partName}", new UnitPartProperty("Per", unitPart, string.Empty, false));
             }
 
-            // When prefixes are needed, add a specific prefix unit part
-            var prefixedPartName = $"Prefixed{partName}";
-            var prefixPart = parent.GetOrAddChild(($"Prefix{partName}", part.Power), new UnitPart($"Prefix{partName}", GetPrefixProperties(prefixedPartName).ToArray()));
-
-            var prefixedPart = prefixPart.GetOrAddChild(part, new UnitPart($"Prefixed{partName}", prefixProperties));
-
-            // Generate unit part tree for prefixed part
-            GenerateUnitPartTree(composition, compositionIndex, partIndex + 1, prefixedPart, constructionData, constructedUnits);
+            return unitPart;
         }
 
-        private static UnitPart MergeUnitPartTree(UnitPart parent)
-        {
-            foreach (var child in parent.Children)
-            {
-                MergeUnitPartTree(child.Value);
-            }
-
-            if (parent.Children.Count < 1)
-            {
-                return parent;
-            }
-
-            var childrenToMerge = parent.Children.ToList();
-
-            while (childrenToMerge.Any())
-            {
-                var currentChildToMergeWith = childrenToMerge.First();
-                childrenToMerge.Remove(currentChildToMergeWith);
-                var currentChild = currentChildToMergeWith.Value;
-
-                foreach (var child in childrenToMerge.Where(child => CanMergeUnitParts(currentChild, child.Value)).ToArray())
-                {
-                    currentChild = MergeUnitParts(currentChild, child.Value);
-                    childrenToMerge.Remove(child);
-                }
-
-                //TODO: update children in parent
-            }
-
-            return parent;
-        }
-
-        private static UnitPart MergeUnitParts(UnitPart currentChildToMergeWith, UnitPart child)
-        {
-            throw new NotImplementedException();
-        }
-
-        private static bool CanMergeUnitParts(UnitPart currentChildToMergeWith, UnitPart child)
-        {
-            throw new NotImplementedException();
-        }
-
-
-        private static IEnumerable<UnitPartProperty> GetPrefixProperties(string prefixType)
+        private static IEnumerable<UnitPartProperty> GetPrefixProperties(UnitPart prefixType)
         {
             yield return new UnitPartProperty("Yotta", prefixType, "Y", false);
             yield return new UnitPartProperty("Zetta", prefixType, "Z", false);
@@ -583,78 +274,9 @@ namespace Quantify.NET.SourceGenerators.Generators
 
 
 
-        private static IEnumerable<UnitPartsItemBase> GenerateUnitPartsFromCompositionAttribute(
-            CompositionData compositionData,
-            QuantityConstructionData constructionData,
-            Dictionary<string, UnitProperty[]> constructedUnits)
+        private static (UnitPartProperty Property, bool PrefixAllowed)[] ConstructProperties(UnitProperty[] properties, UnitPart nextType, int power = 1)
         {
-            var numberOfCompositionParts = compositionData.Definition.Length;
-            var previousPower = 1;
-
-            foreach (var composition in compositionData.Definition.Select((c, i) => new { Composition = c, Index = i }))
-            {
-                var typeArgument = composition.Composition.Type;
-                var power = composition.Composition.Power;
-
-                var nextType = DetermineNextType(compositionData.Definition, constructionData, numberOfCompositionParts, composition.Index, power);
-                var compositionPartName = typeArgument.Split('.').Last().Replace("<", "").Replace(">", "").Replace(",", "_");
-
-                switch (power)
-                {
-                    case 0:
-                    case 1:
-                    case -1:
-                        break;
-
-                    case 2:
-                    case -2:
-                        compositionPartName = $"{compositionPartName}Squared";
-                        break;
-
-                    case 3:
-                    case -3:
-                        compositionPartName = $"{compositionPartName}Cubed";
-                        break;
-
-                    default:
-                        compositionPartName = $"{compositionPartName}ToThe{Math.Abs(power)}thPower";
-                        break;
-                }
-
-                if (previousPower > 0 && power < 0)
-                {
-                    var part = new PerUnitPartItem(compositionPartName);
-                    yield return part;
-                }
-
-                var type = GetUnconstructedTypeName(typeArgument);
-                if (!type.Contains("."))
-                {
-                    type = $"{constructionData.QuantityNamespace}.{type}";
-                }
-
-                if (!constructedUnits.ContainsKey(type))
-                {
-                    throw new InvalidOperationException();
-                }
-
-                var properties = constructedUnits[type];
-
-                (UnitPartProperty Property, bool PrefixAllowed)[] allConstructedProperties = ConstructProperties(properties, nextType, power);
-
-                var unitPart = new UnitPartItem(compositionPartName, allConstructedProperties.Select(p => p.Property).ToArray());
-                var prefixPart = new PrefixUnitPartItem(compositionPartName, allConstructedProperties.Where(p => p.PrefixAllowed).Select(p => p.Property).ToArray());
-
-                previousPower = power;
-
-                yield return unitPart;
-                yield return prefixPart;
-            }
-        }
-
-        private static (UnitPartProperty PropertyCode, bool PrefixAllowed)[] ConstructProperties(UnitProperty[] properties, string nextType, int power = 1)
-        {
-            List<(UnitPartProperty PropertyCode, bool PrefixAllowed)> allConstructedProperties = new List<(UnitPartProperty PropertyCode, bool PrefixAllowed)>();
+            List<(UnitPartProperty Property, bool PrefixAllowed)> allConstructedProperties = new List<(UnitPartProperty PropertyCode, bool PrefixAllowed)>();
 
             foreach (var property in properties.DistinctBy(p => p.PropertyName))
             {

@@ -61,7 +61,6 @@ namespace Quantify.NET.SourceGenerators.Generators.Models
             QuantityNamespace = data.QuantityNamespace;
         }
 
-        public string[] QuantityUnitParts { get; set; }
-        public string[] CompositionProperties { get; set; }
+        public string QuantityUnitParts { get; set; }
     }
 }

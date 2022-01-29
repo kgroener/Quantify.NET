@@ -228,8 +228,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
             var unitCompositionParts = _unitPropertyGenerator.GenerateUnitCompositionProperties(data);
 
-            constructionData.CompositionProperties = unitCompositionParts.CompositionProperties;
-            constructionData.QuantityUnitParts = unitCompositionParts.QuanitityUnitParts;
+            constructionData.QuantityUnitParts = unitCompositionParts.QuantityUnitParts;
 
             return GenerateSourceCode(SourceCodes.QuantityUnit, constructionData);
         }

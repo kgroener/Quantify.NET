@@ -22,8 +22,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
     public class CompositionPropertyCode
     {
-        public string[] CompositionProperties { get; set; }
-        public string[] QuanitityUnitParts { get; set; }
+        public string QuantityUnitParts { get; set; }
     }
 
     internal class UnitPropertyGenerator
@@ -56,12 +55,11 @@ namespace Quantify.NET.SourceGenerators.Generators
         {
             GenerateUnitProperties(constructionData);
 
-            var compositionParts = UnitPartsGenerator.GetUnitPartsFromCompositions(constructionData, _constructedUnits);
+            var root = UnitPartsGenerator.GetUnitPartsFromCompositions(constructionData, _constructedUnits);
 
             return new CompositionPropertyCode()
             {
-                CompositionProperties = compositionParts.Start.Select(p => p.GenerateAsContainedCode()).ToArray(),
-                QuanitityUnitParts = compositionParts.Parts.Select(p => p.GenerateAsStandaloneSourceCode()).ToArray()
+                QuantityUnitParts = root.GenerateCode().Trim(),
             };
         }
 

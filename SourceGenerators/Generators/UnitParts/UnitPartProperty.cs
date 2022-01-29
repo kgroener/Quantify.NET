@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using static Quantify.NET.SourceGenerators.Generators.UnitPartsGenerator;
 
 namespace Quantify.NET.SourceGenerators.Generators.UnitParts
 {
@@ -10,15 +11,15 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
     {
         public bool AddDot { get; }
 
-        public UnitPartProperty(string name, string type, string value, bool addDot = true)
+        public UnitPartProperty(string name, UnitPart type, string value, bool addDot = true)
         {
             Name = name;
             PropertyType = type;
             Value = value;
-            AddDot = type.EndsWith("UnitPart") && addDot;
+            AddDot = addDot;
         }
 
-        public string PropertyType { get; set; }
+        public UnitPart PropertyType { get; set; }
         public string Name { get; }
 
         public string ReadableName
@@ -44,12 +45,12 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
 
         public string AsStaticProperty()
         {
-            return $"public static {PropertyType} {Name} => new {PropertyType}(\"{EscapeString(Value)}{(AddDot ? "." : "")}\", \"{ReadableName}\");";
+            return $"public static {PropertyType.Name} {Name} => new {PropertyType.Name}(\"{EscapeString(Value)}{(AddDot ? "." : "")}\", \"{ReadableName}\");";
         }
 
         public string AsInstanceProperty()
         {
-            return $"public {PropertyType} {Name} => new {PropertyType}($\"{{_prefix}}{EscapeString(Value)}{(AddDot ? "." : "")}\", $\"{{_name}}{ReadableName}\");";
+            return $"public {PropertyType.Name} {Name} => new {PropertyType.Name}($\"{{_prefix}}{EscapeString(Value)}{(AddDot ? "." : "")}\", $\"{{_name}}{ReadableName}\");";
         }
     }
 }

@@ -12,6 +12,8 @@ namespace Quantify.NET.Quantities.Metadata
     [UnitDefinition("W", "watt")]
     [UnitDefinition("hp", "horsepower", Factor = 745.699872)]
     [UnitDefinition("dBm", "decibel-milliwatts", PreOffset = -30, Factor = 0.1, LogarithmicScale = 10)]
+    [UnitDefinitionFromComposition(typeof(Energy), 1, typeof(Time), -1)]
+    [UnitDefinitionFromComposition(typeof(Force), 1, typeof(Velocity), 1)]
     internal class PowerMetadata : QuantityMetadataBase<Power, PowerUnit, PowerMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[]

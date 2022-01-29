@@ -4,14 +4,8 @@ using Quantify.NET.SourceGenerators.Generators.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Reflection.Metadata;
-using System.Text;
-using System.Text.RegularExpressions;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Quantify.NET.SourceGenerators.Generators.UnitParts;
 using Quantify.NET.SourceGenerators.Helpers;
-using System.Collections.Concurrent;
 
 namespace Quantify.NET.SourceGenerators.Generators
 {
@@ -250,29 +244,6 @@ namespace Quantify.NET.SourceGenerators.Generators
             yield return new UnitPartProperty("Zepto", prefixType, "z", false);
             yield return new UnitPartProperty("Yocto", prefixType, "y", false);
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         private static (UnitPartProperty Property, bool PrefixAllowed)[] ConstructProperties(UnitProperty[] properties, UnitPart nextType, int power = 1)
         {

@@ -16,22 +16,41 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
             _name = name;
             _isFinalUnitType = isFinalUnitType;
             _properties = new List<UnitPartProperty>();
+            UID = _isFinalUnitType ? Name : string.Join(";", _properties.Select(p => $"{p.Name}{(p.AddDot ? "." : "")}{p.Value}"));
         }
 
         public UnitPart(string name, params UnitPartProperty[] properties)
         {
             _name = name;
             _properties = properties?.ToList() ?? new List<UnitPartProperty>();
+            UID = _isFinalUnitType ? Name : string.Join(";", _properties.Select(p => $"{p.Name}{(p.AddDot ? "." : "")}{p.Value}"));
         }
+
         public List<UnitPartProperty> Properties => _properties;
         public string Name => _name;
         public bool IsFinalUnitType => _isFinalUnitType;
 
-        public string GenerateCode(int indentLevel = 0, bool asStatic = true, HashSet<string> buildStructures = null)
+        public string UID { get; }
+
+        public string GenerateCode(int indentLevel = 0, bool asStatic = true, Dictionary<string, UnitPart> buildStructures = null)
         {
-            buildStructures = buildStructures ?? new HashSet<string>();
+            buildStructures = buildStructures ?? new Dictionary<string, UnitPart>();
 
             var codeBuilder = new StringBuilder();
+
+            foreach (var child in _properties
+                .Where(p => p.PropertyType.Properties.Any() && !buildStructures.ContainsKey(p.PropertyType.UID))
+                .Select(p => p.PropertyType)
+                .Distinct())
+            {
+                codeBuilder
+                    .Append(child.GenerateCode(2, false, buildStructures));
+            }
+
+            if (buildStructures.ContainsKey(UID))
+            {
+                return codeBuilder.ToString();
+            }
 
             if (!asStatic)
             {
@@ -51,6 +70,11 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
 
             foreach (var property in _properties)
             {
+                if (buildStructures.ContainsKey(property.PropertyType.UID))
+                {
+                    property.PropertyType = buildStructures[property.PropertyType.UID];
+                }
+
                 if (asStatic)
                 {
                     codeBuilder.Append(new string('\t', indentLevel + 2)).AppendLine(property.AsStaticProperty());
@@ -64,20 +88,11 @@ namespace Quantify.NET.SourceGenerators.Generators.UnitParts
             if (!asStatic)
             {
                 codeBuilder.Append(new string('\t', indentLevel)).AppendLine("}").AppendLine();
-                buildStructures.Add(_name);
+                buildStructures.Add(UID, this);
             }
             else
             {
                 codeBuilder.AppendLine();
-            }
-
-            foreach (var child in _properties
-                .Where(p => p.PropertyType.Properties.Any() && !buildStructures.Contains(p.PropertyType.Name))
-                .Select(p => p.PropertyType)
-                .Distinct())
-            {
-                codeBuilder
-                    .Append(child.GenerateCode(2, false, buildStructures));
             }
 
             return codeBuilder.ToString();

@@ -16,8 +16,6 @@ namespace Quantify.NET.SourceGenerators.Generators
     [Generator]
     public class QuantitySourceGenerator : ISourceGenerator
     {
-        private UnitPropertyGenerator _unitPropertyGenerator;
-
         private enum SourceCodes
         {
             Quantity,
@@ -65,7 +63,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                 var quantityNamesFromReferences = new HashSet<string>(externalQuantityTypes.Select(t => t.ToString()));
 
-                _unitPropertyGenerator = new UnitPropertyGenerator(externalQuantityTypes);
+                var unitPropertyGenerator = new UnitPropertyGenerator(externalQuantityTypes);
 
                 while (quantityConstructionDatas.Any())
                 {
@@ -89,7 +87,7 @@ namespace Quantify.NET.SourceGenerators.Generators
 
                     unconstructableItems = 0;
 
-                    ConstructQuantity(context, currentConstructionData);
+                    ConstructQuantity(context, currentConstructionData, unitPropertyGenerator);
                     var nameWithoutNamespace = $"{currentConstructionData.QuantityName}{currentConstructionData.UnconstructedGenericTypeDefinition}";
                     constructedUnits.Add($"{currentConstructionData.QuantityNamespace}.{nameWithoutNamespace}", currentConstructionData);
                 }
@@ -102,7 +100,7 @@ namespace Quantify.NET.SourceGenerators.Generators
                 };
 
                 var extensionsSourceCode = GenerateSourceCode(SourceCodes.QuantityContainerExtensions, extensionsData);
-                context.AddSource("QuantityContainerExtensions.cs", extensionsSourceCode);
+                context.AddSource("QuantityContainerExtensions.GeneratedExtension.cs", extensionsSourceCode);
             }
             catch (Exception ex)
             {
@@ -200,10 +198,10 @@ namespace Quantify.NET.SourceGenerators.Generators
             switch (sourceType)
             {
                 case SourceCodes.Quantity:
-                    return $"{constructionData.QuantityName}{genericTypeFileName}.cs";
+                    return $"{constructionData.QuantityName}{genericTypeFileName}.GeneratedQuantity.cs";
 
                 case SourceCodes.QuantityUnit:
-                    return $"{constructionData.QuantityName}Unit{genericTypeFileName}.cs";
+                    return $"{constructionData.QuantityName}Unit{genericTypeFileName}.GeneratedUnit.cs";
 
                 default:
                     throw new ArgumentOutOfRangeException(nameof(sourceType));
@@ -220,21 +218,21 @@ namespace Quantify.NET.SourceGenerators.Generators
             return constructedUnitsValues.Select(data => $"public static {data.QuantityName}{data.GenericTypeDefinition} {data.QuantityName}{data.GenericTypeDefinition}(this QuantityContainer container) {string.Join(" ", data.GenericTypeConstraints)} => default;");
         }
 
-        private string GetQuantityUnitSourceCode(GeneratorExecutionContext context, QuantityConstructionData data)
+        private string GetQuantityUnitSourceCode(GeneratorExecutionContext context, QuantityConstructionData data, UnitPropertyGenerator unitPropertyGenerator)
         {
             var constructionData = new QuantityUnitConstructionData(data);
 
-            var unitCompositionParts = _unitPropertyGenerator.GenerateUnitPropertiesCode(data);
+            var unitCompositionParts = unitPropertyGenerator.GenerateUnitPropertiesCode(data);
 
             constructionData.QuantityUnitParts = unitCompositionParts.QuantityUnitParts;
 
             return GenerateSourceCode(SourceCodes.QuantityUnit, constructionData);
         }
 
-        private void ConstructQuantity(GeneratorExecutionContext context, QuantityConstructionData constructionData)
+        private void ConstructQuantity(GeneratorExecutionContext context, QuantityConstructionData constructionData, UnitPropertyGenerator unitPropertyGenerator)
         {
             var quantitySourceCode = GetQuantitySourceCode(constructionData);
-            var unitSourceCode = GetQuantityUnitSourceCode(context, constructionData);
+            var unitSourceCode = GetQuantityUnitSourceCode(context, constructionData, unitPropertyGenerator);
             context.AddSource(GetFileName(SourceCodes.Quantity, constructionData), quantitySourceCode);
             context.AddSource(GetFileName(SourceCodes.QuantityUnit, constructionData), unitSourceCode);
         }

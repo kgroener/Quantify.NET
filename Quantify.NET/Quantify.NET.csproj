@@ -7,6 +7,12 @@
 		<Configurations>Debug;Release;Debug Source Generation</Configurations>
 		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
 		<CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
+		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+		<PackageProjectUrl>https://github.com/kgroener/Quantify.NET</PackageProjectUrl>
+		<Description>A library to simplify quantity calculation and unit conversions</Description>
+		<RepositoryUrl>https://github.com/kgroener/Quantify.NET</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageTags>quantity;conversion;units</PackageTags>
 	</PropertyGroup>
 
 	<ItemGroup>

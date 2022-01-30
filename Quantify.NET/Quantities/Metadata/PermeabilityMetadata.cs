@@ -9,11 +9,11 @@ using Quantify.NET.Extensions;
 
 namespace Quantify.NET.Quantities.Metadata
 {
-    [UnitDefinitionFromComposition(typeof(Inductance), 1, typeof(Length), -1)]
+    [UnitDefinitionFromComposition(typeof(ElectricalInductance), 1, typeof(Length), -1)]
     internal class PermeabilityMetadata : QuantityMetadataBase<Permeability, PermeabilityUnit, PermeabilityMetadata>
     {
         public override IEnumerable<Expression<Func<QuantityContainer, double>>> Compositions => new Expression<Func<QuantityContainer, double>>[] {
-            c => c.Inductance() / c.Length()
+            c => c.ElectricalInductance() / c.Length()
         };
 
         public override PermeabilityUnit SI => PermeabilityUnit.Henry.Per.Meter;

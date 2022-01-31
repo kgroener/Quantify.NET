@@ -13,8 +13,15 @@
 		<RepositoryUrl>https://github.com/kgroener/Quantify.NET</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>quantity;conversion;units</PackageTags>
-		<PackageIcon>Quantify.NET.png</PackageIcon>
+		<PackageIcon>Quantify.NET_Icon_128x128.png</PackageIcon>
 	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Include="..\SolutionItems\Quantify.NET_Icon_128x128.png">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
+	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="System.Collections.Concurrent" Version="4.3.0" />
@@ -22,17 +29,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\SourceGenerators\Quantify.NET.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <None Update="Assets\quantify.net.ico">
-	    <Pack>True</Pack>
-	    <PackagePath>\</PackagePath>
-	  </None>
-	  <None Update="Assets\Quantify.NET.png">
-	    <Pack>True</Pack>
-	    <PackagePath>\</PackagePath>
-	  </None>
 	</ItemGroup>
 
 </Project>

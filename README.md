@@ -148,20 +148,23 @@ For example, the unit 'N' consists of only 1 part, but the equivalent unit expre
 Conversions to and from 'kg.m.s^-2' will take longer than conversions to and from 'N'.
 
 ``` ini
+Based on Quantify.NET V0.0.0-Preview-001
 
-BenchmarkDotNet=v0.12.1, OS=Windows 10.0.18363.1440 (1909/November2018Update/19H2)
-Intel Core i5-7300U CPU 2.60GHz (Kaby Lake), 1 CPU, 4 logical and 2 physical cores
-.NET Core SDK=5.0.201
-  [Host]     : .NET Core 5.0.4 (CoreCLR 5.0.421.11614, CoreFX 5.0.421.11614), X64 RyuJIT
-  DefaultJob : .NET Core 5.0.4 (CoreCLR 5.0.421.11614, CoreFX 5.0.421.11614), X64 RyuJIT
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19042.1466 (20H2/October2020Update)
+Intel Core i7-4790K CPU 4.00GHz (Haswell), 1 CPU, 8 logical and 4 physical cores
+.NET SDK=6.0.101
+  [Host]     : .NET 6.0.1 (6.0.121.56705), X64 RyuJIT
+  DefaultJob : .NET 6.0.1 (6.0.121.56705), X64 RyuJIT
+
 
 ```
-|                          Method |        Mean |       Error |      StdDev |  Ratio | RatioSD |   Gen 0 | Gen 1 | Gen 2 | Allocated |
-|-------------------------------- |------------:|------------:|------------:|-------:|--------:|--------:|------:|------:|----------:|
-| Conversion with unit of 4 parts | 95,084.7 ns | 1,777.52 ns | 1,662.69 ns | 114.74 |    2.77 | 26.4893 |     - |     - |  40.73 KB |
-| Conversion with unit of 3 parts | 68,274.6 ns | 1,257.54 ns | 1,843.29 ns |  82.73 |    3.31 | 19.7754 |     - |     - |   30.3 KB |
-| Conversion with unit of 2 parts | 38,382.4 ns |   473.84 ns |   443.23 ns |  46.33 |    1.44 | 11.7188 |     - |     - |  18.04 KB |
-| Conversion with unit of 1 part  |    824.5 ns |    16.27 ns |    19.36 ns |   1.00 |    0.00 |  0.8106 |     - |     - |   1.24 KB |
+|                         Method |        Mean |       Error |      StdDev | Ratio | RatioSD |   Gen 0 | Allocated |
+|------------------------------- |------------:|------------:|------------:|------:|--------:|--------:|----------:|
+| &#39;Quantity composed of 4 units&#39; | 71,442.9 ns |   723.29 ns |   641.18 ns | 84.14 |    1.22 | 15.3809 |     63 KB |
+| &#39;Quantity composed of 3 units&#39; | 54,710.6 ns | 1,032.35 ns | 1,104.60 ns | 64.31 |    1.46 | 11.8408 |     49 KB |
+| &#39;Quantity composed of 2 units&#39; | 25,340.3 ns |   187.27 ns |   166.01 ns | 29.84 |    0.30 |  5.8289 |     24 KB |
+|  &#39;Quantity composed of 1 unit&#39; |    848.7 ns |     7.76 ns |     7.26 ns |  1.00 |    0.00 |  0.4015 |      2 KB |
+
 
 
 ## Precision

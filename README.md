@@ -1,3 +1,5 @@
+![alt text](SolutionItems/Quantify.NET_Social.png)
+
 # Quantify.NET
 
 A library to make usage of quantities and unit conversions easier. 

@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Apocalibs.Units.SourceGenerators.SyntaxReceivers
+namespace Quantify.NET.SourceGenerators.SyntaxReceivers
 {
     internal class QuantityMetadataSyntaxReceiver : ISyntaxContextReceiver
     {
@@ -19,7 +19,7 @@ namespace Apocalibs.Units.SourceGenerators.SyntaxReceivers
 
             var classSymbol = context.SemanticModel.GetDeclaredSymbol(classDeclarationSyntax) as INamedTypeSymbol;
 
-            if (!classSymbol.IsAbstract && classSymbol.AllInterfaces.Any(i => i.ToDisplayString() == "Apocalibs.Units.Metadata.Contracts.IQuantityMetadata"))
+            if (!classSymbol.IsAbstract && classSymbol.AllInterfaces.Any(i => i.ToDisplayString() == "Quantify.NET.Contracts.IQuantityMetadata"))
             {
                 _classes.Add(classSymbol);
             }

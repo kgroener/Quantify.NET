@@ -1,0 +1,10 @@
+﻿##QUANTITY_NAMESPACES##
+using Quantify.NET.Quantities;
+
+namespace ##EXTENSIONS_NAMESPACE##
+{
+    public static class QuantityContainerExtensions
+    {
+        ##EXTENSION_METHODS##
+    }
+}

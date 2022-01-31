@@ -1,0 +1,129 @@
+﻿using ##METADATA_NAMESPACE##;
+using ##QUANTITY_NAMESPACE##.Units;
+using Quantify.NET.Contracts;
+using Quantify.NET.Helpers;
+using Quantify.NET.Quantities;
+using System;
+using System.Linq;
+
+namespace ##QUANTITY_NAMESPACE##
+{
+    public readonly partial struct ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## : IQuantity<##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION##> 
+        ##GENERIC_TYPE_CONSTRAINTS##
+    {
+        private readonly string _originalUnit;
+        private readonly double _originalValue;
+        private readonly ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## _unit;
+
+        private ##QUANTITY_NAME##(double originalValue, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## originalUnit, double newValue, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## newUnit)
+        {
+            _originalValue = originalValue;
+            _originalUnit = (string)originalUnit;
+            Value = newValue;
+            _unit = newUnit;
+        }
+
+        public ##QUANTITY_NAME##(double value, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## unit) : this(value, unit, value, unit)
+        {
+        }
+
+        internal static ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION## Metadata => ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION##.Instance;
+
+        string IQuantity.Unit => (string)_unit;
+        public ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## Unit => _unit;
+
+        public double Value { get; }
+
+        public static implicit operator double(##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## l)
+        {
+            return l.Value;
+        }
+
+        public static ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## operator -(##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## a, ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## b)
+        {
+            return a.Subtract<##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION##>(b, Metadata, (v, u) => new ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##(v, (##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##)u));
+        }
+
+        public static ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## operator +(##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## a, ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## b)
+        {
+            return a.Add<##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION##>(b, Metadata, (v, u) => new ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##(v, (##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##)u));
+        }
+
+        public static double operator ^(##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## a, int b)
+        {
+            return Math.Pow(a.Value, b);
+        }
+
+        public ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## AsSI()
+        {
+            return AsUnit((##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##)Metadata.SI);
+        }
+
+        IQuantity IQuantity.AsSI()
+        {
+            return AsUnit((##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##)Metadata.SI);
+        }
+
+        public ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## AsUnit(##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION## unit)
+        {
+            return this.AsUnit<##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION##>((string)unit, _originalValue, _originalUnit, Metadata,
+                (ov, ou, nv, nu) => new ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##(ov, (##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##)ou, nv, (##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##)nu));
+        }
+
+        IQuantity IQuantity.AsUnit(string unit)
+        {
+            return this.AsUnit<##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##, ##QUANTITY_NAME##Metadata##GENERIC_TYPE_DEFINITION##>(unit, _originalValue, _originalUnit, Metadata,
+                (ov, ou, nv, nu) => new ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION##(ov, (##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##)ou, nv, (##QUANTITY_UNIT_NAME####GENERIC_TYPE_DEFINITION##)nu));
+        }
+
+        public int CompareTo(##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## other)
+        {
+            if (Unit == other.Unit)
+            {
+                return Value.CompareTo(other.Value);
+            }
+
+            return Value.CompareTo(other.AsUnit(Unit));
+        }
+
+        public int CompareTo(object obj)
+        {
+            if (!(obj is ##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## other))
+            {
+                return 1;
+            }
+
+            return CompareTo(other);
+        }
+
+        public bool Equals(##QUANTITY_NAME####GENERIC_TYPE_DEFINITION## other)
+        {
+            if (Unit == other.Unit)
+            {
+                return Value.Equals(other.Value);
+            }
+
+            return Value.AreAlmostEqual(other.AsUnit(Unit));
+        }
+
+        public override string ToString()
+        {
+            return ToString(null, null);
+        }
+
+        public string ToString(string format)
+        {
+            return ToString(format, null);
+        }
+
+        public string ToString(IFormatProvider formatProvider)
+        {
+            return ToString(null, formatProvider);
+        }
+
+        public string ToString(string format, IFormatProvider formatProvider)
+        {
+            return this.ToString(Metadata, format, formatProvider);
+        }
+    }
+}

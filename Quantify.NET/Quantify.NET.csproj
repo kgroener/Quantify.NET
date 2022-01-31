@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<AssemblyName>Quantify.NET</AssemblyName>
+		<RootNamespace>Quantify.NET</RootNamespace>
+		<Configurations>Debug;Release;Debug Source Generation</Configurations>
+		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+		<CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
+		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+		<PackageProjectUrl>https://github.com/kgroener/Quantify.NET</PackageProjectUrl>
+		<Description>A library to simplify quantity calculation and unit conversions</Description>
+		<RepositoryUrl>https://github.com/kgroener/Quantify.NET</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageTags>quantity;conversion;units</PackageTags>
+		<PackageIcon>Quantify.NET_Icon_128x128.png</PackageIcon>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Include="..\SolutionItems\Quantify.NET_Icon_128x128.png">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="System.Collections.Concurrent" Version="4.3.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\SourceGenerators\Quantify.NET.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+	</ItemGroup>
+
+</Project>

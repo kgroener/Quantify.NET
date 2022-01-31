@@ -1,0 +1,348 @@
+﻿using Quantify.NET.SourceGenerators.SyntaxReceivers;
+using Microsoft.CodeAnalysis;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Reflection;
+using System.IO;
+using System.Threading;
+using Quantify.NET.SourceGenerators.Generators.Models;
+using Quantify.NET.SourceGenerators.Generators.Visitors;
+using System.Diagnostics;
+
+namespace Quantify.NET.SourceGenerators.Generators
+{
+    [Generator]
+    public class QuantitySourceGenerator : ISourceGenerator
+    {
+        private enum SourceCodes
+        {
+            Quantity,
+            QuantityUnit,
+            QuantityContainerExtensions
+        }
+
+        public void Initialize(GeneratorInitializationContext context)
+        {
+            context.RegisterForSyntaxNotifications(() => new QuantityMetadataSyntaxReceiver());
+        }
+
+        public void Execute(GeneratorExecutionContext context)
+        {
+            if (!(context.SyntaxContextReceiver is QuantityMetadataSyntaxReceiver quantitySyntax))
+            {
+                return;
+            }
+
+
+#if DEBUG_SOURCE_GENERATOR
+            if (!Debugger.IsAttached)
+            {
+                Debugger.Launch();
+            }
+#endif
+
+            var collector = new ExportedTypesCollector(CancellationToken.None);
+            collector.Visit(context.Compilation.GlobalNamespace);
+            var externalQuantityTypes = collector.GetPublicTypes().Where(t => IsExternalQuantityType(t, context.Compilation.Assembly)).ToArray();
+
+            try
+            {
+                var quantityConstructionDatas = GetQuantityConstructionDatas(quantitySyntax)
+                    .OrderBy(q => q.QuantityDependencies.Length)
+                    .ToList();
+
+                //The order in which units get constructed is imported, due to the fact that
+                //generic types that have not been generated yet will have a non-generic name
+                //(e.g. Something<SomeType, int> will result in Something)
+                //in the constructor arguments of the UnitDefinitionFromCompositionAttribute attribute
+                //which will cause all sorts of problems
+                Dictionary<string, QuantityConstructionData> constructedUnits = new Dictionary<string, QuantityConstructionData>();
+                int unconstructableItems = 0;
+
+                var quantityNamesFromReferences = new HashSet<string>(externalQuantityTypes.Select(t => t.ToString()));
+
+                var unitPropertyGenerator = new UnitPropertyGenerator(externalQuantityTypes);
+
+                while (quantityConstructionDatas.Any())
+                {
+                    var currentConstructionData = quantityConstructionDatas[0];
+                    quantityConstructionDatas.RemoveAt(0);
+
+                    bool canConstruct = currentConstructionData.QuantityDependencies.All(dependency =>
+                        constructedUnits.ContainsKey(dependency) || quantityNamesFromReferences.Contains(dependency));
+
+                    if (!canConstruct)
+                    {
+                        //Place the current data back into the line
+                        quantityConstructionDatas.Add(currentConstructionData);
+                        if (unconstructableItems++ >= quantityConstructionDatas.Count)
+                        {
+                            break;
+                        }
+
+                        continue;
+                    }
+
+                    unconstructableItems = 0;
+
+                    ConstructQuantity(context, currentConstructionData, unitPropertyGenerator);
+                    var nameWithoutNamespace = $"{currentConstructionData.QuantityName}{currentConstructionData.UnconstructedGenericTypeDefinition}";
+                    constructedUnits.Add($"{currentConstructionData.QuantityNamespace}.{nameWithoutNamespace}", currentConstructionData);
+                }
+
+                var extensionsData = new QuantityContainerExtensionData()
+                {
+                    ExtensionsNamespace = $"{context.Compilation.AssemblyName ?? constructedUnits.Values.FirstOrDefault()?.QuantityNamespace}.Extensions",
+                    ExtensionMethods = GenerateExtensionMethods(constructedUnits.Values).ToArray(),
+                    QuantityNamespaces = constructedUnits.Values.Select(c => $"using {c.QuantityNamespace};").Distinct().ToArray()
+                };
+
+                var extensionsSourceCode = GenerateSourceCode(SourceCodes.QuantityContainerExtensions, extensionsData);
+                context.AddSource("QuantityContainerExtensions.GeneratedExtension.cs", extensionsSourceCode);
+            }
+            catch (Exception ex)
+            {
+#if DEBUG
+                throw new Exception(ex.ToString());
+#endif
+            }
+        }
+
+        private bool IsExternalQuantityType(INamedTypeSymbol namedTypeSymbol, IAssemblySymbol currentAssembly)
+        {
+            const string QUANTITY_INTERFACE = "Quantify.NET.Contracts.IQuantity";
+
+            var interfaces = namedTypeSymbol.AllInterfaces.Select(i => i.ToString()).ToArray();
+
+            return !namedTypeSymbol.IsAbstract
+                   && !namedTypeSymbol.ContainingAssembly.Equals(currentAssembly, SymbolEqualityComparer.Default)
+                   && interfaces.Any(i => i == QUANTITY_INTERFACE);
+        }
+
+        private static string GetQuantitySourceCode(QuantityConstructionData data)
+        {
+            return GenerateSourceCode(SourceCodes.Quantity, data);
+        }
+
+        private static string GenerateSourceCode(SourceCodes source, object data)
+        {
+            var assembly = Assembly.GetAssembly(typeof(QuantitySourceGenerator));
+            var sourceName = assembly.GetManifestResourceNames().Single(r => r.EndsWith($"{source}.src"));
+            using var sourceFileStream = assembly.GetManifestResourceStream(sourceName) ?? throw new InvalidOperationException($"No resource stream found with name {sourceName}");
+            using var streamReader = new StreamReader(sourceFileStream);
+
+            var sourceCode = streamReader.ReadToEnd();
+
+            foreach (var property in data.GetType().GetProperties())
+            {
+                if (property.PropertyType != typeof(string) && property.PropertyType != typeof(string[]))
+                {
+                    continue;
+                }
+
+                var propertyName = property.Name;
+
+                var fullCapsPropertyName = Regex
+                    .Replace(propertyName, "((?<=[a-z])[A-Z]|[A-Z](?=[a-z]))", "_$1")
+                    .Trim('_')
+                    .ToUpperInvariant();
+
+                var propertyValue = property.GetValue(data);
+
+                string key = $"##{fullCapsPropertyName}##";
+
+                if (propertyValue is string[] arrayData)
+                {
+                    foreach (var whiteSpace in Regex
+                        .Matches(sourceCode, @$"(?<WHITESPACE>[\t ]*){key}")
+                        .Cast<Match>()
+                        .Select(m => m.Groups["WHITESPACE"].Value)
+                        .OrderByDescending(m => m.Length))
+                    {
+                        sourceCode = sourceCode.Replace($"{whiteSpace}{key}", $"{whiteSpace}{string.Join($"{Environment.NewLine}{whiteSpace}", arrayData)}");
+                    }
+                }
+                else
+                {
+                    sourceCode = sourceCode.Replace(key, propertyValue.ToString());
+                }
+            }
+
+            return sourceCode;
+        }
+
+        private static string GetGenericTypeDefinitions(INamedTypeSymbol symbol)
+        {
+            if (!symbol.IsGenericType)
+            {
+                return string.Empty;
+            }
+
+            return $"<{string.Join(",", symbol.TypeParameters.Select(t => t.Name))}>";
+        }
+
+        private static string GetFileName(SourceCodes sourceType, QuantityConstructionData constructionData)
+        {
+            var genericTypeFileName = constructionData.GenericTypeDefinition
+                .Replace("<", string.Empty)
+                .Replace(">", string.Empty)
+                .Replace(",", "_");
+
+            if (genericTypeFileName.Length > 0)
+            {
+                genericTypeFileName = $"_Of_{genericTypeFileName}";
+            }
+
+            switch (sourceType)
+            {
+                case SourceCodes.Quantity:
+                    return $"{constructionData.QuantityName}{genericTypeFileName}.GeneratedQuantity.cs";
+
+                case SourceCodes.QuantityUnit:
+                    return $"{constructionData.QuantityName}Unit{genericTypeFileName}.GeneratedUnit.cs";
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(sourceType));
+            }
+        }
+
+        private static string GetQuantityNamespace(string metadataNamespace)
+        {
+            return Regex.Replace(metadataNamespace, @"(\.\w*?Metadatas?)", "", RegexOptions.IgnoreCase);
+        }
+
+        private IEnumerable<string> GenerateExtensionMethods(IEnumerable<QuantityConstructionData> constructedUnitsValues)
+        {
+            return constructedUnitsValues.Select(data => $"public static {data.QuantityName}{data.GenericTypeDefinition} {data.QuantityName}{data.GenericTypeDefinition}(this QuantityContainer container) {string.Join(" ", data.GenericTypeConstraints)} => default;");
+        }
+
+        private string GetQuantityUnitSourceCode(GeneratorExecutionContext context, QuantityConstructionData data, UnitPropertyGenerator unitPropertyGenerator)
+        {
+            var constructionData = new QuantityUnitConstructionData(data);
+
+            var unitCompositionParts = unitPropertyGenerator.GenerateUnitPropertiesCode(data);
+
+            constructionData.QuantityUnitParts = unitCompositionParts.QuantityUnitParts;
+
+            return GenerateSourceCode(SourceCodes.QuantityUnit, constructionData);
+        }
+
+        private void ConstructQuantity(GeneratorExecutionContext context, QuantityConstructionData constructionData, UnitPropertyGenerator unitPropertyGenerator)
+        {
+            var quantitySourceCode = GetQuantitySourceCode(constructionData);
+            var unitSourceCode = GetQuantityUnitSourceCode(context, constructionData, unitPropertyGenerator);
+            context.AddSource(GetFileName(SourceCodes.Quantity, constructionData), quantitySourceCode);
+            context.AddSource(GetFileName(SourceCodes.QuantityUnit, constructionData), unitSourceCode);
+        }
+
+        private IEnumerable<QuantityConstructionData> GetQuantityConstructionDatas(QuantityMetadataSyntaxReceiver quantitySyntax)
+        {
+            return 
+                from metadataSymbol in quantitySyntax.Classes 
+                let dependencies = GetQuantityDependencies(metadataSymbol) 
+                select new QuantityConstructionData()
+                {
+                    MetadataSymbol = metadataSymbol,
+                    QuantityName = metadataSymbol.Name.Replace("Metadata", string.Empty),
+                    GenericTypeDefinition = GetGenericTypeDefinitions(metadataSymbol),
+                    GenericTypeConstraints = GetTypeConstraints(metadataSymbol).ToArray(),
+                    MetadataNamespace = metadataSymbol.ContainingNamespace.ToString(),
+                    QuantityNamespace = GetQuantityNamespace(metadataSymbol.ContainingNamespace.ToString()),
+                    QuantityDependencies = dependencies
+                };
+        }
+
+        private string[] GetQuantityDependencies(INamedTypeSymbol metadataSymbol)
+        {
+            var quantityNamespace = GetQuantityNamespace(metadataSymbol.ContainingNamespace.ToString());
+            List<string> typeDependencies = new List<string>();
+
+            foreach (var attribute in metadataSymbol.GetAttributes())
+            {
+                switch (attribute.AttributeClass.ToDisplayString())
+                {
+                    case "Quantify.NET.Attributes.UnitDefinitionFromCompositionAttribute":
+                        var numberOfCompositionParts = attribute.ConstructorArguments.Length / 2;
+
+                        for (int i = 0; i < numberOfCompositionParts; i++)
+                        {
+                            var type = attribute.ConstructorArguments[i * 2].Value.ToString();
+                            if (!type.Contains("."))
+                            {
+                                type = $"{quantityNamespace}.{type}";
+                            }
+                            typeDependencies.Add(type);
+                        }
+                        break;
+                }
+            }
+
+            return typeDependencies.ToArray();
+        }
+
+        private IEnumerable<string> GetTypeConstraints(INamedTypeSymbol metadataSymbol)
+        {
+            foreach (var typeParameter in metadataSymbol.TypeParameters)
+            {
+                if (!HasTypeConstraints(typeParameter))
+                {
+                    continue;
+                }
+
+                var constraints = new List<string>();
+
+                if (typeParameter.HasValueTypeConstraint)
+                {
+                    constraints.Add("struct");
+                }
+
+                if (typeParameter.HasReferenceTypeConstraint)
+                {
+                    constraints.Add("class");
+                }
+
+                if (typeParameter.HasUnmanagedTypeConstraint)
+                {
+                    constraints.Add("unmanaged");
+                }
+
+                if (typeParameter.HasNotNullConstraint)
+                {
+                    constraints.Add("notnull");
+                }
+
+                foreach (var typeConstraint in typeParameter.ConstraintTypes)
+                {
+                    constraints.Add($" {typeConstraint.ToDisplayString()}");
+                }
+
+                if (typeParameter.HasConstructorConstraint)
+                {
+                    constraints.Add("new()");
+                }
+
+                yield return $"where {typeParameter.Name} : {string.Join(", ", constraints)}";
+            }
+        }
+
+        private bool HasTypeConstraints(ITypeParameterSymbol typeParameterSymbol)
+        {
+            return
+                typeParameterSymbol.HasReferenceTypeConstraint ||
+                typeParameterSymbol.HasValueTypeConstraint ||
+                typeParameterSymbol.HasConstructorConstraint ||
+                typeParameterSymbol.HasNotNullConstraint ||
+                typeParameterSymbol.HasUnmanagedTypeConstraint ||
+                !typeParameterSymbol.ConstraintTypes.IsEmpty;
+        }
+
+        private class QuantityContainerExtensionData
+        {
+            public string[] QuantityNamespaces { get; set; }
+            public string ExtensionsNamespace { get; set; }
+            public string[] ExtensionMethods { get; set; }
+        }
+    }
+}

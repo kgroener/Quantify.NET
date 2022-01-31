@@ -3,28 +3,93 @@
 A library to make usage of quantities and unit conversions easier. 
 
 ## Strongly typed
-This library provides a strongly typed way of using quantities.
+This library provides a strongly typed way of using quantities and units.
 This helps to show intent and also reduces the possibility of mistakes where one could pass the wrong quantity or unit into a method or member.
 
 Every quantity has its own type and units:
 
 ```csharp
-Length l = new Length(42, LengthUnit.Meter);
-Time t = new Time(1337, TimeUnit.Minute);
-Velocity v = new Velocity(5, VelocityUnit.KilometerPerHour);
+// Creating quantities and units
+Length l = new Length(1.23, LengthUnit.Meter);
+Time t = new Time(2.34, TimeUnit.Minute);
+Velocity v = new Velocity(4.56, VelocityUnit.Kilo.Meter.Per.Hour);
 
-//Not allowed, throws compile error
+//Cannot asign incompatible quantity, throws compile error
 Acceleration a = v; 
+
+//Cannot asign incompatible unit, throws compile error
+Acceleration b = new Acceleration(9.82, VelocityUnit.Meter.Per.Second);
+
+
 ``` 
 
-## Conversions
+## Units
+
+### Strongly typed
+The library allows to create any unit without having to use strings, so no parsing is required:
+
+```csharp
+// Basic units
+LengthUnit meter = LengthUnit.Meter;
+AreaUnit meterSquared = AreaUnit.MeterSquared;
+VelocityUnit meterPerSecond = VelocityUnit.Meter.Per.Second;
+DensityUnit gramPerMeterCubed = DensityUnit.Gram.Per.MeterCubed; 
+
+// Units with prefixes
+LengthUnit milliMeter = LengthUnit.Milli.Meter;
+AreaUnit kilometerSquared = AreaUnit.Kilo.MeterSquared;
+VelocityUnit centimeterPerMilliSecond = VelocityUnit.Centi.Meter.Per.Milli.Second;
+DensityUnit microgramPerDecaLiter = DensityUnit.Micro.Gram.Per.Deca.Liter;
+```
+
+### Parsing
+Ofcourse parsing is still available:
+
+```csharp
+// Parsing of units
+DensityUnit d1 = DensityUnit.Parse("kg/m3");
+
+if (DensityUnit.TryParse("kg/m3", out DensityUnit d2))
+{
+  Console.WriteLine("kg/m3 is a valid density unit.");
+}
+```
+
+### Formatting
+Units also contain some useful formatting:
+```csharp
+
+DensityUnit d = DensityUnit.Kilo.Gram.Per.MeterCubed;
+
+Console.WriteLine(d.ToString()); // Prints "kg.m^-3"
+Console.WriteLine(d.ToString("S")); // Prints "kg/m^3"
+Console.WriteLine(d.ToString("s")); // Prints "kg/m³"
+Console.WriteLine(d.ToString("L")); // Prints "kilogram per meter cubed"
+Console.WriteLine(d.ToString("RS")); // Prints "kg.m^-3"
+Console.WriteLine(d.ToString("Rs")); // Prints "kg·m^⁻³"
+
+```
+
+Valid formattings for the unit part are:
+| Format      | Description                                             | Example
+| ----------- | ------------------------------------------------------- | -------
+| empty or D  | **D**efault                                             | Same value as at creation time (Units from static properties are default RS)
+| S           | **S**hort unit                                          | m/s^2
+| s           | Short unit with **s**uperscript                         | m/s²
+| L           | **L**ong unit (unit name)                               | meter per second squared
+| RS          | **R**eciprocal **S**hort format                         | m.s^-2
+| Rs          | **R**eciprocal short format with **s**uperscript        | m·s⁻²
+
+## Quantities
+
+### Conversions
 This library allows for easy conversion between units
 
 ```csharp
-Length centimeters = new Length(42, LengthUnit.Centimeter);
+Length centimeters = new Length(42, LengthUnit.Centi.Meter);
 
 // convert to a specified other unit
-Length millimeters = centimeters.AsUnit(LengthUnit.Millimeter); 
+Length millimeters = centimeters.AsUnit(LengthUnit.Milli.Meter); 
 
 //prints "420 mm"
 Console.WriteLine(millimeters.ToString()); 
@@ -36,11 +101,12 @@ Length si = centimeters.AsSI();
 Console.WriteLine(si.ToString()); 
 ```
 
-## Formatting
-Every quantity supports string formatting to multiple representations
+### Formatting
+Every quantity supports string formatting to multiple representations by combining format options for floating point numbers with the format options of units.
+Note that some floating point format options are not allowed (e.g. "C" (Currency) and "P" (Percentage))
 
 ```csharp
-Acceleration a = new Acceleration(1.23456, AccelerationUnit.MeterPerSecondSquared);
+Acceleration a = new Acceleration(1.23456, AccelerationUnit.Meter.Per.SecondSquared);
 
 //default ToString formats the quantity using the given unit abbreviation at creation time
 //prints "1.23456 m.s^-2"
@@ -55,30 +121,20 @@ Console.WriteLine(a.ToString("0.0##"))
 Console.WriteLine(a.ToString("L"))
 
 //ToString allows for representing the unit using superscript numbers
-//prints "1.23456 m.s⁻²"
+//prints "1.23456 m·s⁻²"
 Console.WriteLine(a.ToString("s"))
 
 //double formatting and unit formatting can be combined
 //prints "01.23 meter per second squared"
 Console.WriteLine(a.ToString("00.00:L"))
+//prints "1.2346 m.s^-2"
+Console.WriteLine(a.ToString("G5:RS"))
 ```
 
-Valid formattings for the unit part are:
-| Format      | Description                                             | Example
-| ----------- | ------------------------------------------------------- | -------
-| empty or D  | **D**efault                                             | m/s^2 or m.s^-2 [1]
-| S           | **S**hort unit                                          | m/s^2 or m.s^-2 [1]
-| s           | Short unit with **s**uperscript                         | m/s² or m.s⁻² [1]
-| L           | **L**ong unit                                           | meter per second squared
-| RS          | Forces **R**eciprocal **S**hort format                  | m.s^-2
-| Rs          | Forces **R**eciprocal short format with **s**uperscript | m.s⁻²
-
-[1]: formatting depends on the input at creation time 
-
-## Arithmetics
+### Arithmetics
 TODO
 
-## Equality
+### Equality
 TODO
 
 ## Benchmarks

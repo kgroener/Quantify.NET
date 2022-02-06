@@ -139,6 +139,107 @@ TODO
 ### Equality
 TODO
 
+### Supported Quantities
+The supported quantities are as follows, in alphabetical order:
+
+Quantify.NET supports over 98 different quantities!
+Below is a list of all supported quantities, alphabetically ordered:
+|Quantity|SI unit|Description|Link
+|---|---:|---:|---:
+|Absackle|m.s^6|description|link
+|Abseleration|m.s^3|description|link
+|Absement|m.s|description|link
+|Abserk|m.s^4|description|link
+|Absity|m.s^2|description|link
+|Absnap|m.s^5|description|link
+|Absop|m.s^7|description|link
+|AbsorbedDose|Gy|description|link
+|AbsorbedDoseRate|Gy.s^-1|description|link
+|Acceleration|m.s^-2|description|link
+|AmountOfSubstance|mol|description|link
+|Angle|rad|description|link
+|AngularAcceleration|rad.s^-2|description|link
+|AngularMomentum|kg.m^2.s^-1|description|link
+|AngularVelocity|rad.s^-1|description|link
+|Area|m^2|description|link
+|AreaDensity|kg.m^-2|description|link
+|CentrifugalForce|N.rad|description|link
+|ChemicalPotential|J.mol^-1|description|link
+|Crackle|m.s^-5|description|link
+|Density|kg.l^-1|description|link
+|DynamicViscosity|Pa.s|description|link
+|ElectricalCapacitance|F|description|link
+|ElectricalConductance|S|description|link
+|ElectricalConductivity|S.m^-1|description|link
+|ElectricalFieldStrength|V.m^-1|description|link
+|ElectricalInductance|H|description|link
+|ElectricalResistance|Ω|description|link
+|ElectricalResistivity|Ω.m|description|link
+|ElectricCharge|C|description|link
+|ElectricChargeDensity|C.m^-3|description|link
+|ElectricCurrent|A|description|link
+|ElectricCurrentDensity|A.m^-2|description|link
+|ElectricDisplacementField|C.m^-2|description|link
+|ElectricPotential|V|description|link
+|Energy|J|description|link
+|EnergyDensity|J.m^-3|description|link
+|Entropy|J.K^-1|description|link
+|EquivalentDose|Sv|description|link
+|Force|N|description|link
+|Frequency|Hz|description|link
+|HalfLife|s|description|link
+|Heat|J|description|link
+|HeatCapacity|J.K^-1|description|link
+|HeatFluxDensity|W.m^-2|description|link
+|Illuminance|lx|description|link
+|Impedance|Ω|description|link
+|Impulse|N.s|description|link
+|Intensity|W.m^-2|description|link
+|Irradiance|W.m^-2|description|link
+|Jerk|m.s^-3|description|link
+|KinematicViscosity|m^2.s^-1|description|link
+|Length|m|description|link
+|LinearDensity|kg.m^-1|description|link
+|LuminousFlux|lm|description|link
+|LuminousIntensity|cd|description|link
+|MagneticFieldStrength|A.m^-1|description|link
+|MagneticFlux|Wb|description|link
+|MagneticFluxDensity|T|description|link
+|MagneticReluctance|H^-1|description|link
+|Magnetization|A.m^-1|description|link
+|Mass|kg|description|link
+|MassFlow|kg.s^-1|description|link
+|MolarConcentration|mol.m^-3|description|link
+|MolarEnergy|J.mol^-1|description|link
+|MolarEntropy|J.K^-1.mol|description|link
+|MolarHeatCapacity|J.K^-1.mol^-1|description|link
+|MomentOfInertia|kg.m^2|description|link
+|Momentum|kg.m.s^-1|description|link
+|OpticalPower|dpt|description|link
+|Permeability|H.m^-1|description|link
+|Permittivity|F.m^-1|description|link
+|Pop|m.s^-6|description|link
+|Power|W|description|link
+|Pressure|Pa|description|link
+|Radiance|W.sr^-1.m^-2|description|link
+|RadiantIntensity|W.sr^-1|description|link
+|Radioactivity|Bq|description|link
+|ReactionRate|mol.m^-3.s^-1|description|link
+|Snap|m.s^-4|description|link
+|SolidAngle|sr|description|link
+|SpecificHeatCapacity|J.K^-1.kg^-1|description|link
+|Temperature|K|description|link
+|ThermalConductivity|W.m^-1.K^-1|description|link
+|ThermalInsulance|m^2.K.W^-1|description|link
+|ThermalResistance|K.W^-1|description|link
+|ThermalResistivity|K.m.W^-1|description|link
+|Time|s|description|link
+|Velocity|m.s^-1|description|link
+|Volume|m^3|description|link
+|VolumeFlow|m^3.s^-1|description|link
+|Work|J|description|link
+
+
 ## Benchmarks
 The conversion time depends on a number of factors, of wich one is the complexity of the unit.
 The more complex the unit, the longer the conversion takes.

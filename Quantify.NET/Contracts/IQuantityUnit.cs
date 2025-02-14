@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Quantify.NET.Contracts
+﻿namespace Quantify.NET.Contracts
 {
-    public interface IQuantityUnit
+    public interface IQuantityUnit<out TUnit>
     {
-        string Abbreviation { get; }
-        string Name { get; }
+        public static abstract TUnit BaseUnit { get; }
+
+        public static abstract TUnit[] Units { get; }
     }
 }

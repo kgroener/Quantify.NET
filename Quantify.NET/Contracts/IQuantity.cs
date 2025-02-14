@@ -1,28 +1,25 @@
 ﻿using System;
+using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Contracts
 {
-    public interface IQuantity : IComparable, IFormattable
+    public interface IQuantity<TSelf, TUnit> : IQuantity, IFormattable
+        where TSelf : IQuantity<TSelf, TUnit>, IContainUnits<TSelf, TUnit>, IQuantityDimensions, IParsable<TSelf>
+        where TUnit : Unit<TSelf, TUnit>, IQuantityUnit<TUnit>, IParsable<TUnit>
     {
-        string Unit { get; }
-        double Value { get; }
-
-        IQuantity AsSI();
-
-        IQuantity AsUnit(string unit);
-
-        string ToString(string format);
-
-        string ToString(IFormatProvider formatProvider);
+        new TUnit Unit { get; set; }
     }
 
-    internal interface IQuantity<TQuantity, in TQuantityUnit, TMetadata> : IQuantity, IEquatable<TQuantity>, IComparable<TQuantity>
-            where TQuantity : struct, IQuantity<TQuantity, TQuantityUnit, TMetadata>
-        where TMetadata : IQuantityMetadata, new()
-        where TQuantityUnit : struct
+    public interface IQuantity
     {
-        new TQuantity AsSI();
+        double Value { get; set; }
 
-        TQuantity AsUnit(TQuantityUnit unit);
+        string Unit { get; set; }
+    }
+
+    public interface IQuantityDimensions
+    {
+        public static abstract Dimensions Dimensions { get; }
     }
 }

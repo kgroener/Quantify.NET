@@ -1,17 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.0.32002.185
+VisualStudioVersion = 17.4.33213.308
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quantify.NET", "Quantify.NET\Quantify.NET.csproj", "{89FF85F2-4837-4FD1-BF3D-E9AB382D7F2A}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{9496C3B5-1C16-497F-B84D-2D3EA72FACF8}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quantify.NET.Tests", "Tests\Quantify.NET.Tests\Quantify.NET.Tests.csproj", "{C0CC5B7B-3FF6-4A69-8F08-3CC3CE658B85}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SourceGenerators", "SourceGenerators", "{8B884376-25A1-4064-8E8E-D0EF23AB943E}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Quantify.NET.SourceGenerators", "SourceGenerators\Quantify.NET.SourceGenerators.csproj", "{3CBAA3C0-404E-48B1-97DA-F53434732592}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Benchmark", "Benchmark", "{F7719969-0F35-4F44-85E4-0D9554BBD439}"
 EndProject
@@ -44,12 +40,6 @@ Global
 		{C0CC5B7B-3FF6-4A69-8F08-3CC3CE658B85}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C0CC5B7B-3FF6-4A69-8F08-3CC3CE658B85}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C0CC5B7B-3FF6-4A69-8F08-3CC3CE658B85}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3CBAA3C0-404E-48B1-97DA-F53434732592}.Debug Source Generation|Any CPU.ActiveCfg = Debug Source Generation|Any CPU
-		{3CBAA3C0-404E-48B1-97DA-F53434732592}.Debug Source Generation|Any CPU.Build.0 = Debug Source Generation|Any CPU
-		{3CBAA3C0-404E-48B1-97DA-F53434732592}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3CBAA3C0-404E-48B1-97DA-F53434732592}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3CBAA3C0-404E-48B1-97DA-F53434732592}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3CBAA3C0-404E-48B1-97DA-F53434732592}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2648D3A6-FFC1-4257-AA51-49051606F929}.Debug Source Generation|Any CPU.ActiveCfg = Debug|Any CPU
 		{2648D3A6-FFC1-4257-AA51-49051606F929}.Debug Source Generation|Any CPU.Build.0 = Debug|Any CPU
 		{2648D3A6-FFC1-4257-AA51-49051606F929}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -62,7 +52,6 @@ Global
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{C0CC5B7B-3FF6-4A69-8F08-3CC3CE658B85} = {9496C3B5-1C16-497F-B84D-2D3EA72FACF8}
-		{3CBAA3C0-404E-48B1-97DA-F53434732592} = {8B884376-25A1-4064-8E8E-D0EF23AB943E}
 		{2648D3A6-FFC1-4257-AA51-49051606F929} = {F7719969-0F35-4F44-85E4-0D9554BBD439}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution

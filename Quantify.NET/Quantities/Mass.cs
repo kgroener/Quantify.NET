@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.SI;
@@ -6,7 +8,7 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
-    public class Mass : Quantity<Mass, MassUnit>, IContainUnits<Mass, MassUnit>, IQuantityDimensions, IParsable<Mass>
+    public class Mass : Quantity<Mass, MassUnit>, IQuantityMetadata<Mass, MassUnit>
     {
         /// <inheritdoc />
         public Mass(double value, MassUnit unit) : base(value, unit)
@@ -25,13 +27,19 @@ namespace Quantify.NET.Quantities
         /// <inheritdoc />
         public static Mass Parse(string s, IFormatProvider provider)
         {
-            throw new NotImplementedException();
+           return ParseInternal(s, provider);
         }
 
         /// <inheritdoc />
-        public static bool TryParse(string s, IFormatProvider provider, out Mass result)
+        public static bool TryParse(string s, IFormatProvider provider, [MaybeNullWhen(false)] out Mass result)
         {
-            throw new NotImplementedException();
+           return TryParseInternal(s, provider, out result);
+
+        }
+
+        public static Mass Create(double value, MassUnit unit)
+        {
+            return new Mass(value, unit);
         }
     }
 }

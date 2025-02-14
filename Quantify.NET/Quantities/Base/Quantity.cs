@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
@@ -6,8 +8,10 @@ using Quantify.NET.Quantities.Units.Base;
 namespace Quantify.NET.Quantities.Base
 {
     public abstract class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>
-        where TSelf : Quantity<TSelf, TUnit>, IContainUnits<TSelf, TUnit>, IQuantityDimensions, IParsable<TSelf>
-        where TUnit : Unit<TSelf, TUnit>, IQuantityUnit<TUnit>, IParsable<TUnit>
+        where TSelf : Quantity<TSelf, TUnit>,
+                      IQuantityMetadata<TSelf, TUnit>
+        where TUnit : Unit<TSelf, TUnit>,
+                      IQuantityUnit<TUnit>
     {
         protected Quantity(double value, TUnit unit)
         {
@@ -63,6 +67,67 @@ namespace Quantify.NET.Quantities.Base
             }
 
             return $"{Value.ToString(valueFormat, formatProvider)} {Unit.ToString(unitFormat, formatProvider)}";
+        }
+
+        protected static TSelf ParseInternal(string s, IFormatProvider provider)
+        {
+            if (!TryParseInternal(s, provider, out TSelf result))
+            {
+                throw new ArgumentException($"'{s}' is not recognized as a valid quantity of {typeof(TSelf)}");
+            }
+
+            return result;
+        }
+
+        protected static bool TryParseInternal(string s, IFormatProvider provider, [MaybeNullWhen(false)] out TSelf result)
+        {
+            s = s?.Trim();
+
+            if (s is null || s.Length == 0)
+            {
+                result = null;
+                return false;
+            }
+
+            if (!char.IsDigit(s[0]))
+            {
+                result = null;
+                return false;
+            }
+
+            var frmt = provider as CultureInfo ?? CultureInfo.CurrentCulture;
+
+            int i = 1;
+            double value = 0;
+            while (i < s.Length)
+            {
+                if (!double.TryParse(s.Substring(0, i), provider, out value))
+                {
+                    i--;
+                    break;
+                }
+
+                i++;
+            }
+
+            if (!TUnit.TryParse(s.Substring(i), provider, out var unit))
+            {
+                result = null;
+                return false;
+            }
+
+            result = TSelf.Create(value, unit);
+            return true;
+        }
+
+        public static implicit operator double (Quantity<TSelf, TUnit> quantity)
+        {
+            return quantity.Value;
+        }
+
+        public static explicit operator string(Quantity<TSelf, TUnit> quantity)
+        {
+            return quantity.ToString();
         }
     }
 }

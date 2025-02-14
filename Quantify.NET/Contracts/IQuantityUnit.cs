@@ -1,6 +1,9 @@
-﻿namespace Quantify.NET.Contracts
+﻿using System;
+
+namespace Quantify.NET.Contracts
 {
-    public interface IQuantityUnit<out TUnit>
+    public interface IQuantityUnit<TUnit> : IParsable<TUnit>
+        where TUnit : IQuantityUnit<TUnit>
     {
         public static abstract TUnit BaseUnit { get; }
 

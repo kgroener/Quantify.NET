@@ -1,15 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using Quantify.NET.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-    public abstract record Unit<TQuantity, TUnit> : IFormattable
-        where TQuantity : IQuantity<TQuantity, TUnit>, IContainUnits<TQuantity, TUnit>, IQuantityDimensions, IParsable<TQuantity>
-        where TUnit : Unit<TQuantity, TUnit>, IQuantityUnit<TUnit>, IParsable<TUnit>
+    public abstract record Unit<TQuantity, TUnit> : IFormattable, IParsable<Unit<TQuantity, TUnit>>
+        where TQuantity : IQuantity<TQuantity, TUnit>,
+                          IQuantityMetadata<TQuantity, TUnit>
+        where TUnit : Unit<TQuantity, TUnit>,
+                      IQuantityUnit<TUnit>
     {
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
         {
@@ -67,8 +70,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public static explicit operator Unit<TQuantity, TUnit>(string unit)
         {
-            return TQuantity.Units.FirstOrDefault(u => u.Abbreviation == unit || u.Name == unit) ??
-                   throw new ArgumentException($"Unit {unit} is not recognized as a valid unit for {typeof(TQuantity)}");
+            return Parse(unit, null);
         }
 
         /// <inheritdoc />
@@ -107,6 +109,45 @@ namespace Quantify.NET.Quantities.Units.Base
             foreach (var prefix in UnitPrefix.Prefixes)
             {
                 yield return quantityUnit.GetPrefixedUnit(prefix);
+            }
+        }
+
+        protected static TUnit ParseInternal(string s, IFormatProvider formatProvider)
+        {
+            if (!TryParseInternal(s, formatProvider, out TUnit unit))
+            {
+                throw new ArgumentException($"Unit {s} is not recognized as a valid unit for {typeof(TQuantity)}");
+            }
+
+            return unit;
+        }
+
+        protected static bool TryParseInternal([NotNullWhen(true)] string s, IFormatProvider formatProvider, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            var frmt = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
+            s = s?.Trim();
+
+            unit = TUnit.Units.FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, s) == 0 || frmt.CompareInfo.Compare(u.Name, s) == 0);
+            return unit != null;
+        }
+
+        public static Unit<TQuantity, TUnit> Parse(string s, IFormatProvider provider)
+        {
+            return ParseInternal(s, provider);
+        }
+
+        public static bool TryParse([NotNullWhen(true)] string s, IFormatProvider provider, [MaybeNullWhen(false)] out Unit<TQuantity, TUnit> result)
+        {
+            var success = TryParseInternal(s, provider, out TUnit r);
+            if (success)
+            {
+                result = r;
+                return true;
+            }
+            else
+            {
+                result = null;
+                return false;
             }
         }
     }

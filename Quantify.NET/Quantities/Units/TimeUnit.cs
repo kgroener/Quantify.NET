@@ -34,15 +34,15 @@ namespace Quantify.NET.Quantities.Units
         public static TimeUnit[] Units { get; } = GenerateUnits();
 
         /// <inheritdoc />
-        public static TimeUnit Parse(string s, IFormatProvider provider)
+        public static new TimeUnit Parse(string s, IFormatProvider provider)
         {
-            throw new NotImplementedException();
+            return ParseInternal(s, provider);
         }
 
         /// <inheritdoc />
         public static bool TryParse(string s, IFormatProvider provider, out TimeUnit result)
         {
-            throw new NotImplementedException();
+            return TryParseInternal(s, provider, out result);
         }
     }
 }

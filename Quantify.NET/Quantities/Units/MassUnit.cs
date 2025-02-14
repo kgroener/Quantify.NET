@@ -40,15 +40,15 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static MassUnit Parse(string s, IFormatProvider provider)
+        public static new MassUnit Parse(string s, IFormatProvider provider)
         {
-            throw new NotImplementedException();
+            return ParseInternal(s, provider);
         }
 
         /// <inheritdoc />
         public static bool TryParse(string s, IFormatProvider provider, out MassUnit result)
         {
-            throw new NotImplementedException();
+            return TryParseInternal(s, provider, out result);
         }
     }
 }

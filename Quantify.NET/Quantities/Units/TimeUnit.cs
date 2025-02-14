@@ -4,7 +4,7 @@ using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TimeUnit : Unit<Time, TimeUnit>, IQuantityUnit<TimeUnit>, IParsable<TimeUnit>
+    public sealed record TimeUnit : Unit<TimeUnit, Time>, IUnitMetadata<TimeUnit>, IParsable<TimeUnit>
     {
         /// <inheritdoc />
         public TimeUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)

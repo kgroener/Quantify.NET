@@ -5,14 +5,17 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using Quantify.NET.Contracts;
+using Quantify.NET.Quantities.Base;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-    public abstract record Unit<TQuantity, TUnit> : IFormattable, IParsable<Unit<TQuantity, TUnit>>
-        where TQuantity : IQuantity<TQuantity, TUnit>,
+    
+
+    public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>
+        where TQuantity : Quantity<TQuantity, TUnit>,
                           IQuantityMetadata<TQuantity, TUnit>
-        where TUnit : Unit<TQuantity, TUnit>,
-                      IQuantityUnit<TUnit>
+        where TUnit : Unit<TUnit, TQuantity>,
+                      IUnitMetadata<TUnit>
     {
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
         {
@@ -32,7 +35,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return TUnit.BaseUnit.Equals(this);
         }
 
-        internal bool IsPrefixAllowed { get; }
+        public bool IsPrefixAllowed { get; }
 
         internal double FactorToBase { get; }
 
@@ -55,7 +58,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             if (!IsPrefixAllowed)
             {
-                prefixedUnit = null;
+                prefixedUnit = default;
                 return false;
             }
 
@@ -63,14 +66,14 @@ namespace Quantify.NET.Quantities.Units.Base
             return true;
         }
 
-        public static implicit operator string(Unit<TQuantity, TUnit> unit)
+        public static implicit operator string(Unit<TUnit, TQuantity> unit)
         {
             return unit.Abbreviation;
         }
 
-        public static explicit operator Unit<TQuantity, TUnit>(string unit)
+        public static explicit operator Unit<TUnit, TQuantity>(string unit)
         {
-            return Parse(unit, null);
+            return (Unit<TUnit, TQuantity>)(IUnit<TUnit, TQuantity>)Parse(unit, null);
         }
 
         /// <inheritdoc />
@@ -92,7 +95,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             return type
                 .GetProperties(BindingFlags.Static | BindingFlags.Public)
-                .Where(p => p.PropertyType == type && p.Name != nameof(IQuantityUnit<TUnit>.BaseUnit))
+                .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.BaseUnit))
                 .Select(p => (TUnit)p.GetValue(null)!)
                 .SelectMany(GetPrefixedUnits)
                 .ToArray();
@@ -131,12 +134,12 @@ namespace Quantify.NET.Quantities.Units.Base
             return unit != null;
         }
 
-        public static Unit<TQuantity, TUnit> Parse(string s, IFormatProvider provider)
+        public static TUnit Parse(string s, IFormatProvider provider)
         {
             return ParseInternal(s, provider);
         }
 
-        public static bool TryParse([NotNullWhen(true)] string s, IFormatProvider provider, [MaybeNullWhen(false)] out Unit<TQuantity, TUnit> result)
+        public static bool TryParse([NotNullWhen(true)] string s, IFormatProvider provider, [MaybeNullWhen(false)] out TUnit result)
         {
             var success = TryParseInternal(s, provider, out TUnit r);
             if (success)
@@ -146,7 +149,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
             else
             {
-                result = null;
+                result = default;
                 return false;
             }
         }

@@ -10,8 +10,8 @@ namespace Quantify.NET.Quantities.Base
     public abstract class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>
         where TSelf : Quantity<TSelf, TUnit>,
                       IQuantityMetadata<TSelf, TUnit>
-        where TUnit : Unit<TSelf, TUnit>,
-                      IQuantityUnit<TUnit>
+        where TUnit : Unit<TUnit, TSelf>,
+                      IUnitMetadata<TUnit>
     {
         protected Quantity(double value, TUnit unit)
         {
@@ -28,8 +28,8 @@ namespace Quantify.NET.Quantities.Base
         /// <inheritdoc />
         string IQuantity.Unit
         {
-            get => Unit;
-            set => Unit = (TUnit)value;
+            get => Unit.Abbreviation;
+            set => Unit = TUnit.Parse(value, null);
         }
 
         /// <inheritdoc />

@@ -6,7 +6,7 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
-    public class Time : Quantity<Time, TimeUnit>, IContainUnits<Time, TimeUnit>, IQuantityDimensions, IParsable<Time>
+    public class Time : Quantity<Time, TimeUnit>, IQuantityMetadata<Time, TimeUnit>
     {
         /// <inheritdoc />
         public Time(double value, TimeUnit unit) : base(value, unit)
@@ -22,16 +22,21 @@ namespace Quantify.NET.Quantities
             Time = 1,
         };
 
+        public static Time Create(double value, TimeUnit unit)
+        {
+            return new Time(value, unit);
+        }
+
         /// <inheritdoc />
         public static Time Parse(string s, IFormatProvider provider)
         {
-            throw new NotImplementedException();
+            return ParseInternal(s, provider);
         }
 
         /// <inheritdoc />
         public static bool TryParse(string s, IFormatProvider provider, out Time result)
         {
-            throw new NotImplementedException();
+            return TryParseInternal(s, provider, out result);
         }
     }
 }

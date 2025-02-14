@@ -1,10 +1,11 @@
 ﻿using System;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
+using static Quantify.NET.Quantities.Units.MassUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record MassUnit : Unit<Mass, MassUnit>, IQuantityUnit<MassUnit>, IParsable<MassUnit>
+    public sealed record MassUnit : PrefixableUnit<MassUnit, Mass, MassFlowUnitBuilder>, IUnitMetadata<MassUnit>
     {
         /// <inheritdoc />
         public MassUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -16,20 +17,7 @@ namespace Quantify.NET.Quantities.Units
         public static MassUnit Pound { get; } = new("lb", "pound", 0.45359237, false);
         public static MassUnit Ounce { get; } = new("oz", "ounce", 0.02834952, false);
 
-        public static MassUnitBuilder Kilo { get; } = new(UnitPrefix.Kilo);
         public static MassUnit BaseUnit { get; } = Kilo.Gram;
-
-        public sealed class MassUnitBuilder
-        {
-            private readonly UnitPrefix _prefix;
-
-            internal MassUnitBuilder(UnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
-
-            public MassUnit Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
-        }
 
         public static MassUnit[] Units { get; } = GenerateUnits();
 
@@ -49,6 +37,23 @@ namespace Quantify.NET.Quantities.Units
         public static bool TryParse(string s, IFormatProvider provider, out MassUnit result)
         {
             return TryParseInternal(s, provider, out result);
+        }
+
+        public sealed class MassUnitBuilder : IPrefixedUnitBuilder<MassUnitBuilder>
+        {
+            private readonly UnitPrefix _prefix;
+
+            private MassUnitBuilder(UnitPrefix prefix)
+            {
+                _prefix = prefix;
+            }
+
+            public MassUnit Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+
+            public static MassUnitBuilder Create(UnitPrefix prefix)
+            {
+                return new MassUnitBuilder(prefix);
+            }
         }
     }
 }

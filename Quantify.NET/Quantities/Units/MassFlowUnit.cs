@@ -10,16 +10,21 @@ using CompositeMassFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
             Quantify.NET.Quantities.Units.Base.Powers.One,
             Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.None, Quantify.NET.Quantities.Units.Base.Powers.One, Quantify.NET.Quantities.Units.MassUnit>,
             Quantify.NET.Quantities.Units.TimeUnit,
-            Quantify.NET.Quantities.Units.Base.Powers.One,
+            Quantify.NET.Quantities.Units.Base.Powers.Inverse,
             Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.Base.Powers.One, Quantify.NET.Quantities.Units.MassFlowUnit>>;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public record MassFlowUnit : PrefixableUnit<MassFlowUnit, MassFlow, PrefixedMassFlowUnitBuilder>, IUnitMetadata<MassFlowUnit>, ICompositeUnit<MassFlowUnit, MassUnit, One, TimeUnit, One>
+    public sealed record MassFlowUnit :
+        PrefixableUnit<MassFlowUnit, MassFlow, PrefixedMassFlowUnitBuilder>, 
+        IUnitMetadata<MassFlowUnit>, 
+        ICompositeUnit<MassFlowUnit, MassUnit, One, TimeUnit, Inverse>
     {
         public MassFlowUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
+
+        public CompositeMassFlowUnitBuilder Gram => MassUnit.Gram;
 
         public static MassFlowUnit BaseUnit => Kilo.Gram.Per.Second;
 

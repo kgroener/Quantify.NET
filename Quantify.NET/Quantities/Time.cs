@@ -6,7 +6,7 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
-    public class Time : Quantity<Time, TimeUnit>, IQuantityMetadata<Time, TimeUnit>
+    public sealed class Time : Quantity<Time, TimeUnit>, IQuantityMetadata<Time, TimeUnit>
     {
         /// <inheritdoc />
         public Time(double value, TimeUnit unit) : base(value, unit)

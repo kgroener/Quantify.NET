@@ -1,14 +1,16 @@
 ﻿using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public record LengthUnit : Unit<LengthUnit, Length>, IUnitMetadata<LengthUnit>
+    public sealed record LengthUnit : PrefixableUnit<LengthUnit, Length, PrefixedLengthUnitBuilder>, IUnitMetadata<LengthUnit>
     {
         public LengthUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -39,6 +41,23 @@ namespace Quantify.NET.Quantities.Units
         protected override LengthUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new LengthUnit(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        public class PrefixedLengthUnitBuilder : IPrefixedUnitBuilder<PrefixedLengthUnitBuilder>
+        {
+            private readonly UnitPrefix _prefix;
+
+            private PrefixedLengthUnitBuilder(UnitPrefix prefix)
+            {
+                _prefix = prefix;
+            }
+
+            public LengthUnit Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
+
+            public static PrefixedLengthUnitBuilder Create(UnitPrefix prefix)
+            {
+                return new PrefixedLengthUnitBuilder(prefix);
+            }
         }
     }
 }

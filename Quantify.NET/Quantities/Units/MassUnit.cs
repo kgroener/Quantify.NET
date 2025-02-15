@@ -7,7 +7,7 @@ using static Quantify.NET.Quantities.Units.MassUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record MassUnit : PrefixableUnit<MassUnit, Mass, CompositeUnitBuilder<None, MassUnit>>, IUnitMetadata<MassUnit>
+    public sealed record MassUnit : PrefixableUnit<MassUnit, Mass, CompositeUnitBuilder<None, MassUnit>, IPrefixableMassUnits<None, MassUnit>>, IUnitMetadata<MassUnit>
     {
         /// <inheritdoc />
         public MassUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -31,8 +31,8 @@ namespace Quantify.NET.Quantities.Units
 
         public class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<TUnitIn, MassUnit, TCompositeUnit, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, MassUnit>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>>,
             IPrefixableMassUnits<TUnitIn, TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, MassUnit>
         {
@@ -64,7 +64,7 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static CompositeUnitBuilder<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>>.Create(UnitPrefix prefix)
+            static IPrefixableMassUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>.Create(UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }

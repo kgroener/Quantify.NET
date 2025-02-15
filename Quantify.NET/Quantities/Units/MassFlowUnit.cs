@@ -13,7 +13,7 @@ using CompositeMassFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record MassFlowUnit :
-        PrefixableUnit<MassFlowUnit, MassFlow, PrefixedMassFlowUnitBuilder>, 
+        PrefixableUnit<MassFlowUnit, MassFlow, PrefixedMassFlowUnitBuilder, PrefixedMassFlowUnitBuilder>, 
         IUnitMetadata<MassFlowUnit>, 
         ICompositeUnit<MassFlowUnit, MassUnit, TimeUnit>
     {
@@ -22,8 +22,11 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public CompositeMassFlowUnitBuilder Gram => MassUnit.Gram;
+        public CompositeMassFlowUnitBuilder Ton => MassUnit.Ton;
+        public CompositeMassFlowUnitBuilder Pound => MassUnit.Pound;
+        public CompositeMassFlowUnitBuilder Ounce => MassUnit.Ounce;
 
-        public static MassFlowUnit BaseUnit => Kilo.Gram.Per.Second;
+        public static MassFlowUnit BaseUnit => Kilo.Gram.Per.Kilo.Second;
 
         public static MassFlowUnit[] Units { get; } = GenerateUnits();
 
@@ -37,7 +40,7 @@ namespace Quantify.NET.Quantities.Units
             return new MassFlowUnit(abbreviation, name, factor, isPrefixAllowed);
         }
 
-        public class PrefixedMassFlowUnitBuilder : IPrefixedUnitBuilder<PrefixedMassFlowUnitBuilder>
+        public class PrefixedMassFlowUnitBuilder : IPrefixedUnitBuilder<PrefixedMassFlowUnitBuilder, PrefixedMassFlowUnitBuilder>
         {
             private readonly UnitPrefix _prefix;
 
@@ -47,7 +50,7 @@ namespace Quantify.NET.Quantities.Units
             }
 
             public CompositeMassFlowUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
-
+            public CompositeMassFlowUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
 
             public static PrefixedMassFlowUnitBuilder Create(UnitPrefix prefix)
             {

@@ -23,7 +23,7 @@ namespace Quantify.NET.Quantities.Units
     {
         private AccelerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
-
+            LengthUnit.Kilo.
         }
 
         public static CompositeAccelerationUnitBuilder Meter => LengthUnit.Meter;

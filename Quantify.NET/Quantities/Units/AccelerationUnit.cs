@@ -1,54 +1,80 @@
 ﻿using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using Quantify.NET.Quantities.Units.Base.Powers;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Quantify.NET.Quantities.Units.AccelerationUnit;
+using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.CompositeUnitBuilder<
+            Quantify.NET.Quantities.Units.LengthUnit,
+            Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.None, Quantify.NET.Quantities.Units.LengthUnit>,
+            Quantify.NET.Quantities.Units.TimeUnit,
+            Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.AccelerationUnit>>>;
 
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record AccelerationUnit : 
-        Unit<AccelerationUnit, Acceleration>, 
+        PrefixableUnit<AccelerationUnit, Acceleration, PrefixedAccelerationUnitBuilder>, 
         IUnitMetadata<AccelerationUnit>,
-        ICompositeUnit<AccelerationUnit, LengthUnit, One, TimeUnit, Inverse<Squared>>
+        ICompositeUnit<AccelerationUnit, LengthUnit, TimeUnit>
     {
-        public AccelerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AccelerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
+
         }
 
-        public static AccelerationUnit BaseUnit => throw new NotImplementedException();
+        public static CompositeAccelerationUnitBuilder Meter => LengthUnit.Meter;
+        public static CompositeAccelerationUnitBuilder Angstrom => LengthUnit.Angstrom;
+        public static CompositeAccelerationUnitBuilder Mile => LengthUnit.Mile;
+        public static CompositeAccelerationUnitBuilder Furlong => LengthUnit.Furlong;
+        public static CompositeAccelerationUnitBuilder Chain => LengthUnit.Chain;
+        public static CompositeAccelerationUnitBuilder Rod => LengthUnit.Rod;
+        public static CompositeAccelerationUnitBuilder Pole => LengthUnit.Pole;
+        public static CompositeAccelerationUnitBuilder Perch => LengthUnit.Perch;
+        public static CompositeAccelerationUnitBuilder Fathom => LengthUnit.Fathom;
+        public static CompositeAccelerationUnitBuilder Yard => LengthUnit.Yard;
+        public static CompositeAccelerationUnitBuilder Foot => LengthUnit.Foot;
+        public static CompositeAccelerationUnitBuilder Hand => LengthUnit.Hand;
+        public static CompositeAccelerationUnitBuilder Inch => LengthUnit.Inch;
+        public static CompositeAccelerationUnitBuilder NauticalMile => LengthUnit.NauticalMile;
+        public static CompositeAccelerationUnitBuilder Parsec => LengthUnit.Parsec;
+        public static CompositeAccelerationUnitBuilder LightYear => LengthUnit.LightYear;
+        public static CompositeAccelerationUnitBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit;
 
-        public static AccelerationUnit[] Units => throw new NotImplementedException();
+        public static AccelerationUnit BaseUnit => Meter.Per.Second.Squared;
+
+        public static AccelerationUnit[] Units { get; } = GenerateUnits();
 
         public static AccelerationUnit Create(LengthUnit unit1, TimeUnit unit2)
         {
-            throw new NotImplementedException();
+            return new($"{unit1.Abbreviation}.{unit2.Abbreviation}⁻²", $"{unit1.Name} per {unit2.Name} squared", unit1.FactorToBase / (unit2.FactorToBase * unit2.FactorToBase), false);
         }
 
         protected override AccelerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            throw new NotImplementedException();
+            return new AccelerationUnit(abbreviation, name, factor, isPrefixAllowed);
         }
 
-        public class PrefixedAccelerationUnitBuilder : IPrefixedUnitBuilder<PrefixedMassFlowUnitBuilder>
+        public class PrefixedAccelerationUnitBuilder : IPrefixedUnitBuilder<PrefixedAccelerationUnitBuilder>
         {
             private readonly UnitPrefix _prefix;
 
-            private PrefixedMassFlowUnitBuilder(UnitPrefix prefix)
+            private PrefixedAccelerationUnitBuilder(UnitPrefix prefix)
             {
                 _prefix = prefix;
             }
 
-            public CompositeMassFlowUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+            public CompositeAccelerationUnitBuilder Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
 
-
-            public static PrefixedMassFlowUnitBuilder Create(UnitPrefix prefix)
+            public static PrefixedAccelerationUnitBuilder Create(UnitPrefix prefix)
             {
-                return new PrefixedMassFlowUnitBuilder(prefix);
+                return new PrefixedAccelerationUnitBuilder(prefix);
             }
         }
+
+        
     }
 }

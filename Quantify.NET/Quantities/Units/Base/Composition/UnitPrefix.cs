@@ -22,6 +22,7 @@
         public static UnitPrefix Atto => new("a", "atto", 1E-18);
         public static UnitPrefix Zepto => new("z", "zepto", 1E-21);
         public static UnitPrefix Yocto => new("y", "yocto", 1E-24);
+        public static UnitPrefix None => default;
 
         public static UnitPrefix[] Prefixes { get; } =
         [

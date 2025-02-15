@@ -1,15 +1,15 @@
 ﻿using System;
 using Quantify.NET.Contracts;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using Quantify.NET.Quantities.Units.Base.Powers;
 using static Quantify.NET.Quantities.Units.TimeUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TimeUnit : PrefixableUnit<TimeUnit, Time, PrefixedTimeUnitBuilder>, IUnitMetadata<TimeUnit>
+    public sealed record TimeUnit : PrefixableUnit<TimeUnit, Time, CompositeUnitBuilder<None, TimeUnit>>, IUnitMetadata<TimeUnit>
     {
         /// <inheritdoc />
-        public TimeUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private TimeUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
@@ -35,47 +35,63 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static TimeUnit[] Units { get; } = GenerateUnits();
 
-        public sealed class PrefixedTimeUnitBuilder : IPrefixedUnitBuilder<PrefixedTimeUnitBuilder>
-        {
-            private readonly UnitPrefix _prefix;
-
-            private PrefixedTimeUnitBuilder(UnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
-
-            public static PrefixedTimeUnitBuilder Create(UnitPrefix prefix)
-            {
-                return new PrefixedTimeUnitBuilder(prefix);
-            }
-        }
-
-        public sealed class CompositeUnitBuilder<TUnitIn, TPowerUnitIn, TCompositeUnit> :
-            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TPowerUnitIn, TCompositeUnit>, TUnitIn, TPowerUnitIn, TimeUnit, One>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TPowerUnitIn, TimeUnit, One>
-            where TPowerUnitIn : IUnitPower
+        public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : 
+            PrefixedCompositeUnitBuilder<TUnitIn, TimeUnit, TCompositeUnit, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>,
+            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TimeUnit>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>>,
+            IPrefixableTimeUnits<TUnitIn, TCompositeUnit>
+            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TimeUnit>
         {
             private readonly TUnitIn _precedingUnit;
+            private UnitPrefix _prefix = UnitPrefix.None;
 
             private CompositeUnitBuilder(TUnitIn precedingUnit)
             {
                 _precedingUnit = precedingUnit;
             }
 
-            public TCompositeUnit Second => TCompositeUnit.Create(_precedingUnit, TimeUnit.Second);
-            public TCompositeUnit Minute => TCompositeUnit.Create(_precedingUnit, TimeUnit.Minute);
-            public TCompositeUnit Hour => TCompositeUnit.Create(_precedingUnit, TimeUnit.Hour);
-            public TCompositeUnit Day => TCompositeUnit.Create(_precedingUnit, TimeUnit.Day);
-            public TCompositeUnit Week => TCompositeUnit.Create(_precedingUnit, TimeUnit.Week);
-            public TCompositeUnit Month => TCompositeUnit.Create(_precedingUnit, TimeUnit.Month);
-            public TCompositeUnit Year => TCompositeUnit.Create(_precedingUnit, TimeUnit.Year);
-            public TCompositeUnit Fortnight => TCompositeUnit.Create(_precedingUnit, TimeUnit.Fortnight);
-            public TCompositeUnit Century => TCompositeUnit.Create(_precedingUnit, TimeUnit.Century);
-
-            public static CompositeUnitBuilder<TUnitIn, TPowerUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
+            private CompositeUnitBuilder(UnitPrefix prefix)
             {
-                return new CompositeUnitBuilder<TUnitIn, TPowerUnitIn, TCompositeUnit>(precedingUnit);
+                if (typeof(TUnitIn) != typeof(None))
+                {
+                    throw new InvalidOperationException("Expected a None unit as preceding unit.");
+                }
+
+                _prefix = prefix;
+            }
+
+            public TCompositeUnit Second => TCompositeUnit.Create(_precedingUnit, TimeUnit.Second.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Minute => TCompositeUnit.Create(_precedingUnit, TimeUnit.Minute.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Hour => TCompositeUnit.Create(_precedingUnit, TimeUnit.Hour.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Day => TCompositeUnit.Create(_precedingUnit, TimeUnit.Day.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Week => TCompositeUnit.Create(_precedingUnit, TimeUnit.Week.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Month => TCompositeUnit.Create(_precedingUnit, TimeUnit.Month.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Year => TCompositeUnit.Create(_precedingUnit, TimeUnit.Year.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Fortnight => TCompositeUnit.Create(_precedingUnit, TimeUnit.Fortnight.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Century => TCompositeUnit.Create(_precedingUnit, TimeUnit.Century.GetPrefixedUnit(_prefix));
+
+            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
+            }
+
+            static CompositeUnitBuilder<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>>.Create(UnitPrefix prefix)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
+            }
+
+            public override IPrefixableTimeUnits<TUnitIn, TCompositeUnit> Create(UnitPrefix prefix)
+            {
+                _prefix = prefix;
+                return this;
             }
         }
+        public interface IPrefixableTimeUnits<TUnitIn, TCompositeUnit> : 
+            IPrefixCreatable<IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>
+            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TimeUnit>
+        {
+            TCompositeUnit Second { get; }
+        }
+
     }
 }

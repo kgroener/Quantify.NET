@@ -6,18 +6,17 @@ using System.Linq;
 using System.Reflection;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using Quantify.NET.Quantities.Units.Base.Powers;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
 
 
-    public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>, ICompositeUnit<TUnit, None, One, TUnit, One>
+    public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>, ICompositeUnit<TUnit, None, TUnit>
         where TQuantity : IQuantity<TQuantity, TUnit>,
                           IQuantityMetadata<TQuantity, TUnit>
         where TUnit : IUnit<TUnit, TQuantity>,
                       IUnitMetadata<TUnit>,
-                      ICompositeUnit<TUnit, None, One, TUnit, One>
+                      ICompositeUnit<TUnit, None, TUnit>
     {
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
         {
@@ -46,6 +45,11 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public TUnit GetPrefixedUnit(UnitPrefix prefix)
         {
+            if (prefix == UnitPrefix.None)
+            {
+                return (TUnit)(IUnit<TUnit, TQuantity>)this;
+            }
+
             if (!IsPrefixAllowed)
             {
                 throw new InvalidOperationException($"Unit {Name}({Abbreviation}) does not allow prefixes");

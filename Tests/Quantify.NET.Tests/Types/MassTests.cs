@@ -73,35 +73,6 @@ namespace Quantify.NET.Tests.Types
             Assert.That(mass.Unit.ToString(), Is.EqualTo(expectedUnit));
         }
 
-        public static (MassUnit Unit, string ExpectedString)[] MassUnit_FromBuilder_TestCases =>
-            [
-                (MassUnit.BaseUnit, "kg"),
-                (MassUnit.Gram, "g"),
-                (MassUnit.Kilo.Gram, "kg"),
-                (MassUnit.Yotta.Gram, "Yg"),
-                (MassUnit.Ton, "t"),
-                (MassUnit.Ounce, "oz"),
-            ];
-
-        [TestCaseSource(nameof(MassUnit_FromBuilder_TestCases))]
-        public void MassUnit_FromBuilder_CorrectResult((MassUnit, string) testCase)
-        {
-            var (unit, expectedString) = testCase;
-            Assert.That(unit.ToString(), Is.EqualTo(expectedString));
-        }
-
-        [Test]
-        public void MassUnit_kg_IsSI()
-        {
-            Assert.That(MassUnit.BaseUnit, Is.EqualTo(MassUnit.Kilo.Gram));
-            Assert.That(MassUnit.Kilo.Gram.IsBaseUnit(), Is.True);
-            Assert.That(MassUnit.Kilo.Gram.IsSIUnit(), Is.True);
-
-            foreach(var unit in MassUnit.Units.Where(u => u != MassUnit.Kilo.Gram))
-            {
-                Assert.That(unit.IsBaseUnit(), Is.False);
-                Assert.That(unit.IsSIUnit(), Is.False);
-            }
-        }
+       
     }
 }

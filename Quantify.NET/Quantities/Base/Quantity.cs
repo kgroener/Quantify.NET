@@ -6,7 +6,7 @@ using Quantify.NET.Contracts;
 
 namespace Quantify.NET.Quantities.Base
 {
-    public abstract class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>, IParsable<TSelf>
+    public abstract partial class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>, IParsable<TSelf>
         where TSelf : Quantity<TSelf, TUnit>,
                       IQuantityMetadata<TSelf, TUnit>
         where TUnit : IUnit<TUnit, TSelf>,
@@ -42,8 +42,23 @@ namespace Quantify.NET.Quantities.Base
             return Value.Equals(other.Value) && Unit.Equals(other.Unit);
         }
 
+        public override string ToString()
+        {
+            return ToString(CultureInfo.CurrentCulture);
+        }
+
+        public string ToString(CultureInfo culture)
+        {
+            return ToString("v u", culture);
+        }
+
+        [GeneratedRegex(@"[vV](\{(?<VALUE_FORMAT>.+)\})?")]
+        private static partial Regex ValueRegex { get; }
+        [GeneratedRegex(@"[uU](\{(?<UNIT_FORMAT>.+)\})?")]
+        private static partial Regex UnitRegex { get; }
+
         /// <summary>
-        ///     V{0.0} U{}
+        /// Returns a string representation of the quantity using the specified format.
         /// </summary>
         /// <param name="format"></param>
         /// <param name="formatProvider"></param>
@@ -53,19 +68,20 @@ namespace Quantify.NET.Quantities.Base
         {
             string valueFormat = format;
             string unitFormat = format;
-            var valueFormatMatch = Regex.Match(format, @"[vV](\{(?<VALUE_FORMAT>.+)\})?");
+            var valueFormatMatch = ValueRegex.Match(format);
             if (valueFormatMatch.Success)
             {
                 valueFormat = valueFormatMatch.Groups["VALUE_FORMAT"].Value;
             }
 
-            var unitFormatMatch = Regex.Match(format, @"(?<TYPE>[uU])(\{(?<UNIT_FORMAT>.+)\})?");
+            var unitFormatMatch = UnitRegex.Match(format);
             if (unitFormatMatch.Success)
             {
                 unitFormat = $"{unitFormatMatch.Groups["TYPE"].Value}{unitFormatMatch.Groups["UNIT_FORMAT"].Value}";
             }
 
-            return $"{Value.ToString(valueFormat, formatProvider)} {Unit.ToString(unitFormat, formatProvider)}";
+            var str = ValueRegex.Replace(format, Value.ToString(valueFormat, formatProvider));
+            return UnitRegex.Replace(str, Unit.ToString(unitFormat, formatProvider));
         }
 
         protected static TSelf ParseInternal(string s, IFormatProvider provider)
@@ -82,7 +98,7 @@ namespace Quantify.NET.Quantities.Base
         {
             s = s?.Trim();
 
-            if (s is null || s.Length == 0)
+            if (string.IsNullOrEmpty(s))
             {
                 result = null;
                 return false;
@@ -96,21 +112,21 @@ namespace Quantify.NET.Quantities.Base
 
             var frmt = provider as CultureInfo ?? CultureInfo.CurrentCulture;
 
-            int i = 1;
-            double value = 0;
-            while (i < s.Length)
-            {
-                if (char.IsWhiteSpace(s[i-1]) || !double.TryParse(s.Substring(0, i), provider, out var v))
-                {
-                    i--;
-                    break;
-                }
+            int i = 0;
+            var span = s.AsSpan();
 
-                value = v;
+            while (i < span.Length && (char.IsDigit(span[i]) || span[i] == '.' || span[i] == ','))
+            {
                 i++;
             }
 
-            if (!TUnit.TryParse(s.Substring(i), provider, out var unit))
+            if (!double.TryParse(span[..i], NumberStyles.Float | NumberStyles.AllowThousands, provider, out double value))
+            {
+                result = null;
+                return false;
+            }
+
+            if (!TUnit.TryParse(span[i..].ToString(), provider, out var unit))
             {
                 result = null;
                 return false;

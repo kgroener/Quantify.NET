@@ -10,10 +10,29 @@ namespace Quantify.NET.Contracts
         where TUnit : IUnit<TUnit, TQuantity>,
                       IUnitMetadata<TUnit>
     {
-        bool IsPrefixAllowed { get; }
+        /// <summary>
+        /// The abbreviation or symbol of the unit.
+        /// </summary>
         string Abbreviation { get; }
+
+        /// <summary>
+        /// The name of the unit.
+        /// </summary>
         string Name { get; }
+
+        /// <summary>
+        /// Returns a prefixed unit of this unit.
+        /// </summary>
+        /// <param name="prefix"></param>
+        /// <returns></returns>
         TUnit GetPrefixedUnit(UnitPrefix prefix);
+
+        /// <summary>
+        /// Tries to get a prefixed unit of this unit.
+        /// </summary>
+        /// <param name="prefix">the prefix to use</param>
+        /// <param name="prefixedUnit">the prefixed unit if successfull</param>
+        /// <returns>true if succeeded and false if the prefix is not supported for this unit.</returns>
         bool TryGetPrefixedUnit(UnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit);
     }
 }

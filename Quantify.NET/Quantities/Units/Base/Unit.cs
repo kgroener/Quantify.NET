@@ -36,7 +36,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return TUnit.BaseUnit.Equals(this);
         }
 
-        public bool IsPrefixAllowed { get; }
+        internal bool IsPrefixAllowed { get; }
 
         internal double FactorToBase { get; }
 
@@ -116,7 +116,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
         {
             yield return quantityUnit;
-            if (!quantityUnit.IsPrefixAllowed)
+            if (!((Unit<TUnit, TQuantity>)(IUnit<TUnit, TQuantity>)quantityUnit).IsPrefixAllowed)
             {
                 yield break;
             }

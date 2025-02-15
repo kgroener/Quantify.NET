@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Quantify.NET.Quantities.Units.MassUnit;
-
-namespace Quantify.NET.Quantities.Units.Base.Composition
+﻿namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     public interface IPrefixedUnitBuilder<TSelf, TPrefixableUnits>
         where TSelf : IPrefixedUnitBuilder<TSelf, TPrefixableUnits>, TPrefixableUnits

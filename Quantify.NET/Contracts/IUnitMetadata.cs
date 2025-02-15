@@ -1,6 +1,4 @@
-﻿using Quantify.NET.Quantities.Base;
-using Quantify.NET.Quantities.Units.Base;
-using System;
+﻿using System;
 
 namespace Quantify.NET.Contracts
 {

@@ -1,5 +1,4 @@
-﻿using System;
-using Quantify.NET.Contracts;
+﻿using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
@@ -25,18 +24,6 @@ namespace Quantify.NET.Quantities
         public static Time Create(double value, TimeUnit unit)
         {
             return new Time(value, unit);
-        }
-
-        /// <inheritdoc />
-        public static Time Parse(string s, IFormatProvider provider)
-        {
-            return ParseInternal(s, provider);
-        }
-
-        /// <inheritdoc />
-        public static bool TryParse(string s, IFormatProvider provider, out Time result)
-        {
-            return TryParseInternal(s, provider, out result);
         }
     }
 }

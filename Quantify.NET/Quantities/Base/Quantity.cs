@@ -3,11 +3,10 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Quantify.NET.Contracts;
-using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Base
 {
-    public abstract class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>
+    public abstract class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>, IParsable<TSelf>
         where TSelf : Quantity<TSelf, TUnit>,
                       IQuantityMetadata<TSelf, TUnit>
         where TUnit : IUnit<TUnit, TSelf>,
@@ -101,12 +100,13 @@ namespace Quantify.NET.Quantities.Base
             double value = 0;
             while (i < s.Length)
             {
-                if (!double.TryParse(s.Substring(0, i), provider, out value))
+                if (char.IsWhiteSpace(s[i-1]) || !double.TryParse(s.Substring(0, i), provider, out var v))
                 {
                     i--;
                     break;
                 }
 
+                value = v;
                 i++;
             }
 
@@ -118,6 +118,26 @@ namespace Quantify.NET.Quantities.Base
 
             result = TSelf.Create(value, unit);
             return true;
+        }
+
+        public static TSelf Parse(string s)
+        {
+            return Parse(s, null);
+        }
+
+        public static TSelf Parse(string s, IFormatProvider provider)
+        {
+            return ParseInternal(s, provider);
+        }
+
+        public static bool TryParse([NotNullWhen(true)] string s, [MaybeNullWhen(false)] out TSelf result)
+        {
+            return TryParse(s, null, out result);
+        }
+
+        public static bool TryParse([NotNullWhen(true)] string s, IFormatProvider provider, [MaybeNullWhen(false)] out TSelf result)
+        {
+            return TryParseInternal(s, provider, out result);
         }
 
         public static implicit operator double (Quantity<TSelf, TUnit> quantity)

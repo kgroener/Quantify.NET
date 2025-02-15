@@ -1,11 +1,4 @@
-﻿using Quantify.NET.Quantities.Units.Base;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Quantify.NET.Contracts
+﻿namespace Quantify.NET.Contracts
 {
     public interface ICreatableQuantity<TSelf, TUnit>
          where TSelf : IQuantity<TSelf, TUnit>,

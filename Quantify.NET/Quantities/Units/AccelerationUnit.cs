@@ -1,12 +1,5 @@
 ﻿using Quantify.NET.Contracts;
-using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.Metrics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.AccelerationUnit;
 using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.CompositeUnitBuilder<
             Quantify.NET.Quantities.Units.LengthUnit,
@@ -17,13 +10,12 @@ using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Comp
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record AccelerationUnit : 
-        PrefixableUnit<AccelerationUnit, Acceleration, PrefixedAccelerationUnitBuilder>, 
+        PrefixableUnit<AccelerationUnit, Acceleration, PrefixedAccelerationUnitBuilder, PrefixedAccelerationUnitBuilder>, 
         IUnitMetadata<AccelerationUnit>,
         ICompositeUnit<AccelerationUnit, LengthUnit, TimeUnit>
     {
         private AccelerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
-            LengthUnit.Kilo.
         }
 
         public static CompositeAccelerationUnitBuilder Meter => LengthUnit.Meter;
@@ -58,7 +50,7 @@ namespace Quantify.NET.Quantities.Units
             return new AccelerationUnit(abbreviation, name, factor, isPrefixAllowed);
         }
 
-        public class PrefixedAccelerationUnitBuilder : IPrefixedUnitBuilder<PrefixedAccelerationUnitBuilder>
+        public class PrefixedAccelerationUnitBuilder : IPrefixedUnitBuilder<PrefixedAccelerationUnitBuilder, PrefixedAccelerationUnitBuilder>
         {
             private readonly UnitPrefix _prefix;
 

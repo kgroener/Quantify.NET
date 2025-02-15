@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Quantify.NET.Quantities.Units.Base.Composition
+﻿namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     public class CompositeUnitBuilder<TUnit1, TUnit1Builder, TUnit2, TUnit2Builder>
         where TUnit1Builder : ICompositeUnitBuilder<TUnit1Builder, None, TUnit1>

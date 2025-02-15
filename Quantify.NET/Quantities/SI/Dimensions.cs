@@ -11,6 +11,6 @@ namespace Quantify.NET.Quantities.SI
         int AmountOfSubstance,
         int LuminousIntensity)
     {
-        public bool IsSI { get; } = new[] { Time, Length, Mass, ElectricCurrent, Temperature, AmountOfSubstance, LuminousIntensity }.Count(i => i == 1) == 1;
+        public bool IsSI => new[] { Time, Length, Mass, ElectricCurrent, Temperature, AmountOfSubstance, LuminousIntensity }.Count(i => i == 1) == 1;
     }
 }

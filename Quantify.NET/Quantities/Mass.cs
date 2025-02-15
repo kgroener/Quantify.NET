@@ -1,7 +1,4 @@
-﻿using System;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using Quantify.NET.Contracts;
+﻿using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
@@ -23,19 +20,6 @@ namespace Quantify.NET.Quantities
         {
             Mass = 1,
         };
-
-        /// <inheritdoc />
-        public static Mass Parse(string s, IFormatProvider provider)
-        {
-           return ParseInternal(s, provider);
-        }
-
-        /// <inheritdoc />
-        public static bool TryParse(string s, IFormatProvider provider, [MaybeNullWhen(false)] out Mass result)
-        {
-           return TryParseInternal(s, provider, out result);
-
-        }
 
         public static Mass Create(double value, MassUnit unit)
         {

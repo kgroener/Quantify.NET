@@ -72,6 +72,11 @@ namespace Quantify.NET.Quantities.Units.Base
             return true;
         }
 
+        public sealed override string ToString()
+        {
+            return ToString("u", CultureInfo.CurrentCulture);
+        }
+
         /// <inheritdoc />
         public string ToString(string format, IFormatProvider formatProvider)
         {

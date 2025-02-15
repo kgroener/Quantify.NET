@@ -1,7 +1,4 @@
-﻿using Quantify.NET.Quantities.Units.Base;
-using System;
-
-namespace Quantify.NET.Contracts
+﻿namespace Quantify.NET.Contracts
 {
     public interface IQuantityUnits<TQuantity, out TUnit>
         where TQuantity : IQuantity<TQuantity, TUnit>, IQuantityMetadata<TQuantity, TUnit>

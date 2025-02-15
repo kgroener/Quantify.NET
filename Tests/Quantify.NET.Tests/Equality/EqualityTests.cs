@@ -15,7 +15,7 @@ namespace Quantify.NET.Tests.Equality
             var a = new Length(valueA, (LengthUnit)unitA);
             var b = new Length(valueB, (LengthUnit)unitB);
 
-            Assert.AreEqual(a, b);
+            Assert.That(a, Is.EqualTo(b));
         }
     }
 }

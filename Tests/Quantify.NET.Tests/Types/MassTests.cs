@@ -3,6 +3,7 @@ using NUnit.Framework;
 using System.Globalization;
 using Quantify.NET.Quantities.Units;
 using Microsoft.VisualBasic;
+using System.Linq;
 
 namespace Quantify.NET.Tests.Types
 {
@@ -95,6 +96,12 @@ namespace Quantify.NET.Tests.Types
             Assert.That(MassUnit.BaseUnit, Is.EqualTo(MassUnit.Kilo.Gram));
             Assert.That(MassUnit.Kilo.Gram.IsBaseUnit(), Is.True);
             Assert.That(MassUnit.Kilo.Gram.IsSIUnit(), Is.True);
+
+            foreach(var unit in MassUnit.Units.Where(u => u != MassUnit.Kilo.Gram))
+            {
+                Assert.That(unit.IsBaseUnit(), Is.False);
+                Assert.That(unit.IsSIUnit(), Is.False);
+            }
         }
     }
 }

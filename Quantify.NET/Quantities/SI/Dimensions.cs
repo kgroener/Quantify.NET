@@ -1,6 +1,4 @@
-﻿using System.Linq;
-
-namespace Quantify.NET.Quantities.SI
+﻿namespace Quantify.NET.Quantities.SI
 {
     public readonly record struct Dimensions(
         int Time,
@@ -11,6 +9,6 @@ namespace Quantify.NET.Quantities.SI
         int AmountOfSubstance,
         int LuminousIntensity)
     {
-        public bool IsSI => new[] { Time, Length, Mass, ElectricCurrent, Temperature, AmountOfSubstance, LuminousIntensity }.Count(i => i == 1) == 1;
+        public bool IsSI => Time == 1 ^ Length == 1 ^ Mass == 1 ^ ElectricCurrent == 1 ^ Temperature == 1 ^ AmountOfSubstance == 1 ^ LuminousIntensity == 1;
     }
 }

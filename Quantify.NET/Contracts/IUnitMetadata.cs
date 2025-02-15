@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base;
+using System;
 
 namespace Quantify.NET.Contracts
 {
@@ -8,5 +10,6 @@ namespace Quantify.NET.Contracts
         public static abstract TUnit BaseUnit { get; }
 
         public static abstract TUnit[] Units { get; }
+
     }
 }

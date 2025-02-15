@@ -1,12 +1,13 @@
 ﻿using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Powers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Quantify.NET.Quantities.Units.Base
+namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     public abstract record PrefixableUnit<TUnit, TQuantity, TPrefixBuilder> : Unit<TUnit, TQuantity>, IPrefixBuilder<TPrefixBuilder>
         where TQuantity : Quantity<TQuantity, TUnit>, IQuantityMetadata<TQuantity, TUnit>

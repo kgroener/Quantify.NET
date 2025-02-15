@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.MassUnit;
 
-namespace Quantify.NET.Quantities.Units.Base
+namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     public interface IPrefixedUnitBuilder<TSelf>
         where TSelf : IPrefixedUnitBuilder<TSelf>
@@ -37,4 +37,29 @@ namespace Quantify.NET.Quantities.Units.Base
         public static abstract TBuilder Zepto { get; }
         public static abstract TBuilder Yocto { get; }
     }
+
+    //public interface IPrefixUnitBuilder<TBuilder>
+    //    where TBuilder : IPrefixedUnitBuilder<TBuilder>
+    //{
+    //    public TBuilder Yotta => TBuilder.Create(UnitPrefix.Yotta);
+    //    public TBuilder Zetta => TBuilder.Create(UnitPrefix.Zetta);
+    //    public TBuilder Exa => TBuilder.Create(UnitPrefix.Exa);
+    //    public TBuilder Peta => TBuilder.Create(UnitPrefix.Peta);
+    //    public TBuilder Tera => TBuilder.Create(UnitPrefix.Tera);
+    //    public TBuilder Giga => TBuilder.Create(UnitPrefix.Giga);
+    //    public TBuilder Mega => TBuilder.Create(UnitPrefix.Mega);
+    //    public TBuilder Kilo => TBuilder.Create(UnitPrefix.Kilo);
+    //    public TBuilder Hecto => TBuilder.Create(UnitPrefix.Hecto);
+    //    public TBuilder Deca => TBuilder.Create(UnitPrefix.Deca);
+    //    public TBuilder Deci => TBuilder.Create(UnitPrefix.Deci);
+    //    public TBuilder Centi => TBuilder.Create(UnitPrefix.Centi);
+    //    public TBuilder Milli => TBuilder.Create(UnitPrefix.Milli);
+    //    public TBuilder Micro => TBuilder.Create(UnitPrefix.Micro);
+    //    public TBuilder Nano => TBuilder.Create(UnitPrefix.Nano);
+    //    public TBuilder Pico => TBuilder.Create(UnitPrefix.Pico);
+    //    public TBuilder Femto => TBuilder.Create(UnitPrefix.Femto);
+    //    public TBuilder Atto => TBuilder.Create(UnitPrefix.Atto);
+    //    public TBuilder Zepto => TBuilder.Create(UnitPrefix.Zepto);
+    //    public TBuilder Yocto => TBuilder.Create(UnitPrefix.Yocto);
+    //}
 }

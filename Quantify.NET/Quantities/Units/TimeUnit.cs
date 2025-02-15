@@ -1,10 +1,12 @@
 ﻿using System;
 using Quantify.NET.Contracts;
-using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Powers;
+using static Quantify.NET.Quantities.Units.TimeUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TimeUnit : Unit<TimeUnit, Time>, IUnitMetadata<TimeUnit>, IParsable<TimeUnit>
+    public sealed record TimeUnit : PrefixableUnit<TimeUnit, Time, PrefixedTimeUnitBuilder>, IUnitMetadata<TimeUnit>
     {
         /// <inheritdoc />
         public TimeUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -33,16 +35,47 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static TimeUnit[] Units { get; } = GenerateUnits();
 
-        /// <inheritdoc />
-        public static new TimeUnit Parse(string s, IFormatProvider provider)
+        public sealed class PrefixedTimeUnitBuilder : IPrefixedUnitBuilder<PrefixedTimeUnitBuilder>
         {
-            return ParseInternal(s, provider);
+            private readonly UnitPrefix _prefix;
+
+            private PrefixedTimeUnitBuilder(UnitPrefix prefix)
+            {
+                _prefix = prefix;
+            }
+
+            public static PrefixedTimeUnitBuilder Create(UnitPrefix prefix)
+            {
+                return new PrefixedTimeUnitBuilder(prefix);
+            }
         }
 
-        /// <inheritdoc />
-        public static bool TryParse(string s, IFormatProvider provider, out TimeUnit result)
+        public sealed class CompositeUnitBuilder<TUnitIn, TPowerUnitIn, TCompositeUnit> :
+            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TPowerUnitIn, TCompositeUnit>, TUnitIn, TPowerUnitIn, TimeUnit, One>
+            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TPowerUnitIn, TimeUnit, One>
+            where TPowerUnitIn : IUnitPower
         {
-            return TryParseInternal(s, provider, out result);
+            private readonly TUnitIn _precedingUnit;
+
+            private CompositeUnitBuilder(TUnitIn precedingUnit)
+            {
+                _precedingUnit = precedingUnit;
+            }
+
+            public TCompositeUnit Second => TCompositeUnit.Create(_precedingUnit, TimeUnit.Second);
+            public TCompositeUnit Minute => TCompositeUnit.Create(_precedingUnit, TimeUnit.Minute);
+            public TCompositeUnit Hour => TCompositeUnit.Create(_precedingUnit, TimeUnit.Hour);
+            public TCompositeUnit Day => TCompositeUnit.Create(_precedingUnit, TimeUnit.Day);
+            public TCompositeUnit Week => TCompositeUnit.Create(_precedingUnit, TimeUnit.Week);
+            public TCompositeUnit Month => TCompositeUnit.Create(_precedingUnit, TimeUnit.Month);
+            public TCompositeUnit Year => TCompositeUnit.Create(_precedingUnit, TimeUnit.Year);
+            public TCompositeUnit Fortnight => TCompositeUnit.Create(_precedingUnit, TimeUnit.Fortnight);
+            public TCompositeUnit Century => TCompositeUnit.Create(_precedingUnit, TimeUnit.Century);
+
+            public static CompositeUnitBuilder<TUnitIn, TPowerUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TPowerUnitIn, TCompositeUnit>(precedingUnit);
+            }
         }
     }
 }

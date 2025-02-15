@@ -10,7 +10,7 @@ namespace Quantify.NET.Quantities.Base
     public abstract class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>
         where TSelf : Quantity<TSelf, TUnit>,
                       IQuantityMetadata<TSelf, TUnit>
-        where TUnit : Unit<TUnit, TSelf>,
+        where TUnit : IUnit<TUnit, TSelf>,
                       IUnitMetadata<TUnit>
     {
         protected Quantity(double value, TUnit unit)

@@ -3,11 +3,7 @@ using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
@@ -17,23 +13,23 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions => throw new NotImplementedException();
+        public static Dimensions Dimensions { get; } = new Dimensions { Mass = 1, Time = -1 };
 
-        public static MassFlowUnit[] Units => throw new NotImplementedException();
+        public static MassFlowUnit[] Units => MassFlowUnit.Units;
 
         public static MassFlow Parse(string s, IFormatProvider provider)
         {
-            throw new NotImplementedException();
+            return ParseInternal(s, provider);
         }
 
         public static bool TryParse([NotNullWhen(true)] string s, IFormatProvider provider, [MaybeNullWhen(false)] out MassFlow result)
         {
-            throw new NotImplementedException();
+            return TryParseInternal(s, provider, out result);
         }
 
         public static MassFlow Create(double value, MassFlowUnit unit)
         {
-            throw new NotImplementedException();
+            return new MassFlow(value, unit);
         }
     }
 }

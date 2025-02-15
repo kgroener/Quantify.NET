@@ -4,9 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Quantify.NET.Quantities.Units.Base
+namespace Quantify.NET.Quantities.Units.Base.Powers
 {
-    public class CompositeUnitBuilder<TUnit1, TUnit2>
+    public class One : IUnitPower
     {
+        public static int Power => 1;
     }
 }

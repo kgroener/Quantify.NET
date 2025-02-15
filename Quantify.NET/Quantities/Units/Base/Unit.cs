@@ -5,17 +5,19 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using Quantify.NET.Contracts;
-using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Powers;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-    
 
-    public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>
-        where TQuantity : Quantity<TQuantity, TUnit>,
+
+    public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>, ICompositeUnit<TUnit, None, One, TUnit, One>
+        where TQuantity : IQuantity<TQuantity, TUnit>,
                           IQuantityMetadata<TQuantity, TUnit>
-        where TUnit : Unit<TUnit, TQuantity>,
-                      IUnitMetadata<TUnit>
+        where TUnit : IUnit<TUnit, TQuantity>,
+                      IUnitMetadata<TUnit>,
+                      ICompositeUnit<TUnit, None, One, TUnit, One>
     {
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
         {
@@ -66,16 +68,6 @@ namespace Quantify.NET.Quantities.Units.Base
             return true;
         }
 
-        public static implicit operator string(Unit<TUnit, TQuantity> unit)
-        {
-            return unit.Abbreviation;
-        }
-
-        public static explicit operator Unit<TUnit, TQuantity>(string unit)
-        {
-            return (Unit<TUnit, TQuantity>)(IUnit<TUnit, TQuantity>)Parse(unit, null);
-        }
-
         /// <inheritdoc />
         public string ToString(string format, IFormatProvider formatProvider)
         {
@@ -93,12 +85,23 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             var type = typeof(TUnit);
 
-            return type
+            var baseUnits = type
                 .GetProperties(BindingFlags.Static | BindingFlags.Public)
                 .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.BaseUnit))
                 .Select(p => (TUnit)p.GetValue(null)!)
                 .SelectMany(GetPrefixedUnits)
                 .ToArray();
+
+            //var compositions = type.GetInterfaces()
+            //    .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,,>))
+            //    .Select(i => (Unit1: i.GetGenericArguments()[1], Unit2: i.GetGenericArguments()[2]))
+            //    .ToArray();
+
+
+            //var compositeUnits = 
+
+
+            return baseUnits;
         }
 
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
@@ -152,6 +155,21 @@ namespace Quantify.NET.Quantities.Units.Base
                 result = default;
                 return false;
             }
+        }
+
+        public static TUnit Create(None unit1, TUnit unit2)
+        {
+            return unit2;
+        }
+
+        public static implicit operator string(Unit<TUnit, TQuantity> unit)
+        {
+            return unit.Abbreviation;
+        }
+
+        public static explicit operator Unit<TUnit, TQuantity>(string unit)
+        {
+            return (Unit<TUnit, TQuantity>)(IUnit<TUnit, TQuantity>)Parse(unit, CultureInfo.CurrentCulture);
         }
     }
 }

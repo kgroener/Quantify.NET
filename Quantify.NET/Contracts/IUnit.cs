@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Quantities.Units.Base.Composition;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;

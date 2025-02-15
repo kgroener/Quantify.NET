@@ -1,4 +1,4 @@
-﻿namespace Quantify.NET.Quantities.Units.Base
+﻿namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     public readonly record struct UnitPrefix(string SymbolPrefix, string NamePrefix, double Factor)
     {

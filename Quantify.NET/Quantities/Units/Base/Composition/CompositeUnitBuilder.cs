@@ -4,7 +4,7 @@
         where TUnit1Builder : ICompositeUnitBuilder<TUnit1Builder, None, TUnit1>
         where TUnit2Builder : ICompositeUnitBuilder<TUnit2Builder, TUnit1, TUnit2>
     {
-        public CompositeUnitBuilder(TUnit1 unit)
+        private CompositeUnitBuilder(TUnit1 unit)
         {
             Per = TUnit2Builder.Create(unit);
         }
@@ -20,7 +20,7 @@
     public class SquaredUnitBuilder<TUnit1, TUnit2, TCompositeUnit> : ICompositeUnit<SquaredUnitBuilder<TUnit1, TUnit2, TCompositeUnit>, TUnit1, TUnit2>
         where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnit1, TUnit2>
     {
-        public SquaredUnitBuilder(TUnit1 unit1, TUnit2 unit2)
+        private SquaredUnitBuilder(TUnit1 unit1, TUnit2 unit2)
         {
             Squared = TCompositeUnit.Create(unit1, unit2);
         }
@@ -33,13 +33,13 @@
         }
     }
 
-    public interface ICompositeUnit<TSelf, TUnit1, TUnit2>
-            where TSelf : ICompositeUnit<TSelf, TUnit1, TUnit2>
+    public interface ICompositeUnit<out TSelf, in TUnit1, in TUnit2>
+        where TSelf : ICompositeUnit<TSelf, TUnit1, TUnit2>
     {
         public static abstract TSelf Create(TUnit1 unit1, TUnit2 unit2);
     }
 
-    public interface ICompositeUnitBuilder<TSelf, TUnit1, TUnit2>
+    public interface ICompositeUnitBuilder<out TSelf, in TUnit1, TUnit2>
         where TSelf : ICompositeUnitBuilder<TSelf, TUnit1, TUnit2>
     {
         public static abstract TSelf Create(TUnit1 unit1);

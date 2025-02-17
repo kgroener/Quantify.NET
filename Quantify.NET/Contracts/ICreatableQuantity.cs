@@ -1,10 +1,10 @@
 ﻿namespace Quantify.NET.Contracts
 {
-    public interface ICreatableQuantity<TSelf, TUnit>
-         where TSelf : IQuantity<TSelf, TUnit>,
-                       IQuantityMetadata<TSelf, TUnit>
-         where TUnit : IUnit<TUnit, TSelf>,
-                       IUnitMetadata<TUnit>
+    public interface ICreatableQuantity<out TSelf, in TUnit>
+        where TSelf : IQuantity<TSelf, TUnit>,
+        IQuantityMetadata<TSelf, TUnit>
+        where TUnit : IUnit<TUnit, TSelf>,
+        IUnitMetadata<TUnit>
     {
         /// <summary>
         /// Create a new quantity with the specified value and unit

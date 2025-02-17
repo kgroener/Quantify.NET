@@ -1,7 +1,7 @@
-﻿using Quantify.NET.Contracts;
+﻿using System;
+using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using System;
 using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -99,8 +99,7 @@ namespace Quantify.NET.Quantities.Units
             }
         }
 
-        public interface IPrefixableLengthUnits<TUnitIn, TCompositeUnit> :
-            IPrefixCreatable<IPrefixableLengthUnits<TUnitIn, TCompositeUnit>>
+        public interface IPrefixableLengthUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LengthUnit>
         {
             TCompositeUnit Meter { get; }

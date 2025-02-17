@@ -63,7 +63,8 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableMassUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>.Create(UnitPrefix prefix)
+            static IPrefixableMassUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>.Create(
+                UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
@@ -75,9 +76,8 @@ namespace Quantify.NET.Quantities.Units
             }
         }
 
-        public interface IPrefixableMassUnits<TUnitIn, TCompositeUnit> :
-        IPrefixCreatable<IPrefixableMassUnits<TUnitIn, TCompositeUnit>>
-        where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, MassUnit>
+        public interface IPrefixableMassUnits<TUnitIn, out TCompositeUnit>
+            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, MassUnit>
         {
             TCompositeUnit Gram { get; }
             TCompositeUnit Ton { get; }

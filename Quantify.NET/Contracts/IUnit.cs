@@ -1,6 +1,6 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition;
-using System;
+﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Contracts
 {
@@ -28,10 +28,10 @@ namespace Quantify.NET.Contracts
         TUnit GetPrefixedUnit(UnitPrefix prefix);
 
         /// <summary>
-        /// Tries to get a prefixed unit of this unit.
+        ///     Tries to get a prefixed unit of this unit.
         /// </summary>
         /// <param name="prefix">the prefix to use</param>
-        /// <param name="prefixedUnit">the prefixed unit if successfull</param>
+        /// <param name="prefixedUnit">the prefixed unit if successful</param>
         /// <returns>true if succeeded and false if the prefix is not supported for this unit.</returns>
         bool TryGetPrefixedUnit(UnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit);
     }

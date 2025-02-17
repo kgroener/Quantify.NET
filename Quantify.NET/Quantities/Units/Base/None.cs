@@ -1,6 +1,6 @@
-﻿using Quantify.NET.Contracts;
+﻿using System;
+using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.SI;
-using System;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
@@ -10,13 +10,13 @@ namespace Quantify.NET.Quantities.Units.Base
         {
         }
 
-        public static None BaseUnit => new None("None", "None", 0, false);
+        public static None BaseUnit => new("None", "None", 0, false);
 
         public static None[] Units { get; } = GenerateUnits();
 
         public static Dimensions Dimensions => throw new NotImplementedException();
 
-        public None Unit => this;
+        private None Unit => this;
         public double Value { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
         string IQuantity.Unit { get => Unit; set => throw new NotSupportedException(); }
         None IQuantity<None, None>.Unit { get => Unit; set => throw new NotImplementedException(); }

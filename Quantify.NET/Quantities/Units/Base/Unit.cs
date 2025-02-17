@@ -9,14 +9,12 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-
-
     public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>, ICompositeUnit<TUnit, None, TUnit>
         where TQuantity : IQuantity<TQuantity, TUnit>,
-                          IQuantityMetadata<TQuantity, TUnit>
+        IQuantityMetadata<TQuantity, TUnit>
         where TUnit : IUnit<TUnit, TQuantity>,
-                      IUnitMetadata<TUnit>,
-                      ICompositeUnit<TUnit, None, TUnit>
+        IUnitMetadata<TUnit>,
+        ICompositeUnit<TUnit, None, TUnit>
     {
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
         {
@@ -94,7 +92,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             var type = typeof(TUnit);
 
-            var baseUnits = type
+            TUnit[] baseUnits = type
                 .GetProperties(BindingFlags.Static | BindingFlags.Public)
                 .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.BaseUnit))
                 .Select(p => (TUnit)p.GetValue(null)!)
@@ -127,9 +125,9 @@ namespace Quantify.NET.Quantities.Units.Base
             }
         }
 
-        protected static TUnit ParseInternal(string s, IFormatProvider formatProvider)
+        private static TUnit ParseInternal(string s, IFormatProvider formatProvider)
         {
-            if (!TryParseInternal(s, formatProvider, out TUnit unit))
+            if (!TryParseInternal(s, formatProvider, out var unit))
             {
                 throw new ArgumentException($"Unit {s} is not recognized as a valid unit for {typeof(TQuantity)}");
             }
@@ -137,7 +135,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return unit;
         }
 
-        protected static bool TryParseInternal([NotNullWhen(true)] string s, IFormatProvider formatProvider, [MaybeNullWhen(false)] out TUnit unit)
+        private static bool TryParseInternal([NotNullWhen(true)] string s, IFormatProvider formatProvider, [MaybeNullWhen(false)] out TUnit unit)
         {
             var frmt = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
             s = s?.Trim();
@@ -153,17 +151,15 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public static bool TryParse([NotNullWhen(true)] string s, IFormatProvider provider, [MaybeNullWhen(false)] out TUnit result)
         {
-            var success = TryParseInternal(s, provider, out TUnit r);
+            bool success = TryParseInternal(s, provider, out var r);
             if (success)
             {
                 result = r;
                 return true;
             }
-            else
-            {
-                result = default;
-                return false;
-            }
+
+            result = default;
+            return false;
         }
 
         public static TUnit Create(None unit1, TUnit unit2)

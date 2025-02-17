@@ -35,7 +35,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static TimeUnit[] Units { get; } = GenerateUnits();
 
-        public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : 
+        public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<TUnitIn, TimeUnit, TCompositeUnit, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TimeUnit>,
@@ -75,7 +75,8 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableTimeUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>.Create(UnitPrefix prefix)
+            static IPrefixableTimeUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>.Create(
+                UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
@@ -86,12 +87,11 @@ namespace Quantify.NET.Quantities.Units
                 return this;
             }
         }
-        public interface IPrefixableTimeUnits<TUnitIn, TCompositeUnit> : 
-            IPrefixCreatable<IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>
+
+        public interface IPrefixableTimeUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TimeUnit>
         {
             TCompositeUnit Second { get; }
         }
-
     }
 }

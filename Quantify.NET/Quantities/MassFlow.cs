@@ -5,6 +5,9 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
+    /// <summary>
+    /// Represents the quantity of mass flow, a measure of the mass of a substance passing per unit of time. The SI unit is the kilogram per second (kg/s).
+    /// </summary>
     public class MassFlow : Quantity<MassFlow, MassFlowUnit>, IQuantityMetadata<MassFlow, MassFlowUnit>
     {
         public MassFlow(double value, MassFlowUnit unit) : base(value, unit)

@@ -1,5 +1,6 @@
 ﻿using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Base;
+using System;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
@@ -9,6 +10,10 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         where TPrefixBuilder : IPrefixedUnitBuilder<TPrefixBuilder, TPrefixableUnits>, TPrefixableUnits
     {
         protected PrefixableUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        {
+        }
+
+        protected PrefixableUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 

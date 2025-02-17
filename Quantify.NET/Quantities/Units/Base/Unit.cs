@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using Microsoft.VisualBasic;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 
@@ -16,12 +17,23 @@ namespace Quantify.NET.Quantities.Units.Base
         IUnitMetadata<TUnit>,
         ICompositeUnit<TUnit, None, TUnit>
     {
+        private static readonly Dictionary<(string, string), Func<double, double>> _conversions = new();
+
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
         {
             Abbreviation = abbreviation;
             Name = name;
-            FactorToBase = factorToBase;
             IsPrefixAllowed = isPrefixAllowed;
+            FactorToBase = factorToBase;
+        }
+
+        protected Unit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            Abbreviation = abbreviation;
+            Name = name;
+            IsPrefixAllowed = false;
+            _conversions.Add((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
+            _conversions.Add((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
         public bool IsSIUnit()
@@ -35,9 +47,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         internal bool IsPrefixAllowed { get; }
-
         internal double FactorToBase { get; }
-
         public string Abbreviation { get; }
         public string Name { get; }
 
@@ -51,6 +61,11 @@ namespace Quantify.NET.Quantities.Units.Base
             if (!IsPrefixAllowed)
             {
                 throw new InvalidOperationException($"Unit {Name}({Abbreviation}) does not allow prefixes");
+            }
+
+            if (FactorToBase == 0)
+            {
+                throw new InvalidOperationException($"Unit {Name}({Abbreviation}) does not have a defined factor to base unit");
             }
 
             return Create($"{prefix.SymbolPrefix}{Abbreviation}", $"{prefix.NamePrefix}{Name}", FactorToBase * prefix.Factor, false);
@@ -142,6 +157,11 @@ namespace Quantify.NET.Quantities.Units.Base
 
             unit = TUnit.Units.FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, s) == 0 || frmt.CompareInfo.Compare(u.Name, s) == 0);
             return unit != null;
+        }
+
+        public static void RegisterExplicitConversion(TUnit from, TUnit to, Func<double, double> conversion)
+        {
+            _conversions.Add((from.Abbreviation, to.Abbreviation), conversion);
         }
 
         public static TUnit Parse(string s, IFormatProvider provider)

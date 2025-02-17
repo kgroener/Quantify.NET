@@ -5,6 +5,9 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
+    /// <summary>
+    /// Represents the quantity of acceleration, a measure of the rate of change of velocity of an object with respect to time. The SI unit is the meter per second squared (m/s²).
+    /// </summary>
     public class Acceleration : Quantity<Acceleration, AccelerationUnit>, IQuantityMetadata<Acceleration, AccelerationUnit>
     {
         public Acceleration(double value, AccelerationUnit unit) : base(value, unit)

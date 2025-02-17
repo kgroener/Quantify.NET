@@ -96,13 +96,13 @@ namespace Quantify.NET.Quantities.Base
 
         protected static bool TryParseInternal(string s, IFormatProvider provider, [MaybeNullWhen(false)] out TSelf result)
         {
-            s = s?.Trim();
-
-            if (string.IsNullOrEmpty(s))
+            if (string.IsNullOrWhiteSpace(s))
             {
                 result = null;
                 return false;
             }
+            
+            s = s?.Trim();
 
             if (!char.IsDigit(s[0]))
             {

@@ -5,6 +5,9 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
+    /// <summary>
+    /// Represents the quantity of mass, a measure of resistance to acceleration. The SI unit is the kilogram (kg).
+    /// </summary>
     public class Mass : Quantity<Mass, MassUnit>, IQuantityMetadata<Mass, MassUnit>
     {
         /// <inheritdoc />

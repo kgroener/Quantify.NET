@@ -27,14 +27,13 @@ namespace Quantify.NET.Quantities.Units
 
         public static ElectricCurrentUnit BaseUnit => Ampere;
 
-        public static ElectricCurrentUnit[] Units { get; } = GenerateUnits();
-
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<TUnitIn, ElectricCurrentUnit, TCompositeUnit, IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, ElectricCurrentUnit>,
             IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, ElectricCurrentUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
             private UnitPrefix _prefix = UnitPrefix.None;
@@ -78,6 +77,7 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableElectricCurrentUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, ElectricCurrentUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Ampere { get; }
         }

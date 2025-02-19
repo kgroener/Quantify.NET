@@ -41,7 +41,6 @@ namespace Quantify.NET.Quantities.Units
         /// The base unit of luminous intensity is the candela (cd).
         /// </summary>
         public static LuminousIntensityUnit BaseUnit => Candela;
-        public static LuminousIntensityUnit[] Units { get; } = GenerateUnits();
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<TUnitIn, LuminousIntensityUnit, TCompositeUnit, IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>>,
@@ -49,6 +48,7 @@ namespace Quantify.NET.Quantities.Units
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, LuminousIntensityUnit>,
             IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LuminousIntensityUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
             private UnitPrefix _prefix = UnitPrefix.None;
@@ -89,6 +89,7 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableLuminousIntensityUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LuminousIntensityUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Candela { get; }
             TCompositeUnit Candlepower { get; }

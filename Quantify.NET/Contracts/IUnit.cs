@@ -4,21 +4,19 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Contracts
 {
-    public interface IUnit<TUnit, TQuantity> : IFormattable, IParsable<TUnit>
+    public interface IUnit<TUnit, TQuantity> : IUnit, IFormattable, IParsable<TUnit>
         where TQuantity : IQuantity<TQuantity, TUnit>,
                           IQuantityMetadata<TQuantity, TUnit>
         where TUnit : IUnit<TUnit, TQuantity>,
                       IUnitMetadata<TUnit>
     {
         /// <summary>
-        /// The abbreviation or symbol of the unit.
+        /// Returns an alias of this unit.
         /// </summary>
-        string Abbreviation { get; }
-
-        /// <summary>
-        /// The name of the unit.
-        /// </summary>
-        string Name { get; }
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <returns></returns>
+        TUnit GetAlias(string abbreviation, string name = null);
 
         /// <summary>
         /// Returns a prefixed unit of this unit.
@@ -34,5 +32,18 @@ namespace Quantify.NET.Contracts
         /// <param name="prefixedUnit">the prefixed unit if successful</param>
         /// <returns>true if succeeded and false if the prefix is not supported for this unit.</returns>
         bool TryGetPrefixedUnit(UnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit);
+    }
+
+    public interface IUnit
+    {
+        /// <summary>
+        /// The abbreviation or symbol of the unit.
+        /// </summary>
+        string Abbreviation { get; }
+
+        /// <summary>
+        /// The name of the unit.
+        /// </summary>
+        string Name { get; }
     }
 }

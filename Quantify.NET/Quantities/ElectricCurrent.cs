@@ -21,9 +21,6 @@ namespace Quantify.NET.Quantities
         }
 
         /// <inheritdoc />
-        public static ElectricCurrentUnit[] Units => ElectricCurrentUnit.Units;
-
-        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new()
         {
             ElectricCurrent = 1,

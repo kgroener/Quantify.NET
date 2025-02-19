@@ -30,12 +30,6 @@ namespace Quantify.NET.Tests.Units
             Assert.That(MassUnit.BaseUnit, Is.EqualTo(MassUnit.Kilo.Gram));
             Assert.That(MassUnit.Kilo.Gram.IsBaseUnit(), Is.True);
             Assert.That(MassUnit.Kilo.Gram.IsSIUnit(), Is.True);
-
-            foreach (var unit in MassUnit.Units.Where(u => u != MassUnit.Kilo.Gram))
-            {
-                Assert.That(unit.IsBaseUnit(), Is.False);
-                Assert.That(unit.IsSIUnit(), Is.False);
-            }
         }
 
         [Test]
@@ -56,58 +50,6 @@ namespace Quantify.NET.Tests.Units
             Assert.That(MassUnit.Pound.Abbreviation, Is.EqualTo("lb"));
             Assert.That(MassUnit.Ounce.Abbreviation, Is.EqualTo("oz"));
             Assert.That(MassUnit.BaseUnit.Abbreviation, Is.EqualTo("kg"));
-        }
-
-        [Test]
-        public void MassUnit_Units_ContainsAllUnits()
-        {
-            var units = MassUnit.Units;
-            Assert.That(units, Is.EquivalentTo([
-            MassUnit.Ounce,
-            MassUnit.Pound,
-            MassUnit.Gram,
-            MassUnit.Yotta.Gram,
-            MassUnit.Zetta.Gram,
-            MassUnit.Exa.Gram,
-            MassUnit.Peta.Gram,
-            MassUnit.Tera.Gram,
-            MassUnit.Giga.Gram,
-            MassUnit.Mega.Gram,
-            MassUnit.Kilo.Gram,
-            MassUnit.Hecto.Gram,
-            MassUnit.Deca.Gram,
-            MassUnit.Deci.Gram,
-            MassUnit.Centi.Gram,
-            MassUnit.Milli.Gram,
-            MassUnit.Micro.Gram,
-            MassUnit.Nano.Gram,
-            MassUnit.Pico.Gram,
-            MassUnit.Femto.Gram,
-            MassUnit.Atto.Gram,
-            MassUnit.Zepto.Gram,
-            MassUnit.Yocto.Gram,
-            MassUnit.Ton,
-            MassUnit.Yotta.Ton,
-            MassUnit.Zetta.Ton,
-            MassUnit.Exa.Ton,
-            MassUnit.Peta.Ton,
-            MassUnit.Tera.Ton,
-            MassUnit.Giga.Ton,
-            MassUnit.Mega.Ton,
-            MassUnit.Kilo.Ton,
-            MassUnit.Hecto.Ton,
-            MassUnit.Deca.Ton,
-            MassUnit.Deci.Ton,
-            MassUnit.Centi.Ton,
-            MassUnit.Milli.Ton,
-            MassUnit.Micro.Ton,
-            MassUnit.Nano.Ton,
-            MassUnit.Pico.Ton,
-            MassUnit.Femto.Ton,
-            MassUnit.Atto.Ton,
-            MassUnit.Zepto.Ton,
-            MassUnit.Yocto.Ton,
-            ]));
         }
 
         [Test]

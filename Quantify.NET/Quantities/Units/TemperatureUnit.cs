@@ -28,8 +28,6 @@ namespace Quantify.NET.Quantities.Units
 
         public static TemperatureUnit BaseUnit => Kelvin;
 
-        public static TemperatureUnit[] Units { get; } = GenerateUnits();
-
         /// <summary>
         /// The Kelvin (K) is the base unit of temperature in the International System of Units (SI). A zero on the Kelvin scale is equal to absolute zero. A temperature difference of one in the Kelvin scale is equal to a temperature difference of one in the Celsius scale.
         /// </summary>
@@ -71,6 +69,7 @@ namespace Quantify.NET.Quantities.Units
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TemperatureUnit>,
             IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TemperatureUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
             private UnitPrefix _prefix = UnitPrefix.None;
@@ -112,6 +111,7 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableTemperatureUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TemperatureUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Kelvin { get; }
         }

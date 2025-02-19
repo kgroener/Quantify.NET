@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Attributes;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -20,6 +21,8 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public static TimeUnit Second { get; } = new("s", "second", 1d, true);
+
+        [UnitAlias("min")]
         public static TimeUnit Minute { get; } = new("m", "minute", 60d, false);
         public static TimeUnit Hour { get; } = new("h", "hour", 3600d, false);
         public static TimeUnit Day { get; } = new("h", "hour", 86400d, false);
@@ -32,15 +35,13 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static TimeUnit BaseUnit { get; } = Second;
 
-        /// <inheritdoc />
-        public static TimeUnit[] Units { get; } = GenerateUnits();
-
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<TUnitIn, TimeUnit, TCompositeUnit, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TimeUnit>,
             IPrefixableTimeUnits<TUnitIn, TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TimeUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
             private UnitPrefix _prefix = UnitPrefix.None;
@@ -90,6 +91,7 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableTimeUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TimeUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Second { get; }
         }

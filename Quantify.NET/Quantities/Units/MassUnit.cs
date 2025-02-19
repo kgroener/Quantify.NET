@@ -20,8 +20,6 @@ namespace Quantify.NET.Quantities.Units
 
         public static MassUnit BaseUnit { get; } = Kilo.Gram;
 
-        public static MassUnit[] Units { get; } = GenerateUnits();
-
         /// <inheritdoc />
         protected override MassUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
@@ -34,6 +32,7 @@ namespace Quantify.NET.Quantities.Units
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, MassUnit>,
             IPrefixableMassUnits<TUnitIn, TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, MassUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
             private UnitPrefix _prefix = UnitPrefix.None;
@@ -78,6 +77,7 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableMassUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, MassUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Gram { get; }
             TCompositeUnit Ton { get; }

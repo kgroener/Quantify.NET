@@ -3,13 +3,14 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Quantify.NET.Contracts;
+using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Base
 {
     public abstract partial class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>, IParsable<TSelf>
         where TSelf : Quantity<TSelf, TUnit>,
                       IQuantityMetadata<TSelf, TUnit>
-        where TUnit : IUnit<TUnit, TSelf>,
+        where TUnit : Unit<TUnit, TSelf>,
                       IUnitMetadata<TUnit>
     {
         protected Quantity(double value, TUnit unit)
@@ -31,6 +32,25 @@ namespace Quantify.NET.Quantities.Base
             set => Unit = TUnit.Parse(value, null);
         }
 
+        /// <summary>
+        /// Converts the quantity to the specified unit.
+        /// </summary>
+        /// <param name="unit"></param>
+        /// <returns></returns>
+        public TSelf ConvertTo(TUnit unit)
+        {
+            return TSelf.Create(Value * (Unit.FactorToBase / unit.FactorToBase), unit);
+        }
+
+        /// <summary>
+        /// Converts the quantity to the base unit of the quantity.
+        /// </summary>
+        /// <returns></returns>
+        public TSelf ConvertToBaseUnit()
+        {
+            return ConvertTo(TUnit.BaseUnit);
+        }
+
         /// <inheritdoc />
         public bool Equals(TSelf other)
         {
@@ -45,6 +65,11 @@ namespace Quantify.NET.Quantities.Base
         public override string ToString()
         {
             return ToString(CultureInfo.CurrentCulture);
+        }
+
+        public string ToString(string format)
+        {
+            return ToString(format, CultureInfo.CurrentCulture);
         }
 
         public string ToString(CultureInfo culture)

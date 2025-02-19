@@ -16,8 +16,6 @@ namespace Quantify.NET.Quantities
 
         public static Dimensions Dimensions { get; } = new() { Length = 1 };
 
-        public static LengthUnit[] Units => LengthUnit.Units;
-
         public static Length Create(double value, LengthUnit unit)
         {
             return new Length(value, unit);

@@ -21,8 +21,6 @@ namespace Quantify.NET.Quantities
 
         public static Dimensions Dimensions { get; } = new Dimensions { Temperature = 1 };
         
-        public static TemperatureUnit[] Units => TemperatureUnit.Units;
-        
         public static Temperature Create(double value, TemperatureUnit unit)
         {
             return new Temperature(value, unit);

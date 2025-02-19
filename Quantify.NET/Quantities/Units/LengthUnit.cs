@@ -32,8 +32,6 @@ namespace Quantify.NET.Quantities.Units
 
         public static LengthUnit BaseUnit => Meter;
 
-        public static LengthUnit[] Units => GenerateUnits();
-
         protected override LengthUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new LengthUnit(abbreviation, name, factor, isPrefixAllowed);
@@ -45,6 +43,7 @@ namespace Quantify.NET.Quantities.Units
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, LengthUnit>,
             IPrefixableLengthUnits<TUnitIn, TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LengthUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
             private UnitPrefix _prefix = UnitPrefix.None;
@@ -101,6 +100,7 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableLengthUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LengthUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Meter { get; }
         }

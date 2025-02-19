@@ -25,8 +25,6 @@ namespace Quantify.NET.Quantities.Units
 
         public static MassFlowUnit BaseUnit => Kilo.Gram.Per.Kilo.Second;
 
-        public static MassFlowUnit[] Units { get; } = GenerateUnits();
-
         public static MassFlowUnit Create(MassUnit unit1, TimeUnit unit2)
         {
             return new MassFlowUnit($"{unit1.Abbreviation}/{unit2.Abbreviation}", $"{unit1.Name} per {unit2.Name}", unit1.FactorToBase / unit2.FactorToBase, false);
@@ -35,6 +33,11 @@ namespace Quantify.NET.Quantities.Units
         protected override MassFlowUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new MassFlowUnit(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        (MassUnit, TimeUnit) ICompositeUnit<MassFlowUnit, MassUnit, TimeUnit>.Expand()
+        {
+            throw new System.NotImplementedException();
         }
 
         public class PrefixedMassFlowUnitBuilder : IPrefixedUnitBuilder<PrefixedMassFlowUnitBuilder, PrefixedMassFlowUnitBuilder>

@@ -38,16 +38,21 @@ namespace Quantify.NET.Quantities.Units
 
         public static AccelerationUnit BaseUnit => Meter.Per.Second.Squared;
 
-        public static AccelerationUnit[] Units { get; } = GenerateUnits();
-
         public static AccelerationUnit Create(LengthUnit unit1, TimeUnit unit2)
         {
             return new($"{unit1.Abbreviation}.{unit2.Abbreviation}⁻²", $"{unit1.Name} per {unit2.Name} squared", unit1.FactorToBase / (unit2.FactorToBase * unit2.FactorToBase), false);
         }
 
+
+
         protected override AccelerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new AccelerationUnit(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        (LengthUnit, TimeUnit) ICompositeUnit<AccelerationUnit, LengthUnit, TimeUnit>.Expand()
+        {
+            throw new System.NotImplementedException();
         }
 
         public class PrefixedAccelerationUnitBuilder : IPrefixedUnitBuilder<PrefixedAccelerationUnitBuilder, PrefixedAccelerationUnitBuilder>

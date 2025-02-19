@@ -4,8 +4,12 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.VisualBasic;
+using Quantify.NET.Attributes;
 using Quantify.NET.Contracts;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Quantities.Units.Base
@@ -13,11 +17,32 @@ namespace Quantify.NET.Quantities.Units.Base
     public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>, ICompositeUnit<TUnit, None, TUnit>
         where TQuantity : IQuantity<TQuantity, TUnit>,
         IQuantityMetadata<TQuantity, TUnit>
-        where TUnit : IUnit<TUnit, TQuantity>,
+        where TUnit : Unit<TUnit, TQuantity>,
         IUnitMetadata<TUnit>,
         ICompositeUnit<TUnit, None, TUnit>
     {
         private static readonly Dictionary<(string, string), Func<double, double>> _conversions = new();
+        private static readonly Lazy<TUnit[]> _units;
+        private static readonly (MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[] _compositions;
+
+        static Unit()
+        {
+            _units = GenerateUnits();
+
+            _compositions = typeof(TUnit).GetInterfaces()
+                    .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,,>))
+                    .Where(i => i.GetGenericArguments().All(t => t != typeof(None)))
+                    .Select(i =>
+                    {
+                        var types = i.GetGenericArguments()[1..];
+                        var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
+                        return (
+                        TryParseMethods: types.Select(t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, [typeof(string), typeof(IFormatProvider), t.MakeByRefType()])).ToArray(),
+                        CreateMethod: createMethod
+                        );
+                    })
+                    .ToArray();
+        }
 
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
         {
@@ -38,7 +63,8 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public bool IsSIUnit()
         {
-            return TQuantity.Dimensions.IsSI && IsBaseUnit();
+            var isSI = TQuantity.Dimensions.Time == 1 ^ TQuantity.Dimensions.Length == 1 ^ TQuantity.Dimensions.Mass == 1 ^ TQuantity.Dimensions.ElectricCurrent == 1 ^ TQuantity.Dimensions.Temperature == 1 ^ TQuantity.Dimensions.AmountOfSubstance == 1 ^ TQuantity.Dimensions.LuminousIntensity == 1;
+            return isSI && IsBaseUnit();
         }
 
         public bool IsBaseUnit()
@@ -50,6 +76,11 @@ namespace Quantify.NET.Quantities.Units.Base
         internal double FactorToBase { get; }
         public string Abbreviation { get; }
         public string Name { get; }
+
+        public TUnit GetAlias(string abbreviation, string name = null)
+        {
+            return Create(abbreviation, name ?? Name, FactorToBase, IsPrefixAllowed);
+        }
 
         public TUnit GetPrefixedUnit(UnitPrefix prefix)
         {
@@ -103,27 +134,23 @@ namespace Quantify.NET.Quantities.Units.Base
             return Name;
         }
 
-        protected static TUnit[] GenerateUnits()
+        protected static Lazy<TUnit[]> GenerateUnits()
         {
-            var type = typeof(TUnit);
+            return new Lazy<TUnit[]>(() =>
+            {
+                var type = typeof(TUnit);
 
-            TUnit[] baseUnits = type
-                .GetProperties(BindingFlags.Static | BindingFlags.Public)
-                .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.BaseUnit))
-                .Select(p => (TUnit)p.GetValue(null)!)
-                .SelectMany(GetPrefixedUnits)
-                .ToArray();
-
-            //var compositions = type.GetInterfaces()
-            //    .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,,>))
-            //    .Select(i => (Unit1: i.GetGenericArguments()[1], Unit2: i.GetGenericArguments()[2]))
-            //    .ToArray();
-
-
-            //var compositeUnits = 
-
-
-            return baseUnits;
+                return type
+                    .GetProperties(BindingFlags.Static | BindingFlags.Public)
+                    .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.BaseUnit))
+                    .SelectMany(p =>
+                    {
+                        var u = (TUnit)p.GetValue(null)!;
+                        return p.GetCustomAttributes<UnitAliasAttribute>().Select(a => u.GetAlias(a.Abbreviation, a.Name)).Prepend(u);
+                    })
+                    .SelectMany(GetPrefixedUnits)
+                    .ToArray();
+            });
         }
 
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
@@ -155,8 +182,89 @@ namespace Quantify.NET.Quantities.Units.Base
             var frmt = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
             s = s?.Trim();
 
-            unit = TUnit.Units.FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, s) == 0 || frmt.CompareInfo.Compare(u.Name, s) == 0);
-            return unit != null;
+            unit = _units.Value.FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, s) == 0 || frmt.CompareInfo.Compare(u.Name, s) == 0);
+
+            if (unit != null)
+            {
+                return true;
+            }
+
+            StringBuilder unitBuilder = new();
+            var matches = Regex.Matches(s, @"(?<OPERATOR>[\.\/])?(?<UNIT>[\w°]+)(?<POWER>(?:(?:\^-?\d+?)|(?:⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)))?");
+
+            var validCompositions = _compositions.Where(c => c.TryParseMethods.Length == matches.Count).ToDictionary(k => k, v => new List<object>());
+            if (validCompositions.Count == 0)
+            {
+                return false;
+            }
+
+            int compositionIndex = 0;
+            foreach (Match match in matches)
+            {
+                var operatorGroup = match.Groups["OPERATOR"];
+                var unitGroup = match.Groups["UNIT"];
+                var powerGroup = match.Groups["POWER"];
+
+                foreach (var composition in validCompositions.ToArray())
+                {
+                    var tryParseMethod = composition.Key.TryParseMethods[compositionIndex];
+
+                    object[] parameters = [unitGroup.Value, formatProvider, null];
+                    if (!(bool)tryParseMethod.Invoke(null, parameters))
+                    {
+                        validCompositions.Remove(composition.Key);
+                    }
+
+                    composition.Value.Add(parameters[2]);
+                }
+
+                if (validCompositions.Count == 0)
+                {
+                    return false;
+                }
+
+                int power = 1;
+                if (powerGroup.Success)
+                {
+                    var powerString = powerGroup.Value.TrimStart('^').ReplaceSuperscriptNumbers();
+                    if (!int.TryParse(powerString, out power))
+                    {
+                        return false;
+                    }
+                }
+
+                if (operatorGroup.Success)
+                {
+                    if (operatorGroup.Value == "/")
+                    {
+                        power *= -1;
+                    }
+
+                    unitBuilder.Append('.');
+                }
+
+                unitBuilder.Append(unitGroup.Value);
+
+                if (power != 1)
+                {
+                    unitBuilder.Append(power.ConvertToSuperscript());
+                }
+
+                compositionIndex++;
+            }
+
+            if (validCompositions.Count != 1)
+            {
+                return false;
+            }
+
+            var resultingComposition = validCompositions.Single();
+
+            var createMethod = resultingComposition.Key.CreateMethod;
+
+            unit = (TUnit)createMethod.Invoke(null, resultingComposition.Value.ToArray());
+
+            return unit?.Abbreviation == unitBuilder.ToString();
         }
 
         public static void RegisterExplicitConversion(TUnit from, TUnit to, Func<double, double> conversion)
@@ -185,6 +293,11 @@ namespace Quantify.NET.Quantities.Units.Base
         public static TUnit Create(None unit1, TUnit unit2)
         {
             return unit2;
+        }
+
+        public (None, TUnit) Expand()
+        {
+            return (None.BaseUnit, (TUnit)this);
         }
 
         public static implicit operator string(Unit<TUnit, TQuantity> unit)

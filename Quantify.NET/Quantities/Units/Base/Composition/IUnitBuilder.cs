@@ -1,4 +1,6 @@
-﻿namespace Quantify.NET.Quantities.Units.Base.Composition
+﻿using Quantify.NET.Contracts;
+
+namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     public interface IPrefixedUnitBuilder<TSelf, TPrefixableUnits>
         where TSelf : IPrefixedUnitBuilder<TSelf, TPrefixableUnits>, TPrefixableUnits
@@ -33,6 +35,8 @@
 
     public abstract class PrefixedCompositeUnitBuilder<TUnitIn, TPrefixableUnit, TCompositeUnit, TPrefixableUnits>
         where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TPrefixableUnit>
+        where TPrefixableUnit : IUnitMetadata<TPrefixableUnit>
+        where TUnitIn : IUnitMetadata<TUnitIn>
     {
         public TPrefixableUnits Yotta => Create(UnitPrefix.Yotta);
         public TPrefixableUnits Zetta => Create(UnitPrefix.Zetta);

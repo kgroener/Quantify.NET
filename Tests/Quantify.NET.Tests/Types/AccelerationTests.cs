@@ -1,29 +1,36 @@
-﻿namespace Quantify.NET.Tests.Types
+﻿using NUnit.Framework;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
+using System;
+using System.Linq;
+
+namespace Quantify.NET.Tests.Types
 {
     public class AccelerationTests
     {
-        //[TestCase(1, "m/s^2", 1, "m/s^2")]
-        //[TestCase(1, "m/s^2", 1, "m.s^-2")]
-        //[TestCase(20, "m/s^2", 259200, "km/h^2")]
-        //[TestCase(20, "m.s^-2", 259200, "km.h^-2")]
-        //[TestCase(2, "km/s^2", 25920000, "km/h^2")]
-        //[TestCase(2, "km/h^2", 55.555555555555557, "cm/min^2")]
-        //public void Acceleration_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
-        //{
-        //    var from = new Acceleration(valueFrom, (AccelerationUnit) unitFrom);
-        //    var convertedTo = from.AsUnit((AccelerationUnit)unitTo);
+        [TestCase(1, "m/s^2", 1, "m/s^2")]
+        [TestCase(1, "m/s^2", 1, "m.s^-2")]
+        [TestCase(20, "m/s^2", 259200, "km/h^2")]
+        [TestCase(20, "m.s^-2", 259200, "km.h^-2")]
+        [TestCase(2, "km/s^2", 25920000, "km/h^2")]
+        [TestCase(2, "km/h^2", 55.555555555555557, "cm/min^2")]
+        [TestCase(2, "km/h^2", 55.555555555555557, "cm.min⁻²")]
+        public void Acceleration_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
+        {
+            var from = new Acceleration(valueFrom, (AccelerationUnit)unitFrom);
+            var convertedTo = from.ConvertTo((AccelerationUnit)unitTo);
 
-        //    Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
+            Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
-        //    var convertedBack = convertedTo.AsUnit((AccelerationUnit)unitFrom);
+            var convertedBack = convertedTo.ConvertTo((AccelerationUnit)unitFrom);
 
-        //    Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+            Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-        //    var to = new Acceleration(expectedValue, (AccelerationUnit)unitTo);
-        //    var convertedFrom = to.AsUnit((AccelerationUnit)unitFrom);
+            var to = new Acceleration(expectedValue, (AccelerationUnit)unitTo);
+            var convertedFrom = to.ConvertTo((AccelerationUnit)unitFrom);
 
-        //    Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
-        //}
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
+        }
 
         //[TestCase(10, "m/s^2", "+", 15, "km/h^2", 10.001157407407407, "m/s^2")]
         //[TestCase(15, "km/h^2", "+", 10, "m/s^2", 129615.0, "km/h^2")]
@@ -67,7 +74,7 @@
         //public void Acceleration_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)
         //{
         //    var quantity = new Acceleration(value, (AccelerationUnit)unit);
-        //    Assert.AreEqual(expectedResult, quantity.ToString(format));
+        //    Assert.That( quantity.ToString(format), Is.EqualTo(expectedResult));
         //}
     }
 }

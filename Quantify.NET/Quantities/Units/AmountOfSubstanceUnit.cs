@@ -32,8 +32,6 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static AmountOfSubstanceUnit BaseUnit => Mole;
 
-        public static AmountOfSubstanceUnit[] Units { get; } = GenerateUnits();
-
         protected override AmountOfSubstanceUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new AmountOfSubstanceUnit(abbreviation, name, factor, isPrefixAllowed);
@@ -45,6 +43,7 @@ namespace Quantify.NET.Quantities.Units
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, AmountOfSubstanceUnit>,
             IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, AmountOfSubstanceUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
             private UnitPrefix _prefix = UnitPrefix.None;
@@ -86,6 +85,7 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableAmountOfSubstanceUnits<TUnitIn, out TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, AmountOfSubstanceUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Mole { get; }
         }

@@ -12,8 +12,6 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public static None BaseUnit => new("None", "None", 0, false);
 
-        public static None[] Units { get; } = GenerateUnits();
-
         public static Dimensions Dimensions => throw new NotImplementedException();
 
         private None Unit => this;

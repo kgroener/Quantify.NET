@@ -21,8 +21,6 @@ namespace Quantify.NET.Quantities
 
         public static Dimensions Dimensions { get; } = new Dimensions { AmountOfSubstance = 1 };
 
-        public static AmountOfSubstanceUnit[] Units => AmountOfSubstanceUnit.Units;
-
         public static AmountOfSubstance Create(double value, AmountOfSubstanceUnit unit)
         {
             return new AmountOfSubstance(value, unit);

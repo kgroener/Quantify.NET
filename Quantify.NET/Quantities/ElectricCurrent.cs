@@ -2,11 +2,6 @@
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
@@ -21,10 +16,7 @@ namespace Quantify.NET.Quantities
         }
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new()
-        {
-            ElectricCurrent = 1,
-        };
+        public static Dimensions Dimensions { get; } = new(electricCurrent: 1);
 
         public static ElectricCurrent Create(double value, ElectricCurrentUnit unit)
         {

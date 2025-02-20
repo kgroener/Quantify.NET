@@ -2,11 +2,6 @@
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
@@ -19,8 +14,8 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new Dimensions { Temperature = 1 };
-        
+        public static Dimensions Dimensions { get; } = new(temperature: 1);
+
         public static Temperature Create(double value, TemperatureUnit unit)
         {
             return new Temperature(value, unit);

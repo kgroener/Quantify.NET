@@ -2,11 +2,6 @@
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
@@ -18,7 +13,9 @@ namespace Quantify.NET.Quantities
         public LuminousIntensity(double value, LuminousIntensityUnit unit) : base(value, unit)
         {
         }
-        public static Dimensions Dimensions { get; } = new Dimensions { LuminousIntensity = 1 };
+
+        public static Dimensions Dimensions { get; } = new(luminousIntensity: 1);
+
         public static LuminousIntensity Create(double value, LuminousIntensityUnit unit)
         {
             return new LuminousIntensity(value, unit);

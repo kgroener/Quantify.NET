@@ -6,7 +6,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using Microsoft.VisualBasic;
 using Quantify.NET.Attributes;
 using Quantify.NET.Contracts;
 using Quantify.NET.Extensions;
@@ -63,8 +62,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public bool IsSIUnit()
         {
-            var isSI = TQuantity.Dimensions.Time == 1 ^ TQuantity.Dimensions.Length == 1 ^ TQuantity.Dimensions.Mass == 1 ^ TQuantity.Dimensions.ElectricCurrent == 1 ^ TQuantity.Dimensions.Temperature == 1 ^ TQuantity.Dimensions.AmountOfSubstance == 1 ^ TQuantity.Dimensions.LuminousIntensity == 1;
-            return isSI && IsBaseUnit();
+            return TQuantity.Dimensions.IsSI() && IsBaseUnit();
         }
 
         public bool IsBaseUnit()

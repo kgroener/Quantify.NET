@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 
 namespace Quantify.NET.Helpers
 {
-    internal static class DoubleComparisonHelper
+    internal static class DoubleExtensions
     {
-        public static bool AreAlmostEqual(this double a, double b, double absoluteTolerance = double.Epsilon, uint ulpTolerance = 5)
+        public static bool IsEqualWithinTolerance(this double a, double b, double absoluteTolerance = double.Epsilon, uint ulpTolerance = 5)
         {
             //NaN values are never equal
             if (double.IsNaN(a) || double.IsNaN(b))
@@ -23,6 +23,13 @@ namespace Quantify.NET.Helpers
             if (Math.Abs(a - b) <= absoluteTolerance)
             {
                 return true;
+            }
+
+            if (Math.Sign(a) != Math.Sign(b))
+            {
+                // This check is specifically used to trap the case of 0 == -0
+                // ReSharper disable once CompareOfFloatsByEqualityOperator
+                return a == b;
             }
 
             //Check how many floating point values can exist in between the two numbers (Units in last place - ULP)

@@ -13,6 +13,10 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
+        private MassUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        {
+        }
+
         public static MassUnit Gram { get; } = new("g", "gram", 0.001d, true);
         public static MassUnit Ton { get; } = new("t", "ton", 1000d, true);
         public static MassUnit Pound { get; } = new("lb", "pound", 0.45359237, false);
@@ -24,6 +28,12 @@ namespace Quantify.NET.Quantities.Units
         protected override MassUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new MassUnit(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        /// <inheritdoc />
+        protected override MassUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new MassUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
         public class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :

@@ -1,11 +1,7 @@
-﻿using Quantify.NET.Contracts;
+﻿using System;
+using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.ElectricCurrentUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -18,9 +14,23 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
+        private ElectricCurrentUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
+            abbreviation,
+            name,
+            conversionToSI,
+            conversionFromSI)
+        {
+        }
+
         protected override ElectricCurrentUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new ElectricCurrentUnit(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        /// <inheritdoc />
+        protected override ElectricCurrentUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new ElectricCurrentUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
         public static ElectricCurrentUnit Ampere { get; } = new("A", "ampere", 1, true);

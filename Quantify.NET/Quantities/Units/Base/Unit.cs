@@ -60,6 +60,27 @@ namespace Quantify.NET.Quantities.Units.Base
             _conversions.Add((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
+        public double Convert(double value, TUnit to)
+        {
+            if (_conversions.TryGetValue((Abbreviation, to.Abbreviation), out Func<double, double> conversion))
+            {
+                return conversion(value);
+            }
+
+            if (_conversions.TryGetValue((Abbreviation, TUnit.BaseUnit.Abbreviation), out Func<double, double> convertToBase) &&
+                _conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, to.Abbreviation), out Func<double, double> convertFromBase))
+            {
+                return convertFromBase(convertToBase(value));
+            }
+
+            if (FactorToBase == 0 || to.FactorToBase == 0)
+            {
+                throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
+            }
+
+            return value * (FactorToBase / to.FactorToBase);
+        }
+
         public bool IsSIUnit()
         {
             return TQuantity.Dimensions.IsSI() && IsBaseUnit();
@@ -77,6 +98,12 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public TUnit GetAlias(string abbreviation, string name = null)
         {
+            if (_conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, Abbreviation), out Func<double, double> conversionFromSI) &&
+                _conversions.TryGetValue((Abbreviation, TUnit.BaseUnit.Abbreviation), out Func<double, double> conversionToSI))
+            {
+                return Create(abbreviation, name ?? Name, conversionToSI, conversionFromSI);
+            }
+
             return Create(abbreviation, name ?? Name, FactorToBase, IsPrefixAllowed);
         }
 
@@ -101,6 +128,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         protected abstract TUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed);
+        protected abstract TUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI);
 
         public bool TryGetPrefixedUnit(UnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit)
         {
@@ -154,7 +182,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
         {
             yield return quantityUnit;
-            if (!((Unit<TUnit, TQuantity>)(IUnit<TUnit, TQuantity>)quantityUnit).IsPrefixAllowed)
+            if (!quantityUnit.IsPrefixAllowed)
             {
                 yield break;
             }

@@ -1,11 +1,7 @@
-﻿using Quantify.NET.Contracts;
+﻿using System;
+using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.LuminousIntensityUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -17,13 +13,28 @@ namespace Quantify.NET.Quantities.Units
         {
             
         }
+
+        private LuminousIntensityUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
+            abbreviation,
+            name,
+            conversionToSI,
+            conversionFromSI)
+        {
+        }
+
         protected override LuminousIntensityUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new LuminousIntensityUnit(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc />
+        protected override LuminousIntensityUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new LuminousIntensityUnit(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+
         /// <summary>
-        /// The candela (cd) is the base unit of luminous intensity in the International System of Units (SI).
+        ///     The candela (cd) is the base unit of luminous intensity in the International System of Units (SI).
         /// </summary>
         public static LuminousIntensityUnit Candela { get; } = new("cd", "candela", 1, true);
         

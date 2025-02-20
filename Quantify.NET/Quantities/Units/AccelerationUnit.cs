@@ -1,11 +1,10 @@
-﻿using Quantify.NET.Contracts;
+﻿using System;
+using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using static Quantify.NET.Quantities.Units.AccelerationUnit;
 using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.CompositeUnitBuilder<
-            Quantify.NET.Quantities.Units.LengthUnit,
-            Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.None, Quantify.NET.Quantities.Units.LengthUnit>,
-            Quantify.NET.Quantities.Units.TimeUnit,
-            Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.AccelerationUnit>>>;
+    Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.None, Quantify.NET.Quantities.Units.LengthUnit>,
+    Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.AccelerationUnit>>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -15,6 +14,14 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<AccelerationUnit, LengthUnit, TimeUnit>
     {
         private AccelerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        {
+        }
+
+        private AccelerationUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
+            abbreviation,
+            name,
+            conversionToSI,
+            conversionFromSI)
         {
         }
 
@@ -50,9 +57,15 @@ namespace Quantify.NET.Quantities.Units
             return new AccelerationUnit(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc />
+        protected override AccelerationUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new AccelerationUnit(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+
         (LengthUnit, TimeUnit) ICompositeUnit<AccelerationUnit, LengthUnit, TimeUnit>.Expand()
         {
-            throw new System.NotImplementedException();
+            throw new NotImplementedException();
         }
 
         public class PrefixedAccelerationUnitBuilder : IPrefixedUnitBuilder<PrefixedAccelerationUnitBuilder, PrefixedAccelerationUnitBuilder>

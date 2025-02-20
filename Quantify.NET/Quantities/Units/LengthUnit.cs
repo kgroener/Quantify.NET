@@ -12,6 +12,10 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
+        private LengthUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        {
+        }
+
         public static LengthUnit Meter { get; } = new LengthUnit("m", "meter", 1.0, true);
         public static LengthUnit Angstrom { get; } = new LengthUnit("Å", "ångström", 1E-10, false);
         public static LengthUnit Mile { get; } = new LengthUnit("mi", "mile", 1 / 0.00062137119, false);
@@ -35,6 +39,12 @@ namespace Quantify.NET.Quantities.Units
         protected override LengthUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new LengthUnit(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        /// <inheritdoc />
+        protected override LengthUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new LengthUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :

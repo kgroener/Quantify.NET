@@ -1,11 +1,7 @@
-﻿using Quantify.NET.Contracts;
+﻿using System;
+using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.AmountOfSubstanceUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -17,13 +13,28 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
+        private AmountOfSubstanceUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
+            abbreviation,
+            name,
+            conversionToSI,
+            conversionFromSI)
+        {
+        }
+
         /// <summary>
-        /// The mole (mol) is the base unit of amount of substance in the International System of Units (SI). One mole is defined as exactly 6.02214076×10^23 elementary entities, which can be atoms, molecules, ions or other particles. The number of particles in a mole is the Avogadro constant.
+        ///     The mole (mol) is the base unit of amount of substance in the International System of Units (SI). One mole is
+        ///     defined as exactly 6.02214076×10^23 elementary entities, which can be atoms, molecules, ions or other particles.
+        ///     The number of particles in a mole is the Avogadro constant.
         /// </summary>
         public static AmountOfSubstanceUnit Mole => new("mol", "mole", 1, true);
 
         /// <summary>
-        /// The Avogadro number is the number of atoms, ions, or molecules in one mole of a substance. 
+        ///     The pound-mole is an imperial or US customary unit of amount of substance.
+        /// </summary>
+        public static AmountOfSubstanceUnit PoundMole => new("lb-mol", "pound-mole", 453.59237, true);
+
+        /// <summary>
+        ///     The Avogadro number is the number of atoms, ions, or molecules in one mole of a substance.
         /// </summary>
         public const double AvogadroConstant = 6.02214076E+23;
 
@@ -35,6 +46,12 @@ namespace Quantify.NET.Quantities.Units
         protected override AmountOfSubstanceUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new AmountOfSubstanceUnit(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        /// <inheritdoc />
+        protected override AmountOfSubstanceUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new AmountOfSubstanceUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :

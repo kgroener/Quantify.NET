@@ -3,15 +3,16 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Quantify.NET.Contracts;
+using Quantify.NET.Helpers;
 using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Base
 {
-    public abstract partial class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>, IParsable<TSelf>
+    public abstract partial class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>, IParsable<TSelf>, IComparable<TSelf>
         where TSelf : Quantity<TSelf, TUnit>,
-                      IQuantityMetadata<TSelf, TUnit>
+        IQuantityMetadata<TSelf, TUnit>
         where TUnit : Unit<TUnit, TSelf>,
-                      IUnitMetadata<TUnit>
+        IUnitMetadata<TUnit>
     {
         protected Quantity(double value, TUnit unit)
         {
@@ -20,26 +21,30 @@ namespace Quantify.NET.Quantities.Base
         }
 
         /// <inheritdoc />
-        public double Value { get; set; }
+        public double Value { get; }
 
         /// <inheritdoc />
-        public TUnit Unit { get; set; }
+        public TUnit Unit { get; }
 
         /// <inheritdoc />
-        string IQuantity.Unit
+        string IQuantity.Unit => Unit.Abbreviation;
+
+        /// <inheritdoc />
+        public bool IsSameAs(TSelf other)
         {
-            get => Unit.Abbreviation;
-            set => Unit = TUnit.Parse(value, null);
+            var converted = other.ConvertTo(Unit);
+
+            return Value.IsEqualWithinTolerance(converted.Value);
         }
 
         /// <summary>
-        /// Converts the quantity to the specified unit.
+        ///     Converts the quantity to the specified unit.
         /// </summary>
         /// <param name="unit"></param>
         /// <returns></returns>
         public TSelf ConvertTo(TUnit unit)
         {
-            return TSelf.Create(Value * (Unit.FactorToBase / unit.FactorToBase), unit);
+            return TSelf.Create(Unit.Convert(Value, unit), unit);
         }
 
         /// <summary>
@@ -52,6 +57,26 @@ namespace Quantify.NET.Quantities.Base
         }
 
         /// <inheritdoc />
+        public override bool Equals(object obj)
+        {
+            return Equals(obj as TSelf);
+        }
+
+        protected bool Equals(Quantity<TSelf, TUnit> other)
+        {
+            return Equals(other as TSelf);
+        }
+
+        /// <inheritdoc />
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Value, Unit);
+        }
+
+        /// <summary>
+        /// </summary>
+        /// <param name="other"></param>
+        /// <returns></returns>
         public bool Equals(TSelf other)
         {
             if (other is null)
@@ -59,7 +84,16 @@ namespace Quantify.NET.Quantities.Base
                 return false;
             }
 
-            return Value.Equals(other.Value) && Unit.Equals(other.Unit);
+            return Value.IsEqualWithinTolerance(other.Value) && Unit.Equals(other.Unit);
+        }
+
+        /// <inheritdoc />
+        public int CompareTo(TSelf other)
+        {
+            var converted = other.ConvertTo(Unit);
+
+            bool isAlmostEqual = Value.IsEqualWithinTolerance(converted.Value);
+            return isAlmostEqual ? 0 : Value.CompareTo(converted.Value);
         }
 
         public override string ToString()
@@ -109,7 +143,7 @@ namespace Quantify.NET.Quantities.Base
             return UnitRegex.Replace(str, Unit.ToString(unitFormat, formatProvider));
         }
 
-        protected static TSelf ParseInternal(string s, IFormatProvider provider)
+        private static TSelf ParseInternal(string s, IFormatProvider provider)
         {
             if (!TryParseInternal(s, provider, out TSelf result))
             {
@@ -119,7 +153,7 @@ namespace Quantify.NET.Quantities.Base
             return result;
         }
 
-        protected static bool TryParseInternal(string s, IFormatProvider provider, [MaybeNullWhen(false)] out TSelf result)
+        private static bool TryParseInternal(string s, IFormatProvider provider, [MaybeNullWhen(false)] out TSelf result)
         {
             if (string.IsNullOrWhiteSpace(s))
             {

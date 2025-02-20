@@ -1,11 +1,8 @@
-﻿using Quantify.NET.Contracts;
+﻿using System;
+using Quantify.NET.Attributes;
+using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.TemperatureUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -26,6 +23,12 @@ namespace Quantify.NET.Quantities.Units
             return new TemperatureUnit(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc />
+        protected override TemperatureUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new TemperatureUnit(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+
         public static TemperatureUnit BaseUnit => Kelvin;
 
         /// <summary>
@@ -34,34 +37,49 @@ namespace Quantify.NET.Quantities.Units
         public static TemperatureUnit Kelvin { get; } = new TemperatureUnit("K", "Kelvin", 1, true);
 
         /// <summary>
-        /// The degree Celsius (°C) is a temperature scale on which the freezing point of water is at 0°, and the boiling point is at 100°. The Celsius scale is the most widely used temperature scale in the world.
+        ///     The degree Celsius (°C) is a temperature scale on which the freezing point of water is at 0°, and the boiling point
+        ///     is at 100°. The Celsius scale is the most widely used temperature scale in the world.
         /// </summary>
-        public static TemperatureUnit DegreesCelsius { get; } = new TemperatureUnit("°C", "degrees Celsius", (c) => c - 273.15, (k) => k + 273.15);
+        public static TemperatureUnit DegreesCelsius { get; } = new("°C", "degree Celsius", c => c + 273.15, k => k - 273.15);
 
         /// <summary>
-        /// The degree Fahrenheit (°F) is a temperature scale on which the freezing point of water is at 32°, and the boiling point is at 212°.
+        ///     The degree Fahrenheit (°F) is a temperature scale on which the freezing point of water is at 32°, and the boiling
+        ///     point is at 212°.
         /// </summary>
-        public static TemperatureUnit DegreesFahrenheit { get; } = new TemperatureUnit("°F", "degrees Fahrenheit", (f) => (f * 9 / 5d) - 459.67, (k) => (k + 459.67) * 5 / 9d);
+        public static TemperatureUnit DegreesFahrenheit { get; } = new("°F", "degree Fahrenheit", f => (((f - 32) * 5d) / 9d) + 273.15, k => ((k - 273.15) * 1.8d) + 32);
 
         /// <summary>
-        /// The degree Rankine (°R) is a temperature scale on which the freezing point of water is at 491.67°, and the boiling point is at 671.67°. Similar to the Kelvin scale, zero on the Rankine scale is absolute zero, but a temperature difference of one Rankine degree is defined as equal to one Fahrenheit degree.
+        ///     The degree Rankine (°R) is a temperature scale on which the freezing point of water is at 491.67°, and the boiling
+        ///     point is at 671.67°. Similar to the Kelvin scale, zero on the Rankine scale is absolute zero, but a temperature
+        ///     difference of one Rankine degree is defined as equal to one Fahrenheit degree.
         /// </summary>
-        public static TemperatureUnit DegreesRankine { get; } = new TemperatureUnit("°R", "degrees Rankine", (r) => r - 459.67, (k) => k + 459.67);
+        [UnitAlias("°Ra")]
+        public static TemperatureUnit DegreesRankine { get; } = new("°R", "degree Rankine", r => (r * 5) / 9d, k => (k * 9) / 5d);
 
         /// <summary>
-        /// The degree Rømer (°Rø) is a temperature scale on which the freezing point of water is at 7.5°, and the boiling point is at 60°.
+        ///     The degree Rømer (°Rø) is a temperature scale on which the freezing point of water is at 7.5°, and the boiling
+        ///     point is at 60°.
         /// </summary>
-        public static TemperatureUnit DegreesRømer { get; } = new TemperatureUnit("°Rø", "degrees Rømer", (ro) => ((ro - 273.15) * 21 / 40d) + 7.5, (k) => ((k - 7.5) * (40 / 21d)) + 273.15);
+        public static TemperatureUnit DegreesRømer { get; } = new("°Rø", "degree Rømer", ro => ((ro - 7.5) * (40 / 21d)) + 273.15, k => (((k - 273.15) * 21) / 40d) + 7.5);
 
         /// <summary>
-        /// The degree Réaumur (°Ré) is a temperature scale on which the freezing point of water is at 0°, and the boiling point is at 80°. 
+        ///     The degree Réaumur (°Ré) is a temperature scale on which the freezing point of water is at 0°, and the boiling
+        ///     point is at 80°.
         /// </summary>
-        public static TemperatureUnit DegreesRéaumur { get; } = new TemperatureUnit("°Ré", "degrees Réamur", (re) => (re - 273.15) * (4 / 5d), (k) => (k * (5 / 4d)) + 273.15);
+        public static TemperatureUnit DegreesRéaumur { get; } = new("°Ré", "degree Réamur", re => (re * (5 / 4d)) + 273.15, k => (k - 273.15) * (4 / 5d));
 
         /// <summary>
-        /// The degree Delisle (°D) is a temperature scale on which the boiling point of water is at 0°, and the freezing point is at 150°. Unlike most other temperature scales, higher measurements in degrees Delisle are colder, while lower measurements are warmer.
+        ///     The degree Delisle (°D) is a temperature scale on which the boiling point of water is at 0°, and the freezing point
+        ///     is at 150°. Unlike most other temperature scales, higher measurements in degrees Delisle are colder, while lower
+        ///     measurements are warmer.
         /// </summary>
-        public static TemperatureUnit DegreesDelisle { get; } = new TemperatureUnit("°D", "degrees Delisle", (d) => (373.15 - d) * (3/2d), (k) => 373.15 - (k * (2/3d)));
+        public static TemperatureUnit DegreesDelisle { get; } = new("°D", "degree Delisle", d => 373.15 - (d * (2 / 3d)), k => (373.15 - k) * (3 / 2d));
+
+        /// <summary>
+        ///     The degree Newton (°N) is a temperature scale on which the freezing point of water is at 0°, and the boiling point
+        ///     is at 33°.
+        /// </summary>
+        public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", n => ((n * 100) / 33d) + 273.15, k => ((k - 273.15) * 33d) / 100d);
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<TUnitIn, TemperatureUnit, TCompositeUnit, IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>>,

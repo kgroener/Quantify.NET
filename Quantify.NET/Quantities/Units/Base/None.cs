@@ -12,12 +12,25 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public static None BaseUnit => new("None", "None", 0, false);
 
-        public static Dimensions Dimensions => throw new NotImplementedException();
+        public static Dimensions Dimensions => default;
 
         private None Unit => this;
-        public double Value { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
-        string IQuantity.Unit { get => Unit; set => throw new NotSupportedException(); }
-        None IQuantity<None, None>.Unit { get => Unit; set => throw new NotImplementedException(); }
+
+        /// <inheritdoc />
+        public None ConvertTo(None unit)
+        {
+            return this;
+        }
+
+        /// <inheritdoc />
+        public bool IsSameAs(None other)
+        {
+            return true;
+        }
+
+        public double Value => throw new NotSupportedException();
+        string IQuantity.Unit => Unit;
+        None IQuantity<None, None>.Unit => Unit;
 
         public static None Create(double value, None unit)
         {
@@ -25,6 +38,12 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         protected override None Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        {
+            return this;
+        }
+
+        /// <inheritdoc />
+        protected override None Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return this;
         }

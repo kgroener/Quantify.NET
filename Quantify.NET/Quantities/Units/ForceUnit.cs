@@ -46,18 +46,18 @@ namespace Quantify.NET.Quantities.Units
             }
 
             public LengthUnit.CompositeUnitBuilder<
+                MassUnit,
+                PerCompositeBuilder<
                     MassUnit,
-                    PerCompositeBuilder<
-                        MassUnit,
-                        LengthUnit,
-                        TimeUnit, TimeUnit.CompositeUnitBuilder<
-                            IntermediateComposedUnit<MassUnit, LengthUnit>,
-                            SquaredUnitBuilder<
-                                IntermediateComposedUnit<
-                                    MassUnit,
-                                    LengthUnit>,
-                                TimeUnit,
-                                ForceUnit>>>> Gram =>
+                    LengthUnit,
+                    TimeUnit, TimeUnit.CompositeUnitBuilder<
+                        IntermediateComposedUnit<MassUnit, LengthUnit>,
+                        SquaredUnitBuilder<
+                            IntermediateComposedUnit<
+                                MassUnit,
+                                LengthUnit>,
+                            TimeUnit,
+                            ForceUnit>>>> Gram =>
                 MassUnit.Gram.GetPrefixedUnit(_prefix);
 
             public LengthUnit.CompositeUnitBuilder<

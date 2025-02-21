@@ -50,13 +50,18 @@ namespace Quantify.NET.Quantities.Units
 
         public static AccelerationUnit BaseUnit => Meter.Per.Second.Squared;
 
-        public static ICompositeUnit<LengthUnit, TimeUnit> Create(LengthUnit unit1, TimeUnit unit2)
+        public static AccelerationUnit Create(LengthUnit length, TimeUnit time)
         {
             return new AccelerationUnit(
-                $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻²",
-                $"{unit1.Name} per {unit2.Name} squared",
-                unit1.FactorToBase / (unit2.FactorToBase * unit2.FactorToBase),
+                $"{length.Abbreviation}.{time.Abbreviation}⁻²",
+                $"{length.Name} per {time.Name} squared",
+                length.FactorToBase / (time.FactorToBase * time.FactorToBase),
                 false);
+        }
+
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
+        {
+            return Create(unit1, unit2);
         }
 
         protected override AccelerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

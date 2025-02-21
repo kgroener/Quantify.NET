@@ -1,8 +1,18 @@
 ﻿using System;
 using Quantify.NET.Contracts;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.ForceUnit;
+using CompositeForceUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+        Quantify.NET.Quantities.Units.MassUnit,
+        Quantify.NET.Quantities.Units.LengthUnit,
+        Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.LengthUnit>, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
+                Quantify.NET.Quantities.Units.MassUnit,
+                Quantify.NET.Quantities.Units.LengthUnit>,
+            Quantify.NET.Quantities.Units.TimeUnit,
+            Quantify.NET.Quantities.Units.ForceUnit>>>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -21,6 +31,46 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
+        public static CompositeForceUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeForceUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeForceUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeForceUnitBuilder Ton => MassUnit.Ton;
+        public static ForceUnit Dyne { get; } = new("dyn", "dyne", 1E-5, true);
+        public static ForceUnit GramForce { get; } = new("gf", "gram-force", 0.00980665, true);
+        public static ForceUnit Kip { get; } = new("kip", "kip", 4448.2216152605, false);
+        public static ForceUnit Newton { get; } = new("N", "newton", 1, true);
+        public static ForceUnit Pond { get; } = new("p", "pond", 0.00980665, true);
+        public static ForceUnit Poundal { get; } = new("pdl", "poundal", 0.138254954376, false);
+        public static ForceUnit PoundForce { get; } = new("lbf", "pound-force", 4.4482216152605, false);
+        public static ForceUnit Sthène { get; } = new("sn", "sthène", 1000, false);
+        public static ForceUnit TonForce { get; } = new("tf", "ton-force", 9806.65, true);
+
+        /// <inheritdoc />
+        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.Create(
+            IntermediateComposedUnit<MassUnit, LengthUnit> unit1,
+            TimeUnit unit2)
+        {
+            return Create(unit1.Unit1, unit1.Unit2, unit2);
+        }
+
+        /// <inheritdoc />
+        static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.Create(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
+        {
+            return Create(unit1, unit2, unit3);
+        }
+
+        /// <inheritdoc />
+        public static ForceUnit BaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Squared;
+
+        public static ForceUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
+        {
+            return new ForceUnit(
+                $"{mass.Abbreviation}.{length.Abbreviation}.{time.Abbreviation}⁻²",
+                $"{mass.Name} {length.Name} per {time.Name} squared",
+                (mass.FactorToBase * length.FactorToBase) / (time.FactorToBase * time.FactorToBase),
+                false);
+        }
+
         /// <inheritdoc />
         protected override ForceUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
@@ -33,10 +83,76 @@ namespace Quantify.NET.Quantities.Units
             return new ForceUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
-        /// <inheritdoc />
-        public static ForceUnit BaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Squared;
+        public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            PrefixedCompositeUnitBuilder<ForceUnit, IPrefixableForceUnits<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableForceUnits<TCompositeUnit>>,
+            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, ForceUnit>,
+            IPrefixableForceUnits<TCompositeUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, ForceUnit>
+            where TUnitIn : IUnitMetadata<TUnitIn>
+        {
+            private readonly TUnitIn _precedingUnit;
+            private UnitPrefix _prefix = UnitPrefix.None;
 
-        public class PrefixedForceUnitBuilder : IPrefixedUnitBuilder<PrefixedForceUnitBuilder, PrefixedForceUnitBuilder>
+            private CompositeUnitBuilder(TUnitIn precedingUnit)
+            {
+                _precedingUnit = precedingUnit;
+            }
+
+            private CompositeUnitBuilder(UnitPrefix prefix)
+            {
+                if (typeof(TUnitIn) != typeof(None))
+                {
+                    throw new InvalidOperationException("Expected a None unit as preceding unit.");
+                }
+
+                _prefix = prefix;
+            }
+
+            public CompositeForceUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+            public CompositeForceUnitBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
+            public CompositeForceUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
+            public CompositeForceUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
+
+            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
+            }
+
+            public TCompositeUnit Newton => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.Newton.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Dyne => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.Dyne.GetPrefixedUnit(_prefix));
+            public TCompositeUnit GramForce => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.GramForce.GetPrefixedUnit(_prefix));
+            public TCompositeUnit TonForce => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.TonForce.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Pond => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.Pond.GetPrefixedUnit(_prefix));
+
+            static IPrefixableForceUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableForceUnits<TCompositeUnit>>.Create(UnitPrefix prefix)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
+            }
+
+            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
+            }
+
+            public override IPrefixableForceUnits<TCompositeUnit> Create(UnitPrefix prefix)
+            {
+                _prefix = prefix;
+                return this;
+            }
+        }
+
+        public interface IPrefixableForceUnits<out TCompositeUnit>
+        {
+            TCompositeUnit Dyne { get; }
+            TCompositeUnit GramForce { get; }
+            TCompositeUnit Newton { get; }
+            TCompositeUnit Pond { get; }
+            TCompositeUnit TonForce { get; }
+        }
+
+        public sealed class PrefixedForceUnitBuilder : IPrefixedUnitBuilder<PrefixedForceUnitBuilder, PrefixedForceUnitBuilder>, MassUnit.IPrefixableMassUnits<CompositeForceUnitBuilder>,
+                                                       IPrefixableForceUnits<ForceUnit>
         {
             private readonly UnitPrefix _prefix;
 
@@ -45,56 +161,19 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public LengthUnit.CompositeUnitBuilder<
-                MassUnit,
-                PerCompositeBuilder<
-                    MassUnit,
-                    LengthUnit,
-                    TimeUnit, TimeUnit.CompositeUnitBuilder<
-                        IntermediateComposedUnit<MassUnit, LengthUnit>,
-                        SquaredUnitBuilder<
-                            IntermediateComposedUnit<
-                                MassUnit,
-                                LengthUnit>,
-                            TimeUnit,
-                            ForceUnit>>>> Gram =>
-                MassUnit.Gram.GetPrefixedUnit(_prefix);
+            public ForceUnit Newton => ForceUnit.Newton.GetPrefixedUnit(_prefix);
+            public ForceUnit Dyne => ForceUnit.Dyne.GetPrefixedUnit(_prefix);
+            public ForceUnit GramForce => ForceUnit.GramForce.GetPrefixedUnit(_prefix);
+            public ForceUnit TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
+            public ForceUnit Pond => ForceUnit.Pond.GetPrefixedUnit(_prefix);
+            public CompositeForceUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+            public CompositeForceUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
 
-            public LengthUnit.CompositeUnitBuilder<
-                MassUnit,
-                PerCompositeBuilder<
-                    MassUnit,
-                    LengthUnit,
-                    TimeUnit, TimeUnit.CompositeUnitBuilder<
-                        IntermediateComposedUnit<MassUnit, LengthUnit>,
-                        SquaredUnitBuilder<
-                            IntermediateComposedUnit<
-                                MassUnit,
-                                LengthUnit>,
-                            TimeUnit,
-                            ForceUnit>>>> Ton =>
-                MassUnit.Ton.GetPrefixedUnit(_prefix);
 
             public static PrefixedForceUnitBuilder Create(UnitPrefix prefix)
             {
                 return new PrefixedForceUnitBuilder(prefix);
             }
-        }
-
-        /// <inheritdoc />
-        public static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> Create(IntermediateComposedUnit<MassUnit, LengthUnit> unit1, TimeUnit unit2)
-        {
-            return Create(unit1.Unit1, unit1.Unit2, unit2);
-        }
-
-        /// <inheritdoc />
-        public static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> Create(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
-        {
-            return new ForceUnit(
-                $"{unit1.Abbreviation}.{unit2.Abbreviation}.{unit3.Abbreviation}⁻²",
-                $"{unit1.Name} {unit2.Name} per {unit3.Name} squared",
-                (unit1.FactorToBase * unit2.FactorToBase) / (unit3.FactorToBase * unit3.FactorToBase),
-                false);
         }
     }
 }

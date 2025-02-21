@@ -1,11 +1,8 @@
-﻿using Quantify.NET.Quantities;
+﻿using System.Globalization;
 using NUnit.Framework;
-using System.Globalization;
-using Quantify.NET.Quantities.Units;
-using Microsoft.VisualBasic;
-using System.Linq;
+using Quantify.NET.Quantities;
 
-namespace Quantify.NET.Tests.Types
+namespace Quantify.NET.Tests.Quantities
 {
     public class MassTests
     {

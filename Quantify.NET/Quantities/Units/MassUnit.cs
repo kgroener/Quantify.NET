@@ -7,7 +7,7 @@ using static Quantify.NET.Quantities.Units.MassUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record MassUnit : PrefixableUnit<MassUnit, Mass, CompositeUnitBuilder<None, MassUnit>, IPrefixableMassUnits<None, MassUnit>>, IUnitMetadata<MassUnit>
+    public sealed record MassUnit : PrefixableUnit<MassUnit, Mass, CompositeUnitBuilder<None, MassUnit>, IPrefixableMassUnits<MassUnit>>, IUnitMetadata<MassUnit>
     {
         /// <inheritdoc />
         public MassUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -38,10 +38,10 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<MassUnit, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<MassUnit, IPrefixableMassUnits<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, MassUnit>,
-            IPrefixableMassUnits<TUnitIn, TCompositeUnit>
+            IPrefixableMassUnits<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, MassUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
@@ -73,22 +73,20 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableMassUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>.Create(
+            static IPrefixableMassUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TCompositeUnit>>.Create(
                 UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
-            public override IPrefixableMassUnits<TUnitIn, TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableMassUnits<TCompositeUnit> Create(UnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
             }
         }
 
-        public interface IPrefixableMassUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, MassUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
+        public interface IPrefixableMassUnits<out TCompositeUnit>
         {
             TCompositeUnit Gram { get; }
             TCompositeUnit Ton { get; }

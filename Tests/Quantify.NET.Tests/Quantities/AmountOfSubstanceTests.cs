@@ -2,7 +2,7 @@
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
-namespace Quantify.NET.Tests.Types
+namespace Quantify.NET.Tests.Quantities
 {
     public class AmountOfSubstanceTests
     {

@@ -1,10 +1,8 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
-using System;
-using System.Linq;
 
-namespace Quantify.NET.Tests.Types
+namespace Quantify.NET.Tests.Quantities
 {
     public class AccelerationTests
     {

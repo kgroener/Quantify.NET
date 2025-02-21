@@ -7,7 +7,7 @@ using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record LengthUnit : PrefixableUnit<LengthUnit, Length, CompositeUnitBuilder<None, LengthUnit>, IPrefixableLengthUnits<None, LengthUnit>>, IUnitMetadata<LengthUnit>
+    public sealed record LengthUnit : PrefixableUnit<LengthUnit, Length, CompositeUnitBuilder<None, LengthUnit>, IPrefixableLengthUnits<LengthUnit>>, IUnitMetadata<LengthUnit>
     {
         private LengthUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -49,10 +49,10 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<LengthUnit, IPrefixableLengthUnits<TUnitIn, TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLengthUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<LengthUnit, IPrefixableLengthUnits<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLengthUnits<TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, LengthUnit>,
-            IPrefixableLengthUnits<TUnitIn, TCompositeUnit>
+            IPrefixableLengthUnits<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, LengthUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
@@ -97,12 +97,12 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableLengthUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLengthUnits<TUnitIn, TCompositeUnit>>.Create(UnitPrefix prefix)
+            static IPrefixableLengthUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLengthUnits<TCompositeUnit>>.Create(UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
-            public override IPrefixableLengthUnits<TUnitIn, TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableLengthUnits<TCompositeUnit> Create(UnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
@@ -114,9 +114,7 @@ namespace Quantify.NET.Quantities.Units
             }
         }
 
-        public interface IPrefixableLengthUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, LengthUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
+        public interface IPrefixableLengthUnits<out TCompositeUnit>
         {
             TCompositeUnit Meter { get; }
         }

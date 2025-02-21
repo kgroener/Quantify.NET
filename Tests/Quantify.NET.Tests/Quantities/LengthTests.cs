@@ -2,7 +2,7 @@
 using Quantify.NET.Quantities.Units;
 using Length = Quantify.NET.Quantities.Length;
 
-namespace Quantify.NET.Tests.Types
+namespace Quantify.NET.Tests.Quantities
 {
     public class LengthTests
     {

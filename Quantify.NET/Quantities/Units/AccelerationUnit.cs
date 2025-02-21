@@ -1,17 +1,22 @@
 ﻿using System;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.AccelerationUnit;
-using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.CompositeUnitBuilder<
-    Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.None, Quantify.NET.Quantities.Units.LengthUnit>,
-    Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.AccelerationUnit>>>;
+using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.LengthUnit,
+    Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+            Quantify.NET.Quantities.Units.LengthUnit,
+            Quantify.NET.Quantities.Units.TimeUnit,
+            Quantify.NET.Quantities.Units.AccelerationUnit>>>;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AccelerationUnit : 
-        PrefixableUnit<AccelerationUnit, Acceleration, PrefixedAccelerationUnitBuilder, PrefixedAccelerationUnitBuilder>, 
+    public sealed record AccelerationUnit :
+        PrefixableUnit<AccelerationUnit, Acceleration, PrefixedAccelerationUnitBuilder, PrefixedAccelerationUnitBuilder>,
         IUnitMetadata<AccelerationUnit>,
-        ICompositeUnit<AccelerationUnit, LengthUnit, TimeUnit>
+        ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AccelerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -41,16 +46,18 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAccelerationUnitBuilder NauticalMile => LengthUnit.NauticalMile;
         public static CompositeAccelerationUnitBuilder Parsec => LengthUnit.Parsec;
         public static CompositeAccelerationUnitBuilder LightYear => LengthUnit.LightYear;
-        public static CompositeAccelerationUnitBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit;
+        public static CompositeAccelerationUnitBuilder Astronomical => LengthUnit.AstronomicalUnit;
 
         public static AccelerationUnit BaseUnit => Meter.Per.Second.Squared;
 
-        public static AccelerationUnit Create(LengthUnit unit1, TimeUnit unit2)
+        public static ICompositeUnit<LengthUnit, TimeUnit> Create(LengthUnit unit1, TimeUnit unit2)
         {
-            return new($"{unit1.Abbreviation}.{unit2.Abbreviation}⁻²", $"{unit1.Name} per {unit2.Name} squared", unit1.FactorToBase / (unit2.FactorToBase * unit2.FactorToBase), false);
+            return new AccelerationUnit(
+                $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻²",
+                $"{unit1.Name} per {unit2.Name} squared",
+                unit1.FactorToBase / (unit2.FactorToBase * unit2.FactorToBase),
+                false);
         }
-
-
 
         protected override AccelerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
@@ -61,11 +68,6 @@ namespace Quantify.NET.Quantities.Units
         protected override AccelerationUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return new AccelerationUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
-        (LengthUnit, TimeUnit) ICompositeUnit<AccelerationUnit, LengthUnit, TimeUnit>.Expand()
-        {
-            throw new NotImplementedException();
         }
 
         public class PrefixedAccelerationUnitBuilder : IPrefixedUnitBuilder<PrefixedAccelerationUnitBuilder, PrefixedAccelerationUnitBuilder>
@@ -84,7 +86,5 @@ namespace Quantify.NET.Quantities.Units
                 return new PrefixedAccelerationUnitBuilder(prefix);
             }
         }
-
-        
     }
 }

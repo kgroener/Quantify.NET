@@ -2,6 +2,7 @@
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.AmountOfSubstanceUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -29,7 +30,7 @@ namespace Quantify.NET.Quantities.Units
         public static AmountOfSubstanceUnit Mole => new("mol", "mole", 1, true);
 
         /// <summary>
-        ///     The pound-mole is an imperial or US customary unit of amount of substance.
+        ///     The pound-mole (lb-mol) is an imperial or US customary unit of amount of substance.
         /// </summary>
         public static AmountOfSubstanceUnit PoundMole => new("lb-mol", "pound-mole", 453.59237, true);
 
@@ -55,11 +56,11 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TUnitIn, AmountOfSubstanceUnit, TCompositeUnit, IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<AmountOfSubstanceUnit, IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, AmountOfSubstanceUnit>,
             IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, AmountOfSubstanceUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, AmountOfSubstanceUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
@@ -80,7 +81,7 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public TCompositeUnit Mole => TCompositeUnit.Create(_precedingUnit, AmountOfSubstanceUnit.Mole.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Mole => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, AmountOfSubstanceUnit.Mole.GetPrefixedUnit(_prefix));
 
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
@@ -101,7 +102,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public interface IPrefixableAmountOfSubstanceUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, AmountOfSubstanceUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, AmountOfSubstanceUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Mole { get; }

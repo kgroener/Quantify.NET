@@ -2,6 +2,7 @@
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.MassUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -37,11 +38,11 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TUnitIn, MassUnit, TCompositeUnit, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<MassUnit, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, MassUnit>,
             IPrefixableMassUnits<TUnitIn, TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, MassUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, MassUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
@@ -62,10 +63,10 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public TCompositeUnit Gram => TCompositeUnit.Create(_precedingUnit, MassUnit.Gram.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Ton => TCompositeUnit.Create(_precedingUnit, MassUnit.Ton.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Pound => TCompositeUnit.Create(_precedingUnit, MassUnit.Pound.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Ounce => TCompositeUnit.Create(_precedingUnit, MassUnit.Ounce.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Gram => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, MassUnit.Gram.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Ton => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, MassUnit.Ton.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Pound => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, MassUnit.Pound.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Ounce => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, MassUnit.Ounce.GetPrefixedUnit(_prefix));
 
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
@@ -86,7 +87,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public interface IPrefixableMassUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, MassUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, MassUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Gram { get; }

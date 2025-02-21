@@ -2,6 +2,7 @@
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.LuminousIntensityUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -54,11 +55,11 @@ namespace Quantify.NET.Quantities.Units
         public static LuminousIntensityUnit BaseUnit => Candela;
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TUnitIn, LuminousIntensityUnit, TCompositeUnit, IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<LuminousIntensityUnit, IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, LuminousIntensityUnit>,
             IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LuminousIntensityUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, LuminousIntensityUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
@@ -76,9 +77,9 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public TCompositeUnit Candela => TCompositeUnit.Create(_precedingUnit, LuminousIntensityUnit.Candela.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Candlepower => TCompositeUnit.Create(_precedingUnit, LuminousIntensityUnit.Candlepower.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Hefnerkerze => TCompositeUnit.Create(_precedingUnit, LuminousIntensityUnit.Hefnerkerze.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Candela => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LuminousIntensityUnit.Candela.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Candlepower => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LuminousIntensityUnit.Candlepower.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Hefnerkerze => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LuminousIntensityUnit.Hefnerkerze.GetPrefixedUnit(_prefix));
 
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
@@ -99,7 +100,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public interface IPrefixableLuminousIntensityUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LuminousIntensityUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, LuminousIntensityUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Candela { get; }

@@ -2,6 +2,7 @@
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -48,11 +49,11 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit, IPrefixableLengthUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<LengthUnit, IPrefixableLengthUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLengthUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, LengthUnit>,
             IPrefixableLengthUnits<TUnitIn, TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LengthUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, LengthUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
@@ -73,23 +74,23 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public TCompositeUnit Meter => TCompositeUnit.Create(_precedingUnit, LengthUnit.Meter.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Angstrom => TCompositeUnit.Create(_precedingUnit, LengthUnit.Angstrom.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Mile => TCompositeUnit.Create(_precedingUnit, LengthUnit.Mile.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Furlong => TCompositeUnit.Create(_precedingUnit, LengthUnit.Furlong.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Chain => TCompositeUnit.Create(_precedingUnit, LengthUnit.Chain.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Rod => TCompositeUnit.Create(_precedingUnit, LengthUnit.Rod.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Pole => TCompositeUnit.Create(_precedingUnit, LengthUnit.Pole.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Perch => TCompositeUnit.Create(_precedingUnit, LengthUnit.Perch.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Fathom => TCompositeUnit.Create(_precedingUnit, LengthUnit.Fathom.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Yard => TCompositeUnit.Create(_precedingUnit, LengthUnit.Yard.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Foot => TCompositeUnit.Create(_precedingUnit, LengthUnit.Foot.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Hand => TCompositeUnit.Create(_precedingUnit, LengthUnit.Hand.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Inch => TCompositeUnit.Create(_precedingUnit, LengthUnit.Inch.GetPrefixedUnit(_prefix));
-            public TCompositeUnit NauticalMile => TCompositeUnit.Create(_precedingUnit, LengthUnit.NauticalMile.GetPrefixedUnit(_prefix));
-            public TCompositeUnit Parsec => TCompositeUnit.Create(_precedingUnit, LengthUnit.Parsec.GetPrefixedUnit(_prefix));
-            public TCompositeUnit LightYear => TCompositeUnit.Create(_precedingUnit, LengthUnit.LightYear.GetPrefixedUnit(_prefix));
-            public TCompositeUnit AstronomicalUnit => TCompositeUnit.Create(_precedingUnit, LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Meter => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Meter.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Angstrom => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Angstrom.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Mile => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Mile.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Furlong => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Furlong.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Chain => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Chain.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Rod => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Rod.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Pole => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Pole.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Perch => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Perch.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Fathom => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Fathom.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Yard => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Yard.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Foot => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Foot.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Hand => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Hand.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Inch => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Inch.GetPrefixedUnit(_prefix));
+            public TCompositeUnit NauticalMile => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.NauticalMile.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Parsec => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Parsec.GetPrefixedUnit(_prefix));
+            public TCompositeUnit LightYear => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.LightYear.GetPrefixedUnit(_prefix));
+            public TCompositeUnit AstronomicalUnit => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix));
 
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
@@ -106,10 +107,15 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
                 return this;
             }
+
+            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
+            }
         }
 
         public interface IPrefixableLengthUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, LengthUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, LengthUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Meter { get; }

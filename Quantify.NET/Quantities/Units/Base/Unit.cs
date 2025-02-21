@@ -10,15 +10,16 @@ using Quantify.NET.Attributes;
 using Quantify.NET.Contracts;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-    public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>, ICompositeUnit<TUnit, None, TUnit>
+    public abstract record Unit<TUnit, TQuantity> : IUnit<TUnit, TQuantity>, ICompositeUnit<None, TUnit>
         where TQuantity : IQuantity<TQuantity, TUnit>,
         IQuantityMetadata<TQuantity, TUnit>
         where TUnit : Unit<TUnit, TQuantity>,
         IUnitMetadata<TUnit>,
-        ICompositeUnit<TUnit, None, TUnit>
+        ICompositeUnit<None, TUnit>
     {
         private static readonly Dictionary<(string, string), Func<double, double>> _conversions = new();
         private static readonly Lazy<TUnit[]> _units;
@@ -29,18 +30,21 @@ namespace Quantify.NET.Quantities.Units.Base
             _units = GenerateUnits();
 
             _compositions = typeof(TUnit).GetInterfaces()
-                    .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,,>))
-                    .Where(i => i.GetGenericArguments().All(t => t != typeof(None)))
-                    .Select(i =>
+                .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,>))
+                .Where(i => i.GetGenericArguments().All(t => t != typeof(None)))
+                .Select(
+                    i =>
                     {
-                        var types = i.GetGenericArguments()[1..];
+                        Type[] types = i.GetGenericArguments();
                         var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
                         return (
-                        TryParseMethods: types.Select(t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, [typeof(string), typeof(IFormatProvider), t.MakeByRefType()])).ToArray(),
-                        CreateMethod: createMethod
+                            TryParseMethods: types.Select(
+                                    t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
+                                .ToArray(),
+                            CreateMethod: createMethod
                         );
                     })
-                    .ToArray();
+                .ToArray();
         }
 
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
@@ -140,6 +144,12 @@ namespace Quantify.NET.Quantities.Units.Base
 
             prefixedUnit = GetPrefixedUnit(prefix);
             return true;
+        }
+
+        /// <inheritdoc />
+        static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.Create(None unit1, TUnit unit2)
+        {
+            return Create(unit1, unit2);
         }
 
         public sealed override string ToString()
@@ -319,11 +329,6 @@ namespace Quantify.NET.Quantities.Units.Base
         public static TUnit Create(None unit1, TUnit unit2)
         {
             return unit2;
-        }
-
-        public (None, TUnit) Expand()
-        {
-            return (None.BaseUnit, (TUnit)this);
         }
 
         public static implicit operator string(Unit<TUnit, TQuantity> unit)

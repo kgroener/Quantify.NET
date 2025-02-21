@@ -3,6 +3,7 @@ using Quantify.NET.Attributes;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.TemperatureUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -82,11 +83,11 @@ namespace Quantify.NET.Quantities.Units
         public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", n => ((n * 100) / 33d) + 273.15, k => ((k - 273.15) * 33d) / 100d);
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TUnitIn, TemperatureUnit, TCompositeUnit, IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<TemperatureUnit, IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TemperatureUnit>,
             IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TemperatureUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, TemperatureUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
@@ -107,7 +108,7 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public TCompositeUnit Kelvin => TCompositeUnit.Create(_precedingUnit, TemperatureUnit.Kelvin.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Kelvin => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, TemperatureUnit.Kelvin.GetPrefixedUnit(_prefix));
 
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
@@ -128,7 +129,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public interface IPrefixableTemperatureUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, TemperatureUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, TemperatureUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Kelvin { get; }

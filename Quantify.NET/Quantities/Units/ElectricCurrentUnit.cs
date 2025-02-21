@@ -2,6 +2,7 @@
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.ElectricCurrentUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -38,11 +39,11 @@ namespace Quantify.NET.Quantities.Units
         public static ElectricCurrentUnit BaseUnit => Ampere;
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TUnitIn, ElectricCurrentUnit, TCompositeUnit, IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<ElectricCurrentUnit, IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, ElectricCurrentUnit>,
             IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, ElectricCurrentUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, ElectricCurrentUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
@@ -63,7 +64,7 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public TCompositeUnit Ampere => TCompositeUnit.Create(_precedingUnit, ElectricCurrentUnit.Ampere.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Ampere => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ElectricCurrentUnit.Ampere.GetPrefixedUnit(_prefix));
 
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
@@ -86,7 +87,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public interface IPrefixableElectricCurrentUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TCompositeUnit, TUnitIn, ElectricCurrentUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, ElectricCurrentUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
             TCompositeUnit Ampere { get; }

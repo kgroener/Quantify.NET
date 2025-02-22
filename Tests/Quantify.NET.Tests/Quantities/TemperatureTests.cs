@@ -1,4 +1,5 @@
 ﻿using NUnit.Framework;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 

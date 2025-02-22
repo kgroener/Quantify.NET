@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using NUnit.Framework;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities;
 
 namespace Quantify.NET.Tests.Quantities

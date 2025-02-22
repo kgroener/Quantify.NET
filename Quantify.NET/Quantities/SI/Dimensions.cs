@@ -47,9 +47,9 @@ namespace Quantify.NET.Quantities.SI
         [FieldOffset(0)]
         public readonly int Hash;
 
-        public bool IsSI()
-        {
-            return (Hash & (Hash - 1)) == 0;
-        }
+        //public bool IsSI()
+        //{
+        //    return (Hash & (Hash - 1)) == 0;
+        //}
     }
 }

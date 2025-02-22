@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Quantify.NET.Attributes
 {
-    [AttributeUsage(AttributeTargets.Property)]
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = true)]
     internal class UnitAliasAttribute : Attribute
     {
         public UnitAliasAttribute(string abbreviation, string name = null)

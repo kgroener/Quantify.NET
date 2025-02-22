@@ -70,7 +70,15 @@ namespace Quantify.NET.Quantities.Units.Base
 
         internal bool IsMetricPrefixAllowed { get; }
         internal double FactorToBase { get; }
+
+        /// <summary>
+        /// The abbreviation or symbol of the unit.
+        /// </summary>
         public string Abbreviation { get; }
+
+        /// <summary>
+        /// The name of the unit.
+        /// </summary>
         public string Name { get; }
 
         /// <inheritdoc />
@@ -92,11 +100,24 @@ namespace Quantify.NET.Quantities.Units.Base
             return Name;
         }
 
+        /// <summary>
+        /// Parses a string into a unit.
+        /// </summary>
+        /// <param name="s"></param>
+        /// <param name="provider"></param>
+        /// <returns></returns>
         public static TUnit Parse(string s, IFormatProvider provider)
         {
             return ParseInternal(s, provider);
         }
 
+        /// <summary>
+        /// Tries to parse a string into a unit.
+        /// </summary>
+        /// <param name="s"></param>
+        /// <param name="provider"></param>
+        /// <param name="result"></param>
+        /// <returns></returns>
         public static bool TryParse([NotNullWhen(true)] string s, IFormatProvider provider, [MaybeNullWhen(false)] out TUnit result)
         {
             bool success = TryParseInternal(s, provider, out var r);
@@ -110,6 +131,12 @@ namespace Quantify.NET.Quantities.Units.Base
             return false;
         }
 
+        /// <summary>
+        /// Returns an alias of this unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <returns></returns>
         public TUnit GetAlias(string abbreviation, string name = null)
         {
             if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, Abbreviation), out Func<double, double> conversionFromSI) &&
@@ -121,6 +148,12 @@ namespace Quantify.NET.Quantities.Units.Base
             return Create(abbreviation, name ?? Name, FactorToBase, IsMetricPrefixAllowed);
         }
 
+        /// <summary>
+        /// Returns a prefixed unit of this unit.
+        /// </summary>
+        /// <param name="prefix"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
         public TUnit GetPrefixedUnit(MetricUnitPrefix prefix)
         {
             if (prefix == MetricUnitPrefix.None)
@@ -141,6 +174,12 @@ namespace Quantify.NET.Quantities.Units.Base
             return Create($"{prefix.SymbolPrefix}{Abbreviation}", $"{prefix.NamePrefix}{Name}", FactorToBase * prefix.Factor, false);
         }
 
+        /// <summary>
+        ///    Tries to get a prefixed unit of this unit.
+        /// </summary>
+        /// <param name="prefix"></param>
+        /// <param name="prefixedUnit"></param>
+        /// <returns></returns>
         public bool TryGetPrefixedUnit(MetricUnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit)
         {
             if (!IsMetricPrefixAllowed)
@@ -153,16 +192,40 @@ namespace Quantify.NET.Quantities.Units.Base
             return true;
         }
 
+        /// <summary>
+        /// Returns true if this unit is equal to the base unit for the quantity.
+        /// </summary>
+        /// <returns></returns>
         public bool IsBaseUnit()
+        {
+            return FactorToBase == 1;
+        }
+
+        /// <summary>
+        /// Returns true if this unit is the base unit for the quantity and is also the base unit for the SI system.
+        /// </summary>
+        /// <returns></returns>
+        public bool IsSIBaseUnit()
         {
             return TUnit.SIBaseUnit.Equals(this);
         }
 
+        /// <summary>
+        /// Returns true if this unit is of an SI base quantity and is also the base unit for the quantity.
+        /// </summary>
+        /// <returns></returns>
         public bool IsSIUnit()
         {
             return TQuantity.Dimensions.IsSI() && IsBaseUnit();
         }
 
+        /// <summary>
+        /// Converts the value to the specified unit.
+        /// </summary>
+        /// <param name="value"></param>
+        /// <param name="to"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
         public double Convert(double value, TUnit to)
         {
             if (Conversions.TryGetValue((Abbreviation, to.Abbreviation), out Func<double, double> conversion))
@@ -184,7 +247,10 @@ namespace Quantify.NET.Quantities.Units.Base
             return value * (FactorToBase / to.FactorToBase);
         }
 
-
+        /// <summary>
+        /// Implicitly converts a unit to its abbreviation.
+        /// </summary>
+        /// <param name="unit"></param>
         public static implicit operator string(Unit<TUnit, TQuantity> unit)
         {
             return unit.Abbreviation;
@@ -195,11 +261,22 @@ namespace Quantify.NET.Quantities.Units.Base
             return ToString("u", CultureInfo.CurrentCulture);
         }
 
+        /// <summary>
+        /// Explicitly converts a string to a unit using invariant culture.
+        /// </summary>
+        /// <param name="unit"></param>
+
         public static explicit operator Unit<TUnit, TQuantity>(string unit)
         {
-            return Parse(unit, CultureInfo.CurrentCulture);
+            return Parse(unit, CultureInfo.InvariantCulture);
         }
 
+        /// <summary>
+        /// Registers an explicit conversion from one unit to another.
+        /// </summary>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        /// <param name="conversion"></param>
         public static void RegisterExplicitConversion(TUnit from, TUnit to, Func<double, double> conversion)
         {
             Conversions.Add((from.Abbreviation, to.Abbreviation), conversion);

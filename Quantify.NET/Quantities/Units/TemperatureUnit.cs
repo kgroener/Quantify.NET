@@ -8,7 +8,7 @@ using static Quantify.NET.Quantities.Units.TemperatureUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TemperatureUnit : PrefixableUnit<TemperatureUnit, Temperature, CompositeUnitBuilder<None, TemperatureUnit>, IPrefixableTemperatureUnits<None, TemperatureUnit>>,
+    public sealed record TemperatureUnit : PrefixableUnit<TemperatureUnit, Temperature, CompositeUnitBuilder<None, TemperatureUnit>, IPrefixableTemperatureUnits<TemperatureUnit>>,
         IUnitMetadata<TemperatureUnit>
     {
         private TemperatureUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -83,10 +83,10 @@ namespace Quantify.NET.Quantities.Units
         public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", n => ((n * 100) / 33d) + 273.15, k => ((k - 273.15) * 33d) / 100d);
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TemperatureUnit, IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<TemperatureUnit, IPrefixableTemperatureUnits<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureUnits<TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TemperatureUnit>,
-            IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>
+            IPrefixableTemperatureUnits<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, TemperatureUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
@@ -115,22 +115,20 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit>>.Create(
+            static IPrefixableTemperatureUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureUnits<TCompositeUnit>>.Create(
                 UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
-            public override IPrefixableTemperatureUnits<TUnitIn, TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableTemperatureUnits<TCompositeUnit> Create(UnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
             }
         }
 
-        public interface IPrefixableTemperatureUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, TemperatureUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
+        public interface IPrefixableTemperatureUnits<out TCompositeUnit>
         {
             TCompositeUnit Kelvin { get; }
         }

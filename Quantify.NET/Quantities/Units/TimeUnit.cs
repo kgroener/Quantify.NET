@@ -8,7 +8,7 @@ using static Quantify.NET.Quantities.Units.TimeUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TimeUnit : PrefixableUnit<TimeUnit, Time, CompositeUnitBuilder<None, TimeUnit>, IPrefixableTimeUnits<None, TimeUnit>>, IUnitMetadata<TimeUnit>
+    public sealed record TimeUnit : PrefixableUnit<TimeUnit, Time, CompositeUnitBuilder<None, TimeUnit>, IPrefixableTimeUnits<TimeUnit>>, IUnitMetadata<TimeUnit>
     {
         /// <inheritdoc />
         private TimeUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -47,10 +47,10 @@ namespace Quantify.NET.Quantities.Units
         public static TimeUnit BaseUnit { get; } = Second;
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TimeUnit, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<TimeUnit, IPrefixableTimeUnits<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TimeUnit>,
-            IPrefixableTimeUnits<TUnitIn, TCompositeUnit>
+            IPrefixableTimeUnits<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, TimeUnit>
         {
             private readonly TUnitIn _precedingUnit;
@@ -86,21 +86,20 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableTimeUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TUnitIn, TCompositeUnit>>.Create(
+            static IPrefixableTimeUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TCompositeUnit>>.Create(
                 UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
-            public override IPrefixableTimeUnits<TUnitIn, TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableTimeUnits<TCompositeUnit> Create(UnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
             }
         }
 
-        public interface IPrefixableTimeUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, TimeUnit>
+        public interface IPrefixableTimeUnits<out TCompositeUnit>
         {
             TCompositeUnit Second { get; }
         }

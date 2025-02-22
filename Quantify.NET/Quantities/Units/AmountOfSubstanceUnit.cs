@@ -7,7 +7,8 @@ using static Quantify.NET.Quantities.Units.AmountOfSubstanceUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AmountOfSubstanceUnit : PrefixableUnit<AmountOfSubstanceUnit, AmountOfSubstance, CompositeUnitBuilder<None, AmountOfSubstanceUnit>, IPrefixableAmountOfSubstanceUnits<None, AmountOfSubstanceUnit>>,
+    public sealed record AmountOfSubstanceUnit : 
+        PrefixableUnit<AmountOfSubstanceUnit, AmountOfSubstance, CompositeUnitBuilder<None, AmountOfSubstanceUnit>, IPrefixableAmountOfSubstanceUnits<AmountOfSubstanceUnit>>,
         IUnitMetadata<AmountOfSubstanceUnit>
     {
         private AmountOfSubstanceUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -56,10 +57,10 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<AmountOfSubstanceUnit, IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<AmountOfSubstanceUnit, IPrefixableAmountOfSubstanceUnits<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableAmountOfSubstanceUnits<TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, AmountOfSubstanceUnit>,
-            IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>
+            IPrefixableAmountOfSubstanceUnits<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, AmountOfSubstanceUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
@@ -88,22 +89,20 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit>>.Create(
+            static IPrefixableAmountOfSubstanceUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableAmountOfSubstanceUnits<TCompositeUnit>>.Create(
                 UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
-            public override IPrefixableAmountOfSubstanceUnits<TUnitIn, TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableAmountOfSubstanceUnits<TCompositeUnit> Create(UnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
             }
         }
 
-        public interface IPrefixableAmountOfSubstanceUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, AmountOfSubstanceUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
+        public interface IPrefixableAmountOfSubstanceUnits<out TCompositeUnit>
         {
             TCompositeUnit Mole { get; }
         }

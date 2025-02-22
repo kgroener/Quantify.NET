@@ -8,7 +8,7 @@ using static Quantify.NET.Quantities.Units.ElectricCurrentUnit;
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record ElectricCurrentUnit : 
-        PrefixableUnit<ElectricCurrentUnit, ElectricCurrent, CompositeUnitBuilder<None, ElectricCurrentUnit>, IPrefixableElectricCurrentUnits<None, ElectricCurrentUnit>>, 
+        PrefixableUnit<ElectricCurrentUnit, ElectricCurrent, CompositeUnitBuilder<None, ElectricCurrentUnit>, IPrefixableElectricCurrentUnits<ElectricCurrentUnit>>, 
         IUnitMetadata<ElectricCurrentUnit>
     {
         private ElectricCurrentUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -39,10 +39,10 @@ namespace Quantify.NET.Quantities.Units
         public static ElectricCurrentUnit BaseUnit => Ampere;
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<ElectricCurrentUnit, IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<ElectricCurrentUnit, IPrefixableElectricCurrentUnits<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableElectricCurrentUnits<TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, ElectricCurrentUnit>,
-            IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>
+            IPrefixableElectricCurrentUnits<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, ElectricCurrentUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
@@ -71,24 +71,22 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<
+            static IPrefixableElectricCurrentUnits<TCompositeUnit> IPrefixedUnitBuilder<
                 CompositeUnitBuilder<TUnitIn, TCompositeUnit>, 
-                IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit>>.Create(
+                IPrefixableElectricCurrentUnits<TCompositeUnit>>.Create(
                 UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
-            public override IPrefixableElectricCurrentUnits<TUnitIn, TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableElectricCurrentUnits<TCompositeUnit> Create(UnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
             }
         }
 
-        public interface IPrefixableElectricCurrentUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, ElectricCurrentUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
+        public interface IPrefixableElectricCurrentUnits<out TCompositeUnit>
         {
             TCompositeUnit Ampere { get; }
         }

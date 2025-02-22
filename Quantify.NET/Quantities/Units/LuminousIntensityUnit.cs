@@ -7,7 +7,7 @@ using static Quantify.NET.Quantities.Units.LuminousIntensityUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record LuminousIntensityUnit : PrefixableUnit<LuminousIntensityUnit, LuminousIntensity, CompositeUnitBuilder<None, LuminousIntensityUnit>, IPrefixableLuminousIntensityUnits<None, LuminousIntensityUnit>>,
+    public sealed record LuminousIntensityUnit : PrefixableUnit<LuminousIntensityUnit, LuminousIntensity, CompositeUnitBuilder<None, LuminousIntensityUnit>, IPrefixableLuminousIntensityUnits<LuminousIntensityUnit>>,
         IUnitMetadata<LuminousIntensityUnit>
     {
         private LuminousIntensityUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -55,10 +55,10 @@ namespace Quantify.NET.Quantities.Units
         public static LuminousIntensityUnit BaseUnit => Candela;
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<LuminousIntensityUnit, IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>>,
+            PrefixedCompositeUnitBuilder<LuminousIntensityUnit, IPrefixableLuminousIntensityUnits< TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLuminousIntensityUnits< TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, LuminousIntensityUnit>,
-            IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>
+            IPrefixableLuminousIntensityUnits< TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, LuminousIntensityUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
@@ -86,22 +86,20 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit>>.Create(
+            static IPrefixableLuminousIntensityUnits< TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableLuminousIntensityUnits< TCompositeUnit>>.Create(
                 UnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
-            public override IPrefixableLuminousIntensityUnits<TUnitIn, TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableLuminousIntensityUnits< TCompositeUnit> Create(UnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
             }
         }
 
-        public interface IPrefixableLuminousIntensityUnits<TUnitIn, out TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, LuminousIntensityUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
+        public interface IPrefixableLuminousIntensityUnits<out TCompositeUnit>
         {
             TCompositeUnit Candela { get; }
             TCompositeUnit Candlepower { get; }

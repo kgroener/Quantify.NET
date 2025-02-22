@@ -23,7 +23,7 @@ namespace Quantify.NET.Contracts
         /// </summary>
         /// <param name="prefix"></param>
         /// <returns></returns>
-        TUnit GetPrefixedUnit(UnitPrefix prefix);
+        TUnit GetPrefixedUnit(MetricUnitPrefix prefix);
 
         /// <summary>
         ///     Tries to get a prefixed unit of this unit.
@@ -31,7 +31,7 @@ namespace Quantify.NET.Contracts
         /// <param name="prefix">the prefix to use</param>
         /// <param name="prefixedUnit">the prefixed unit if successful</param>
         /// <returns>true if succeeded and false if the prefix is not supported for this unit.</returns>
-        bool TryGetPrefixedUnit(UnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit);
+        bool TryGetPrefixedUnit(MetricUnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit);
     }
 
     public interface IUnit

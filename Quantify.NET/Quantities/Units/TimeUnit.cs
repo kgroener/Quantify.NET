@@ -54,14 +54,14 @@ namespace Quantify.NET.Quantities.Units
             where TCompositeUnit : ICompositeUnit<TUnitIn, TimeUnit>
         {
             private readonly TUnitIn _precedingUnit;
-            private UnitPrefix _prefix = UnitPrefix.None;
+            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
 
             private CompositeUnitBuilder(TUnitIn precedingUnit)
             {
                 _precedingUnit = precedingUnit;
             }
 
-            private CompositeUnitBuilder(UnitPrefix prefix)
+            private CompositeUnitBuilder(MetricUnitPrefix prefix)
             {
                 if (typeof(TUnitIn) != typeof(None))
                 {
@@ -87,12 +87,12 @@ namespace Quantify.NET.Quantities.Units
             }
 
             static IPrefixableTimeUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTimeUnits<TCompositeUnit>>.Create(
-                UnitPrefix prefix)
+                MetricUnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
-            public override IPrefixableTimeUnits<TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableTimeUnits<TCompositeUnit> Create(MetricUnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;

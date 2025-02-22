@@ -5,7 +5,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
     public interface IPrefixedUnitBuilder<TSelf, TPrefixableUnits>
         where TSelf : IPrefixedUnitBuilder<TSelf, TPrefixableUnits>, TPrefixableUnits
     {
-        public static abstract TPrefixableUnits Create(UnitPrefix prefix);
+        public static abstract TPrefixableUnits Create(MetricUnitPrefix prefix);
     }
 
     public interface IPrefixBuilder<TBuilder, TPrefixableUnits>
@@ -36,27 +36,27 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
     public abstract class PrefixedCompositeUnitBuilder<TPrefixableUnit, TPrefixableUnits>
         where TPrefixableUnit : IUnitMetadata<TPrefixableUnit>
     {
-        public TPrefixableUnits Yotta => Create(UnitPrefix.Yotta);
-        public TPrefixableUnits Zetta => Create(UnitPrefix.Zetta);
-        public TPrefixableUnits Exa => Create(UnitPrefix.Exa);
-        public TPrefixableUnits Peta => Create(UnitPrefix.Peta);
-        public TPrefixableUnits Tera => Create(UnitPrefix.Tera);
-        public TPrefixableUnits Giga => Create(UnitPrefix.Giga);
-        public TPrefixableUnits Mega => Create(UnitPrefix.Mega);
-        public TPrefixableUnits Kilo => Create(UnitPrefix.Kilo);
-        public TPrefixableUnits Hecto => Create(UnitPrefix.Hecto);
-        public TPrefixableUnits Deca => Create(UnitPrefix.Deca);
-        public TPrefixableUnits Deci => Create(UnitPrefix.Deci);
-        public TPrefixableUnits Centi => Create(UnitPrefix.Centi);
-        public TPrefixableUnits Milli => Create(UnitPrefix.Milli);
-        public TPrefixableUnits Micro => Create(UnitPrefix.Micro);
-        public TPrefixableUnits Nano => Create(UnitPrefix.Nano);
-        public TPrefixableUnits Pico => Create(UnitPrefix.Pico);
-        public TPrefixableUnits Femto => Create(UnitPrefix.Femto);
-        public TPrefixableUnits Atto => Create(UnitPrefix.Atto);
-        public TPrefixableUnits Zepto => Create(UnitPrefix.Zepto);
-        public TPrefixableUnits Yocto => Create(UnitPrefix.Yocto);
+        public TPrefixableUnits Yotta => Create(MetricUnitPrefix.Yotta);
+        public TPrefixableUnits Zetta => Create(MetricUnitPrefix.Zetta);
+        public TPrefixableUnits Exa => Create(MetricUnitPrefix.Exa);
+        public TPrefixableUnits Peta => Create(MetricUnitPrefix.Peta);
+        public TPrefixableUnits Tera => Create(MetricUnitPrefix.Tera);
+        public TPrefixableUnits Giga => Create(MetricUnitPrefix.Giga);
+        public TPrefixableUnits Mega => Create(MetricUnitPrefix.Mega);
+        public TPrefixableUnits Kilo => Create(MetricUnitPrefix.Kilo);
+        public TPrefixableUnits Hecto => Create(MetricUnitPrefix.Hecto);
+        public TPrefixableUnits Deca => Create(MetricUnitPrefix.Deca);
+        public TPrefixableUnits Deci => Create(MetricUnitPrefix.Deci);
+        public TPrefixableUnits Centi => Create(MetricUnitPrefix.Centi);
+        public TPrefixableUnits Milli => Create(MetricUnitPrefix.Milli);
+        public TPrefixableUnits Micro => Create(MetricUnitPrefix.Micro);
+        public TPrefixableUnits Nano => Create(MetricUnitPrefix.Nano);
+        public TPrefixableUnits Pico => Create(MetricUnitPrefix.Pico);
+        public TPrefixableUnits Femto => Create(MetricUnitPrefix.Femto);
+        public TPrefixableUnits Atto => Create(MetricUnitPrefix.Atto);
+        public TPrefixableUnits Zepto => Create(MetricUnitPrefix.Zepto);
+        public TPrefixableUnits Yocto => Create(MetricUnitPrefix.Yocto);
 
-        public abstract TPrefixableUnits Create(UnitPrefix prefix);
+        public abstract TPrefixableUnits Create(MetricUnitPrefix prefix);
     }
 }

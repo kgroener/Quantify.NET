@@ -78,16 +78,16 @@ namespace Quantify.NET.Quantities.Units
 
         public class PrefixedAccelerationUnitBuilder : IPrefixedUnitBuilder<PrefixedAccelerationUnitBuilder, PrefixedAccelerationUnitBuilder>
         {
-            private readonly UnitPrefix _prefix;
+            private readonly MetricUnitPrefix _prefix;
 
-            private PrefixedAccelerationUnitBuilder(UnitPrefix prefix)
+            private PrefixedAccelerationUnitBuilder(MetricUnitPrefix prefix)
             {
                 _prefix = prefix;
             }
 
             public CompositeAccelerationUnitBuilder Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
 
-            public static PrefixedAccelerationUnitBuilder Create(UnitPrefix prefix)
+            public static PrefixedAccelerationUnitBuilder Create(MetricUnitPrefix prefix)
             {
                 return new PrefixedAccelerationUnitBuilder(prefix);
             }

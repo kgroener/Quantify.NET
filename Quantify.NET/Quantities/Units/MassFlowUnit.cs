@@ -55,9 +55,9 @@ namespace Quantify.NET.Quantities.Units
 
         public class PrefixedMassFlowUnitBuilder : IPrefixedUnitBuilder<PrefixedMassFlowUnitBuilder, PrefixedMassFlowUnitBuilder>
         {
-            private readonly UnitPrefix _prefix;
+            private readonly MetricUnitPrefix _prefix;
 
-            private PrefixedMassFlowUnitBuilder(UnitPrefix prefix)
+            private PrefixedMassFlowUnitBuilder(MetricUnitPrefix prefix)
             {
                 _prefix = prefix;
             }
@@ -65,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
             public CompositeMassFlowUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
             public CompositeMassFlowUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
 
-            public static PrefixedMassFlowUnitBuilder Create(UnitPrefix prefix)
+            public static PrefixedMassFlowUnitBuilder Create(MetricUnitPrefix prefix)
             {
                 return new PrefixedMassFlowUnitBuilder(prefix);
             }

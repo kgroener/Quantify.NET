@@ -55,7 +55,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             Abbreviation = abbreviation;
             Name = name;
-            IsPrefixAllowed = isPrefixAllowed;
+            IsMetricPrefixAllowed = isPrefixAllowed;
             FactorToBase = factorToBase;
         }
 
@@ -63,12 +63,12 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             Abbreviation = abbreviation;
             Name = name;
-            IsPrefixAllowed = false;
+            IsMetricPrefixAllowed = false;
             Conversions.Add((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
             Conversions.Add((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
-        internal bool IsPrefixAllowed { get; }
+        internal bool IsMetricPrefixAllowed { get; }
         internal double FactorToBase { get; }
         public string Abbreviation { get; }
         public string Name { get; }
@@ -118,32 +118,32 @@ namespace Quantify.NET.Quantities.Units.Base
                 return Create(abbreviation, name ?? Name, conversionToSI, conversionFromSI);
             }
 
-            return Create(abbreviation, name ?? Name, FactorToBase, IsPrefixAllowed);
+            return Create(abbreviation, name ?? Name, FactorToBase, IsMetricPrefixAllowed);
         }
 
-        public TUnit GetPrefixedUnit(UnitPrefix prefix)
+        public TUnit GetPrefixedUnit(MetricUnitPrefix prefix)
         {
-            if (prefix == UnitPrefix.None)
+            if (prefix == MetricUnitPrefix.None)
             {
                 return (TUnit)this;
             }
 
-            if (!IsPrefixAllowed)
+            if (!IsMetricPrefixAllowed)
             {
-                throw new InvalidOperationException($"Unit {Name}({Abbreviation}) does not allow prefixes");
+                throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not allow metric prefixes");
             }
 
             if (FactorToBase == 0)
             {
-                throw new InvalidOperationException($"Unit {Name}({Abbreviation}) does not have a defined factor to base unit");
+                throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not have a defined factor to base unit");
             }
 
             return Create($"{prefix.SymbolPrefix}{Abbreviation}", $"{prefix.NamePrefix}{Name}", FactorToBase * prefix.Factor, false);
         }
 
-        public bool TryGetPrefixedUnit(UnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit)
+        public bool TryGetPrefixedUnit(MetricUnitPrefix prefix, [NotNullWhen(true)] out TUnit prefixedUnit)
         {
-            if (!IsPrefixAllowed)
+            if (!IsMetricPrefixAllowed)
             {
                 prefixedUnit = null;
                 return false;
@@ -319,12 +319,12 @@ namespace Quantify.NET.Quantities.Units.Base
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
         {
             yield return quantityUnit;
-            if (!quantityUnit.IsPrefixAllowed)
+            if (!quantityUnit.IsMetricPrefixAllowed)
             {
                 yield break;
             }
 
-            foreach (var prefix in UnitPrefix.Prefixes)
+            foreach (var prefix in MetricUnitPrefix.Prefixes)
             {
                 yield return quantityUnit.GetPrefixedUnit(prefix);
             }

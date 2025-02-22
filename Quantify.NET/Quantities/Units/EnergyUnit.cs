@@ -123,14 +123,14 @@ namespace Quantify.NET.Quantities.Units
            where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly TUnitIn _precedingUnit;
-            private UnitPrefix _prefix = UnitPrefix.None;
+            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
 
             private CompositeUnitBuilder(TUnitIn precedingUnit)
             {
                 _precedingUnit = precedingUnit;
             }
 
-            private CompositeUnitBuilder(UnitPrefix prefix)
+            private CompositeUnitBuilder(MetricUnitPrefix prefix)
             {
                 if (typeof(TUnitIn) != typeof(None))
                 {
@@ -167,7 +167,7 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
-            static IPrefixableEnergyUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableEnergyUnits<TCompositeUnit>>.Create(UnitPrefix prefix)
+            static IPrefixableEnergyUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableEnergyUnits<TCompositeUnit>>.Create(MetricUnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
@@ -177,7 +177,7 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
             }
 
-            public override IPrefixableEnergyUnits<TCompositeUnit> Create(UnitPrefix prefix)
+            public override IPrefixableEnergyUnits<TCompositeUnit> Create(MetricUnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
@@ -204,9 +204,9 @@ namespace Quantify.NET.Quantities.Units
             IPrefixableEnergyUnits<EnergyUnit>,
             IPrefixableForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
         {
-            private readonly UnitPrefix _prefix;
+            private readonly MetricUnitPrefix _prefix;
 
-            private PrefixedEnergyUnitBuilder(UnitPrefix prefix)
+            private PrefixedEnergyUnitBuilder(MetricUnitPrefix prefix)
             {
                 _prefix = prefix;
             }
@@ -234,7 +234,7 @@ namespace Quantify.NET.Quantities.Units
 
             public CompositeEnergyUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
 
-            public static PrefixedEnergyUnitBuilder Create(UnitPrefix prefix)
+            public static PrefixedEnergyUnitBuilder Create(MetricUnitPrefix prefix)
             {
                 return new PrefixedEnergyUnitBuilder(prefix);
             }

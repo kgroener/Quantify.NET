@@ -34,6 +34,8 @@ namespace Quantify.NET.Tests.Types
             var convertedTo = from.ConvertTo((VelocityUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
+            Assert.That(from == convertedTo, Is.True);
+            Assert.That(convertedTo == from, Is.True);
 
             var convertedBack = convertedTo.ConvertTo((VelocityUnit)unitFrom);
 

@@ -27,6 +27,8 @@ namespace Quantify.NET.Tests.Quantities
             var convertedTo = from.ConvertTo((LengthUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
+            Assert.That(from == convertedTo, Is.True);
+            Assert.That(convertedTo == from, Is.True);
 
             var convertedBack = convertedTo.ConvertTo((LengthUnit)unitFrom);
 

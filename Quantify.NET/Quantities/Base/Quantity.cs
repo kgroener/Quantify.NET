@@ -32,8 +32,29 @@ namespace Quantify.NET.Quantities.Base
         /// <inheritdoc />
         public bool IsSameAs(TSelf other)
         {
-            var converted = other.ConvertTo(Unit);
+            if (double.IsNaN(Value) || double.IsNaN(other.Value))
+            {
+                return false;
+            }
 
+            bool isValueInfinity = double.IsInfinity(Value);
+            if (isValueInfinity && double.IsInfinity(other.Value))
+            {
+                // Infinities are never equal
+                return false;
+            }
+
+            if (isValueInfinity)
+            {
+                // If the current value is infinity, we can't compare it directly.
+                // But convering it might lead to a non-infinity value. (e.g. logaritmic scaled units)
+                // So we need to compare in the other unit instead
+                var convertedSelf = ConvertTo(other.Unit);
+
+                return convertedSelf.Value.IsEqualWithinTolerance(other.Value);
+            }
+
+            var converted = other.ConvertTo(Unit);
             return Value.IsEqualWithinTolerance(converted.Value);
         }
 
@@ -223,6 +244,36 @@ namespace Quantify.NET.Quantities.Base
         public static explicit operator string(Quantity<TSelf, TUnit> quantity)
         {
             return quantity.ToString();
+        }
+
+        public static bool operator ==(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        {
+            return left.IsSameAs((TSelf)right);
+        }
+
+        public static bool operator !=(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        {
+            return !left.IsSameAs((TSelf)right);
+        }
+
+        public static bool operator <(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        {
+            return left.CompareTo((TSelf)right) < 0;
+        }
+
+        public static bool operator >(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        {
+            return left.CompareTo((TSelf)right) > 0;
+        }
+
+        public static bool operator <=(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        {
+            return left.CompareTo((TSelf)right) <= 0;
+        }
+
+        public static bool operator >=(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        {
+            return left.CompareTo((TSelf)right) >= 0;
         }
     }
 }

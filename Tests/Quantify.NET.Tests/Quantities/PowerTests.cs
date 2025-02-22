@@ -33,6 +33,9 @@ namespace Quantify.NET.Tests.Quantities
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
 
+            Assert.That(from == convertedTo, Is.True);
+            Assert.That(convertedTo == from, Is.True);
+
             var convertedBack = convertedTo.ConvertTo((PowerUnit)unitFrom);
 
             Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);

@@ -32,6 +32,8 @@ namespace Quantify.NET.Tests.Quantities
             var convertedTo = from.ConvertTo((EnergyUnit)unitTo);
 
             Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
+            Assert.That(from == convertedTo, Is.True);
+            Assert.That(convertedTo == from, Is.True);
 
             var convertedBack = convertedTo.ConvertTo((EnergyUnit)unitFrom);
 

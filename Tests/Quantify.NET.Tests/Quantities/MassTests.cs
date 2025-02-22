@@ -2,6 +2,7 @@
 using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Tests.Quantities
 {
@@ -13,28 +14,30 @@ namespace Quantify.NET.Tests.Quantities
             Assert.That(Mass.Dimensions.IsSI(), Is.True);
         }
 
-        //[TestCase(1, "g", 1, "g")]
-        //[TestCase(1, "kg", 1000, "g")]
-        //[TestCase(1, "g", 1000, "mg")]
-        //[TestCase(1, "oz", 0.02834952, "kg")]
-        //[TestCase(1, "lb", 0.45359237, "kg")]
-        //[TestCase(5, "oz", 14174.76, "cg")]
-        //public void Mass_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
-        //{
-        //    var from = new Mass(valueFrom, (MassUnit)unitFrom);
-        //    var convertedTo = from.AsUnit((MassUnit)unitTo);
+        [TestCase(1, "g", 1, "g")]
+        [TestCase(1, "kg", 1000, "g")]
+        [TestCase(1, "g", 1000, "mg")]
+        [TestCase(1, "oz", 0.02834952, "kg")]
+        [TestCase(1, "lb", 0.45359237, "kg")]
+        [TestCase(5, "oz", 14174.76, "cg")]
+        public void Mass_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
+        {
+            var from = new Mass(valueFrom, (MassUnit)unitFrom);
+            var convertedTo = from.ConvertTo((MassUnit)unitTo);
 
-        //    Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
+            Assert.That(convertedTo.Value, Is.EqualTo(expectedValue).Within(1).Ulps);
+            Assert.That(from == convertedTo, Is.True);
+            Assert.That(convertedTo == from, Is.True);
 
-        //    var convertedBack = convertedTo.AsUnit((MassUnit)unitFrom);
+            var convertedBack = convertedTo.ConvertTo((MassUnit)unitFrom);
 
-        //    Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+            Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
 
-        //    var to = new Mass(expectedValue, (MassUnit)unitTo);
-        //    var convertedFrom = to.AsUnit((MassUnit)unitFrom);
+            var to = new Mass(expectedValue, (MassUnit)unitTo);
+            var convertedFrom = to.ConvertTo((MassUnit)unitFrom);
 
-        //    Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
-        //}
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
+        }
 
         //[TestCase(10, "kg", "+", 15, "g", 10.015, "kg")]
         //[TestCase(15, "g", "+", 10, "g", 25, "g")]

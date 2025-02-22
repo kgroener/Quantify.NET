@@ -5,12 +5,19 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.ForceUnit;
 using CompositeForceUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
-    Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.MassUnit, 
+    Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
         Quantify.NET.Quantities.Units.MassUnit,
         Quantify.NET.Quantities.Units.LengthUnit,
-        Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.LengthUnit>, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
-                Quantify.NET.Quantities.Units.MassUnit,
-                Quantify.NET.Quantities.Units.LengthUnit>,
+        Quantify.NET.Quantities.Units.TimeUnit, 
+        Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+            Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
+                Quantify.NET.Quantities.Units.MassUnit, 
+                Quantify.NET.Quantities.Units.LengthUnit>, 
+            Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+                Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
+                    Quantify.NET.Quantities.Units.MassUnit,
+                    Quantify.NET.Quantities.Units.LengthUnit>,
             Quantify.NET.Quantities.Units.TimeUnit,
             Quantify.NET.Quantities.Units.ForceUnit>>>>;
 
@@ -43,7 +50,7 @@ namespace Quantify.NET.Quantities.Units
         public static ForceUnit Pond { get; } = new("p", "pond", 0.00980665, true);
         public static ForceUnit Poundal { get; } = new("pdl", "poundal", 0.138254954376, false);
         public static ForceUnit PoundForce { get; } = new("lbf", "pound-force", 4.4482216152605, false);
-        public static ForceUnit Sthène { get; } = new("sn", "sthène", 1000, false);
+        public static ForceUnit Sthène { get; } = new("sn", "sthène", 1000, true);
         public static ForceUnit TonForce { get; } = new("tf", "ton-force", 9806.65, true);
 
         /// <inheritdoc />
@@ -94,13 +101,11 @@ namespace Quantify.NET.Quantities.Units
             return new ForceUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
-       
-
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<ForceUnit, IPrefixableForceUnits<TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableForceUnits<TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, ForceUnit>,
-            IPrefixableForceUnits<TCompositeUnit>
+            IForceBaseUnits<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, ForceUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
@@ -137,6 +142,10 @@ namespace Quantify.NET.Quantities.Units
             public TCompositeUnit GramForce => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.GramForce.GetPrefixedUnit(_prefix));
             public TCompositeUnit TonForce => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.TonForce.GetPrefixedUnit(_prefix));
             public TCompositeUnit Pond => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.Pond.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Kip => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.Kip.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Poundal => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.Poundal.GetPrefixedUnit(_prefix));
+            public TCompositeUnit PoundForce => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.PoundForce.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Sthène => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, ForceUnit.Sthène.GetPrefixedUnit(_prefix));
 
             static IPrefixableForceUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableForceUnits<TCompositeUnit>>.Create(UnitPrefix prefix)
             {
@@ -157,11 +166,19 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableForceUnits<out TCompositeUnit>
         {
+            TCompositeUnit Newton { get; }
             TCompositeUnit Dyne { get; }
             TCompositeUnit GramForce { get; }
-            TCompositeUnit Newton { get; }
-            TCompositeUnit Pond { get; }
             TCompositeUnit TonForce { get; }
+            TCompositeUnit Pond { get; }
+            TCompositeUnit Sthène { get; }
+        }
+
+        public interface IForceBaseUnits<out TCompositeUnit> : IPrefixableForceUnits<TCompositeUnit>
+        {
+            TCompositeUnit Kip { get; }
+            TCompositeUnit Poundal { get; }
+            TCompositeUnit PoundForce { get; }
         }
 
         public sealed class PrefixedForceUnitBuilder : IPrefixedUnitBuilder<PrefixedForceUnitBuilder, PrefixedForceUnitBuilder>, MassUnit.IPrefixableMassUnits<CompositeForceUnitBuilder>,
@@ -179,6 +196,7 @@ namespace Quantify.NET.Quantities.Units
             public ForceUnit GramForce => ForceUnit.GramForce.GetPrefixedUnit(_prefix);
             public ForceUnit TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
             public ForceUnit Pond => ForceUnit.Pond.GetPrefixedUnit(_prefix);
+            public ForceUnit Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
             public CompositeForceUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
             public CompositeForceUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
 

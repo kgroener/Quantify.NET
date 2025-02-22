@@ -1,17 +1,21 @@
 ﻿using System;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.MassFlowUnit;
-using CompositeMassFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.CompositeUnitBuilder<
-    Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.None, Quantify.NET.Quantities.Units.MassUnit>,
-    Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.MassFlowUnit>>;
+using CompositeMassFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.MassUnit, 
+    Quantify.NET.Quantities.Units.TimeUnit,
+    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.MassUnit,
+        Quantify.NET.Quantities.Units.MassFlowUnit>>;
 
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record MassFlowUnit :
         PrefixableUnit<MassFlowUnit, MassFlow, PrefixedMassFlowUnitBuilder, PrefixedMassFlowUnitBuilder>, 
         IUnitMetadata<MassFlowUnit>, 
-        ICompositeUnit<MassFlowUnit, MassUnit, TimeUnit>
+        ICompositeUnit<MassUnit, TimeUnit>
     {
         private MassFlowUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -44,9 +48,9 @@ namespace Quantify.NET.Quantities.Units
             return new MassFlowUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
-        (MassUnit, TimeUnit) ICompositeUnit<MassFlowUnit, MassUnit, TimeUnit>.Expand()
+        static ICompositeUnit<MassUnit, TimeUnit> ICompositeUnit<MassUnit, TimeUnit>.Create(MassUnit unit1, TimeUnit unit2)
         {
-            throw new NotImplementedException();
+            return Create(unit1, unit2);
         }
 
         public class PrefixedMassFlowUnitBuilder : IPrefixedUnitBuilder<PrefixedMassFlowUnitBuilder, PrefixedMassFlowUnitBuilder>

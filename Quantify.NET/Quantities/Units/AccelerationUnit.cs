@@ -5,7 +5,8 @@ using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.AccelerationUnit;
 using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.LengthUnit,
-    Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.TimeUnit, 
+    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
             Quantify.NET.Quantities.Units.LengthUnit,
             Quantify.NET.Quantities.Units.TimeUnit,

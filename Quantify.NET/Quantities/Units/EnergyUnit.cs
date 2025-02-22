@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Attributes;
 using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -58,6 +59,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeEnergyUnitFromForceUnitBuilder Sthène { get; } = ForceUnit.Sthène;
         public static CompositeEnergyUnitFromForceUnitBuilder TonForce { get; } = ForceUnit.TonForce;
         public static EnergyUnit Joule { get; } = new EnergyUnit("J", "joule", 1, true);
+        [UnitAlias("BTU")]
         public static EnergyUnit Btu { get; } = new EnergyUnit("Btu", "British thermal unit", 1055.05585, true);
         public static EnergyUnit Calorie { get; } = new EnergyUnit("cal", "calorie", 4.184, true);
         public static EnergyUnit ElectronVolt { get; } = new EnergyUnit("eV", "electronvolt", 1.602176634e-19, true);

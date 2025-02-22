@@ -41,6 +41,9 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<PowerUnit>,
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
         ICompositeUnit<EnergyUnit, TimeUnit>
+    //TODO: ICompositeUnit<ForceUnit, Velocity>,
+    //TODO: ICompositeUnit<VoltageUnit, ElectricCurrent>,
+    //TODO: ICompositeUnit<Torque, AngularVelocity>,
     {
         private PowerUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -81,6 +84,15 @@ namespace Quantify.NET.Quantities.Units
                 false);
         }
 
+        public static PowerUnit Create(EnergyUnit energy, TimeUnit time)
+        {
+            return new PowerUnit(
+                $"{energy.Abbreviation}.{time.Abbreviation}⁻¹",
+                $"{energy.Name} per {time.Name}",
+                energy.FactorToBase / time.FactorToBase,
+                false);
+        }
+
         public static PowerUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed;
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.Create(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
@@ -93,6 +105,11 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1.Unit1, unit1.Unit2, unit2);
         }
 
+        static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.Create(EnergyUnit unit1, TimeUnit unit2)
+        {
+            return Create(unit1, unit2);
+        }
+
         protected override PowerUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new PowerUnit(abbreviation, name, factor, isPrefixAllowed);
@@ -101,11 +118,6 @@ namespace Quantify.NET.Quantities.Units
         protected override PowerUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return new PowerUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
-        static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.Create(EnergyUnit unit1, TimeUnit unit2)
-        {
-            throw new NotImplementedException();
         }
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :

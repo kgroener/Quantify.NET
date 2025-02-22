@@ -19,19 +19,20 @@ namespace Quantify.NET.Quantities.Units
 
         public static LengthUnit Meter { get; } = new LengthUnit("m", "meter", 1.0, true);
         public static LengthUnit Angstrom { get; } = new LengthUnit("Å", "ångström", 1E-10, false);
-        public static LengthUnit Mile { get; } = new LengthUnit("mi", "mile", 1 / 0.00062137119, false);
-        public static LengthUnit Furlong { get; } = new LengthUnit("fur", "furlong", 1 / 0.004970960, false);
-        public static LengthUnit Chain { get; } = new LengthUnit("ch", "chain", 1 / 0.049710, false);
-        public static LengthUnit Rod { get; } = new LengthUnit("rd", "rod", 1 / 198D, false);
-        public static LengthUnit Pole { get; } = new LengthUnit("pole", "pole", 1 / 0.19883878151594686, false);
-        public static LengthUnit Perch { get; } = new LengthUnit("perch", "perch", 1 / 0.19883878151594686, false);
-        public static LengthUnit Fathom { get; } = new LengthUnit("fathom", "fathom", 1 / 0.5464480874, false);
+        public static LengthUnit Mile { get; } = new LengthUnit("mi", "mile", 1609.344, false);
+        public static LengthUnit Furlong { get; } = new LengthUnit("fur", "furlong", 201.168, false);
+        public static LengthUnit Chain { get; } = new LengthUnit("ch", "chain", 20.1168, false);
+        public static LengthUnit Rod { get; } = new LengthUnit("rd", "rod", 5.0292, false);
+        public static LengthUnit Pole { get; } = new LengthUnit("pole", "pole", 5.0292, false);
+        public static LengthUnit Perch { get; } = new LengthUnit("perch", "perch", 5.0292, false);
+        public static LengthUnit Fathom { get; } = new LengthUnit("fathom", "fathom", 1.8288, false);
+        public static LengthUnit League { get; } = new LengthUnit("league", "league", 5556, false);
         public static LengthUnit Yard { get; } = new LengthUnit("yd", "yard", 0.9144, false);
         public static LengthUnit Foot { get; } = new LengthUnit("ft", "foot", 0.3048, false);
-        public static LengthUnit Hand { get; } = new LengthUnit("h", "hand", 1 / 9.842519685, false);
+        public static LengthUnit Hand { get; } = new LengthUnit("h", "hand", 0.1016, false);
         public static LengthUnit Inch { get; } = new LengthUnit("in", "inch", 0.0254, false);
-        public static LengthUnit NauticalMile { get; } = new LengthUnit("nmi", "nautical mile", 1 / 0.0005399568035, false);
-        public static LengthUnit Parsec { get; } = new LengthUnit("pc", "parsec", 3.085678e+16, false);
+        public static LengthUnit NauticalMile { get; } = new LengthUnit("nmi", "nautical mile", 1852, false);
+        public static LengthUnit Parsec { get; } = new LengthUnit("pc", "parsec", 3.085678e+16, true);
         public static LengthUnit LightYear { get; } = new LengthUnit("ly", "light-year", 9460730472580800, false);
         public static LengthUnit AstronomicalUnit { get; } = new LengthUnit("AU", "astronomical unit", 149598072995, false);
 
@@ -78,6 +79,7 @@ namespace Quantify.NET.Quantities.Units
             public TCompositeUnit Angstrom => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Angstrom.GetPrefixedUnit(_prefix));
             public TCompositeUnit Mile => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Mile.GetPrefixedUnit(_prefix));
             public TCompositeUnit Furlong => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Furlong.GetPrefixedUnit(_prefix));
+            public TCompositeUnit League => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.League.GetPrefixedUnit(_prefix));
             public TCompositeUnit Chain => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Chain.GetPrefixedUnit(_prefix));
             public TCompositeUnit Rod => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Rod.GetPrefixedUnit(_prefix));
             public TCompositeUnit Pole => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, LengthUnit.Pole.GetPrefixedUnit(_prefix));
@@ -117,6 +119,7 @@ namespace Quantify.NET.Quantities.Units
         public interface IPrefixableLengthUnits<out TCompositeUnit>
         {
             TCompositeUnit Meter { get; }
+            TCompositeUnit Parsec { get; }
         }
     }
 }

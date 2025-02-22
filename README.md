@@ -128,4 +128,4 @@ var isLength1EqualToLength2 = length1 == length2; // false
 
 ## License
 
-Quantify.NET is licensed under the Apache License 2 License. See [LICENSE](LICENSE.md) for details.
+Quantify.NET is licensed under the MIT License. See [LICENSE](LICENSE.md) for details.

@@ -48,7 +48,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAccelerationUnitBuilder LightYear => LengthUnit.LightYear;
         public static CompositeAccelerationUnitBuilder Astronomical => LengthUnit.AstronomicalUnit;
 
-        public static AccelerationUnit BaseUnit => Meter.Per.Second.Squared;
+        public static AccelerationUnit SIBaseUnit => Meter.Per.Second.Squared;
 
         public static AccelerationUnit Create(LengthUnit length, TimeUnit time)
         {

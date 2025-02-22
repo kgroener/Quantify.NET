@@ -19,7 +19,8 @@ namespace Quantify.NET.Quantities.Units
     public sealed record ForceUnit :
         PrefixableUnit<ForceUnit, Force, PrefixedForceUnitBuilder, PrefixedForceUnitBuilder>,
         IUnitMetadata<ForceUnit>,
-        ICompositeUnit<MassUnit, LengthUnit, TimeUnit>
+        ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
+        ICompositeUnit<MassUnit, AccelerationUnit>
     {
         /// <inheritdoc />
         private ForceUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -59,15 +60,25 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1, unit2, unit3);
         }
 
+        static ICompositeUnit<MassUnit, AccelerationUnit> ICompositeUnit<MassUnit, AccelerationUnit>.Create(MassUnit mass, AccelerationUnit acceleration)
+        {
+            return Create(mass, acceleration);
+        }
+
         /// <inheritdoc />
-        public static ForceUnit BaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Squared;
+        public static ForceUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Squared;
 
         public static ForceUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
         {
+            return Create(mass, AccelerationUnit.Create(length, time));
+        }
+
+        public static ForceUnit Create(MassUnit mass, AccelerationUnit acceleration)
+        {
             return new ForceUnit(
-                $"{mass.Abbreviation}.{length.Abbreviation}.{time.Abbreviation}⁻²",
-                $"{mass.Name} {length.Name} per {time.Name} squared",
-                (mass.FactorToBase * length.FactorToBase) / (time.FactorToBase * time.FactorToBase),
+                $"{mass.Abbreviation}.{acceleration.Abbreviation}",
+                $"{mass.Name} {acceleration.Name}",
+                mass.FactorToBase * acceleration.FactorToBase,
                 false);
         }
 
@@ -82,6 +93,8 @@ namespace Quantify.NET.Quantities.Units
         {
             return new ForceUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
+
+       
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<ForceUnit, IPrefixableForceUnits<TCompositeUnit>>,

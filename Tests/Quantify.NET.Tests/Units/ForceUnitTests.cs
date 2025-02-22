@@ -9,7 +9,7 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void GetBaseUnit_CorrectUnit()
         {
-            var baseUnit = ForceUnit.BaseUnit;
+            var baseUnit = ForceUnit.SIBaseUnit;
 
             Assert.That(baseUnit.Abbreviation, Is.EqualTo("kg.m.s⁻²"));
             Assert.That(baseUnit.Name, Is.EqualTo("kilogram meter per second squared"));

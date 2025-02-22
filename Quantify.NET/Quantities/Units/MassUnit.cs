@@ -23,7 +23,7 @@ namespace Quantify.NET.Quantities.Units
         public static MassUnit Pound { get; } = new("lb", "pound", 0.45359237, false);
         public static MassUnit Ounce { get; } = new("oz", "ounce", 0.02834952, false);
 
-        public static MassUnit BaseUnit { get; } = Kilo.Gram;
+        public static MassUnit SIBaseUnit { get; } = Kilo.Gram;
 
         /// <inheritdoc />
         protected override MassUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

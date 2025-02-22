@@ -35,7 +35,7 @@ namespace Quantify.NET.Quantities.Units
         public static LengthUnit LightYear { get; } = new LengthUnit("ly", "light-year", 9460730472580800, false);
         public static LengthUnit AstronomicalUnit { get; } = new LengthUnit("AU", "astronomical unit", 149598072995, false);
 
-        public static LengthUnit BaseUnit => Meter;
+        public static LengthUnit SIBaseUnit => Meter;
 
         protected override LengthUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {

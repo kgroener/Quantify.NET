@@ -64,8 +64,8 @@ namespace Quantify.NET.Quantities.Units.Base
             Abbreviation = abbreviation;
             Name = name;
             IsPrefixAllowed = false;
-            Conversions.Add((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
-            Conversions.Add((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
+            Conversions.Add((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
+            Conversions.Add((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
         internal bool IsPrefixAllowed { get; }
@@ -112,8 +112,8 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public TUnit GetAlias(string abbreviation, string name = null)
         {
-            if (Conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, Abbreviation), out Func<double, double> conversionFromSI) &&
-                Conversions.TryGetValue((Abbreviation, TUnit.BaseUnit.Abbreviation), out Func<double, double> conversionToSI))
+            if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, Abbreviation), out Func<double, double> conversionFromSI) &&
+                Conversions.TryGetValue((Abbreviation, TUnit.SIBaseUnit.Abbreviation), out Func<double, double> conversionToSI))
             {
                 return Create(abbreviation, name ?? Name, conversionToSI, conversionFromSI);
             }
@@ -155,7 +155,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         public bool IsBaseUnit()
         {
-            return TUnit.BaseUnit.Equals(this);
+            return TUnit.SIBaseUnit.Equals(this);
         }
 
         public bool IsSIUnit()
@@ -170,8 +170,8 @@ namespace Quantify.NET.Quantities.Units.Base
                 return conversion(value);
             }
 
-            if (Conversions.TryGetValue((Abbreviation, TUnit.BaseUnit.Abbreviation), out Func<double, double> convertToBase) &&
-                Conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, to.Abbreviation), out Func<double, double> convertFromBase))
+            if (Conversions.TryGetValue((Abbreviation, TUnit.SIBaseUnit.Abbreviation), out Func<double, double> convertToBase) &&
+                Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, to.Abbreviation), out Func<double, double> convertFromBase))
             {
                 return convertFromBase(convertToBase(value));
             }
@@ -339,7 +339,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
                     return type
                         .GetProperties(BindingFlags.Static | BindingFlags.Public)
-                        .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.BaseUnit))
+                        .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.SIBaseUnit))
                         .SelectMany(
                             p =>
                             {

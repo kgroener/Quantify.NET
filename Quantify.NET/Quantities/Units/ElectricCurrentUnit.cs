@@ -36,7 +36,7 @@ namespace Quantify.NET.Quantities.Units
 
         public static ElectricCurrentUnit Ampere { get; } = new("A", "ampere", 1, true);
 
-        public static ElectricCurrentUnit BaseUnit => Ampere;
+        public static ElectricCurrentUnit SIBaseUnit => Ampere;
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<ElectricCurrentUnit, IPrefixableElectricCurrentUnits<TCompositeUnit>>,

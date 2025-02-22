@@ -53,7 +53,7 @@ namespace Quantify.NET.Quantities.Base
         /// <returns></returns>
         public TSelf ConvertToBaseUnit()
         {
-            return ConvertTo(TUnit.BaseUnit);
+            return ConvertTo(TUnit.SIBaseUnit);
         }
 
         /// <inheritdoc />

@@ -9,7 +9,7 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void AccelerationUnit_BaseUnit_Correct()
         {
-            var baseUnit = AccelerationUnit.BaseUnit;
+            var baseUnit = AccelerationUnit.SIBaseUnit;
             Assert.That(baseUnit.Abbreviation, Is.EqualTo("m.s⁻²"));
             Assert.That(baseUnit.Name, Is.EqualTo("meter per second squared"));
         }

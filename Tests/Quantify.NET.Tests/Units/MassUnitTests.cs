@@ -9,7 +9,7 @@ namespace Quantify.NET.Tests.Units
     {
         public static (MassUnit Unit, string ExpectedString)[] MassUnit_FromBuilder_TestCases =>
            [
-                (MassUnit.BaseUnit, "kg"),
+                (MassUnit.SIBaseUnit, "kg"),
                 (MassUnit.Gram, "g"),
                 (MassUnit.Kilo.Gram, "kg"),
                 (MassUnit.Yotta.Gram, "Yg"),
@@ -27,7 +27,7 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void MassUnit_kg_IsSI()
         {
-            Assert.That(MassUnit.BaseUnit, Is.EqualTo(MassUnit.Kilo.Gram));
+            Assert.That(MassUnit.SIBaseUnit, Is.EqualTo(MassUnit.Kilo.Gram));
             Assert.That(MassUnit.Kilo.Gram.IsBaseUnit(), Is.True);
             Assert.That(MassUnit.Kilo.Gram.IsSIUnit(), Is.True);
         }
@@ -49,13 +49,13 @@ namespace Quantify.NET.Tests.Units
             Assert.That(MassUnit.Ton.Abbreviation, Is.EqualTo("t"));
             Assert.That(MassUnit.Pound.Abbreviation, Is.EqualTo("lb"));
             Assert.That(MassUnit.Ounce.Abbreviation, Is.EqualTo("oz"));
-            Assert.That(MassUnit.BaseUnit.Abbreviation, Is.EqualTo("kg"));
+            Assert.That(MassUnit.SIBaseUnit.Abbreviation, Is.EqualTo("kg"));
         }
 
         [Test]
         public void CompositeUnitBuilder_CreatesCompositeUnits()
         {
-            var builder = MassUnit.CompositeUnitBuilder<None, MassUnit>.Create(None.BaseUnit);
+            var builder = MassUnit.CompositeUnitBuilder<None, MassUnit>.Create(None.SIBaseUnit);
             var gramUnit = builder.Gram;
             var tonUnit = builder.Ton;
 

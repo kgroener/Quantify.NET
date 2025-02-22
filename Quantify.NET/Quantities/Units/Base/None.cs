@@ -10,7 +10,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
         }
 
-        public static None BaseUnit => new("None", "None", 0, false);
+        public static None SIBaseUnit => new("None", "None", 0, false);
 
         public static Dimensions Dimensions => default;
 

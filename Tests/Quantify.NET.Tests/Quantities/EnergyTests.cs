@@ -11,6 +11,12 @@ namespace Quantify.NET.Tests.Quantities
 {
     class EnergyTests
     {
+        [Test]
+        public void Energy_IsNotSI_False()
+        {
+            Assert.That(Energy.Dimensions.IsSI(), Is.False);
+        }
+
         [TestCase(1, "N.m", 0.001, "kN.m")]
         [TestCase(1, "J", 1, "N.m")]
         [TestCase(1, "kg.m^2/s^2", 1, "J")]

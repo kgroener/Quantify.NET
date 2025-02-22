@@ -1,4 +1,5 @@
 ﻿using NUnit.Framework;
+using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 using Length = Quantify.NET.Quantities.Length;
 
@@ -6,6 +7,12 @@ namespace Quantify.NET.Tests.Quantities
 {
     public class LengthTests
     {
+        [Test]
+        public void Length_IsSI()
+        {
+            Assert.That(Length.Dimensions.IsSI(), Is.True);
+        }
+
         [TestCase(1, "m", 1, "m")]
         [TestCase(1, "m", 1000, "mm")]
         [TestCase(1, "km", 1000, "m")]

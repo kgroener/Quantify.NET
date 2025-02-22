@@ -6,6 +6,12 @@ namespace Quantify.NET.Tests.Quantities
 {
     public class AmountOfSubstanceTests
     {
+        [Test]
+        public void AmountOfSubstance_IsSI()
+        {
+            Assert.That(AmountOfSubstance.Dimensions.IsSI(), Is.True);
+        }
+
         [TestCase(1, "mol", 1, "mol")]
         [TestCase(1, "mmol", 0.001, "mol")]
         [TestCase(1, "lb-mol", 453.59237, "mol")]

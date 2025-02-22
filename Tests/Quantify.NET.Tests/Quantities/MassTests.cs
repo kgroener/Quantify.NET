@@ -6,6 +6,12 @@ namespace Quantify.NET.Tests.Quantities
 {
     public class MassTests
     {
+        [Test]
+        public void Mass_IsSI()
+        {
+            Assert.That(Mass.Dimensions.IsSI(), Is.True);
+        }
+
         //[TestCase(1, "g", 1, "g")]
         //[TestCase(1, "kg", 1000, "g")]
         //[TestCase(1, "g", 1000, "mg")]

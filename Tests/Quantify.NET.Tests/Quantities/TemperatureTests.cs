@@ -6,6 +6,12 @@ namespace Quantify.NET.Tests.Quantities
 {
     public class TemperatureTests
     {
+        [Test]
+        public void Temperature_IsSI()
+        {
+            Assert.That(Temperature.Dimensions.IsSI(), Is.True);
+        }
+
         [TestCase(1, "K", 1, "K")]
         [TestCase(1, "°C", 274.15, "K")]
         [TestCase(32, "°F", 0, "°C")]

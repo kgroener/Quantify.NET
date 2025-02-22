@@ -6,6 +6,12 @@ namespace Quantify.NET.Tests.Quantities
 {
     public class ForceTests
     {
+        [Test]
+        public void Force_IsNotSI()
+        {
+            Assert.That(Force.Dimensions.IsSI(), Is.False);
+        }
+
         [TestCase(1, "N", 1, "N")]
         [TestCase(1, "kg.m/s^2", 1, "kg.m.s^-2")]
         [TestCase(1, "kg.m/s^2", 1, "N")]

@@ -40,10 +40,10 @@ namespace Quantify.NET.Quantities.Units
         PrefixableUnit<PowerUnit, Power, PrefixedPowerUnitBuilder, PrefixedPowerUnitBuilder>,
         IUnitMetadata<PowerUnit>,
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
-        ICompositeUnit<EnergyUnit, TimeUnit>
-    //TODO: ICompositeUnit<ForceUnit, Velocity>,
-    //TODO: ICompositeUnit<VoltageUnit, ElectricCurrent>,
-    //TODO: ICompositeUnit<Torque, AngularVelocity>,
+        ICompositeUnit<EnergyUnit, TimeUnit>,
+        ICompositeUnit<ForceUnit, VelocityUnit>
+    //TODO: ICompositeUnit<VoltageUnit, ElectricCurrentUnit>,
+    //TODO: ICompositeUnit<TorqueUnit, AngularVelocityUnit>
     {
         private PowerUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -52,6 +52,8 @@ namespace Quantify.NET.Quantities.Units
         private PowerUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
+
+        public static PowerUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed;
 
         public static CompositePowerUnitBuilder Gram => MassUnit.Gram;
         public static CompositePowerUnitBuilder Ounce => MassUnit.Ounce;
@@ -63,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositePowerUnitFromEnergyUnitBuilder Btu => EnergyUnit.Btu;
         public static CompositePowerUnitFromEnergyUnitBuilder Calorie => EnergyUnit.Calorie;
         public static CompositePowerUnitFromEnergyUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
-        public static PowerUnit Watt { get; } = new("W", "watt", 1, false);
+        public static PowerUnit Watt { get; } = new("W", "watt", 1, true);
         public static PowerUnit Horsepower { get; } = new("hp", "horsepower", 745.699872, false);
 
         [UnitAlias("hpI"), UnitAlias("bhp")]
@@ -73,13 +75,15 @@ namespace Quantify.NET.Quantities.Units
         public static PowerUnit MetricHorsepower { get; } = new("hpₘ", "metric horsepower", 735.49875, false);
         [UnitAlias("hpE")]
         public static PowerUnit ElectricHorsepower { get; } = new("hpₑ", "electric horsepower", 746, false);
-        public static PowerUnit DecibelMilliwatt { get; } = new("dBm", "decibel-milliwatt", (d) => Math.Pow(10, (d / 10)) / 1000d, (w) => 10 * Math.Log10(w * 1000));
+        public static PowerUnit DecibelMilliwatt { get; } = new("dBm", "decibel-milliwatt", 
+            (d) => Math.Pow(10, (d / 10)) / 1000,
+            (w) => (10 * Math.Log10(w)) + 30);
 
         public static PowerUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
         {
             return new PowerUnit(
                 $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻³",
-                $"{mass.Name} {length.Name} per {time.Name} cubed",
+                $"{mass.Name} {length.Name} squared per {time.Name} cubed",
                 mass.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase),
                 false);
         }
@@ -93,7 +97,15 @@ namespace Quantify.NET.Quantities.Units
                 false);
         }
 
-        public static PowerUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed;
+        public static PowerUnit Create(ForceUnit force, VelocityUnit velocity)
+        {
+            return new PowerUnit(
+                $"{force.Abbreviation}.{velocity.Abbreviation}",
+                $"{force.Name} {velocity.Name}",
+                force.FactorToBase * velocity.FactorToBase,
+                false);
+        }
+
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.Create(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
         {
@@ -106,6 +118,11 @@ namespace Quantify.NET.Quantities.Units
         }
 
         static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.Create(EnergyUnit unit1, TimeUnit unit2)
+        {
+            return Create(unit1, unit2);
+        }
+
+        static ICompositeUnit<ForceUnit, VelocityUnit> ICompositeUnit<ForceUnit, VelocityUnit>.Create(ForceUnit unit1, VelocityUnit unit2)
         {
             return Create(unit1, unit2);
         }

@@ -34,21 +34,21 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             BaseUnits = GenerateUnits();
 
-            Compositions = typeof(TUnit).GetInterfaces()
-                .Where(IsCompositeUnitType)
-                .Select(
-                    i =>
-                    {
-                        Type[] types = i.GetGenericArguments();
-                        var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
-                        return (
-                            TryParseMethods: types.Select(
-                                    t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
-                                .ToArray(),
-                            CreateMethod: createMethod
-                        );
-                    })
-                .ToArray();
+                Compositions = typeof(TUnit).GetInterfaces()
+                    .Where(IsCompositeUnitType)
+                    .Select(
+                        i =>
+                        {
+                            Type[] types = i.GetGenericArguments();
+                            var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
+                            return (
+                                TryParseMethods: types.Select(
+                                        t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
+                                    .ToArray(),
+                                CreateMethod: createMethod
+                            );
+                        })
+                    .ToArray();
         }
 
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
@@ -64,6 +64,7 @@ namespace Quantify.NET.Quantities.Units.Base
             Abbreviation = abbreviation;
             Name = name;
             IsMetricPrefixAllowed = false;
+
             Conversions.Add((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
             Conversions.Add((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
@@ -233,13 +234,32 @@ namespace Quantify.NET.Quantities.Units.Base
                 return conversion(value);
             }
 
-            if (Conversions.TryGetValue((Abbreviation, TUnit.SIBaseUnit.Abbreviation), out Func<double, double> convertToBase) &&
-                Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, to.Abbreviation), out Func<double, double> convertFromBase))
+            if (Conversions.TryGetValue((Abbreviation, TUnit.SIBaseUnit.Abbreviation), out Func<double, double> convertToBase))
             {
-                return convertFromBase(convertToBase(value));
+                var inBaseUnit = convertToBase(value);
+
+                if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, to.Abbreviation), out Func<double, double> convertFromBase))
+                {
+                    return convertFromBase(inBaseUnit);
+                }
+                else if (to.FactorToBase == 0)
+                {
+                    throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
+                }
+
+                return inBaseUnit / to.FactorToBase;
+            }
+            else if (FactorToBase == 0)
+            {
+                throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
+
             }
 
-            if (FactorToBase == 0 || to.FactorToBase == 0)
+            if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, to.Abbreviation), out Func<double, double> convertTo))
+            {
+                return convertTo(value * FactorToBase);
+            }
+            else if (to.FactorToBase == 0)
             {
                 throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
             }

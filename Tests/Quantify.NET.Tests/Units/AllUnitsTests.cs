@@ -19,9 +19,9 @@ namespace Quantify.NET.Tests.Units
         private const System.Reflection.BindingFlags PublicStatic = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public;
         private const System.Reflection.BindingFlags PublicInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
 
-#if !DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
+//#if !DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
         [TestCaseSource(nameof(GetAllUnits))]
-#endif
+//#endif
         [Parallelizable]
         public void TestUnit(IUnit unit, IUnit baseUnit, MethodInfo parseMethod, MethodInfo convertMethod)
         {
@@ -71,7 +71,7 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethod("Create", new Type[] { unitType1, unitType2 });
+                    var createMethod = unitType.GetMethodFromBase("Create", PublicStatic, new Type[] { unitType1, unitType2 });
 
                     var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
@@ -91,7 +91,7 @@ namespace Quantify.NET.Tests.Units
                     var unitType1 = composition.GetGenericArguments()[0];
                     var unitType2 = composition.GetGenericArguments()[1];
                     var unitType3 = composition.GetGenericArguments()[2];
-                    var createMethod = unitType.GetMethod("Create", [unitType1, unitType2, unitType3]);
+                    var createMethod = unitType.GetMethodFromBase("Create", PublicStatic, [unitType1, unitType2, unitType3]);
                     var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);

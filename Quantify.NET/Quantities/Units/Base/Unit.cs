@@ -402,8 +402,6 @@ namespace Quantify.NET.Quantities.Units.Base
 
                     intermediateUnit.Append(unitGroup.Value);
 
-                    Console.WriteLine($"Intermediate unit: {intermediateUnit} for {composition.Key.Types[composition.Value.Count]}");
-
                     // Call the try parse method for the current composition
                     var tryParseMethod = composition.Key.TryParseMethods[composition.Value.Count];
                     object[] parameters = [intermediateUnit.ToString(), formatProvider, null];
@@ -419,9 +417,6 @@ namespace Quantify.NET.Quantities.Units.Base
                         composition.Value.Add(matchIndex + 1, parameters[2]);
                     }
                 }
-
-                Console.WriteLine($"Done");
-
 
                 if (validCompositions.Count == 0)
                 {
@@ -466,9 +461,6 @@ namespace Quantify.NET.Quantities.Units.Base
             var resultingComposition = validCompositions.Single();
 
             var createMethod = resultingComposition.Key.CreateMethod;
-
-            Console.WriteLine($"Creating with {createMethod}");
-
 
             unit = (TUnit)createMethod.Invoke(null, resultingComposition.Value.Select(v => v.Value).ToArray());
 

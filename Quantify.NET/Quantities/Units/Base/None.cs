@@ -11,11 +11,11 @@ namespace Quantify.NET.Quantities.Units.Base
         {
         }
 
-        public static None SIBaseUnit => new("None", "None", 0, false);
+        public static None Unit { get; } = new("None", "None", 0, false);
+
+        public static None SIBaseUnit => Unit;
 
         public static Dimensions Dimensions => default;
-
-        private None Unit => this;
 
         /// <inheritdoc />
         public None ConvertTo(None unit)

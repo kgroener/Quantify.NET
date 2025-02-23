@@ -32,5 +32,10 @@ namespace Quantify.NET.Extensions
                 }
             }
         }
+
+        public static T MaxOrDefault<T>(this IEnumerable<T> source, T defaultValue = default)
+        {
+            return source.Any() ? source.Max() : defaultValue;
+        }
     }
 }

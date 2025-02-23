@@ -1,12 +1,17 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Tests.Units;
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Quantify.NET.Tests.Quantities.Units
 {
-    public class PowerUnitTests
+    public class PowerUnitTests : UnitTestsBase
     {
+
         [Test]
         public void TestStaticProperties()
         {
@@ -55,6 +60,14 @@ namespace Quantify.NET.Tests.Quantities.Units
         {
             var unit = PowerUnit.Gram.Meter.Squared.Per.Second.Cubed;
             Assert.That(unit.Abbreviation, Is.EqualTo("g.m².s⁻³"));
+        }
+
+        [Test]
+        public void TestCompositeUnitBuilder2()
+        {
+            var unit = PowerUnit.FootPound.Per.Second;
+            Assert.That(unit.Abbreviation, Is.EqualTo("ft.lbf.s⁻¹"));
+            Assert.That(PowerUnit.Parse(unit.Abbreviation), Is.EqualTo(unit));
         }
 
         [Test]

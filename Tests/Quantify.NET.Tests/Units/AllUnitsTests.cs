@@ -1,0 +1,112 @@
+﻿using NUnit.Framework;
+using Quantify.NET.Extensions;
+using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Quantify.NET.Tests.Units
+{
+    public class AllUnitsTests
+    {
+        private const System.Reflection.BindingFlags PublicStatic = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public;
+        private const System.Reflection.BindingFlags PublicInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
+
+#if !DEBUG
+        [TestCaseSource(nameof(GetAllUnits))]
+#endif
+        public void TestUnit(IUnit unit, IUnit baseUnit, MethodInfo parseMethod, MethodInfo convertMethod)
+        {
+            Assert.That(unit, Is.Not.Null);
+            Assert.That(unit, Is.EqualTo((IUnit)parseMethod.Invoke(null, [unit.Abbreviation, null])));
+
+            var a = (double)convertMethod.Invoke(unit, [1d, baseUnit]); //unit.Convert(1, PowerUnit.SIBaseUnit);
+            var b = (double)convertMethod.Invoke(baseUnit, [1d, unit]); //PowerUnit.SIBaseUnit.Convert(1, unit);
+
+            Assert.That(a, Is.Not.NaN);
+            Assert.That(b, Is.Not.NaN);
+        }
+
+        public static IEnumerable<TestCaseData> GetAllUnits()
+        {
+            foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
+            {
+                if (!unitType.IsClass || unitType.Namespace != "Quantify.NET.Quantities.Units" || !unitType.Name.EndsWith("Unit"))
+                {
+                    continue;
+                }
+
+                var parseMethod = unitType.GetMethodFromBase("Parse", PublicStatic, [typeof(string), typeof(IFormatProvider)]);
+                var convertMethod = unitType.GetMethodFromBase("Convert", PublicInstance, [typeof(double), unitType]);
+                var baseUnit = unitType.GetProperty(nameof(IUnitMetadata<MassUnit>.SIBaseUnit), PublicStatic).GetValue(null);
+
+                var units = (IEnumerable)unitType.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                foreach (var unit in units.Cast<IUnit>())
+                {
+                    yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
+                }
+
+                var compositions1 = unitType.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,>));
+                foreach (var composition in compositions1)
+                {
+                    var unitType1 = composition.GetGenericArguments()[0];
+                    var unitType2 = composition.GetGenericArguments()[1];
+
+                    if (unitType1 == typeof(None) || unitType2 == typeof(None))
+                    {
+                        continue;
+                    }
+
+                    if ((unitType1.IsGenericType && unitType1.GetGenericTypeDefinition() == typeof(IntermediateComposedUnit<,>))
+                        || (unitType2.IsGenericType && unitType2.GetGenericTypeDefinition() == typeof(IntermediateComposedUnit<,>)))
+                    {
+                        continue;
+                    }
+
+                    var createMethod = unitType.GetMethod("Create", new Type[] { unitType1, unitType2 });
+
+                    var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    foreach (var unit1 in units1)
+                    {
+                        foreach (var unit2 in units2)
+                        {
+                            var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2]);
+                            yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
+                        }
+                    }
+                }
+
+                var compositions2 = unitType.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,,>));
+                foreach (var composition in compositions2)
+                {
+                    var unitType1 = composition.GetGenericArguments()[0];
+                    var unitType2 = composition.GetGenericArguments()[1];
+                    var unitType3 = composition.GetGenericArguments()[2];
+                    var createMethod = unitType.GetMethod("Create", [unitType1, unitType2, unitType3]);
+                    var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    foreach (var unit1 in units1)
+                    {
+                        foreach (var unit2 in units2)
+                        {
+                            foreach (var unit3 in units3)
+                            {
+                                var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2, unit3]);
+                                yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

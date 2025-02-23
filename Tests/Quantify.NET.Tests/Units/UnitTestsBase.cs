@@ -2,51 +2,53 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Tests.Units
 {
-    //public abstract class UnitTestsBase
-    //{
-    //    protected static IEnumerable GetUnitTestCases<T>() where T : IQuantityUnit
-    //    {
-    //        var type = typeof(T);
-    //        var properties = type.GetProperties(BindingFlags.Static | BindingFlags.Public);
-    //        foreach (var property in properties)
-    //        {
-    //            if (property.PropertyType != type)
-    //            {
-    //                foreach (var unit in GetUnitsRecursive<T>(property.GetValue(null)))
-    //                {
-    //                    yield return new TestCaseData(unit).SetName(unit.Name);
-    //                }
+    public abstract class UnitTestsBase
+    {
+        protected static IEnumerable<TestCaseData> GetUnitTestCases<T>() where T : IUnitMetadata<T>
+        {
+            foreach (var unit in T.Units)
+            {
+                yield return new TestCaseData(unit).SetName(unit.Name);
+            }
+        }
 
-    //                continue;
-    //            }
+        protected static IEnumerable<TestCaseData> GetCompositeUnitTestCases<T, T1, T2>() 
+            where T : IUnitMetadata<T>, ICompositeUnit<T1, T2>
+            where T1 : IUnitMetadata<T1>
+            where T2 : IUnitMetadata<T2>
+        {
+            foreach (var unit1 in T1.Units)
+            {
+                foreach(var unit2 in T2.Units)
+                {
+                    var unit = (T)T.Create(unit1, unit2);
+                    yield return new TestCaseData(unit).SetName(unit.Name);
+                }
+            }
+        }
 
-    //            // ReSharper disable once PossibleNullReferenceException
-    //            var value = (T)property.GetValue(null);
-    //            yield return new TestCaseData(value).SetName(value.Name);
-    //        }
-    //    }
-
-    //    private static IEnumerable<T> GetUnitsRecursive<T>(object obj)
-    //    {
-    //        var properties = obj.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public);
-    //        foreach (var property in properties)
-    //        {
-    //            if (property.PropertyType != typeof(T))
-    //            {
-    //                foreach (var unit in GetUnitsRecursive<T>(property.GetValue(obj)))
-    //                {
-    //                    yield return unit;
-    //                }
-
-    //                continue;
-    //            }
-
-    //            // ReSharper disable once PossibleNullReferenceException
-    //            yield return (T)property.GetValue(obj);
-    //        }
-    //    }
-    //}
+        protected static IEnumerable<TestCaseData> GetCompositeUnitTestCases<T, T1, T2, T3>()
+            where T : IUnitMetadata<T>, ICompositeUnit<T1, T2, T3>
+            where T1 : IUnitMetadata<T1>
+            where T2 : IUnitMetadata<T2>
+            where T3 : IUnitMetadata<T3>
+        {
+            foreach (var unit1 in T1.Units)
+            {
+                foreach (var unit2 in T2.Units)
+                {
+                    foreach (var unit3 in T3.Units)
+                    {
+                        var unit = (T)T.Create(unit1, unit2, unit3);
+                        yield return new TestCaseData(unit).SetName(unit.Name);
+                    }
+                }
+            }
+        }
+    }
 }

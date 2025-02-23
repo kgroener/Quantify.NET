@@ -25,5 +25,21 @@ namespace Quantify.NET.Extensions
 
             return GetMethodFromBase(t.BaseType, name, flags, types);
         }
+
+        public static PropertyInfo GetPropertyFromBase(this Type t, string name, BindingFlags flags)
+        {
+            var p = t.GetProperty(name, flags);
+            if (p != null)
+            {
+                return p;
+            }
+
+            if (t.BaseType is null)
+            {
+                return null;
+            }
+
+            return GetPropertyFromBase(t.BaseType, name, flags);
+        }
     }
 }

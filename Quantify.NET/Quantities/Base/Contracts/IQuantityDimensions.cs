@@ -1,6 +1,6 @@
 ﻿using Quantify.NET.Quantities.SI;
 
-namespace Quantify.NET.Contracts
+namespace Quantify.NET.Quantities.Base.Contracts
 {
     public interface IQuantityDimensions
     {

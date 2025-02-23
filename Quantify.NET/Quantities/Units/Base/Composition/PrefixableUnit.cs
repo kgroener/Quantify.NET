@@ -1,6 +1,7 @@
-﻿using Quantify.NET.Contracts;
-using Quantify.NET.Quantities.Base;
+﻿using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition

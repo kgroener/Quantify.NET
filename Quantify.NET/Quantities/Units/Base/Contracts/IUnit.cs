@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 
-namespace Quantify.NET.Contracts
+namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
     public interface IUnit<TUnit, TQuantity> : IUnit, IFormattable, IParsable<TUnit>
         where TQuantity : IQuantity<TQuantity, TUnit>,

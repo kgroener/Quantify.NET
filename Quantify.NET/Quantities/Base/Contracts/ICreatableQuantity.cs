@@ -1,4 +1,6 @@
-﻿namespace Quantify.NET.Contracts
+﻿using Quantify.NET.Quantities.Units.Base.Contracts;
+
+namespace Quantify.NET.Quantities.Base.Contracts
 {
     public interface ICreatableQuantity<out TSelf, in TUnit>
         where TSelf : IQuantity<TSelf, TUnit>,

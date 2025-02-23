@@ -1,5 +1,4 @@
-﻿using Quantify.NET.Contracts;
-using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System;
@@ -33,6 +32,7 @@ using CompositePowerUnitFromEnergyUnitBuilder = Quantify.NET.Quantities.Units.Ba
             Quantify.NET.Quantities.Units.EnergyUnit,
             Quantify.NET.Quantities.Units.PowerUnit>>;
 using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -105,7 +105,6 @@ namespace Quantify.NET.Quantities.Units
                 force.FactorToBase * velocity.FactorToBase,
                 false);
         }
-
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.Create(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
         {
@@ -254,7 +253,5 @@ namespace Quantify.NET.Quantities.Units
             TCompositeUnit MetricHorsepower { get; }
             TCompositeUnit ElectricHorsepower { get; }
         }
-
-
     }
 }

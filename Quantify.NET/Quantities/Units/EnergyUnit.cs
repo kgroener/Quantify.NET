@@ -1,9 +1,9 @@
 ﻿using System;
 using Quantify.NET.Attributes;
-using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using static Quantify.NET.Quantities.Units.EnergyUnit;
 using static Quantify.NET.Quantities.Units.ForceUnit;
 using CompositeEnergyUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<

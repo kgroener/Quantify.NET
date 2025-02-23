@@ -1,6 +1,6 @@
-﻿using Quantify.NET.Contracts;
-using Quantify.NET.Quantities.Units.Base.Composition;
+﻿using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
@@ -12,7 +12,7 @@ using CompositeVelocityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
     Quantify.NET.Quantities.Units.LengthUnit,
     Quantify.NET.Quantities.Units.TimeUnit,
     Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
-        Quantify.NET.Quantities.Units.LengthUnit, 
+        Quantify.NET.Quantities.Units.LengthUnit,
         Quantify.NET.Quantities.Units.VelocityUnit>>;
 
 namespace Quantify.NET.Quantities.Units

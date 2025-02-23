@@ -1,6 +1,7 @@
-﻿using System;
+﻿using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
 
-namespace Quantify.NET.Contracts
+namespace Quantify.NET.Quantities.Base.Contracts
 {
     public interface IQuantity<TSelf, TUnit> : IQuantity, IFormattable
         where TSelf : IQuantity<TSelf, TUnit>,

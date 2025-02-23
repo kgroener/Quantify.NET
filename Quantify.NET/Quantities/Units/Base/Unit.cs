@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
@@ -7,10 +8,11 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using Quantify.NET.Attributes;
-using Quantify.NET.Contracts;
 using Quantify.NET.Extensions;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using static Quantify.NET.Quantities.Units.Base.Constants;
 
 namespace Quantify.NET.Quantities.Units.Base
@@ -34,21 +36,21 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             BaseUnits = GenerateUnits();
 
-                Compositions = typeof(TUnit).GetInterfaces()
-                    .Where(IsCompositeUnitType)
-                    .Select(
-                        i =>
-                        {
-                            Type[] types = i.GetGenericArguments();
-                            var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
-                            return (
-                                TryParseMethods: types.Select(
-                                        t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
-                                    .ToArray(),
-                                CreateMethod: createMethod
-                            );
-                        })
-                    .ToArray();
+            Compositions = typeof(TUnit).GetInterfaces()
+                .Where(IsCompositeUnitType)
+                .Select(
+                    i =>
+                    {
+                        Type[] types = i.GetGenericArguments();
+                        var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
+                        return (
+                            TryParseMethods: types.Select(
+                                    t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
+                                .ToArray(),
+                            CreateMethod: createMethod
+                        );
+                    })
+                .ToArray();
         }
 
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
@@ -83,6 +85,9 @@ namespace Quantify.NET.Quantities.Units.Base
         public string Name { get; }
 
         /// <inheritdoc />
+        public static TUnit[] Units => BaseUnits.Value;
+
+        /// <inheritdoc />
         static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.Create(None unit1, TUnit unit2)
         {
             return unit2;
@@ -107,7 +112,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="s"></param>
         /// <param name="provider"></param>
         /// <returns></returns>
-        public static TUnit Parse(string s, IFormatProvider provider)
+        public static TUnit Parse(string s, IFormatProvider provider = null)
         {
             return ParseInternal(s, provider);
         }
@@ -337,31 +342,71 @@ namespace Quantify.NET.Quantities.Units.Base
             StringBuilder unitBuilder = new();
             var matches = Regex.Matches(s, @"(?<OPERATOR>[\.\/])?(?<UNIT>[\w°]+)(?<POWER>(?:(?:\^-?\d+?)|(?:⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)))?");
 
-            Dictionary<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), List<object>> validCompositions =
-                Compositions.Where(c => c.TryParseMethods.Length == matches.Count).ToDictionary(k => k, v => new List<object>());
+            Dictionary<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> validCompositions =
+                Compositions.Where(c => c.TryParseMethods.Length <= matches.Count)
+                .ToDictionary(k => k, v => new Dictionary<int, object>());
+
             if (validCompositions.Count == 0)
             {
                 return false;
             }
 
-            var compositionIndex = 0;
+            int matchIndex = 0;
             foreach (Match match in matches)
             {
                 var operatorGroup = match.Groups["OPERATOR"];
                 var unitGroup = match.Groups["UNIT"];
                 var powerGroup = match.Groups["POWER"];
 
-                foreach (KeyValuePair<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), List<object>> composition in validCompositions.ToArray())
+                foreach (KeyValuePair<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> composition in validCompositions.ToArray())
                 {
-                    var tryParseMethod = composition.Key.TryParseMethods[compositionIndex];
-
-                    object[] parameters = [unitGroup.Value, formatProvider, null];
-                    if (!(bool)tryParseMethod.Invoke(null, parameters)!)
+                    // If the composition is already 'full' but we haven't processed all matches yet, then it is not valid
+                    if (composition.Value.Count == composition.Key.TryParseMethods.Length)
                     {
                         validCompositions.Remove(composition.Key);
+                        continue;
                     }
 
-                    composition.Value.Add(parameters[2]);
+                    // For units that contain '.' or '/' in their abbreviation, e.g. ft.lbf (foot-pound)
+                    // Try to match a combination of previous matches and the current one
+                    bool isFirst = true;
+                    var intermediateUnit = new StringBuilder();
+                    for (int i = composition.Value.Keys.MaxOrDefault(); i < matchIndex; i++)
+                    {
+                        if (isFirst)
+                        {
+                            intermediateUnit
+                                .Append(matches[i].Groups["UNIT"].Value)
+                                .Append(matches[i].Groups["POWER"].Value);
+                            isFirst = false;
+                        }
+                        else
+                        {
+                            intermediateUnit.Append(matches[i]);
+                        }
+                    }
+
+                    if (!isFirst)
+                    {
+                        intermediateUnit.Append(operatorGroup.Value);
+                    }
+
+                    intermediateUnit.Append(unitGroup.Value);
+
+                    // Call the try parse method for the current composition
+                    var tryParseMethod = composition.Key.TryParseMethods[composition.Value.Count];
+                    object[] parameters = [intermediateUnit.ToString(), formatProvider, null];
+                    if (!(bool)tryParseMethod.Invoke(null, parameters)!)
+                    {
+                        if (composition.Key.TryParseMethods.Length - composition.Value.Count > matches.Count - matchIndex - 1)
+                        {
+                            validCompositions.Remove(composition.Key);
+                        }
+                    }
+                    else
+                    {
+                        composition.Value.Add(matchIndex + 1, parameters[2]);
+                    }
                 }
 
                 if (validCompositions.Count == 0)
@@ -396,7 +441,7 @@ namespace Quantify.NET.Quantities.Units.Base
                     unitBuilder.Append(power.ConvertToSuperscript());
                 }
 
-                compositionIndex++;
+                matchIndex++;
             }
 
             if (validCompositions.Count != 1)
@@ -404,11 +449,11 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            KeyValuePair<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), List<object>> resultingComposition = validCompositions.Single();
+            KeyValuePair<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> resultingComposition = validCompositions.Single();
 
             var createMethod = resultingComposition.Key.CreateMethod;
 
-            unit = (TUnit)createMethod.Invoke(null, resultingComposition.Value.ToArray());
+            unit = (TUnit)createMethod.Invoke(null, resultingComposition.Value.Select(v => v.Value).ToArray());
 
             return unit?.Abbreviation == unitBuilder.ToString();
         }

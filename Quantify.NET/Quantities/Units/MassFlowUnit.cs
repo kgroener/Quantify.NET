@@ -1,10 +1,10 @@
 ﻿using System;
-using Quantify.NET.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using static Quantify.NET.Quantities.Units.MassFlowUnit;
 using CompositeMassFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
-    Quantify.NET.Quantities.Units.MassUnit, 
+    Quantify.NET.Quantities.Units.MassUnit,
     Quantify.NET.Quantities.Units.TimeUnit,
     Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.MassUnit,
@@ -34,7 +34,7 @@ namespace Quantify.NET.Quantities.Units
 
         public static MassFlowUnit Create(MassUnit unit1, TimeUnit unit2)
         {
-            return new MassFlowUnit($"{unit1.Abbreviation}/{unit2.Abbreviation}", $"{unit1.Name} per {unit2.Name}", unit1.FactorToBase / unit2.FactorToBase, false);
+            return new MassFlowUnit($"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹", $"{unit1.Name} per {unit2.Name}", unit1.FactorToBase / unit2.FactorToBase, false);
         }
 
         protected override MassFlowUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

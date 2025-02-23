@@ -2,9 +2,10 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Quantify.NET.Contracts;
 using Quantify.NET.Helpers;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Base
 {

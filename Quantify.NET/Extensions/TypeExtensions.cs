@@ -12,6 +12,21 @@ namespace Quantify.NET.Extensions
 
         public static MethodInfo GetMethodFromBase(this Type t, string name, BindingFlags flags, params Type[] types)
         {
+            var interfaces = t.GetInterfaces();
+            foreach (var i in interfaces)
+            {
+                var interfaceMethod = i.GetMethod(name, flags, types);
+                if (interfaceMethod == null)
+                {
+                    continue;
+                }
+
+                var map = t.GetInterfaceMap(i);
+                var index = map.InterfaceMethods.Index().Single(m => m.Item == interfaceMethod).Index;
+
+                return map.TargetMethods[index];
+            }
+
             var m = t.GetMethod(name, flags, types);
             if (m != null)
             {

@@ -27,7 +27,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly Lazy<TUnit[]> BaseUnits;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly (MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[] Compositions;
+        private static readonly (Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[] Compositions;
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly Dictionary<(string, string), Func<double, double>> Conversions = new();
@@ -44,6 +44,7 @@ namespace Quantify.NET.Quantities.Units.Base
                         Type[] types = i.GetGenericArguments();
                         var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
                         return (
+                            Types: types,
                             TryParseMethods: types.Select(
                                     t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
                                 .ToArray(),
@@ -318,7 +319,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             if (i.GetGenericArguments()
-                .Any(t => t == NoneType || (t.IsGenericType && t.GetGenericTypeDefinition() == IntermediateType)))
+                .Any(t => t == typeof(TUnit) || (t.IsGenericType && t.GetGenericTypeDefinition() == IntermediateType)))
             {
                 return false;
             }
@@ -340,11 +341,19 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             StringBuilder unitBuilder = new();
-            var matches = Regex.Matches(s, @"(?<OPERATOR>[\.\/])?(?<UNIT>[\w°]+)(?<POWER>(?:(?:\^-?\d+?)|(?:⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)))?");
+            var matches = Regexes.UnitCompositionRegex.Matches(s);
 
-            Dictionary<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> validCompositions =
-                Compositions.Where(c => c.TryParseMethods.Length <= matches.Count)
-                .ToDictionary(k => k, v => new Dictionary<int, object>());
+            Dictionary<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> validCompositions =
+                Compositions.Where(c => c.Types.Count(t => t != typeof(None)) <= matches.Count)
+                .ToDictionary(k => k, v =>
+                {
+                    if (v.Types[0] == typeof(None))
+                    {
+                        return new Dictionary<int, object>() { { 0, None.SIBaseUnit } };
+                    }
+
+                    return new Dictionary<int, object>();
+                });
 
             if (validCompositions.Count == 0)
             {
@@ -358,7 +367,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 var unitGroup = match.Groups["UNIT"];
                 var powerGroup = match.Groups["POWER"];
 
-                foreach (KeyValuePair<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> composition in validCompositions.ToArray())
+                foreach (var composition in validCompositions.ToArray())
                 {
                     // If the composition is already 'full' but we haven't processed all matches yet, then it is not valid
                     if (composition.Value.Count == composition.Key.TryParseMethods.Length)
@@ -393,6 +402,8 @@ namespace Quantify.NET.Quantities.Units.Base
 
                     intermediateUnit.Append(unitGroup.Value);
 
+                    Console.WriteLine($"Intermediate unit: {intermediateUnit} for {composition.Key.Types[composition.Value.Count]}");
+
                     // Call the try parse method for the current composition
                     var tryParseMethod = composition.Key.TryParseMethods[composition.Value.Count];
                     object[] parameters = [intermediateUnit.ToString(), formatProvider, null];
@@ -408,6 +419,9 @@ namespace Quantify.NET.Quantities.Units.Base
                         composition.Value.Add(matchIndex + 1, parameters[2]);
                     }
                 }
+
+                Console.WriteLine($"Done");
+
 
                 if (validCompositions.Count == 0)
                 {
@@ -449,9 +463,12 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            KeyValuePair<(MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> resultingComposition = validCompositions.Single();
+            var resultingComposition = validCompositions.Single();
 
             var createMethod = resultingComposition.Key.CreateMethod;
+
+            Console.WriteLine($"Creating with {createMethod}");
+
 
             unit = (TUnit)createMethod.Invoke(null, resultingComposition.Value.Select(v => v.Value).ToArray());
 

@@ -19,16 +19,17 @@ namespace Quantify.NET.Tests.Units
         private const System.Reflection.BindingFlags PublicStatic = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public;
         private const System.Reflection.BindingFlags PublicInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
 
-#if !DEBUG
+#if !DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
         [TestCaseSource(nameof(GetAllUnits))]
 #endif
+        [Parallelizable]
         public void TestUnit(IUnit unit, IUnit baseUnit, MethodInfo parseMethod, MethodInfo convertMethod)
         {
             Assert.That(unit, Is.Not.Null);
             Assert.That(unit, Is.EqualTo((IUnit)parseMethod.Invoke(null, [unit.Abbreviation, null])));
 
-            var a = (double)convertMethod.Invoke(unit, [1d, baseUnit]); //unit.Convert(1, PowerUnit.SIBaseUnit);
-            var b = (double)convertMethod.Invoke(baseUnit, [1d, unit]); //PowerUnit.SIBaseUnit.Convert(1, unit);
+            var a = (double)convertMethod.Invoke(unit, [1d, baseUnit]);
+            var b = (double)convertMethod.Invoke(baseUnit, [1d, unit]);
 
             Assert.That(a, Is.Not.NaN);
             Assert.That(b, Is.Not.NaN);
@@ -59,7 +60,7 @@ namespace Quantify.NET.Tests.Units
                     var unitType1 = composition.GetGenericArguments()[0];
                     var unitType2 = composition.GetGenericArguments()[1];
 
-                    if (unitType1 == typeof(None) || unitType2 == typeof(None))
+                    if (unitType1 == unitType || unitType2 == unitType)
                     {
                         continue;
                     }

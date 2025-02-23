@@ -1,0 +1,74 @@
+﻿using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using static Quantify.NET.Quantities.Units.FrequencyUnit;
+
+namespace Quantify.NET.Quantities.Units
+{
+    public sealed record FrequencyUnit : PrefixableUnit<FrequencyUnit, Frequency, FrequencyUnitBuilder, IPrefixableFrequencyUnits<FrequencyUnit>>, 
+        ICompositeUnit<None, TimeUnit>,
+        IUnitMetadata<FrequencyUnit>
+    {
+        public FrequencyUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        {
+        }
+
+        public FrequencyUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        {
+        }
+
+        public static FrequencyUnit Hertz { get; } = new("Hz", "hertz", 1, true);
+        public static FrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", 1/60d, false);
+        public static FrequencyUnit CyclePerSecond { get; } = new("cps", "cycle per second", 1, false);
+
+        public static TimeUnit.CompositeUnitBuilder<None, FrequencyUnit> Per { get; } = TimeUnit.CompositeUnitBuilder<None, FrequencyUnit>.Create(None.SIBaseUnit);
+
+        public static FrequencyUnit SIBaseUnit => Per.Second;
+
+        public static FrequencyUnit Create(TimeUnit time)
+        {
+            return new FrequencyUnit($"{time.Abbreviation}⁻¹", $"per {time.Name}", 1 / time.FactorToBase, false);
+        }
+
+        protected override FrequencyUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        {
+            return new FrequencyUnit(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        protected override FrequencyUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new FrequencyUnit(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+
+        static ICompositeUnit<None, TimeUnit> ICompositeUnit<None, TimeUnit>.Create(None unit1, TimeUnit unit2)
+        {
+            return Create(unit2);
+        }
+
+        public class FrequencyUnitBuilder : 
+            IPrefixedUnitBuilder<FrequencyUnitBuilder, IPrefixableFrequencyUnits<FrequencyUnit>>,
+            IPrefixableFrequencyUnits<FrequencyUnit>
+        {
+            private readonly MetricUnitPrefix _prefix;
+
+            private FrequencyUnitBuilder(MetricUnitPrefix prefix)
+            {
+                _prefix = prefix;
+            }
+
+            public FrequencyUnit Hertz => FrequencyUnit.Hertz.GetPrefixedUnit(_prefix);
+
+            public static IPrefixableFrequencyUnits<FrequencyUnit> Create(MetricUnitPrefix prefix)
+            {
+                return new FrequencyUnitBuilder(prefix);
+            }
+        }
+
+        public interface IPrefixableFrequencyUnits<TCompositeUnit>
+        {
+            TCompositeUnit Hertz { get; }
+        }
+    }
+}

@@ -488,7 +488,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 {
                     var type = typeof(TUnit);
 
-                    return type
+                    var baseUnits = type
                         .GetProperties(BindingFlags.Static | BindingFlags.Public)
                         .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.SIBaseUnit))
                         .SelectMany(
@@ -497,8 +497,14 @@ namespace Quantify.NET.Quantities.Units.Base
                                 var u = (TUnit)p.GetValue(null)!;
                                 return p.GetCustomAttributes<UnitAliasAttribute>().Select(a => u.GetAlias(a.Abbreviation, a.Name)).Prepend(u);
                             })
+                        .ToArray();
+
+                    var prefixedUnits =
+                        baseUnits
                         .SelectMany(GetPrefixedUnits)
                         .ToArray();
+
+                    return baseUnits.Concat(prefixedUnits.Where(u => !baseUnits.Any(b => u.Abbreviation == b.Abbreviation))).ToArray();
                 });
         }
 

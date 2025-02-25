@@ -47,7 +47,6 @@ namespace Quantify.NET.Quantities.Units
 
         public static AreaUnit SIBaseUnit => Meter.Squared;
 
-
         public static AreaUnit Create(LengthUnit length)
         {
             return new AreaUnit($"{length.Abbreviation}²", $"{length.Name} squared", length.FactorToBase * length.FactorToBase, false);

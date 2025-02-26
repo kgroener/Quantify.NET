@@ -76,7 +76,7 @@ namespace Quantify.NET.Quantities.Units
             }
 
             public CompositeAbsorbedDoseUnitBuilder Joule => EnergyUnit.Joule;
-            public CompositeAbsorbedDoseUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
+            public CompositeAbsorbedDoseUnitBuilder Calorie => EnergyUnit.Calorie;
             public CompositeAbsorbedDoseUnitBuilder Btu => EnergyUnit.Btu;
             public CompositeAbsorbedDoseUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
             public AbsorbedDoseUnit Gray => AbsorbedDoseUnit.Gray.GetPrefixedUnit(_prefix);

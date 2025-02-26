@@ -64,6 +64,12 @@ namespace Quantify.NET.Quantities.Units
         public static EnergyUnit Calorie { get; } = new EnergyUnit("cal", "calorie", 4.184, true);
         public static EnergyUnit ElectronVolt { get; } = new EnergyUnit("eV", "electronvolt", 1.602176634e-19, true);
         public static EnergyUnit Erg { get; } = new EnergyUnit("erg", "erg", 1e-7, false);
+
+        /// <summary>
+        /// Foe is an abbreviation of 'Fifty-one-ergs', also called a 'Bethe (B)', and is used to express the large amount of energy released by a supernova.
+        /// </summary>
+        [UnitAlias("B", "bethe")]
+        public static EnergyUnit Foe { get; } = new EnergyUnit("foe", "foe", 1E44, false);
         public static EnergyUnit FootPound { get; } = new EnergyUnit("ft.lbf", "foot-pound", 1.3558179483314004, false);
 
         public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;

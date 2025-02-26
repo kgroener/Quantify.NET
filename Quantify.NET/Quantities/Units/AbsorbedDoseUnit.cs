@@ -22,11 +22,11 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<AbsorbedDoseUnit>,
         ICompositeUnit<EnergyUnit, MassUnit>
     {
-        public AbsorbedDoseUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AbsorbedDoseUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public AbsorbedDoseUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AbsorbedDoseUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 

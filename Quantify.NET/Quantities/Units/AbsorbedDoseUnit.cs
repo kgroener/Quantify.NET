@@ -75,10 +75,10 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public CompositeAbsorbedDoseUnitBuilder Joule => EnergyUnit.Joule;
-            public CompositeAbsorbedDoseUnitBuilder Calorie => EnergyUnit.Calorie;
-            public CompositeAbsorbedDoseUnitBuilder Btu => EnergyUnit.Btu;
-            public CompositeAbsorbedDoseUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
+            public CompositeAbsorbedDoseUnitBuilder Joule => EnergyUnit.Joule.GetPrefixedUnit(_prefix);
+            public CompositeAbsorbedDoseUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
+            public CompositeAbsorbedDoseUnitBuilder Btu => EnergyUnit.Btu.GetPrefixedUnit(_prefix);
+            public CompositeAbsorbedDoseUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);
             public AbsorbedDoseUnit Gray => AbsorbedDoseUnit.Gray.GetPrefixedUnit(_prefix);
             public AbsorbedDoseUnit Rad => AbsorbedDoseUnit.Rad.GetPrefixedUnit(_prefix);
 

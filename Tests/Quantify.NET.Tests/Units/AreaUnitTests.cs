@@ -1,10 +1,5 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Quantities.Units;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Quantify.NET.Tests.Units
 {
@@ -20,7 +15,7 @@ namespace Quantify.NET.Tests.Units
             var parsed = AreaUnit.Parse(hectare.Abbreviation);
 
             Assert.That(hectare, Is.EqualTo(parsed));
-            Assert.That(hecto_are.Abbreviation, Is.EqualTo(hectare.Abbreviation));
+            Assert.That(hecto_are, Is.EqualTo(hectare));
         }
 
         [Test]
@@ -32,7 +27,7 @@ namespace Quantify.NET.Tests.Units
             var parsed = AreaUnit.Parse(decare.Abbreviation);
 
             Assert.That(decare, Is.EqualTo(parsed));
-            Assert.That(deca_are.Abbreviation, Is.EqualTo(decare.Abbreviation));
+            Assert.That(deca_are, Is.EqualTo(decare));
         }
     }
 }

@@ -130,7 +130,6 @@ namespace Quantify.NET.Quantities.Units
 
         public static VolumeUnit Hogshead { get; } = new VolumeUnit("hogshead", "hogshead", 0.238480942392, false);
 
-        public static VolumeUnit SIBaseUnit { get; } = Meter.Cubed;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Meter { get; } = LengthUnit.Meter;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Angstrom { get; } = LengthUnit.Angstrom;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Mile { get; } = LengthUnit.Mile;
@@ -149,6 +148,7 @@ namespace Quantify.NET.Quantities.Units
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Parsec { get; } = LengthUnit.Parsec;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> LightYear { get; } = LengthUnit.LightYear;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
+        public static VolumeUnit SIBaseUnit { get; } = Meter.Cubed;
 
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.Create(None _, LengthUnit unit2)

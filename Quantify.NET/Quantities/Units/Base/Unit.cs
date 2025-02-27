@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
@@ -27,7 +26,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly Lazy<TUnit[]> BaseUnits;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly (Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[] Compositions;
+        private static readonly Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]> Compositions;
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly Dictionary<(string, string), Func<double, double>> Conversions = new();
@@ -36,22 +35,23 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             BaseUnits = GenerateUnits();
 
-            Compositions = typeof(TUnit).GetInterfaces()
-                .Where(IsCompositeUnitType)
-                .Select(
-                    i =>
-                    {
-                        Type[] types = i.GetGenericArguments();
-                        var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
-                        return (
-                            Types: types,
-                            TryParseMethods: types.Select(
-                                    t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
-                                .ToArray(),
-                            CreateMethod: createMethod
-                        );
-                    })
-                .ToArray();
+            Compositions = new Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]>(
+                () => typeof(TUnit).GetInterfaces()
+                    .Where(IsCompositeUnitType)
+                    .Select(
+                        i =>
+                        {
+                            Type[] types = i.GetGenericArguments();
+                            var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
+                            return (
+                                Types: types,
+                                TryParseMethods: types.Select(
+                                        t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
+                                    .ToArray(),
+                                CreateMethod: createMethod
+                            );
+                        })
+                    .ToArray());
         }
 
         protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed)
@@ -72,21 +72,11 @@ namespace Quantify.NET.Quantities.Units.Base
             Conversions.Add((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
-        internal bool IsMetricPrefixAllowed { get; }
-        internal double FactorToBase { get; }
-
-        /// <summary>
-        /// The abbreviation or symbol of the unit.
-        /// </summary>
-        public string Abbreviation { get; }
-
-        /// <summary>
-        /// The name of the unit.
-        /// </summary>
-        public string Name { get; }
-
         /// <inheritdoc />
         public static TUnit[] Units => BaseUnits.Value;
+
+        internal bool IsMetricPrefixAllowed { get; }
+        internal double FactorToBase { get; }
 
         /// <inheritdoc />
         static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.Create(None unit1, TUnit unit2)
@@ -108,7 +98,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Parses a string into a unit.
+        ///     Parses a string into a unit.
         /// </summary>
         /// <param name="s"></param>
         /// <param name="provider"></param>
@@ -119,7 +109,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Tries to parse a string into a unit.
+        ///     Tries to parse a string into a unit.
         /// </summary>
         /// <param name="s"></param>
         /// <param name="provider"></param>
@@ -139,7 +129,17 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Returns an alias of this unit.
+        ///     The abbreviation or symbol of the unit.
+        /// </summary>
+        public string Abbreviation { get; }
+
+        /// <summary>
+        ///     The name of the unit.
+        /// </summary>
+        public string Name { get; }
+
+        /// <summary>
+        ///     Returns an alias of this unit.
         /// </summary>
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
@@ -156,7 +156,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Returns a prefixed unit of this unit.
+        ///     Returns a prefixed unit of this unit.
         /// </summary>
         /// <param name="prefix"></param>
         /// <returns></returns>
@@ -173,16 +173,24 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not allow metric prefixes");
             }
 
+            var abbreviation = $"{prefix.SymbolPrefix}{Abbreviation}";
+            var existingUnit = BaseUnits.Value.SingleOrDefault(u => u.Abbreviation == abbreviation);
+
+            if (existingUnit != null)
+            {
+                return existingUnit;
+            }
+
             if (FactorToBase == 0)
             {
                 throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not have a defined factor to base unit");
             }
 
-            return Create($"{prefix.SymbolPrefix}{Abbreviation}", $"{prefix.NamePrefix}{Name}", FactorToBase * prefix.Factor, false);
+            return Create(abbreviation, $"{prefix.NamePrefix}{Name}", FactorToBase * prefix.Factor, false);
         }
 
         /// <summary>
-        ///    Tries to get a prefixed unit of this unit.
+        ///     Tries to get a prefixed unit of this unit.
         /// </summary>
         /// <param name="prefix"></param>
         /// <param name="prefixedUnit"></param>
@@ -200,7 +208,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Returns true if this unit is equal to the base unit for the quantity.
+        ///     Returns true if this unit is equal to the base unit for the quantity.
         /// </summary>
         /// <returns></returns>
         public bool IsBaseUnit()
@@ -209,7 +217,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Returns true if this unit is the base unit for the quantity and is also the base unit for the SI system.
+        ///     Returns true if this unit is the base unit for the quantity and is also the base unit for the SI system.
         /// </summary>
         /// <returns></returns>
         public bool IsSIBaseUnit()
@@ -218,7 +226,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Returns true if this unit is of an SI base quantity and is also the base unit for the quantity.
+        ///     Returns true if this unit is of an SI base quantity and is also the base unit for the quantity.
         /// </summary>
         /// <returns></returns>
         public bool IsSIUnit()
@@ -227,7 +235,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Converts the value to the specified unit.
+        ///     Converts the value to the specified unit.
         /// </summary>
         /// <param name="value"></param>
         /// <param name="to"></param>
@@ -242,30 +250,32 @@ namespace Quantify.NET.Quantities.Units.Base
 
             if (Conversions.TryGetValue((Abbreviation, TUnit.SIBaseUnit.Abbreviation), out Func<double, double> convertToBase))
             {
-                var inBaseUnit = convertToBase(value);
+                double inBaseUnit = convertToBase(value);
 
                 if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, to.Abbreviation), out Func<double, double> convertFromBase))
                 {
                     return convertFromBase(inBaseUnit);
                 }
-                else if (to.FactorToBase == 0)
+
+                if (to.FactorToBase == 0)
                 {
                     throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
                 }
 
                 return inBaseUnit / to.FactorToBase;
             }
-            else if (FactorToBase == 0)
+
+            if (FactorToBase == 0)
             {
                 throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
-
             }
 
             if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, to.Abbreviation), out Func<double, double> convertTo))
             {
                 return convertTo(value * FactorToBase);
             }
-            else if (to.FactorToBase == 0)
+
+            if (to.FactorToBase == 0)
             {
                 throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
             }
@@ -274,7 +284,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Implicitly converts a unit to its abbreviation.
+        ///     Implicitly converts a unit to its abbreviation.
         /// </summary>
         /// <param name="unit"></param>
         public static implicit operator string(Unit<TUnit, TQuantity> unit)
@@ -288,17 +298,16 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Explicitly converts a string to a unit using invariant culture.
+        ///     Explicitly converts a string to a unit using invariant culture.
         /// </summary>
         /// <param name="unit"></param>
-
         public static explicit operator Unit<TUnit, TQuantity>(string unit)
         {
             return Parse(unit, CultureInfo.InvariantCulture);
         }
 
         /// <summary>
-        /// Registers an explicit conversion from one unit to another.
+        ///     Registers an explicit conversion from one unit to another.
         /// </summary>
         /// <param name="from"></param>
         /// <param name="to"></param>
@@ -344,30 +353,32 @@ namespace Quantify.NET.Quantities.Units.Base
             var matches = Regexes.UnitCompositionRegex.Matches(s);
 
             Dictionary<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> validCompositions =
-                Compositions.Where(c => c.Types.Count(t => t != typeof(None)) <= matches.Count)
-                .ToDictionary(k => k, v =>
-                {
-                    if (v.Types[0] == typeof(None))
-                    {
-                        return new Dictionary<int, object>() { { 0, None.SIBaseUnit } };
-                    }
+                Compositions.Value.Where(c => c.Types.Count(t => t != typeof(None)) <= matches.Count)
+                    .ToDictionary(
+                        k => k,
+                        v =>
+                        {
+                            if (v.Types[0] == typeof(None))
+                            {
+                                return new Dictionary<int, object> { { 0, None.SIBaseUnit } };
+                            }
 
-                    return new Dictionary<int, object>();
-                });
+                            return new Dictionary<int, object>();
+                        });
 
             if (validCompositions.Count == 0)
             {
                 return false;
             }
 
-            int matchIndex = 0;
+            var matchIndex = 0;
             foreach (Match match in matches)
             {
                 var operatorGroup = match.Groups["OPERATOR"];
                 var unitGroup = match.Groups["UNIT"];
                 var powerGroup = match.Groups["POWER"];
 
-                foreach (var composition in validCompositions.ToArray())
+                foreach (KeyValuePair<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> composition in validCompositions.ToArray())
                 {
                     // If the composition is already 'full' but we haven't processed all matches yet, then it is not valid
                     if (composition.Value.Count == composition.Key.TryParseMethods.Length)
@@ -378,7 +389,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
                     // For units that contain '.' or '/' in their abbreviation, e.g. ft.lbf (foot-pound)
                     // Try to match a combination of previous matches and the current one
-                    bool isFirst = true;
+                    var isFirst = true;
                     var intermediateUnit = new StringBuilder();
                     for (int i = composition.Value.Keys.MaxOrDefault(); i < matchIndex; i++)
                     {
@@ -458,7 +469,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            var resultingComposition = validCompositions.Single();
+            KeyValuePair<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> resultingComposition = validCompositions.Single();
 
             var createMethod = resultingComposition.Key.CreateMethod;
 
@@ -477,7 +488,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             foreach (var prefix in MetricUnitPrefix.Prefixes)
             {
-                yield return quantityUnit.GetPrefixedUnit(prefix);
+                yield return quantityUnit.Create($"{prefix.SymbolPrefix}{quantityUnit.Abbreviation}", $"{prefix.NamePrefix}{quantityUnit.Name}", quantityUnit.FactorToBase * prefix.Factor, false);
             }
         }
 
@@ -488,7 +499,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 {
                     var type = typeof(TUnit);
 
-                    return type
+                    TUnit[] baseUnits = type
                         .GetProperties(BindingFlags.Static | BindingFlags.Public)
                         .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.SIBaseUnit))
                         .SelectMany(
@@ -497,8 +508,13 @@ namespace Quantify.NET.Quantities.Units.Base
                                 var u = (TUnit)p.GetValue(null)!;
                                 return p.GetCustomAttributes<UnitAliasAttribute>().Select(a => u.GetAlias(a.Abbreviation, a.Name)).Prepend(u);
                             })
-                        .SelectMany(GetPrefixedUnits)
                         .ToArray();
+
+                    IEnumerable<TUnit> prefixedUnits =
+                        baseUnits
+                            .SelectMany(GetPrefixedUnits);
+
+                    return baseUnits.Concat(prefixedUnits.Where(u => baseUnits.All(b => u.Abbreviation != b.Abbreviation))).ToArray();
                 });
         }
 

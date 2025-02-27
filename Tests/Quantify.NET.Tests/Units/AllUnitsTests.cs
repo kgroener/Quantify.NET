@@ -71,7 +71,11 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethodFromBase("Create", PublicStatic, new Type[] { unitType1, unitType2 });
+                    var createMethod = unitType.GetMethodFromBase("Create", PublicStatic, [unitType1, unitType2]);
+                    if (createMethod == null)
+                    {
+                        throw new Exception($"Could not find the create method for {unitType1} and {unitType2}");
+                    }
 
                     var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
@@ -91,7 +95,19 @@ namespace Quantify.NET.Tests.Units
                     var unitType1 = composition.GetGenericArguments()[0];
                     var unitType2 = composition.GetGenericArguments()[1];
                     var unitType3 = composition.GetGenericArguments()[2];
+
+                    if (unitType1 == unitType || unitType2 == unitType || unitType3 == unitType)
+                    {
+                        continue;
+                    }
+
                     var createMethod = unitType.GetMethodFromBase("Create", PublicStatic, [unitType1, unitType2, unitType3]);
+
+                    if (createMethod == null)
+                    {
+                        throw new Exception($"Could not find the create method for {unitType1} and {unitType2} and {unitType3}");
+                    }
+
                     var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);

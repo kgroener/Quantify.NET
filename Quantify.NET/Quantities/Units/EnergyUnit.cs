@@ -64,6 +64,12 @@ namespace Quantify.NET.Quantities.Units
         public static EnergyUnit Calorie { get; } = new EnergyUnit("cal", "calorie", 4.184, true);
         public static EnergyUnit ElectronVolt { get; } = new EnergyUnit("eV", "electronvolt", 1.602176634e-19, true);
         public static EnergyUnit Erg { get; } = new EnergyUnit("erg", "erg", 1e-7, false);
+
+        /// <summary>
+        /// Foe is an acronym of 'Fifty-one-ergs', also called a 'Bethe (B)', and is used to express the large amount of energy released by a supernova.
+        /// </summary>
+        [UnitAlias("B", "bethe")]
+        public static EnergyUnit Foe { get; } = new EnergyUnit("foe", "foe", 1E-44, false);
         public static EnergyUnit FootPound { get; } = new EnergyUnit("ft.lbf", "foot-pound", 1.3558179483314004, false);
 
         public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;
@@ -150,6 +156,7 @@ namespace Quantify.NET.Quantities.Units
             public TCompositeUnit Calorie => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, EnergyUnit.Calorie.GetPrefixedUnit(_prefix));
             public TCompositeUnit ElectronVolt => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix));
             public TCompositeUnit Erg => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, EnergyUnit.Erg.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Foe => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, EnergyUnit.Foe.GetPrefixedUnit(_prefix));
             public TCompositeUnit FootPound => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, EnergyUnit.FootPound.GetPrefixedUnit(_prefix));
 
             public CompositeEnergyUnitFromForceUnitBuilder Dyne => ForceUnit.Dyne.GetPrefixedUnit(_prefix);
@@ -161,6 +168,7 @@ namespace Quantify.NET.Quantities.Units
             public CompositeEnergyUnitFromForceUnitBuilder PoundForce => ForceUnit.PoundForce.GetPrefixedUnit(_prefix);
             public CompositeEnergyUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
             public CompositeEnergyUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
+
 
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
@@ -195,6 +203,7 @@ namespace Quantify.NET.Quantities.Units
         public interface IEnergyBaseUnits<out TCompositeUnit> : IPrefixableEnergyUnits<TCompositeUnit>
         {
             TCompositeUnit Erg { get; } 
+            TCompositeUnit Foe { get; }
             TCompositeUnit FootPound { get; }
         }
 

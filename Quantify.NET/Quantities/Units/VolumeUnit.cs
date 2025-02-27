@@ -192,7 +192,8 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            
+            public TCompositeUnit Liter => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, VolumeUnit.Liter.GetPrefixedUnit(_prefix));
+
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
@@ -217,7 +218,7 @@ namespace Quantify.NET.Quantities.Units
 
         public interface IPrefixableVolumeUnits<out TCompositeUnit>
         {
-            
+            TCompositeUnit Liter { get; }
         }
     }
 }

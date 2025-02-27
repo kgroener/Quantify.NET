@@ -19,9 +19,9 @@ namespace Quantify.NET.Tests.Units
         private const System.Reflection.BindingFlags PublicStatic = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public;
         private const System.Reflection.BindingFlags PublicInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
 
-//#if !DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
+#if !DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
         [TestCaseSource(nameof(GetAllUnits))]
-//#endif
+#endif
         [Parallelizable]
         public void TestUnit(IUnit unit, IUnit baseUnit, MethodInfo parseMethod, MethodInfo convertMethod)
         {

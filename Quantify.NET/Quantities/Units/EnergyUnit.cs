@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -117,7 +118,28 @@ namespace Quantify.NET.Quantities.Units
             return new EnergyUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
-        
+        public bool TryGetComponents([NotNullWhen(true)] out ForceUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
+        {
+            return TryGetComponents<ForceUnit, LengthUnit>(out unit1, out unit2);
+        }
+
+        public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2, [NotNullWhen(true)] out TimeUnit? unit3)
+        {
+            return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
+        }
+
+        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit>? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            if (TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out var unit11, out var unit12, out unit2))
+            {
+                unit1 = (IntermediateComposedUnit<MassUnit, LengthUnit>?)IntermediateComposedUnit<MassUnit, LengthUnit>.Create(unit11, unit12)!;
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
+        }
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
            PrefixedCompositeUnitBuilder<EnergyUnit, IPrefixableEnergyUnits<TCompositeUnit>>,

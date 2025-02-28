@@ -1,5 +1,7 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
@@ -16,6 +18,11 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         public static ICompositeUnit<TUnit1, TUnit2> Create(TUnit1 unit1, TUnit2 unit2)
         {
             return new CubedUnitBuilder<TUnit1, TUnit2, TCompositeUnit>(unit1, unit2);
+        }
+
+        bool ICompositeUnit<TUnit1, TUnit2>.TryGetComponents([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2)
+        {
+            throw new NotSupportedException();
         }
     }
 

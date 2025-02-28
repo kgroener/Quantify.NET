@@ -5,12 +5,15 @@ using Quantify.NET.Quantities.Units;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
-    public sealed class AbsorbedDoseRate : Quantity<AbsorbedDoseRate, AbsorbedDoseRateUnit>, IQuantityMetadata<AbsorbedDoseRate, AbsorbedDoseRateUnit>
+    public sealed class AbsorbedDoseRate : Quantity<AbsorbedDoseRate, AbsorbedDoseRateUnit>, 
+        IQuantityMetadata<AbsorbedDoseRate, AbsorbedDoseRateUnit>,
+        IMultiplyOperators<AbsorbedDoseRate, Time, AbsorbedDose>
     {
         public AbsorbedDoseRate(double value, AbsorbedDoseRateUnit unit) : base(value, unit)
         {
@@ -21,6 +24,16 @@ namespace Quantify.NET.Quantities
         public static AbsorbedDoseRate Create(double value, AbsorbedDoseRateUnit unit)
         {
             return new AbsorbedDoseRate(value, unit);
+        }
+
+        public static AbsorbedDose operator *(AbsorbedDoseRate left, Time right)
+        {
+            var siLeft = left.ConvertToBaseUnit();
+            var siRight = right.ConvertToBaseUnit();
+
+            var newValue = siLeft.Value * siRight.Value;
+
+            return AbsorbedDose.Create(newValue, AbsorbedDoseUnit.SIBaseUnit);
         }
     }
 }

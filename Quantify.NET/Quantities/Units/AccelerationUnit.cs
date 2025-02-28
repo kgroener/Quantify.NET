@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -58,6 +59,11 @@ namespace Quantify.NET.Quantities.Units
                 $"{length.Name} per {time.Name} squared",
                 length.FactorToBase / (time.FactorToBase * time.FactorToBase),
                 false);
+        }
+
+        public bool TryGetComponents([NotNullWhen(true)] out LengthUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            return TryGetComponents<LengthUnit, TimeUnit>(out unit1, out unit2);
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)

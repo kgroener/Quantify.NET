@@ -3,6 +3,7 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using static Quantify.NET.Quantities.Units.FrequencyUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -45,6 +46,11 @@ namespace Quantify.NET.Quantities.Units
         static ICompositeUnit<None, TimeUnit> ICompositeUnit<None, TimeUnit>.Create(None unit1, TimeUnit unit2)
         {
             return Create(unit2);
+        }
+
+        bool ICompositeUnit<None, TimeUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            return TryGetComponents(out unit1, out unit2);
         }
 
         public class FrequencyUnitBuilder : 

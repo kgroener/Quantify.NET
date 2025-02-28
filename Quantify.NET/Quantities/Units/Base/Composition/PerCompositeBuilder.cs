@@ -1,4 +1,6 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Diagnostics.CodeAnalysis;
+using System;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
@@ -22,6 +24,11 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         {
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>(unit1);
         }
+
+        bool ICompositeUnit<None, TUnit1>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out TUnit1? unit2)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     public class PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder> : ICompositeUnit<TUnit1, TUnit2>
@@ -44,6 +51,11 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         {
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>(
                 (IntermediateComposedUnit<TUnit1, TUnit2>)IntermediateComposedUnit<TUnit1, TUnit2>.Create(unit1, unit2));
+        }
+
+        bool ICompositeUnit<TUnit1, TUnit2>.TryGetComponents([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2)
+        {
+            throw new NotSupportedException();
         }
     }
 }

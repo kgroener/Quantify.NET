@@ -3,6 +3,7 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using static Quantify.NET.Quantities.Units.AreaUnit;
 using static Quantify.NET.Quantities.Units.LengthUnit;
 using CompositeAreaUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.AreaUnit>;
@@ -65,6 +66,11 @@ namespace Quantify.NET.Quantities.Units
         protected override AreaUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return new AreaUnit(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+
+        bool ICompositeUnit<None, LengthUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1,[NotNullWhen(true)] out LengthUnit? unit2)
+        {
+            return TryGetComponents(out unit1, out unit2);
         }
 
         public class PrefixedAreaUnitBuilder : IPrefixedUnitBuilder<PrefixedAreaUnitBuilder, PrefixedAreaUnitBuilder>, IPrefixableLengthUnits<CompositeAreaUnitBuilder>

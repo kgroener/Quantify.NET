@@ -4,6 +4,7 @@ using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -54,6 +55,11 @@ namespace Quantify.NET.Quantities.Units
                 $"{energy.Name} per {mass.Name}",
                 energy.FactorToBase / mass.FactorToBase,
                 false);
+        }
+
+        public bool TryGetComponents([NotNullWhen(true)] out EnergyUnit? unit1, [NotNullWhen(true)] out MassUnit? unit2)
+        {
+            return TryGetComponents<EnergyUnit, MassUnit>(out unit1, out unit2);
         }
 
         protected override AbsorbedDoseUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

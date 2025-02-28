@@ -14,6 +14,7 @@
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>quantity;conversion;units</PackageTags>
 		<PackageIcon>Quantify.NET_Icon_128x128.png</PackageIcon>
+		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
 	<ItemGroup>

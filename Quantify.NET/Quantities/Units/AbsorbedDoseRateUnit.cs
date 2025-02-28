@@ -28,6 +28,8 @@ using CompositeAbsorbedDoseRateFromEnergyUnitBuilder = Quantify.NET.Quantities.U
                     Quantify.NET.Quantities.Units.MassUnit>,
                 Quantify.NET.Quantities.Units.AbsorbedDoseRateUnit>>>>;
 using static Quantify.NET.Quantities.Units.AbsorbedDoseRateUnit;
+using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -88,6 +90,29 @@ namespace Quantify.NET.Quantities.Units
         static ICompositeUnit<AbsorbedDoseUnit, TimeUnit> ICompositeUnit<AbsorbedDoseUnit, TimeUnit>.Create(AbsorbedDoseUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
+        }
+
+        public bool TryGetComponents([NotNullWhen(true)] out AbsorbedDoseUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            return TryGetComponents<AbsorbedDoseUnit, TimeUnit>(out unit1, out unit2);
+        }
+
+        public bool TryGetComponents([NotNullWhen(true)] out EnergyUnit? unit1, [NotNullWhen(true)] out MassUnit? unit2, [NotNullWhen(true)] out TimeUnit? unit3)
+        {
+            return TryGetComponents<EnergyUnit, MassUnit, TimeUnit>(out unit1, out unit2, out unit3);
+        }
+
+        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<EnergyUnit, MassUnit>? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            if (TryGetComponents<EnergyUnit, MassUnit, TimeUnit>(out var unit11, out var unit12, out unit2))
+            {
+                unit1 = (IntermediateComposedUnit<EnergyUnit, MassUnit>?)IntermediateComposedUnit<EnergyUnit, MassUnit>.Create(unit11, unit12)!;
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
         }
 
         protected override AbsorbedDoseRateUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

@@ -3,6 +3,7 @@ using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
@@ -63,6 +64,11 @@ namespace Quantify.NET.Quantities.Units
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
+        }
+
+        public bool TryGetComponents([NotNullWhen(true)] out LengthUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            return TryGetComponents<LengthUnit, TimeUnit>(out unit1, out unit2);
         }
 
         protected override VelocityUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
@@ -27,6 +28,9 @@ namespace Quantify.NET.Quantities.Units.Base
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]> Compositions;
+
+        // ReSharper disable once StaticMemberInGenericType
+        private static readonly Dictionary<string, (TUnit Unit, IUnit[] Components)> UnitComponents = new Dictionary<string, (TUnit Unit, IUnit[] Components)>();
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly Dictionary<(string, string), Func<double, double>> Conversions = new();
@@ -349,10 +353,78 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
-            StringBuilder unitBuilder = new();
-            var matches = Regexes.UnitCompositionRegex.Matches(s);
+            return TryGetComponents(s, out _, out unit);
+        }
 
-            Dictionary<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> validCompositions =
+        protected IUnit[] GetComponents()
+        {
+            if (TryGetComponents(Abbreviation, out var components, out _))
+            {
+                return components;
+            }
+
+            return [this];
+        }
+
+        protected virtual bool TryGetComponents<TUnit1, TUnit2>([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2)
+            where TUnit1 : class, IUnit
+            where TUnit2 : class, IUnit
+        {
+            if (typeof(TUnit1) == typeof(None) && TryGetComponents(Abbreviation, out var components, out var unit) && components.Length == 1)
+            {
+                unit1 = None.Unit as TUnit1;
+                unit2 = components[0] as TUnit2;
+                return unit1 is not null
+                    && unit2 is not null;
+            }
+
+            if (TryGetComponents(Abbreviation, out components, out unit) && components.Length == 2)
+            {
+                unit1 = components[0] as TUnit1;
+                unit2 = components[1] as TUnit2;
+                return unit1 is not null
+                    && unit2 is not null;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
+        }
+
+        protected virtual bool TryGetComponents<TUnit1, TUnit2, TUnit3>([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2, [NotNullWhen(true)] out TUnit3? unit3)
+            where TUnit1 : class, IUnit
+            where TUnit2 : class, IUnit
+            where TUnit3 : class, IUnit
+        {
+            if (TryGetComponents(Abbreviation, out var components, out var unit) && components.Length == 3)
+            {
+                unit1 = components[0] as TUnit1;
+                unit2 = components[1] as TUnit2;
+                unit3 = components[2] as TUnit3;
+                return unit1 is not null
+                    && unit2 is not null
+                    && unit3 is not null;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            unit3 = null;
+            return false;
+        }
+
+        protected static bool TryGetComponents(string abbreviation, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
+        {
+            if (UnitComponents.TryGetValue(abbreviation, out var cache))
+            {
+                unit = cache.Unit;
+                components = cache.Components;
+                return true;
+            }
+
+            StringBuilder unitBuilder = new();
+            var matches = Regexes.UnitCompositionRegex.Matches(abbreviation);
+
+            Dictionary<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, IUnit>> validCompositions =
                 Compositions.Value.Where(c => c.Types.Count(t => t != typeof(None)) <= matches.Count)
                     .ToDictionary(
                         k => k,
@@ -360,25 +432,28 @@ namespace Quantify.NET.Quantities.Units.Base
                         {
                             if (v.Types[0] == typeof(None))
                             {
-                                return new Dictionary<int, object> { { 0, None.SIBaseUnit } };
+                                return new Dictionary<int, IUnit> { { 0, None.SIBaseUnit } };
                             }
 
-                            return new Dictionary<int, object>();
+                            return new Dictionary<int, IUnit>();
                         });
 
             if (validCompositions.Count == 0)
             {
+                unit = null;
+                components = null;
                 return false;
             }
 
             var matchIndex = 0;
+
             foreach (Match match in matches)
             {
                 var operatorGroup = match.Groups["OPERATOR"];
                 var unitGroup = match.Groups["UNIT"];
                 var powerGroup = match.Groups["POWER"];
 
-                foreach (KeyValuePair<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> composition in validCompositions.ToArray())
+                foreach (KeyValuePair<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, IUnit>> composition in validCompositions.ToArray())
                 {
                     // If the composition is already 'full' but we haven't processed all matches yet, then it is not valid
                     if (composition.Value.Count == composition.Key.TryParseMethods.Length)
@@ -415,7 +490,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
                     // Call the try parse method for the current composition
                     var tryParseMethod = composition.Key.TryParseMethods[composition.Value.Count];
-                    object[] parameters = [intermediateUnit.ToString(), formatProvider, null];
+                    object[] parameters = [intermediateUnit.ToString(), CultureInfo.InvariantCulture, null];
                     if (!(bool)tryParseMethod.Invoke(null, parameters)!)
                     {
                         if (composition.Key.TryParseMethods.Length - composition.Value.Count > matches.Count - matchIndex - 1)
@@ -425,12 +500,14 @@ namespace Quantify.NET.Quantities.Units.Base
                     }
                     else
                     {
-                        composition.Value.Add(matchIndex + 1, parameters[2]);
+                        composition.Value.Add(matchIndex + 1, (IUnit)parameters[2]);
                     }
                 }
 
                 if (validCompositions.Count == 0)
                 {
+                    unit = null;
+                    components = null;
                     return false;
                 }
 
@@ -440,6 +517,8 @@ namespace Quantify.NET.Quantities.Units.Base
                     string powerString = powerGroup.Value.TrimStart('^').ReplaceSuperscriptNumbers();
                     if (!int.TryParse(powerString, out power))
                     {
+                        unit = null;
+                        components = null;
                         return false;
                     }
                 }
@@ -466,16 +545,24 @@ namespace Quantify.NET.Quantities.Units.Base
 
             if (validCompositions.Count != 1)
             {
+                unit = null;
+                components = null;
                 return false;
             }
 
-            KeyValuePair<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, object>> resultingComposition = validCompositions.Single();
+            var result = validCompositions.Single();
+            var createMethod = result.Key.CreateMethod;
+            components = result.Value.Values.ToArray();
+            unit = (TUnit)createMethod.Invoke(null, components)!;
 
-            var createMethod = resultingComposition.Key.CreateMethod;
+            if (unit.Abbreviation != unitBuilder.ToString())
+            {
+                return false;
+            }
 
-            unit = (TUnit)createMethod.Invoke(null, resultingComposition.Value.Select(v => v.Value).ToArray());
+            UnitComponents[abbreviation] = (unit, components);
+            return true;
 
-            return unit?.Abbreviation == unitBuilder.ToString();
         }
 
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
@@ -526,6 +613,13 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             return unit;
+        }
+
+        bool ICompositeUnit<None, TUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out TUnit? unit2)
+        {
+            unit1 = None.Unit;
+            unit2 = (TUnit)this;
+            return true;
         }
     }
 }

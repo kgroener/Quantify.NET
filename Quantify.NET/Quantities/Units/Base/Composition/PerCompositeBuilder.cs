@@ -4,7 +4,8 @@ using System;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
-    public class PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder> : ICompositeUnit<None, TUnit1>
+    public class PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder> : ICompositeUnit<None, TUnit1>,
+        ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>, TUnit1, TUnit2>
         where TUnit2Builder : ICompositeUnitBuilder<TUnit2Builder, TUnit1, TUnit2>
     {
         private PerCompositeBuilder(TUnit1 unit)
@@ -29,9 +30,15 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         {
             throw new NotSupportedException();
         }
+
+        public static PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder> Create(TUnit1 unit1)
+        {
+            return new PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>(unit1);
+        }
     }
 
-    public class PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder> : ICompositeUnit<TUnit1, TUnit2>
+    public class PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder> : ICompositeUnit<TUnit1, TUnit2>,
+        ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>, IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3>
         where TUnitBuilder : ICompositeUnitBuilder<TUnitBuilder, IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3>
     {
         private PerCompositeBuilder(IntermediateComposedUnit<TUnit1, TUnit2> unit)
@@ -46,6 +53,8 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>(unit);
         }
 
+        
+
         /// <inheritdoc />
         public static ICompositeUnit<TUnit1, TUnit2> Create(TUnit1 unit1, TUnit2 unit2)
         {
@@ -56,6 +65,11 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         bool ICompositeUnit<TUnit1, TUnit2>.TryGetComponents([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2)
         {
             throw new NotSupportedException();
+        }
+
+        static PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder> ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>, IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3>.Create(IntermediateComposedUnit<TUnit1, TUnit2> unit1)
+        {
+            return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>(unit1);
         }
     }
 }

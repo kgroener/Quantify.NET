@@ -84,6 +84,11 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
                 return this;
             }
+
+            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
+            }
         }
 
         public interface IPrefixableMassUnits<out TCompositeUnit>

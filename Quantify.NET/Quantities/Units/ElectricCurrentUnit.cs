@@ -7,8 +7,8 @@ using static Quantify.NET.Quantities.Units.ElectricCurrentUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record ElectricCurrentUnit : 
-        PrefixableUnit<ElectricCurrentUnit, ElectricCurrent, CompositeUnitBuilder<None, ElectricCurrentUnit>, IPrefixableElectricCurrentUnits<ElectricCurrentUnit>>, 
+    public sealed record ElectricCurrentUnit :
+        PrefixableUnit<ElectricCurrentUnit, ElectricCurrent, CompositeUnitBuilder<None, ElectricCurrentUnit>, IPrefixableElectricCurrentUnits<ElectricCurrentUnit>>,
         IUnitMetadata<ElectricCurrentUnit>
     {
         private ElectricCurrentUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -72,7 +72,7 @@ namespace Quantify.NET.Quantities.Units
             }
 
             static IPrefixableElectricCurrentUnits<TCompositeUnit> IPrefixedUnitBuilder<
-                CompositeUnitBuilder<TUnitIn, TCompositeUnit>, 
+                CompositeUnitBuilder<TUnitIn, TCompositeUnit>,
                 IPrefixableElectricCurrentUnits<TCompositeUnit>>.Create(
                 MetricUnitPrefix prefix)
             {
@@ -84,6 +84,11 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
                 return this;
             }
+
+            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
+            }
         }
 
         public interface IPrefixableElectricCurrentUnits<out TCompositeUnit>
@@ -91,6 +96,6 @@ namespace Quantify.NET.Quantities.Units
             TCompositeUnit Ampere { get; }
         }
 
-        
+
     }
 }

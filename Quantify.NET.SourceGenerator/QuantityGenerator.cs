@@ -231,7 +231,7 @@ namespace #{NAMESPACE}#
             context.RegisterSourceOutput(quantitiesToGenerate, static (spc, source) => Execute(source, spc));
         }
 
-        private static void Execute(QuantityToGenerate quantity, SourceProductionContext spc)
+        private static void Execute(QuantityToGenerate? quantity, SourceProductionContext spc)
         {
             if (quantity == null)
             {

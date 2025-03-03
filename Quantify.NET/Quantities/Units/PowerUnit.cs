@@ -79,7 +79,7 @@ namespace Quantify.NET.Quantities.Units
         [UnitAlias("hpE")]
         public static PowerUnit ElectricHorsepower { get; } = new("hpₑ", "electric horsepower", 746, false);
         public static PowerUnit DecibelMilliwatt { get; } = new("dBm", "decibel-milliwatt", 
-            (d) => Math.Pow(10, (d / 10)) / 1000,
+            (d) => Math.Pow(10, d / 10) / 1000,
             (w) => (10 * Math.Log10(w)) + 30);
 
         public static PowerUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
@@ -191,6 +191,7 @@ namespace Quantify.NET.Quantities.Units
                     throw new InvalidOperationException("Expected a None unit as preceding unit.");
                 }
 
+                _precedingUnit = default!;
                 _prefix = prefix;
             }
 

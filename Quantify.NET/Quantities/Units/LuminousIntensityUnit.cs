@@ -76,6 +76,8 @@ namespace Quantify.NET.Quantities.Units
                 {
                     throw new InvalidOperationException("Expected a None unit as preceding unit.");
                 }
+
+                _precedingUnit = default!;
                 _prefix = prefix;
             }
 

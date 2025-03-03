@@ -49,7 +49,7 @@ namespace Quantify.NET.Quantities.Units
         ///     The degree Fahrenheit (°F) is a temperature scale on which the freezing point of water is at 32°, and the boiling
         ///     point is at 212°.
         /// </summary>
-        public static TemperatureUnit DegreesFahrenheit { get; } = new("°F", "degree Fahrenheit", f => (((f - 32) * 5d) / 9d) + 273.15, k => ((k - 273.15) * 1.8d) + 32);
+        public static TemperatureUnit DegreesFahrenheit { get; } = new("°F", "degree Fahrenheit", f => ((f - 32) * 5d / 9d) + 273.15, k => ((k - 273.15) * 1.8d) + 32);
 
         /// <summary>
         ///     The degree Rankine (°R) is a temperature scale on which the freezing point of water is at 491.67°, and the boiling
@@ -57,13 +57,13 @@ namespace Quantify.NET.Quantities.Units
         ///     difference of one Rankine degree is defined as equal to one Fahrenheit degree.
         /// </summary>
         [UnitAlias("°Ra")]
-        public static TemperatureUnit DegreesRankine { get; } = new("°R", "degree Rankine", r => (r * 5) / 9d, k => (k * 9) / 5d);
+        public static TemperatureUnit DegreesRankine { get; } = new("°R", "degree Rankine", r => r * 5 / 9d, k => k * 9 / 5d);
 
         /// <summary>
         ///     The degree Rømer (°Rø) is a temperature scale on which the freezing point of water is at 7.5°, and the boiling
         ///     point is at 60°.
         /// </summary>
-        public static TemperatureUnit DegreesRømer { get; } = new("°Rø", "degree Rømer", ro => ((ro - 7.5) * (40 / 21d)) + 273.15, k => (((k - 273.15) * 21) / 40d) + 7.5);
+        public static TemperatureUnit DegreesRømer { get; } = new("°Rø", "degree Rømer", ro => ((ro - 7.5) * (40 / 21d)) + 273.15, k => ((k - 273.15) * 21 / 40d) + 7.5);
 
         /// <summary>
         ///     The degree Réaumur (°Ré) is a temperature scale on which the freezing point of water is at 0°, and the boiling
@@ -82,7 +82,7 @@ namespace Quantify.NET.Quantities.Units
         ///     The degree Newton (°N) is a temperature scale on which the freezing point of water is at 0°, and the boiling point
         ///     is at 33°.
         /// </summary>
-        public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", n => ((n * 100) / 33d) + 273.15, k => ((k - 273.15) * 33d) / 100d);
+        public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", n => (n * 100 / 33d) + 273.15, k => (k - 273.15) * 33d / 100d);
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<TemperatureUnit, IPrefixableTemperatureUnits<TCompositeUnit>>,
@@ -107,6 +107,7 @@ namespace Quantify.NET.Quantities.Units
                     throw new InvalidOperationException("Expected a None unit as preceding unit.");
                 }
 
+                _precedingUnit = default!;
                 _prefix = prefix;
             }
 

@@ -2,7 +2,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace Quantify.NET.Helpers
+namespace Quantify.NET.Extensions
 {
     internal static class IFloatingPointExtensions
     {

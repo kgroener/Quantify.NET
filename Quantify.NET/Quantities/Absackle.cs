@@ -1,25 +1,13 @@
-﻿using Quantify.NET.Quantities.Base;
-using Quantify.NET.Quantities.Base.Contracts;
-using Quantify.NET.Quantities.SI;
+﻿using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Attributes;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
-    public sealed class Absackle : Quantity<Absackle, AbsackleUnit>, IQuantityMetadata<Absackle, AbsackleUnit>
+    [GeneratedQuantity]
+    public readonly partial struct Absackle : IQuantity<Absackle, double, AbsackleUnit>
     {
-        public Absackle(double value, AbsackleUnit unit) : base(value, unit)
-        {
-        }
-
-
-        public static Absackle Create(double value, AbsackleUnit unit)
-        {
-            return new Absackle(value, unit);
-        }
+        
     }
 }

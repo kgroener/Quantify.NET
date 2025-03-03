@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Base;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
@@ -10,16 +11,9 @@ using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
-    public sealed class Velocity : Quantity<Velocity, VelocityUnit>, IQuantityMetadata<Velocity, VelocityUnit>
+    [GeneratedQuantity]
+    public readonly partial struct Velocity : IQuantity<Velocity, double, VelocityUnit>
     {
-        public Velocity(double value, VelocityUnit unit) : base(value, unit)
-        {
-        }
-
-
-        public static Velocity Create(double value, VelocityUnit unit)
-        {
-            return new Velocity(value, unit);
-        }
+        
     }
 }

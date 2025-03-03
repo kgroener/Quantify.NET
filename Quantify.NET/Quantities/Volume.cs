@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Base;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
@@ -10,16 +11,9 @@ using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
-    public sealed class Volume : Quantity<Volume, VolumeUnit>, IQuantityMetadata<Volume, VolumeUnit>
+    [GeneratedQuantity]
+    public readonly partial struct Volume : IQuantity<Volume, double, VolumeUnit>
     {
-        public Volume(double value, VolumeUnit unit) : base(value, unit)
-        {
-        }
-
-
-        public static Volume Create(double value, VolumeUnit unit)
-        {
-            return new Volume(value, unit);
-        }
+        
     }
 }

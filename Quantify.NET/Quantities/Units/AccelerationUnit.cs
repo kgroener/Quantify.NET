@@ -34,7 +34,7 @@ namespace Quantify.NET.Quantities.Units
         public static AccelerationUnit SIBaseUnit => Meter.Per.Second.Squared;
         public static Dimensions Dimensions { get; } = new(length: 1, time: -2);
 
-        public static new AccelerationUnit Create(LengthUnit length, TimeUnit time)
+        public static AccelerationUnit Create(LengthUnit length, TimeUnit time)
         {
             return new AccelerationUnit(
                 $"{length.Abbreviation}.{time.Abbreviation}⁻²",

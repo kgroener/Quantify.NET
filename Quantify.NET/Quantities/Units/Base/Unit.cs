@@ -44,7 +44,7 @@ namespace Quantify.NET.Quantities.Units.Base
 		where TUnit : Unit<TUnit, TValue>,
 		IUnitMetadata<TUnit>,
 		ICompositeUnit<None, TUnit>
-		where TValue : IFloatingPoint<TValue>
+		where TValue : struct, IFloatingPoint<TValue>
 	{
 		private static readonly Lazy<TUnit[]> BaseUnits;
 
@@ -68,11 +68,11 @@ namespace Quantify.NET.Quantities.Units.Base
 						i =>
 						{
 							Type[] types = i.GetGenericArguments();
-							var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types);
+							var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types)!;
 							return (
 								Types: types,
 								TryParseMethods: types.Select(
-										t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType()))
+										t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType())!)
 									.ToArray(),
 								CreateMethod: createMethod
 							);
@@ -111,7 +111,7 @@ namespace Quantify.NET.Quantities.Units.Base
 		}
 
 		/// <inheritdoc />
-		public string ToString(string format, IFormatProvider formatProvider)
+		public string ToString(string format, IFormatProvider? formatProvider)
 		{
 			char type = format?.Length > 0 ? format[0] : 'u';
 

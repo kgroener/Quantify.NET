@@ -66,7 +66,7 @@ namespace Quantify.NET.Quantities.Units
             where TCompositeUnit : ICompositeUnit<TUnitIn, AmountOfSubstanceUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
-            private readonly TUnitIn _precedingUnit;
+            private readonly TUnitIn? _precedingUnit;
             private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
 
             private CompositeUnitBuilder(TUnitIn precedingUnit)
@@ -84,7 +84,7 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public TCompositeUnit Mole => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, AmountOfSubstanceUnit.Mole.GetPrefixedUnit(_prefix));
+            public TCompositeUnit Mole => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit!, AmountOfSubstanceUnit.Mole.GetPrefixedUnit(_prefix));
 
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {

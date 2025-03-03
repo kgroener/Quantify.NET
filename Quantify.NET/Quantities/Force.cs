@@ -1,23 +1,14 @@
-﻿using Quantify.NET.Quantities.Base;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
-    public class Force : Quantity<Force, ForceUnit>, IQuantityMetadata<Force, ForceUnit>
+    [GeneratedQuantity]
+    public readonly partial struct Force : IQuantity<Force, double, ForceUnit>
     {
-        /// <inheritdoc />
-        public Force(double value, ForceUnit unit) : base(value, unit)
-        {
-        }
-
-        /// <inheritdoc />
-
-        /// <inheritdoc />
-        public static Force Create(double value, ForceUnit unit)
-        {
-            return new Force(value, unit);
-        }
+       
     }
 }

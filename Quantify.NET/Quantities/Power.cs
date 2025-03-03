@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Base;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units;
@@ -10,16 +11,9 @@ using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
-    public sealed class Power : Quantity<Power, PowerUnit>, IQuantityMetadata<Power, PowerUnit>
+    [GeneratedQuantity]
+    public readonly partial struct Power : IQuantity<Power, double, PowerUnit>
     {
-        public Power(double value, PowerUnit unit) : base(value, unit)
-        {
-        }
-
-
-        public static Power Create(double value, PowerUnit unit)
-        {
-            return new Power(value, unit);
-        }
+        
     }
 }

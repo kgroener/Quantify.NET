@@ -1,0 +1,130 @@
+﻿using Quantify.NET.Extensions;
+using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Quantify.NET.Quantities.Base
+{
+    internal static class QuantityHelper
+    {
+        public static bool IsSameAs<TQuantity, TValue, TUnit>(this TQuantity quantity, TQuantity other)
+            where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit>
+            where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+        {
+            if (TValue.IsNaN(quantity.Value) || TValue.IsNaN(other.Value))
+            {
+                return false;
+            }
+
+            bool isValueInfinity = TValue.IsInfinity(quantity.Value);
+            if (isValueInfinity && TValue.IsInfinity(other.Value))
+            {
+                // Infinities are never equal
+                return false;
+            }
+
+            if (isValueInfinity)
+            {
+                // If the current value is infinity, we can't compare it directly.
+                // But convering it might lead to a non-infinity value. (e.g. logaritmic scaled units)
+                // So we need to compare in the other unit instead
+                var convertedSelf = quantity.ConvertTo(other.Unit);
+
+                return convertedSelf.Value.IsEqualWithinTolerance(other.Value);
+            }
+
+            var converted = other.ConvertTo(quantity.Unit);
+            return quantity.Value.IsEqualWithinTolerance(converted.Value);
+        }
+
+        public static string ToString<TQuantity, TValue, TUnit>(this TQuantity quantity, string? format, IFormatProvider? formatProvider)
+            where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit>
+            where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+        {
+            format ??= string.Empty;
+            string valueFormat = format;
+            string unitFormat = format;
+            var valueFormatMatch = Regexes.ValueRegex.Match(valueFormat);
+            if (valueFormatMatch.Success)
+            {
+                valueFormat = valueFormatMatch.Groups["VALUE_FORMAT"].Value;
+            }
+
+            var unitFormatMatch = Regexes.UnitRegex.Match(unitFormat);
+            if (unitFormatMatch.Success)
+            {
+                unitFormat = $"{unitFormatMatch.Groups["TYPE"].Value}{unitFormatMatch.Groups["UNIT_FORMAT"].Value}";
+            }
+
+            var str = Regexes.ValueRegex.Replace(format, quantity.Value.ToString(valueFormat, formatProvider));
+            return Regexes.UnitRegex.Replace(str, quantity.Unit.ToString(unitFormat, formatProvider));
+        }
+
+        public static TQuantity Parse<TQuantity, TValue, TUnit>(string s, IFormatProvider? provider)
+            where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit>
+            where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+        {
+            if (!TryParse<TQuantity, TValue, TUnit>(s, provider, out TQuantity result))
+            {
+                throw new ArgumentException($"'{s}' is not recognized as a valid quantity of {typeof(TQuantity)}");
+            }
+
+            return result;
+        }
+
+        public static bool TryParse<TQuantity, TValue, TUnit>(string? s, IFormatProvider? provider, out TQuantity result)
+            where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit>
+            where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+        {
+            if (string.IsNullOrWhiteSpace(s))
+            {
+                result = default;
+                return false;
+            }
+
+            s = s.Trim();
+
+            if (!char.IsDigit(s[0]))
+            {
+                result = default;
+                return false;
+            }
+
+            var frmt = provider as CultureInfo ?? CultureInfo.CurrentCulture;
+
+            int i = 0;
+            var span = s.AsSpan();
+
+            while (i < span.Length && (char.IsDigit(span[i]) || span[i] == '.' || span[i] == ','))
+            {
+                i++;
+            }
+
+            if (!TValue.TryParse(span[..i], NumberStyles.Float | NumberStyles.AllowThousands, provider, out TValue value))
+            {
+                result = default;
+                return false;
+            }
+
+            if (!TUnit.TryParse(span[i..].ToString(), provider, out var unit))
+            {
+                result = default;
+                return false;
+            }
+
+            result = TQuantity.Create(value, unit);
+            return true;
+        }
+    }
+}

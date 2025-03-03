@@ -10,7 +10,7 @@ namespace Quantify.NET.Extensions
     internal static class TypeExtensions
     {
 
-        public static MethodInfo GetMethodFromBase(this Type t, string name, BindingFlags flags, params Type[] types)
+        public static MethodInfo? GetMethodFromBase(this Type t, string name, BindingFlags flags, params Type[] types)
         {
             var interfaces = t.GetInterfaces();
             foreach (var i in interfaces)
@@ -41,7 +41,7 @@ namespace Quantify.NET.Extensions
             return GetMethodFromBase(t.BaseType, name, flags, types);
         }
 
-        public static PropertyInfo GetPropertyFromBase(this Type t, string name, BindingFlags flags)
+        public static PropertyInfo? GetPropertyFromBase(this Type t, string name, BindingFlags flags)
         {
             var p = t.GetProperty(name, flags);
             if (p != null)

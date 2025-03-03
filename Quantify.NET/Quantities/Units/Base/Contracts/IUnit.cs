@@ -16,7 +16,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
         /// <returns></returns>
-        TUnit GetAlias(string abbreviation, string name = null);
+        TUnit GetAlias(string abbreviation, string? name = null);
 
         /// <summary>
         /// Returns a prefixed unit of this unit.

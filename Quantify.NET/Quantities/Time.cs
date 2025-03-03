@@ -16,7 +16,6 @@ namespace Quantify.NET.Quantities
         }
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(1);
 
         public static Time Create(double value, TimeUnit unit)
         {

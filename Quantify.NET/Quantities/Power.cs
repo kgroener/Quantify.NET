@@ -16,7 +16,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new Dimensions(mass: 1, length: 2, time: -3);
 
         public static Power Create(double value, PowerUnit unit)
         {

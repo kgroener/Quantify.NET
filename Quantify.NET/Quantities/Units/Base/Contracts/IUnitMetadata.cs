@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Quantities.SI;
+using System;
 using System.Collections.Generic;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
@@ -15,5 +16,10 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// The base (non-composite) units of the quantity.
         /// </summary>
         public static abstract TUnit[] Units { get; }
+
+        /// <summary>
+        /// The dimensions or powers, based on the SI base units, of the quantity.
+        /// </summary>
+        public static abstract Dimensions Dimensions { get; }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -8,7 +9,7 @@ using static Quantify.NET.Quantities.Units.TimeUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TimeUnit : PrefixableUnit<TimeUnit, Time, CompositeUnitBuilder<None, TimeUnit>, IPrefixableTimeUnits<TimeUnit>>, IUnitMetadata<TimeUnit>
+    public sealed record TimeUnit : PrefixableUnit<TimeUnit, CompositeUnitBuilder<None, TimeUnit>, IPrefixableTimeUnits<TimeUnit>>, IUnitMetadata<TimeUnit>
     {
         /// <inheritdoc />
         private TimeUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -45,6 +46,7 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc />
         public static TimeUnit SIBaseUnit { get; } = Second;
+        public static Dimensions Dimensions { get; } = new(1);
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<TimeUnit, IPrefixableTimeUnits<TCompositeUnit>>,

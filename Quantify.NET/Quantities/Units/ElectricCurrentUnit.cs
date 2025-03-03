@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -8,7 +9,7 @@ using static Quantify.NET.Quantities.Units.ElectricCurrentUnit;
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record ElectricCurrentUnit :
-        PrefixableUnit<ElectricCurrentUnit, ElectricCurrent, CompositeUnitBuilder<None, ElectricCurrentUnit>, IPrefixableElectricCurrentUnits<ElectricCurrentUnit>>,
+        PrefixableUnit<ElectricCurrentUnit, CompositeUnitBuilder<None, ElectricCurrentUnit>, IPrefixableElectricCurrentUnits<ElectricCurrentUnit>>,
         IUnitMetadata<ElectricCurrentUnit>
     {
         private ElectricCurrentUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -37,6 +38,7 @@ namespace Quantify.NET.Quantities.Units
         public static ElectricCurrentUnit Ampere { get; } = new("A", "ampere", 1, true);
 
         public static ElectricCurrentUnit SIBaseUnit => Ampere;
+        public static Dimensions Dimensions { get; } = new(electricCurrent: 1);
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<ElectricCurrentUnit, IPrefixableElectricCurrentUnits<TCompositeUnit>>,

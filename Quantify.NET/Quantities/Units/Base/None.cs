@@ -5,7 +5,7 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-    public sealed record None : Unit<None, None>, IQuantity<None, None>, IUnitMetadata<None>, IQuantityMetadata<None, None>
+    public sealed record None : Unit<None>, IUnitMetadata<None>
     {
         private None(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -28,10 +28,6 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             return true;
         }
-
-        public double Value => throw new NotSupportedException();
-        string IQuantity.Unit => Unit;
-        None IQuantity<None, None>.Unit => Unit;
 
         public static None Create(double value, None unit)
         {

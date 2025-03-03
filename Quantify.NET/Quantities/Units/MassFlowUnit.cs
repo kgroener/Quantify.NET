@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -14,7 +15,7 @@ using CompositeMassFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record MassFlowUnit :
-        PrefixableUnit<MassFlowUnit, MassFlow, PrefixedMassFlowUnitBuilder, PrefixedMassFlowUnitBuilder>, 
+        PrefixableUnit<MassFlowUnit, PrefixedMassFlowUnitBuilder, PrefixedMassFlowUnitBuilder>, 
         IUnitMetadata<MassFlowUnit>, 
         ICompositeUnit<MassUnit, TimeUnit>
     {
@@ -32,6 +33,7 @@ namespace Quantify.NET.Quantities.Units
         public CompositeMassFlowUnitBuilder Ounce => MassUnit.Ounce;
 
         public static MassFlowUnit SIBaseUnit => Kilo.Gram.Per.Kilo.Second;
+        public static Dimensions Dimensions { get; } = new(mass: 1, time: -1);
 
         public static MassFlowUnit Create(MassUnit unit1, TimeUnit unit2)
         {

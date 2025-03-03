@@ -10,7 +10,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void Time_IsSI()
         {
-            Assert.That(Time.Dimensions.IsSI(), Is.True);
+            Assert.That(TimeUnit.Dimensions.IsSI(), Is.True);
         }
 
         [TestCase(1, "s", 1, "s")]

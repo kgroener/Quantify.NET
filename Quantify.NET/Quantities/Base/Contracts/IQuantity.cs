@@ -1,13 +1,22 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
+using System.Numerics;
 
 namespace Quantify.NET.Quantities.Base.Contracts
 {
-    public interface IQuantity<TSelf, TUnit> : IQuantity, IFormattable
-        where TSelf : IQuantity<TSelf, TUnit>,
-        IQuantityMetadata<TSelf, TUnit>
-        where TUnit : IUnit<TUnit, TSelf>,
+    public interface IQuantity<TSelf, TUnit> : IQuantity<TSelf, double, TUnit>, IFormattable
+        where TSelf : IQuantity<TSelf, TUnit>, IQuantity<TSelf, double, TUnit>, IQuantityMetadata<TSelf, double, TUnit>
+        where TUnit : IUnit<TUnit>,
         IUnitMetadata<TUnit>
+    {
+    }
+
+    public interface IQuantity<TSelf, TValue, TUnit> : IQuantity<TValue>, IFormattable
+        where TSelf : IQuantity<TSelf, TValue, TUnit>,
+        IQuantityMetadata<TSelf, TValue, TUnit>
+        where TUnit : IUnit<TUnit>,
+        IUnitMetadata<TUnit>
+        where TValue : IFloatingPoint<TValue>
     {
         /// <summary>
         ///     The unit of the quantity
@@ -29,16 +38,20 @@ namespace Quantify.NET.Quantities.Base.Contracts
         bool IsSameAs(TSelf other);
     }
 
-    public interface IQuantity
+    public interface IQuantity<TValue> : IQuantity
+        where TValue : IFloatingPoint<TValue>
     {
         /// <summary>
         ///     The value of the quantity
         /// </summary>
-        double Value { get; }
+        TValue Value { get; }
+    }
 
+    public interface IQuantity
+    {
         /// <summary>
         ///     The unit of the quantity
         /// </summary>
         string Unit { get; }
-    }  
+    }
 }

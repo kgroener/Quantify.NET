@@ -16,7 +16,6 @@ namespace Quantify.NET.Quantities
         }
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1);
 
         public static Mass Create(double value, MassUnit unit)
         {

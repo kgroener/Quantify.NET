@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -19,7 +20,7 @@ using CompositeAbsorbedDoseUnitBuilder = Quantify.NET.Quantities.Units.Base.Comp
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AbsorbedDoseUnit : PrefixableUnit<AbsorbedDoseUnit, AbsorbedDose, PrefixedAbsorbedDoseUnitBuilder, PrefixedAbsorbedDoseUnitBuilder>, 
+    public sealed record AbsorbedDoseUnit : PrefixableUnit<AbsorbedDoseUnit, PrefixedAbsorbedDoseUnitBuilder, PrefixedAbsorbedDoseUnitBuilder>, 
         IUnitMetadata<AbsorbedDoseUnit>,
         ICompositeUnit<EnergyUnit, MassUnit>
     {
@@ -42,6 +43,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAbsorbedDoseUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
 
         public static AbsorbedDoseUnit SIBaseUnit => Joule.Per.Kilo.Gram;
+        public static Dimensions Dimensions { get; } = new(length: 2, time: -2);
 
         static ICompositeUnit<EnergyUnit, MassUnit> ICompositeUnit<EnergyUnit, MassUnit>.Create(EnergyUnit unit1, MassUnit unit2)
         {

@@ -6,10 +6,8 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
-    public interface IUnit<TUnit, TQuantity> : IUnit, IFormattable, IParsable<TUnit>
-        where TQuantity : IQuantity<TQuantity, TUnit>,
-                          IQuantityMetadata<TQuantity, TUnit>
-        where TUnit : IUnit<TUnit, TQuantity>,
+    public interface IUnit<TUnit> : IUnit, IFormattable, IParsable<TUnit>
+        where TUnit : IUnit<TUnit>,
                       IUnitMetadata<TUnit>
     {
         /// <summary>

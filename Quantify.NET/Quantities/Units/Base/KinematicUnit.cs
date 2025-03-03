@@ -12,11 +12,10 @@ using Quantify.NET.Quantities.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-    public abstract record KinematicUnit<TSelf, TQuantity, TCompositeBuilder> :
-        PrefixableUnit<TSelf, TQuantity, PrefixedKinematicUnitBuilder<TCompositeBuilder>, PrefixedKinematicUnitBuilder<TCompositeBuilder>>
+    public abstract record KinematicUnit<TSelf, TCompositeBuilder> :
+        PrefixableUnit<TSelf, PrefixedKinematicUnitBuilder<TCompositeBuilder>, PrefixedKinematicUnitBuilder<TCompositeBuilder>>
         where TCompositeBuilder : ICompositeUnitBuilder<TCompositeBuilder, LengthUnit, TimeUnit>
-        where TSelf : KinematicUnit<TSelf, TQuantity, TCompositeBuilder>, IUnitMetadata<TSelf>, ICompositeUnit<LengthUnit, TimeUnit>
-        where TQuantity : Quantity<TQuantity, TSelf>, IQuantityMetadata<TQuantity, TSelf>
+        where TSelf : KinematicUnit<TSelf, TCompositeBuilder>, IUnitMetadata<TSelf>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         protected KinematicUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {

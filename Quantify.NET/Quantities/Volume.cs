@@ -16,7 +16,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get;  } = new Dimensions(length: 3);
 
         public static Volume Create(double value, VolumeUnit unit)
         {

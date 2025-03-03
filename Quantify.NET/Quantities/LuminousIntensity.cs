@@ -14,7 +14,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new(luminousIntensity: 1);
 
         public static LuminousIntensity Create(double value, LuminousIntensityUnit unit)
         {

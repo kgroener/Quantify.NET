@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -9,7 +10,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record VolumeUnit :
-        PrefixableUnit<VolumeUnit, Volume, LengthUnit.CompositeUnitBuilder<None, CubedUnitBuilder<LengthUnit, VolumeUnit>>, LengthUnit.IPrefixableLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>>,
+        PrefixableUnit<VolumeUnit, LengthUnit.CompositeUnitBuilder<None, CubedUnitBuilder<LengthUnit, VolumeUnit>>, LengthUnit.IPrefixableLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>>,
         IUnitMetadata<VolumeUnit>,
         ICompositeUnit<None, LengthUnit>
     {
@@ -151,6 +152,7 @@ namespace Quantify.NET.Quantities.Units
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
         public static VolumeUnit SIBaseUnit { get; } = Meter.Cubed;
 
+        public static Dimensions Dimensions { get; } = new Dimensions(length: 3);
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.Create(None _, LengthUnit unit2)
         {

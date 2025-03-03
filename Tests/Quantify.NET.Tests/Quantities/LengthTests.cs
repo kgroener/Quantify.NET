@@ -11,7 +11,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void Length_IsSI()
         {
-            Assert.That(Length.Dimensions.IsSI(), Is.True);
+            Assert.That(LengthUnit.Dimensions.IsSI(), Is.True);
         }
 
         [TestCase(1, "m", 1, "m")]

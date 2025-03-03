@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -7,7 +8,7 @@ using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record LengthUnit : PrefixableUnit<LengthUnit, Length, CompositeUnitBuilder<None, LengthUnit>, IPrefixableLengthUnits<LengthUnit>>, IUnitMetadata<LengthUnit>
+    public sealed record LengthUnit : PrefixableUnit<LengthUnit, CompositeUnitBuilder<None, LengthUnit>, IPrefixableLengthUnits<LengthUnit>>, IUnitMetadata<LengthUnit>
     {
         private LengthUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -37,6 +38,7 @@ namespace Quantify.NET.Quantities.Units
         public static LengthUnit AstronomicalUnit { get; } = new LengthUnit("AU", "astronomical unit", 149598072995, false);
 
         public static LengthUnit SIBaseUnit => Meter;
+        public static Dimensions Dimensions { get; } = new(length: 1);
 
         protected override LengthUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {

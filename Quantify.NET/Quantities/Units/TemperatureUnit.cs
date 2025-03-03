@@ -1,5 +1,6 @@
 ﻿using System;
 using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -8,7 +9,7 @@ using static Quantify.NET.Quantities.Units.TemperatureUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TemperatureUnit : PrefixableUnit<TemperatureUnit, Temperature, CompositeUnitBuilder<None, TemperatureUnit>, IPrefixableTemperatureUnits<TemperatureUnit>>,
+    public sealed record TemperatureUnit : PrefixableUnit<TemperatureUnit, CompositeUnitBuilder<None, TemperatureUnit>, IPrefixableTemperatureUnits<TemperatureUnit>>,
         IUnitMetadata<TemperatureUnit>
     {
         private TemperatureUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -31,6 +32,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public static TemperatureUnit SIBaseUnit => Kelvin;
+        public static Dimensions Dimensions { get; } = new(temperature: 1);
 
         /// <summary>
         /// The Kelvin (K) is the base unit of temperature in the International System of Units (SI). A zero on the Kelvin scale is equal to absolute zero. A temperature difference of one in the Kelvin scale is equal to a temperature difference of one in the Celsius scale.

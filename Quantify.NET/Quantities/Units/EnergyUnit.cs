@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -33,7 +34,7 @@ using CompositeEnergyUnitFromForceUnitBuilder = Quantify.NET.Quantities.Units.Le
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record EnergyUnit : PrefixableUnit<EnergyUnit, Energy, PrefixedEnergyUnitBuilder, PrefixedEnergyUnitBuilder>,
+    public sealed record EnergyUnit : PrefixableUnit<EnergyUnit, PrefixedEnergyUnitBuilder, PrefixedEnergyUnitBuilder>,
         IUnitMetadata<EnergyUnit>,
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
         ICompositeUnit<ForceUnit, LengthUnit>
@@ -74,6 +75,7 @@ namespace Quantify.NET.Quantities.Units
         public static EnergyUnit FootPound { get; } = new EnergyUnit("ft.lbf", "foot-pound", 1.3558179483314004, false);
 
         public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;
+        public static Dimensions Dimensions { get; } = new Dimensions(mass: 1, length: 2, time: -2);
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.Create(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
         {

@@ -34,11 +34,12 @@ using CompositePowerUnitFromEnergyUnitBuilder = Quantify.NET.Quantities.Units.Ba
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.SI;
 
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record PowerUnit :
-        PrefixableUnit<PowerUnit, Power, PrefixedPowerUnitBuilder, PrefixedPowerUnitBuilder>,
+        PrefixableUnit<PowerUnit, PrefixedPowerUnitBuilder, PrefixedPowerUnitBuilder>,
         IUnitMetadata<PowerUnit>,
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
         ICompositeUnit<EnergyUnit, TimeUnit>,
@@ -55,6 +56,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public static PowerUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed;
+        public static Dimensions Dimensions { get; } = new Dimensions(mass: 1, length: 2, time: -3);
 
         public static CompositePowerUnitBuilder Gram => MassUnit.Gram;
         public static CompositePowerUnitBuilder Ounce => MassUnit.Ounce;

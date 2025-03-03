@@ -14,7 +14,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new(length: 1, time: -2);
 
         public static Acceleration Create(double value, AccelerationUnit unit)
         {

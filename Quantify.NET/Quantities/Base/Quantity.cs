@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Numerics;
 using System.Text.RegularExpressions;
 using Quantify.NET.Helpers;
 using Quantify.NET.Quantities.Base.Contracts;
@@ -9,20 +10,31 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Base
 {
-    public abstract partial class Quantity<TSelf, TUnit> : IQuantity<TSelf, TUnit>, IParsable<TSelf>, IComparable<TSelf>
-        where TSelf : Quantity<TSelf, TUnit>,
-        IQuantityMetadata<TSelf, TUnit>
-        where TUnit : Unit<TUnit, TSelf>,
-        IUnitMetadata<TUnit>
+
+    public abstract partial class Quantity<TSelf, TUnit> : Quantity<TSelf, double, TUnit>
+        where TSelf : Quantity<TSelf, TUnit>, IQuantityMetadata<TSelf, TUnit>
+        where TUnit : Unit<TUnit, double>, IUnitMetadata<TUnit>
     {
-        protected Quantity(double value, TUnit unit)
+        protected Quantity(double value, TUnit unit) : base(value, unit)
+        {
+        }
+    }
+
+    public abstract partial class Quantity<TSelf, TValue, TUnit> : IQuantity<TSelf, TValue, TUnit>, IParsable<TSelf>, IComparable<TSelf>
+        where TSelf : Quantity<TSelf, TValue, TUnit>, IQuantityMetadata<TSelf, TValue, TUnit>
+        where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+        where TValue : IFloatingPoint<TValue>, IComparable<TValue>
+    {
+
+
+        protected Quantity(TValue value, TUnit unit)
         {
             Value = value;
             Unit = unit;
         }
 
         /// <inheritdoc />
-        public double Value { get; }
+        public TValue Value { get; }
 
         /// <inheritdoc />
         public TUnit Unit { get; }
@@ -33,13 +45,13 @@ namespace Quantify.NET.Quantities.Base
         /// <inheritdoc />
         public bool IsSameAs(TSelf other)
         {
-            if (double.IsNaN(Value) || double.IsNaN(other.Value))
+            if (TValue.IsNaN(Value) || TValue.IsNaN(other.Value))
             {
                 return false;
             }
 
-            bool isValueInfinity = double.IsInfinity(Value);
-            if (isValueInfinity && double.IsInfinity(other.Value))
+            bool isValueInfinity = TValue.IsInfinity(Value);
+            if (isValueInfinity && TValue.IsInfinity(other.Value))
             {
                 // Infinities are never equal
                 return false;
@@ -84,7 +96,7 @@ namespace Quantify.NET.Quantities.Base
             return Equals(obj as TSelf);
         }
 
-        protected bool Equals(Quantity<TSelf, TUnit> other)
+        protected bool Equals(Quantity<TSelf, TValue, TUnit> other)
         {
             return Equals(other as TSelf);
         }
@@ -99,7 +111,7 @@ namespace Quantify.NET.Quantities.Base
         /// </summary>
         /// <param name="other"></param>
         /// <returns></returns>
-        public bool Equals(TSelf other)
+        public bool Equals(TSelf? other)
         {
             if (other is null)
             {
@@ -182,7 +194,7 @@ namespace Quantify.NET.Quantities.Base
                 result = null;
                 return false;
             }
-            
+
             s = s?.Trim();
 
             if (!char.IsDigit(s[0]))
@@ -201,7 +213,7 @@ namespace Quantify.NET.Quantities.Base
                 i++;
             }
 
-            if (!double.TryParse(span[..i], NumberStyles.Float | NumberStyles.AllowThousands, provider, out double value))
+            if (!TValue.TryParse(span[..i], NumberStyles.Float | NumberStyles.AllowThousands, provider, out TValue? value))
             {
                 result = null;
                 return false;
@@ -237,42 +249,42 @@ namespace Quantify.NET.Quantities.Base
             return TryParseInternal(s, provider, out result);
         }
 
-        public static implicit operator double (Quantity<TSelf, TUnit> quantity)
+        public static implicit operator TValue(Quantity<TSelf, TValue, TUnit> quantity)
         {
             return quantity.Value;
         }
 
-        public static explicit operator string(Quantity<TSelf, TUnit> quantity)
+        public static explicit operator string(Quantity<TSelf, TValue, TUnit> quantity)
         {
             return quantity.ToString();
         }
 
-        public static bool operator ==(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        public static bool operator ==(Quantity<TSelf, TValue, TUnit> left, Quantity<TSelf, TValue, TUnit> right)
         {
             return left.IsSameAs((TSelf)right);
         }
 
-        public static bool operator !=(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        public static bool operator !=(Quantity<TSelf, TValue, TUnit> left, Quantity<TSelf, TValue, TUnit> right)
         {
             return !left.IsSameAs((TSelf)right);
         }
 
-        public static bool operator <(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        public static bool operator <(Quantity<TSelf, TValue, TUnit> left, Quantity<TSelf, TValue, TUnit> right)
         {
             return left.CompareTo((TSelf)right) < 0;
         }
 
-        public static bool operator >(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        public static bool operator >(Quantity<TSelf, TValue, TUnit> left, Quantity<TSelf, TValue, TUnit> right)
         {
             return left.CompareTo((TSelf)right) > 0;
         }
 
-        public static bool operator <=(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        public static bool operator <=(Quantity<TSelf, TValue, TUnit> left, Quantity<TSelf, TValue, TUnit> right)
         {
             return left.CompareTo((TSelf)right) <= 0;
         }
 
-        public static bool operator >=(Quantity<TSelf, TUnit> left, Quantity<TSelf, TUnit> right)
+        public static bool operator >=(Quantity<TSelf, TValue, TUnit> left, Quantity<TSelf, TValue, TUnit> right)
         {
             return left.CompareTo((TSelf)right) >= 0;
         }

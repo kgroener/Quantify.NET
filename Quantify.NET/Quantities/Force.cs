@@ -13,7 +13,6 @@ namespace Quantify.NET.Quantities
         }
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2);
 
         /// <inheritdoc />
         public static Force Create(double value, ForceUnit unit)

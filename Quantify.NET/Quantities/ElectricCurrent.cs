@@ -16,7 +16,6 @@ namespace Quantify.NET.Quantities
         }
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(electricCurrent: 1);
 
         public static ElectricCurrent Create(double value, ElectricCurrentUnit unit)
         {

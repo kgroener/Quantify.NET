@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition;
+﻿using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
@@ -18,7 +19,7 @@ using CompositeVelocityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record VelocityUnit : PrefixableUnit<VelocityUnit, Velocity, PrefixedVelocityUnitBuilder, PrefixedVelocityUnitBuilder>,
+    public sealed record VelocityUnit : PrefixableUnit<VelocityUnit, PrefixedVelocityUnitBuilder, PrefixedVelocityUnitBuilder>,
         IUnitMetadata<VelocityUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
@@ -31,6 +32,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public static VelocityUnit SIBaseUnit => Meter.Per.Second;
+        public static Dimensions Dimensions { get; } = new Dimensions(length: 1, time: -1);
 
         public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", 0.44704, false);
 

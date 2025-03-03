@@ -16,7 +16,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } =new(length: 1, time: 6);
 
         public static Absackle Create(double value, AbsackleUnit unit)
         {

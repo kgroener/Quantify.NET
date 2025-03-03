@@ -30,10 +30,11 @@ using CompositeAbsorbedDoseRateFromEnergyUnitBuilder = Quantify.NET.Quantities.U
 using static Quantify.NET.Quantities.Units.AbsorbedDoseRateUnit;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.SI;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AbsorbedDoseRateUnit : PrefixableUnit<AbsorbedDoseRateUnit, AbsorbedDoseRate, PrefixedAbsorbedDoseRateUnitBuilder, PrefixedAbsorbedDoseRateUnitBuilder>, 
+    public sealed record AbsorbedDoseRateUnit : PrefixableUnit<AbsorbedDoseRateUnit, PrefixedAbsorbedDoseRateUnitBuilder, PrefixedAbsorbedDoseRateUnitBuilder>, 
         IUnitMetadata<AbsorbedDoseRateUnit>,
         ICompositeUnit<AbsorbedDoseUnit, TimeUnit>,
         ICompositeUnit<EnergyUnit, MassUnit, TimeUnit>
@@ -58,6 +59,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAbsorbedDoseRateFromEnergyUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
 
         public static AbsorbedDoseRateUnit SIBaseUnit => Joule.Per.Kilo.Gram.Per.Second;
+        public static Dimensions Dimensions { get; } = new(length: 2, time: -3);
 
         public static AbsorbedDoseRateUnit Create(AbsorbedDoseUnit absorbedDose, TimeUnit time)
         {

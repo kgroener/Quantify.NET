@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -10,7 +11,7 @@ using CompositeAreaUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AreaUnit : PrefixableUnit<AreaUnit, Area, PrefixedAreaUnitBuilder, PrefixedAreaUnitBuilder>, IUnitMetadata<AreaUnit>, ICompositeUnit<None, LengthUnit>
+    public sealed record AreaUnit : PrefixableUnit<AreaUnit, PrefixedAreaUnitBuilder, PrefixedAreaUnitBuilder>, IUnitMetadata<AreaUnit>, ICompositeUnit<None, LengthUnit>
     {
         public AreaUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -47,6 +48,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAreaUnitBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit;
 
         public static AreaUnit SIBaseUnit => Meter.Squared;
+        public static Dimensions Dimensions { get; } = new Dimensions(length: 2);
 
         public static AreaUnit Create(LengthUnit length)
         {

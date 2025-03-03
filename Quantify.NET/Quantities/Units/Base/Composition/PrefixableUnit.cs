@@ -6,10 +6,8 @@ using System;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2260:Use correct type parameter", Justification = "It is a false positive, TUnit is still itself")]
-    public abstract record PrefixableUnit<TUnit, TQuantity, TPrefixBuilder, TPrefixableUnits> : Unit<TUnit, TQuantity>, IPrefixBuilder<TPrefixBuilder, TPrefixableUnits>
-        where TQuantity : Quantity<TQuantity, TUnit>, IQuantityMetadata<TQuantity, TUnit>
-        where TUnit : Unit<TUnit, TQuantity>, IUnitMetadata<TUnit>
+    public abstract record PrefixableUnit<TUnit, TPrefixBuilder, TPrefixableUnits> : Unit<TUnit>, IPrefixBuilder<TPrefixBuilder, TPrefixableUnits>
+        where TUnit : PrefixableUnit<TUnit, TPrefixBuilder, TPrefixableUnits>, IUnitMetadata<TUnit>
         where TPrefixBuilder : IPrefixedUnitBuilder<TPrefixBuilder, TPrefixableUnits>, TPrefixableUnits
     {
         protected PrefixableUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)

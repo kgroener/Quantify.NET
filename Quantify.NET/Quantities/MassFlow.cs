@@ -14,7 +14,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new(mass: 1, time: -1);
 
         public static MassFlow Create(double value, MassFlowUnit unit)
         {

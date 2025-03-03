@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -17,7 +18,7 @@ namespace Quantify.NET.Quantities.Units
     /// Absackle is the sixth time-integral of displacement
     /// </summary>
     public sealed record AbsackleUnit : 
-        KinematicUnit<AbsackleUnit, Absackle, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsackleUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+        KinematicUnit<AbsackleUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsackleUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         public AbsackleUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -26,6 +27,7 @@ namespace Quantify.NET.Quantities.Units
         public AbsackleUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
+        public static Dimensions Dimensions { get; } = new(length: 1, time: 6);
 
         public static AbsackleUnit SIBaseUnit => Meter.Second.ToTheSixthPower;
 

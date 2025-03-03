@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -7,7 +8,7 @@ using static Quantify.NET.Quantities.Units.LuminousIntensityUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record LuminousIntensityUnit : PrefixableUnit<LuminousIntensityUnit, LuminousIntensity, CompositeUnitBuilder<None, LuminousIntensityUnit>, IPrefixableLuminousIntensityUnits<LuminousIntensityUnit>>,
+    public sealed record LuminousIntensityUnit : PrefixableUnit<LuminousIntensityUnit, CompositeUnitBuilder<None, LuminousIntensityUnit>, IPrefixableLuminousIntensityUnits<LuminousIntensityUnit>>,
         IUnitMetadata<LuminousIntensityUnit>
     {
         private LuminousIntensityUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -53,6 +54,7 @@ namespace Quantify.NET.Quantities.Units
         /// The base unit of luminous intensity is the candela (cd).
         /// </summary>
         public static LuminousIntensityUnit SIBaseUnit => Candela;
+        public static Dimensions Dimensions { get; } = new(luminousIntensity: 1);
 
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<LuminousIntensityUnit, IPrefixableLuminousIntensityUnits< TCompositeUnit>>,

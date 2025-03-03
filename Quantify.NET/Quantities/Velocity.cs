@@ -16,7 +16,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new Dimensions(length: 1, time: -1);
 
         public static Velocity Create(double value, VelocityUnit unit)
         {

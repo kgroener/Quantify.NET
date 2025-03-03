@@ -10,7 +10,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void Acceleration_IsNotSI()
         {
-            Assert.That(Acceleration.Dimensions.IsSI(), Is.False);
+            Assert.That(AccelerationUnit.Dimensions.IsSI(), Is.False);
         }
 
         [TestCase(1, "m/s^2", 1, "m/s^2")]

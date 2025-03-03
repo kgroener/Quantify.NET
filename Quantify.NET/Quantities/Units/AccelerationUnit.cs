@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -14,7 +15,7 @@ using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Comp
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record AccelerationUnit :
-        KinematicUnit<AccelerationUnit, Acceleration, CompositeAccelerationUnitBuilder>,
+        KinematicUnit<AccelerationUnit, CompositeAccelerationUnitBuilder>,
         IUnitMetadata<AccelerationUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
@@ -31,6 +32,7 @@ namespace Quantify.NET.Quantities.Units
         }
         
         public static AccelerationUnit SIBaseUnit => Meter.Per.Second.Squared;
+        public static Dimensions Dimensions { get; } = new(length: 1, time: -2);
 
         public static new AccelerationUnit Create(LengthUnit length, TimeUnit time)
         {

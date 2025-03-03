@@ -1,10 +1,12 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Contracts;
+using System.Numerics;
 
 namespace Quantify.NET.Quantities.Base.Contracts
 {
-    public interface IQuantityUnits<TQuantity, out TUnit>
-        where TQuantity : IQuantity<TQuantity, TUnit>, IQuantityMetadata<TQuantity, TUnit>
-        where TUnit : IUnit<TUnit, TQuantity>, IUnitMetadata<TUnit>
+    public interface IQuantityUnits<TQuantity, TValue, out TUnit>
+        where TQuantity : IQuantity<TQuantity, TValue, TUnit>, IQuantityMetadata<TQuantity, TValue, TUnit>
+        where TUnit : IUnit<TUnit>, IUnitMetadata<TUnit>
+        where TValue : IFloatingPoint<TValue>
     {
         
     }

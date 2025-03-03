@@ -19,7 +19,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new(length: 2, time: -3);
 
         public static AbsorbedDoseRate Create(double value, AbsorbedDoseRateUnit unit)
         {

@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -7,7 +8,7 @@ using static Quantify.NET.Quantities.Units.MassUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record MassUnit : PrefixableUnit<MassUnit, Mass, CompositeUnitBuilder<None, MassUnit>, IPrefixableMassUnits<MassUnit>>, IUnitMetadata<MassUnit>
+    public sealed record MassUnit : PrefixableUnit<MassUnit, CompositeUnitBuilder<None, MassUnit>, IPrefixableMassUnits<MassUnit>>, IUnitMetadata<MassUnit>
     {
         /// <inheritdoc />
         public MassUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -24,6 +25,7 @@ namespace Quantify.NET.Quantities.Units
         public static MassUnit Ounce { get; } = new("oz", "ounce", 0.02834952, false);
 
         public static MassUnit SIBaseUnit { get; } = Kilo.Gram;
+        public static Dimensions Dimensions { get; } = new(mass: 1);
 
         /// <inheritdoc />
         protected override MassUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

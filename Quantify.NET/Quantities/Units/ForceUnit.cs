@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -25,7 +26,7 @@ using CompositeForceUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.Compo
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record ForceUnit :
-        PrefixableUnit<ForceUnit, Force, PrefixedForceUnitBuilder, PrefixedForceUnitBuilder>,
+        PrefixableUnit<ForceUnit, PrefixedForceUnitBuilder, PrefixedForceUnitBuilder>,
         IUnitMetadata<ForceUnit>,
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
         ICompositeUnit<MassUnit, AccelerationUnit>
@@ -53,6 +54,8 @@ namespace Quantify.NET.Quantities.Units
         public static ForceUnit PoundForce { get; } = new("lbf", "pound-force", 4.4482216152605, false);
         public static ForceUnit Sthène { get; } = new("sn", "sthène", 1000, true);
         public static ForceUnit TonForce { get; } = new("tf", "ton-force", 9806.65, true);
+
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2);
 
         /// <inheritdoc />
         static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.Create(

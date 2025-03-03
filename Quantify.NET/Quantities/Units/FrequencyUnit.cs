@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -8,7 +9,7 @@ using static Quantify.NET.Quantities.Units.FrequencyUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record FrequencyUnit : PrefixableUnit<FrequencyUnit, Frequency, FrequencyUnitBuilder, IPrefixableFrequencyUnits<FrequencyUnit>>, 
+    public sealed record FrequencyUnit : PrefixableUnit<FrequencyUnit, FrequencyUnitBuilder, IPrefixableFrequencyUnits<FrequencyUnit>>, 
         ICompositeUnit<None, TimeUnit>,
         IUnitMetadata<FrequencyUnit>
     {
@@ -27,6 +28,7 @@ namespace Quantify.NET.Quantities.Units
         public static TimeUnit.CompositeUnitBuilder<None, FrequencyUnit> Per { get; } = TimeUnit.CompositeUnitBuilder<None, FrequencyUnit>.Create(None.SIBaseUnit);
 
         public static FrequencyUnit SIBaseUnit => Per.Second;
+        public static Dimensions Dimensions { get; } = new(time: -1);
 
         public static FrequencyUnit Create(TimeUnit time)
         {

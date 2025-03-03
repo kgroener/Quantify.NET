@@ -10,7 +10,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void Force_IsNotSI()
         {
-            Assert.That(Force.Dimensions.IsSI(), Is.False);
+            Assert.That(ForceUnit.Dimensions.IsSI(), Is.False);
         }
 
         [TestCase(1, "N", 1, "N")]

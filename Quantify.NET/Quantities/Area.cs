@@ -16,7 +16,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new Dimensions(length: 2);
 
         public static Area Create(double value, AreaUnit unit)
         {

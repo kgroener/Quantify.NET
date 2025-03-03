@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -8,7 +9,7 @@ using static Quantify.NET.Quantities.Units.AmountOfSubstanceUnit;
 namespace Quantify.NET.Quantities.Units
 {
     public sealed record AmountOfSubstanceUnit : 
-        PrefixableUnit<AmountOfSubstanceUnit, AmountOfSubstance, CompositeUnitBuilder<None, AmountOfSubstanceUnit>, IPrefixableAmountOfSubstanceUnits<AmountOfSubstanceUnit>>,
+        PrefixableUnit<AmountOfSubstanceUnit, CompositeUnitBuilder<None, AmountOfSubstanceUnit>, IPrefixableAmountOfSubstanceUnits<AmountOfSubstanceUnit>>,
         IUnitMetadata<AmountOfSubstanceUnit>
     {
         private AmountOfSubstanceUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -44,6 +45,7 @@ namespace Quantify.NET.Quantities.Units
         /// The base unit of amount of substance is the mole (mol).
         /// </summary>
         public static AmountOfSubstanceUnit SIBaseUnit => Mole;
+        public static Dimensions Dimensions { get; } = new(amountOfSubstance: 1);
 
         protected override AmountOfSubstanceUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {

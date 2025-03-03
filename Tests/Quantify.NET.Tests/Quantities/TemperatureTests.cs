@@ -10,7 +10,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void Temperature_IsSI()
         {
-            Assert.That(Temperature.Dimensions.IsSI(), Is.True);
+            Assert.That(TemperatureUnit.Dimensions.IsSI(), Is.True);
         }
 
         [TestCase(1, "K", 1, "K")]

@@ -11,7 +11,6 @@ namespace Quantify.NET.Quantities
         {
         }
 
-        public static Dimensions Dimensions { get; } = new(time: -1);
 
         public static Frequency Create(double value, FrequencyUnit unit)
         {

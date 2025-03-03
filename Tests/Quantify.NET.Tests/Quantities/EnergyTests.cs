@@ -15,7 +15,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void Energy_IsNotSI_False()
         {
-            Assert.That(Energy.Dimensions.IsSI(), Is.False);
+            Assert.That(EnergyUnit.Dimensions.IsSI(), Is.False);
         }
 
         [TestCase(1, "N.m", 0.001, "kN.m")]

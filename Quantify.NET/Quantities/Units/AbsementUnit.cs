@@ -26,7 +26,7 @@ namespace Quantify.NET.Quantities.Units
         public static AbsementUnit Create(LengthUnit length, TimeUnit time)
         {
             return new AbsementUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}⁶",
+                $"{length.Abbreviation}.{time.Abbreviation}",
                 $"{length.Name} {time.Name}",
                 length.FactorToBase * time.FactorToBase,
                 false);

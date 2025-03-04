@@ -28,7 +28,7 @@ namespace Quantify.NET.Quantities.Units
         public static AbselerationUnit Create(LengthUnit length, TimeUnit time)
         {
             return new AbselerationUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}⁶",
+                $"{length.Abbreviation}.{time.Abbreviation}³",
                 $"{length.Name} {time.Name} to the third power",
                 length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase),
                 false);

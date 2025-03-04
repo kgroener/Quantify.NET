@@ -33,7 +33,7 @@ namespace Quantify.NET.Quantities.Units
         public static AbserkUnit Create(LengthUnit length, TimeUnit time)
         {
             return new AbserkUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}⁶",
+                $"{length.Abbreviation}.{time.Abbreviation}⁴",
                 $"{length.Name} {time.Name} to the fourth power",
                 length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
                 false);

@@ -29,7 +29,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return new AbselerationUnit(
                 $"{length.Abbreviation}.{time.Abbreviation}³",
-                $"{length.Name} {time.Name} to the third power",
+                $"{length.Name} {time.Name} cubed",
                 length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase),
                 false);
         }

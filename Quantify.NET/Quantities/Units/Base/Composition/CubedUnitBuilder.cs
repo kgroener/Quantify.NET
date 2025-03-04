@@ -1,5 +1,4 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Diagnostics.CodeAnalysis;
 

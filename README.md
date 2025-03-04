@@ -108,7 +108,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |---|---:|---:|---:
 |Absackle|m.s^6|Absackle is the sixth time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
 |Abseleration|m.s^3|Abseleration is the third time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|Absement|m.s|description|TODO
+|Absement|m.s|Absement is the first time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
 |Abserk|m.s^4|description|TODO
 |Absity|m.s^2|description|TODO
 |Absnap|m.s^5|description|TODO

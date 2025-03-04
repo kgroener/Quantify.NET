@@ -1,6 +1,4 @@
-﻿using Quantify.NET.Quantities.Units.Base.Contracts;
-
-namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
+﻿namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
 {
     public interface IPrefixedUnitBuilder<TSelf, TPrefixableUnits>
         where TSelf : IPrefixedUnitBuilder<TSelf, TPrefixableUnits>, TPrefixableUnits

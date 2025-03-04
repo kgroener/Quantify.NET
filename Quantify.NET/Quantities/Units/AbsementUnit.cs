@@ -1,0 +1,50 @@
+﻿using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using CompositeAccelerationUnitBuilder =
+    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit,
+        Quantify.NET.Quantities.Units.AbsementUnit>;
+
+namespace Quantify.NET.Quantities.Units
+{
+    public sealed record AbsementUnit : KinematicUnit<AbsementUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsementUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+    {
+        public AbsementUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        {
+        }
+
+        public AbsementUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        {
+        }
+        public static Dimensions Dimensions { get; } = new(length: 1, time: 1);
+
+        public static AbsementUnit SIBaseUnit => Meter.Second;
+
+        public static AbsementUnit Create(LengthUnit length, TimeUnit time)
+        {
+            return new AbsementUnit(
+                $"{length.Abbreviation}.{time.Abbreviation}⁶",
+                $"{length.Name} {time.Name}",
+                length.FactorToBase * time.FactorToBase,
+                false);
+        }
+
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
+        {
+            return Create(unit1, unit2);
+        }
+
+        protected override AbsementUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        {
+            return Create(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        protected override AbsementUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return Create(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+    }
+}

@@ -1,9 +1,5 @@
-﻿using Quantify.NET.Extensions;
-using Quantify.NET.Quantities.Base;
-using Quantify.NET.Quantities.Units;
+﻿using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
-using System;
-using System.Globalization;
 using Quantify.NET.Quantities.Base.Contracts;
 using System.Numerics;
 

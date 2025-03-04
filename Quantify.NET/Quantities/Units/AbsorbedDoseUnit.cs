@@ -1,14 +1,9 @@
-﻿using Quantify.NET.Attributes;
-using Quantify.NET.Quantities.SI;
+﻿using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.AbsorbedDoseUnit;
 using static Quantify.NET.Quantities.Units.EnergyUnit;
 using CompositeAbsorbedDoseUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<

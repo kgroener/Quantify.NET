@@ -3,10 +3,6 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using CompositeAccelerationUnitBuilder =
     Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.CubedUnitBuilder<
@@ -33,8 +29,8 @@ namespace Quantify.NET.Quantities.Units
         {
             return new AbselerationUnit(
                 $"{length.Abbreviation}.{time.Abbreviation}⁶",
-                $"{length.Name} {time.Name} to the sixth power",
-                length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
+                $"{length.Name} {time.Name} to the third power",
+                length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase),
                 false);
         }
 

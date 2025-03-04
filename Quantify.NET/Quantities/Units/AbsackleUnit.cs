@@ -1,11 +1,10 @@
 ﻿using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 
-using CompositeAccelerationUnitBuilder = 
+using CompositeAccelerationUnitBuilder =
     Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SixthPowerUnitBuilder<
             Quantify.NET.Quantities.Units.LengthUnit,

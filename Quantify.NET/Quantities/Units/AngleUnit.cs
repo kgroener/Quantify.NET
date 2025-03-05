@@ -29,7 +29,6 @@ namespace Quantify.NET.Quantities.Units
         public static AngleUnit Arcsecond { get; } = new AngleUnit("″", "arcsecond", Math.PI / (180 * 60 * 60), false);
         [UnitAlias("ᵍ")]
         [UnitAlias("grade")]
-        [UnitAlias("gradian")]
         [UnitAlias("gon")]
         public static AngleUnit Grad { get; } = new AngleUnit("grad", "gradian", Math.PI / 200, true);
         public static AngleUnit Turn { get; } = new AngleUnit("turn", "turn", 2 * Math.PI, false);

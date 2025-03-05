@@ -1,0 +1,57 @@
+﻿using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+
+using CompositeAccelerationUnitBuilder =
+    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SeventhPowerUnitBuilder<
+            Quantify.NET.Quantities.Units.LengthUnit,
+            Quantify.NET.Quantities.Units.TimeUnit,
+            Quantify.NET.Quantities.Units.AbsopUnit>>;
+
+namespace Quantify.NET.Quantities.Units
+{
+    /// <summary>
+    /// Absop is the seventh time-integral of displacement
+    /// </summary>
+    public sealed record AbsopUnit : 
+        KinematicUnit<AbsopUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsopUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+    {
+        public AbsopUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        {
+        }
+
+        public AbsopUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        {
+        }
+        public static Dimensions Dimensions { get; } = new(length: 1, time: 7);
+
+        public static AbsopUnit SIBaseUnit => Meter.Second.ToTheSeventhPower;
+
+        public static AbsopUnit Create(LengthUnit length, TimeUnit time)
+        {
+            return new AbsopUnit(
+                $"{length.Abbreviation}.{time.Abbreviation}⁶",
+                $"{length.Name} {time.Name} to the seventh power",
+                length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
+                false);
+        }
+
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
+        {
+            return Create(unit1, unit2);
+        }
+
+        protected override AbsopUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        {
+            return Create(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        protected override AbsopUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return Create(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+    }
+}

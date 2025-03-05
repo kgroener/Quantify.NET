@@ -33,7 +33,7 @@ namespace Quantify.NET.Quantities.Units
         public static AbsnapUnit Create(LengthUnit length, TimeUnit time)
         {
             return new AbsnapUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}⁶",
+                $"{length.Abbreviation}.{time.Abbreviation}⁵",
                 $"{length.Name} {time.Name} to the fifth power",
                 length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
                 false);

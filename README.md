@@ -110,8 +110,8 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Abseleration|m.s^3|Abseleration is the third time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
 |Absement|m.s|Absement is the first time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
 |Abserk|m.s^4|Abserk is the fourth time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|Absity|m.s^2|description|TODO
-|Absnap|m.s^5|description|TODO
+|Absity|m.s^2|Absity is the second time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
+|Absnap|m.s^5|Absnap is the fifth time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
 |Absop|m.s^7|description|TODO
 |AbsorbedDose|Gy|description|link
 |AbsorbedDoseRate|Gy.s^-1|description|link

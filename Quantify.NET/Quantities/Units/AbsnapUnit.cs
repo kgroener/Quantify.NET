@@ -1,0 +1,57 @@
+﻿using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+
+using CompositeAccelerationUnitBuilder =
+    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.FifthPowerUnitBuilder<
+            Quantify.NET.Quantities.Units.LengthUnit,
+            Quantify.NET.Quantities.Units.TimeUnit,
+            Quantify.NET.Quantities.Units.AbsnapUnit>>;
+
+namespace Quantify.NET.Quantities.Units
+{
+    /// <summary>
+    /// Absnap is the fifth time-integral of displacement
+    /// </summary>
+    public sealed record AbsnapUnit : 
+        KinematicUnit<AbsnapUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsnapUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+    {
+        public AbsnapUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        {
+        }
+
+        public AbsnapUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        {
+        }
+        public static Dimensions Dimensions { get; } = new(length: 1, time: 5);
+
+        public static AbsnapUnit SIBaseUnit => Meter.Second.ToTheFifthPower;
+
+        public static AbsnapUnit Create(LengthUnit length, TimeUnit time)
+        {
+            return new AbsnapUnit(
+                $"{length.Abbreviation}.{time.Abbreviation}⁶",
+                $"{length.Name} {time.Name} to the fifth power",
+                length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
+                false);
+        }
+
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
+        {
+            return Create(unit1, unit2);
+        }
+
+        protected override AbsnapUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        {
+            return Create(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        protected override AbsnapUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return Create(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+    }
+}

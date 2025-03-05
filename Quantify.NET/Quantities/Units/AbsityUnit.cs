@@ -14,7 +14,7 @@ using CompositeAccelerationUnitBuilder =
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
-    /// Abserk is the fourth time-integral of displacement
+    /// Absity is the second time-integral of displacement
     /// </summary>
     public sealed record AbsityUnit : 
         KinematicUnit<AbsityUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsityUnit>, ICompositeUnit<LengthUnit, TimeUnit>

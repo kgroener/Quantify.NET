@@ -12,7 +12,8 @@ namespace Quantify.NET.Quantities.SI
             sbyte electricCurrent = 0,
             sbyte temperature = 0,
             sbyte amountOfSubstance = 0,
-            sbyte luminousIntensity = 0)
+            sbyte luminousIntensity = 0,
+            sbyte ratio = 0)
         {
             Time = time;
             Length = length;
@@ -21,6 +22,7 @@ namespace Quantify.NET.Quantities.SI
             Temperature = temperature;
             AmountOfSubstance = amountOfSubstance;
             LuminousIntensity = luminousIntensity;
+            Ratio = ratio;
         }
 
         [FieldOffset(0)]
@@ -43,6 +45,9 @@ namespace Quantify.NET.Quantities.SI
 
         [FieldOffset(6)]
         public readonly sbyte LuminousIntensity;
+
+        [FieldOffset(7)]
+        public readonly sbyte Ratio;
 
         [FieldOffset(0)]
         public readonly int Hash;

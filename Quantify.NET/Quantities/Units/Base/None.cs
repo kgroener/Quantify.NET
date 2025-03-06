@@ -1,5 +1,5 @@
 ﻿using System;
-using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base

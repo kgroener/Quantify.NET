@@ -57,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAbsorbedDoseRateFromEnergyUnitBuilder Foe { get; } = EnergyUnit.Foe;
         public static CompositeAbsorbedDoseRateFromEnergyUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
 
-        public static AbsorbedDoseRateUnit SIBaseUnit => Joule.Per.Kilo.Gram.Per.Second;
+        public static AbsorbedDoseRateUnit SIBaseUnit => Gray.Per.Second;
         public static Dimensions Dimensions { get; } = new(length: 2, time: -3);
 
         public static AbsorbedDoseRateUnit Create(AbsorbedDoseUnit absorbedDose, TimeUnit time)

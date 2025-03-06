@@ -48,24 +48,17 @@ namespace Quantify.NET.Quantities.Units
         private ActionUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
+        
+        public static CompositeActionUnitBuilder Joule => EnergyUnit.Joule;
+        public static CompositeActionUnitBuilder Btu => EnergyUnit.Btu;
+        public static CompositeActionUnitBuilder Calorie => EnergyUnit.Calorie;
+        public static CompositeActionUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
+        public static CompositeActionUnitFromMassBuilder Pound => MassUnit.Pound;
+        public static CompositeActionUnitFromMassBuilder Ounce => MassUnit.Ounce;
+        public static CompositeActionUnitFromMassBuilder Gram => MassUnit.Gram;
+        public static CompositeActionUnitFromMassBuilder Ton => MassUnit.Ton;
 
-        public CompositeActionUnitBuilder Joule => EnergyUnit.Joule;
-
-        public CompositeActionUnitBuilder Btu => EnergyUnit.Btu;
-
-        public CompositeActionUnitBuilder Calorie => EnergyUnit.Calorie;
-
-        public CompositeActionUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
-
-        public CompositeActionUnitFromMassBuilder Pound => MassUnit.Pound;
-
-        public CompositeActionUnitFromMassBuilder Ounce => MassUnit.Ounce;
-
-        public CompositeActionUnitFromMassBuilder Gram => MassUnit.Gram;
-
-        public CompositeActionUnitFromMassBuilder Ton => MassUnit.Ton;
-
-        public static ActionUnit SIBaseUnit => Kilo.Gram.Meter.Cubed.Per.Second;
+        public static ActionUnit SIBaseUnit => Joule.Per.Hertz;
 
         public static Dimensions Dimensions { get; } = new Dimensions(mass: 1, length: 2, time: -1);
 

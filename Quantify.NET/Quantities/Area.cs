@@ -6,7 +6,7 @@ namespace Quantify.NET.Quantities
 {
     [GeneratedQuantity]
     public readonly partial struct Area : IQuantity<Area, double, AreaUnit>
+
     {
-       
     }
 }

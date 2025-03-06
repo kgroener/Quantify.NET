@@ -39,12 +39,12 @@ namespace Quantify.NET.Quantities.Units.Base
 		}
 	}
 
-	public abstract record Unit<TUnit, TValue> : IUnit<TUnit>, ICompositeUnit<None, TUnit>
-		where TUnit : Unit<TUnit, TValue>,
-		IUnitMetadata<TUnit>,
-		ICompositeUnit<None, TUnit>
-		where TValue : struct, IFloatingPoint<TValue>
-	{
+    public abstract record Unit<TUnit, TValue> : IUnit<TUnit>, ICompositeUnit<None, TUnit>, IDeltaUnit<TUnit, TUnit>
+        where TUnit : Unit<TUnit, TValue>,
+        IUnitMetadata<TUnit>,
+        ICompositeUnit<None, TUnit>
+        where TValue : struct, IFloatingPoint<TValue>
+    {
 		private static readonly Lazy<TUnit[]> BaseUnits;
 
 		// ReSharper disable once StaticMemberInGenericType
@@ -240,11 +240,17 @@ namespace Quantify.NET.Quantities.Units.Base
 			return true;
 		}
 
-		/// <summary>
-		///     Returns true if this unit is equal to the base unit for the quantity.
-		/// </summary>
-		/// <returns></returns>
-		public bool IsBaseUnit()
+        /// <inheritdoc />
+        public TDelta AsDelta<TDelta>() where TDelta : IDeltaUnit<TDelta, TUnit>, IUnit<TDelta>, IUnitMetadata<TDelta>
+        {
+            return TDelta.Create((TUnit)this);
+        }
+
+        /// <summary>
+        ///     Returns true if this unit is equal to the base unit for the quantity.
+        /// </summary>
+        /// <returns></returns>
+        public bool IsBaseUnit()
 		{
 			return FactorToBase == TValue.One;
 		}
@@ -325,8 +331,14 @@ namespace Quantify.NET.Quantities.Units.Base
 			return unit.Abbreviation;
 		}
 
-		public sealed override string ToString()
-		{
+        /// <inheritdoc />
+        static TUnit IDeltaUnit<TUnit, TUnit>.Create(TUnit unit)
+        {
+            return unit;
+        }
+
+        public sealed override string ToString()
+        {
 			return ToString("u", CultureInfo.CurrentCulture);
 		}
 

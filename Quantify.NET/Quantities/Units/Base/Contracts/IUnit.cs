@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
@@ -30,6 +31,15 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <param name="prefixedUnit">the prefixed unit if successful</param>
         /// <returns>true if succeeded and false if the prefix is not supported for this unit.</returns>
         bool TryGetPrefixedUnit(MetricUnitPrefix prefix, [NotNullWhen(true)] out TUnit? prefixedUnit);
+
+        /// <summary>
+        ///     Returns the delta unit variant of this unit
+        /// </summary>
+        /// <typeparam name="TDelta"></typeparam>
+        /// <param name="unit"></param>
+        /// <returns></returns>
+        TDelta AsDelta<TDelta>()
+            where TDelta : IDeltaUnit<TDelta, TUnit>, IUnit<TDelta>, IUnitMetadata<TDelta>;
     }
 
     public interface IUnit

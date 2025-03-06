@@ -105,19 +105,19 @@ var isLength1EqualToLength2 = length1 == length2; // false
 ## Supported quantities
 
 |Quantity|SI unit|Description|Link
-|---|---:|---:|---:
-|Absackle|m.s^6|Absackle is the sixth time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|Abseleration|m.s^3|Abseleration is the third time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|Absement|m.s|Absement is the first time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|Abserk|m.s^4|Abserk is the fourth time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|Absity|m.s^2|Absity is the second time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|Absnap|m.s^5|Absnap is the fifth time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|Absop|m.s^7|Absop is the seventh time-integral of displacement|[https://en.wikipedia.org/wiki/Absement#Higher_integrals](link)
-|AbsorbedDose|Gy|Absorbed dose represents the energy per unit of mass deposited by ionizing radiation in living matter|[https://en.wikipedia.org/wiki/Absorbed_dose](link)
-|AbsorbedDoseRate|Gy.s^-1|Absorbed dose rate is the absorbed dose per unit of time|[https://en.wikipedia.org/wiki/Absorbed_dose](link)
-|Acceleration|m.s^-2|Acceleration is the rate of change of the velocity of an object with respect to time.|[https://en.wikipedia.org/wiki/Acceleration](link)
-|AmountOfSubstance|mol|Represents the quantity of amount of substance, the number of particles in a sample.|[https://en.wikipedia.org/wiki/Amount_of_substance](link)
-|Angle|rad|The ratio of circular arc length to radius|[https://en.wikipedia.org/wiki/Angle](linkO)
+|---|---:|---:|:---
+|Absackle|m.s^6|Absackle is the sixth time-integral of displacement|[link](https://en.wikipedia.org/wiki/Absement#Higher_integrals)
+|Abseleration|m.s^3|Abseleration is the third time-integral of displacement|[link](https://en.wikipedia.org/wiki/Absement#Higher_integrals)
+|Absement|m.s|Absement is the first time-integral of displacement|[link](https://en.wikipedia.org/wiki/Absement#Higher_integrals)
+|Abserk|m.s^4|Abserk is the fourth time-integral of displacement|[link](https://en.wikipedia.org/wiki/Absement#Higher_integrals)
+|Absity|m.s^2|Absity is the second time-integral of displacement|[link](https://en.wikipedia.org/wiki/Absement#Higher_integrals)
+|Absnap|m.s^5|Absnap is the fifth time-integral of displacement|[link](https://en.wikipedia.org/wiki/Absement#Higher_integrals)
+|Absop|m.s^7|Absop is the seventh time-integral of displacement|[link](https://en.wikipedia.org/wiki/Absement#Higher_integrals)
+|AbsorbedDose|Gy|Absorbed dose represents the energy per unit of mass deposited by ionizing radiation in living matter|[link](https://en.wikipedia.org/wiki/Absorbed_dose)
+|AbsorbedDoseRate|Gy.s^-1|Absorbed dose rate is the absorbed dose per unit of time|[link](https://en.wikipedia.org/wiki/Absorbed_dose)
+|Acceleration|m.s^-2|Acceleration is the rate of change of the velocity of an object with respect to time.|[link](https://en.wikipedia.org/wiki/Acceleration)
+|AmountOfSubstance|mol|Represents the quantity of amount of substance, the number of particles in a sample.|[link](https://en.wikipedia.org/wiki/Amount_of_substance)
+|Angle|rad|The ratio of circular arc length to radius|[link](https://en.wikipedia.org/wiki/Angle)
 |AngularAcceleration|rad.s^-2|description|TODO
 |AngularMomentum|kg.m^2.s^-1|description|TODO
 |AngularVelocity|rad.s^-1|description|TODO

@@ -1,8 +1,7 @@
-﻿using Quantify.NET.Quantities;
+﻿using System;
 using NUnit.Framework;
-using System;
+using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
-using Length = Quantify.NET.Quantities.Length;
 
 namespace Quantify.NET.Tests.Types
 {
@@ -47,34 +46,41 @@ namespace Quantify.NET.Tests.Types
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
-        //[TestCase(10, "m/s", "+", 15, "km/h", 14.166666666666668, "m/s")]
-        //[TestCase(15, "km/h", "+", 10, "m/s", 51, "km/h")]
-        //[TestCase(1, "km/d", "-", 41.66666666666666666, "m/h", 0, "km/d")]
-        ////[TestCase(1, "c", "-", 1, "ly/yr", 0, "c", 1E-3)]
-        //public void Velocity_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit,
-        //    double? tolerance = 3E-16)
-        //{
-        //    var a = new Velocity(valueA, (VelocityUnit)unitA);
-        //    var b = new Velocity(valueB, (VelocityUnit)unitB);
+        [TestCase(10, "m/s", "+", 15, "km/h", 14.166666666666668, "m/s")]
+        [TestCase(15, "km/h", "+", 10, "m/s", 51, "km/h")]
+        [TestCase(1, "km/d", "-", 41.66666666666666666, "m/h", 0, "km/d")]
+        //[TestCase(1, "c", "-", 1, "ly/yr", 0, "c", 1E-3)]
+        public void Velocity_Math_CorrectResult(
+            double valueA,
+            string unitA,
+            string @operator,
+            double valueB,
+            string unitB,
+            double expectedResult,
+            string expectedResultUnit,
+            double tolerance = 3E-16)
+        {
+            var a = new Velocity(valueA, (VelocityUnit)unitA);
+            var b = new Velocity(valueB, (VelocityUnit)unitB);
 
-        //    Velocity result;
-        //    switch (@operator)
-        //    {
-        //        case "+":
-        //            result = a + b;
-        //            break;
+            Velocity result;
+            switch (@operator)
+            {
+                case "+":
+                    result = a + b;
+                    break;
 
-        //        case "-":
-        //            result = a - b;
-        //            break;
+                case "-":
+                    result = a - b;
+                    break;
 
-        //        default:
-        //            throw new ArgumentOutOfRangeException(nameof(@operator));
-        //    }
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(@operator));
+            }
 
-        //    Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
-        //    Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
-        //}
+            Assert.That(result.Value, Is.EqualTo(expectedResult).Within(tolerance));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
+        }
 
         //[TestCase(1, "m/s", null, "1 m/s")]
         //[TestCase(1, "m.s^-1", null, "1 m.s^-1")]

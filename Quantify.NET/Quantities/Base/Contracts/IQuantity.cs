@@ -1,23 +1,31 @@
-﻿using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
+﻿using System;
 using System.Globalization;
 using System.Numerics;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Base.Contracts
 {
-    public interface IQuantity<TSelf, TValue, TUnit> :
+    public interface IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit> :
         IQuantity<TValue>,
-        IEqualityOperators<TSelf, TSelf, bool>,
         IComparisonOperators<TSelf, TSelf, bool>,
+        IMultiplyOperators<TSelf, TValue, TSelf>,
+        IDivisionOperators<TSelf, TValue, TSelf>,
+        IAdditionOperators<TSelf, TDelta, TSelf>,
+        ISubtractionOperators<TSelf, TDelta, TSelf>,
+        IEquatable<TSelf>,
         IComparable<TSelf>,
         IFormattable,
         IParsable<TSelf>
-        where TSelf : struct, IQuantity<TSelf, TValue, TUnit>
+        where TSelf : struct, IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit>
+        where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
         where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
         where TValue : struct, IFloatingPoint<TValue>
+        where TDeltaUnit : Unit<TDeltaUnit, TValue>, IUnitMetadata<TDeltaUnit>
     {
-
+        /// <summary>
+        ///     The unit of this quantity
+        /// </summary>
         new TUnit Unit { get; }
 
         /// <summary>
@@ -27,6 +35,12 @@ namespace Quantify.NET.Quantities.Base.Contracts
         /// <param name="unit"></param>
         /// <returns></returns>
         public static abstract TSelf Create(TValue value, TUnit unit);
+
+        /// <summary>
+        ///     Explicitly converts this quantity to the value type
+        /// </summary>
+        /// <param name="self"></param>
+        public static abstract explicit operator TValue(TSelf self);
 
         /// <summary>
         ///     Converts this quantity to the specified unit
@@ -42,25 +56,43 @@ namespace Quantify.NET.Quantities.Base.Contracts
         TSelf ConvertToBaseUnit();
 
         /// <summary>
-        /// </summary>
-        /// <param name="other"></param>
-        /// <returns></returns>
-        public bool Equals(TSelf other);
-
-        /// <summary>
         ///     Checks if this quantity has the same value to the other when converted to the same unit.
         /// </summary>
         /// <param name="other"></param>
         /// <returns></returns>
         bool IsSameAs(TSelf other);
 
-
+        /// <summary>
+        ///     Converts the quantity to a string using the specified format
+        /// </summary>
+        /// <param name="format"></param>
+        /// <returns></returns>
         string ToString(string format);
+
+        /// <summary>
+        ///     Converts the quantity to a string using the specified culture
+        /// </summary>
+        /// <param name="culture"></param>
+        /// <returns></returns>
         string ToString(CultureInfo culture);
+
+        /// <summary>
+        ///     Converts the quantity to a string using the specified format and culture
+        /// </summary>
+        /// <param name="format"></param>
+        /// <param name="culture"></param>
+        /// <returns></returns>
         string ToString(string format, CultureInfo culture);
     }
 
-    public interface IQuantity<TValue>
+    public interface IQuantity<TSelf, TValue, TUnit> : IQuantity<TSelf, TValue, TUnit, TSelf, TUnit>
+        where TSelf : struct, IQuantity<TSelf, TValue, TUnit>
+        where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+        where TValue : struct, IFloatingPoint<TValue>
+    {
+    }
+
+    public interface IQuantity<out TValue>
         where TValue : struct, IFloatingPoint<TValue>
     {
         /// <summary>

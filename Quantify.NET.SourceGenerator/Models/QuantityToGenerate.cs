@@ -1,0 +1,13 @@
+﻿namespace Quantify.NET.SourceGenerator.Models
+{
+    internal class QuantityToGenerate
+    {
+        public string? Name { get; internal set; }
+        public string? Namespace { get; internal set; }
+        public string? TSelf { get; internal set; }
+        public string? TValue { get; internal set; }
+        public string? TUnit { get; internal set; }
+        public string? TDelta { get; set; }
+        public string? TDeltaUnit { get; set; }
+    }
+}

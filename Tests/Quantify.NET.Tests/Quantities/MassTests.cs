@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
 using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities;
@@ -39,33 +40,40 @@ namespace Quantify.NET.Tests.Quantities
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
-        //[TestCase(10, "kg", "+", 15, "g", 10.015, "kg")]
-        //[TestCase(15, "g", "+", 10, "g", 25, "g")]
-        //[TestCase(10, "kg", "-", 15, "g", 9.985, "kg")]
-        //[TestCase(1, "Mg", "-", 1, "t", 0, "Mg")]
-        //public void Mass_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
-        //{
-        //    var a = new Mass(valueA, (MassUnit)unitA);
-        //    var b = new Mass(valueB, (MassUnit)unitB);
+        [TestCase(10, "kg", "+", 15, "g", 10.015, "kg")]
+        [TestCase(15, "g", "+", 10, "g", 25, "g")]
+        [TestCase(10, "kg", "-", 15, "g", 9.985, "kg")]
+        [TestCase(1, "Mg", "-", 1, "t", 0, "Mg")]
+        public void Mass_Math_CorrectResult(
+            double valueA,
+            string unitA,
+            string @operator,
+            double valueB,
+            string unitB,
+            double expectedResult,
+            string expectedResultUnit)
+        {
+            var a = new Mass(valueA, (MassUnit)unitA);
+            var b = new Mass(valueB, (MassUnit)unitB);
 
-        //    Mass result;
-        //    switch (@operator)
-        //    {
-        //        case "+":
-        //            result = a + b;
-        //            break;
+            Mass result;
+            switch (@operator)
+            {
+                case "+":
+                    result = a + b;
+                    break;
 
-        //        case "-":
-        //            result = a - b;
-        //            break;
+                case "-":
+                    result = a - b;
+                    break;
 
-        //        default:
-        //            throw new ArgumentOutOfRangeException(nameof(@operator));
-        //    }
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(@operator));
+            }
 
-        //    Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
-        //    Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
-        //}
+            Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
+        }
 
         [TestCase("1 kg", 1d, "kg")]
         [TestCase("0.1 g", 0.1d, "g")]

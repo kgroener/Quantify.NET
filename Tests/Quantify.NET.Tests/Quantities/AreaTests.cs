@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using System;
+using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
@@ -32,32 +33,39 @@ namespace Quantify.NET.Tests.Types
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
-        //[TestCase(10, "m^2", "+", 15, "cm^2", 10.0015, "m^2")]
-        //[TestCase(15, "cm^2", "+", 10, "m^2", 100015, "cm^2")]
-        //[TestCase(10, "m^2", "-", 15, "cm^2", 9.9985, "m^2")]
-        //[TestCase(1, "yd^2", "-", 8361.2736, "cm^2", 0, "yd^2")]
-        //public void Area_Math_CorrectResult(double valueA, string unitA, string @operator, double valueB, string unitB, double expectedResult, string expectedResultUnit)
-        //{
-        //    var a = new Area(valueA, (AreaUnit)unitA);
-        //    var b = new Area(valueB, (AreaUnit)unitB);
+        [TestCase(10, "m^2", "+", 15, "cm^2", 10.0015, "m^2")]
+        [TestCase(15, "cm^2", "+", 10, "m^2", 100015, "cm^2")]
+        [TestCase(10, "m^2", "-", 15, "cm^2", 9.9985, "m^2")]
+        [TestCase(1, "yd^2", "-", 8361.2736, "cm^2", 0, "yd^2")]
+        public void Area_Math_CorrectResult(
+            double valueA,
+            string unitA,
+            string @operator,
+            double valueB,
+            string unitB,
+            double expectedResult,
+            string expectedResultUnit)
+        {
+            var a = new Area(valueA, (AreaUnit)unitA);
+            var b = new Area(valueB, (AreaUnit)unitB);
 
-        //    Area result;
-        //    switch (@operator)
-        //    {
-        //        case "+":
-        //            result = a + b;
-        //            break;
+            Area result;
+            switch (@operator)
+            {
+                case "+":
+                    result = a + b;
+                    break;
 
-        //        case "-":
-        //            result = a - b;
-        //            break;
+                case "-":
+                    result = a - b;
+                    break;
 
-        //        default:
-        //            throw new ArgumentOutOfRangeException(nameof(@operator));
-        //    }
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(@operator));
+            }
 
-        //    Assert.That(result.Value, Is.EqualTo(expectedResult).Within(3E-16));
-        //    Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
-        //}
+            Assert.That(result.Value, Is.EqualTo(expectedResult).Within(3E-16));
+            Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
+        }
     }
 }

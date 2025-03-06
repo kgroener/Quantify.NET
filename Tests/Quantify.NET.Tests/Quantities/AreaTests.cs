@@ -33,10 +33,10 @@ namespace Quantify.NET.Tests.Types
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
-        [TestCase(10, "m^2", "+", 15, "cm^2", 10.0015, "m^2")]
-        [TestCase(15, "cm^2", "+", 10, "m^2", 100015, "cm^2")]
-        [TestCase(10, "m^2", "-", 15, "cm^2", 9.9985, "m^2")]
-        [TestCase(1, "yd^2", "-", 8361.2736, "cm^2", 0, "yd^2")]
+        [TestCase(10, "m^2", "+", 15, "cm^2", 10.0015, "m²")]
+        [TestCase(15, "cm^2", "+", 10, "m^2", 100015, "cm²")]
+        [TestCase(10, "m^2", "-", 15, "cm^2", 9.9985, "m²")]
+        [TestCase(1, "yd^2", "-", 8361.2736, "cm^2", 0, "yd²")]
         public void Area_Math_CorrectResult(
             double valueA,
             string unitA,

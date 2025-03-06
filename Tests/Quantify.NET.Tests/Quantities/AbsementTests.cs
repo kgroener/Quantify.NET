@@ -8,7 +8,7 @@ namespace Quantify.NET.Tests.Types
     {
         [TestCase(1, "m.s", 1, "m.s")]
         [TestCase(20, "m.s", 5.5555555555555558E-06d, "km.h")]
-        [TestCase(1, "ft.s", 5.2609427420000008E-08d, "mi.h")]
+        [TestCase(1, "ft.s", 5.2609427609427611E-08d, "mi.h")]
         public void Absement_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
             var from = new Absement(valueFrom, (AbsementUnit)unitFrom);

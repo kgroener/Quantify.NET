@@ -8,7 +8,7 @@ namespace Quantify.NET.Tests.Types
     {
         [TestCase(1, "m.s^3", 1, "m.s^3")]
         [TestCase(20, "m.s^3", 4.2866941015089162E-13d, "km.h^3")]
-        [TestCase(1, "ft.s^3", 4.0593693996913586E-15d, "mi.h^3")]
+        [TestCase(1, "ft.s^3", 4.0593694143076858E-15d, "mi.h^3")]
         public void Abseleration_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
             var from = new Abseleration(valueFrom, (AbselerationUnit)unitFrom);

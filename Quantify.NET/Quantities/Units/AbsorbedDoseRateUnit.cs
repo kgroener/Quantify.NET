@@ -39,11 +39,11 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<EnergyUnit, MassUnit, TimeUnit>
 
     {
-        public AbsorbedDoseRateUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AbsorbedDoseRateUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public AbsorbedDoseRateUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AbsorbedDoseRateUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 

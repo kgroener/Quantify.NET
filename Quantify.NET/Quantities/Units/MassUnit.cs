@@ -10,7 +10,7 @@ namespace Quantify.NET.Quantities.Units
     public sealed record MassUnit : PrefixableUnit<MassUnit, CompositeUnitBuilder<None, MassUnit>, IPrefixableMassUnits<MassUnit>>, IUnitMetadata<MassUnit>
     {
         /// <inheritdoc />
-        public MassUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private MassUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
@@ -42,7 +42,7 @@ namespace Quantify.NET.Quantities.Units
             PrefixedCompositeUnitBuilder<MassUnit, IPrefixableMassUnits<TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableMassUnits<TCompositeUnit>>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, MassUnit>,
-            IPrefixableMassUnits<TCompositeUnit>
+            IMassUnits<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, MassUnit>
             where TUnitIn : IUnitMetadata<TUnitIn>
         {
@@ -97,6 +97,12 @@ namespace Quantify.NET.Quantities.Units
         {
             TCompositeUnit Gram { get; }
             TCompositeUnit Ton { get; }
+        }
+
+        public interface IMassUnits<out TCompositeUnit> : IPrefixableMassUnits<TCompositeUnit>
+        {
+            TCompositeUnit Pound { get; }
+            TCompositeUnit Ounce { get; }
         }
     }
 }

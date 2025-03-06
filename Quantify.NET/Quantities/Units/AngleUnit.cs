@@ -14,11 +14,11 @@ namespace Quantify.NET.Quantities.Units
 {
     public sealed record AngleUnit : PrefixableUnit<AngleUnit, CompositeUnitBuilder<None, AngleUnit>, IPrefixableAngleUnits<AngleUnit>>, IUnitMetadata<AngleUnit>
     {
-        public AngleUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AngleUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public AngleUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AngleUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 

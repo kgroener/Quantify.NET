@@ -33,7 +33,7 @@ namespace Quantify.NET.Quantities.Units.Base
 			return unit2;
 		}
 
-		public bool TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out TUnit? unit2)
+		bool ICompositeUnit<None, TUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out TUnit? unit2)
 		{
 			return base.TryGetComponents(out unit1, out unit2);
 		}

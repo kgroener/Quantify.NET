@@ -22,11 +22,10 @@ namespace Quantify.NET.SourceGenerator
                     "QuantityAttribute.g.cs",
                     SourceText.From(Sources.GetMarkerAttributeSource(), Encoding.UTF8)));
 
-            var quantitiesToGenerate = context.SyntaxProvider.
-                ForAttributeWithMetadataName(
+            IncrementalValuesProvider<QuantityToGenerate> quantitiesToGenerate = context.SyntaxProvider.ForAttributeWithMetadataName(
                     "Quantify.NET.Attributes.GeneratedQuantityAttribute",
-                    predicate: static (s, _) => true,
-                    transform: static (ctx, _) => GetQuantityToGenerate(ctx.SemanticModel, ctx.TargetNode))
+                    static (_, _) => true,
+                    static (ctx, _) => GetQuantityToGenerate(ctx.SemanticModel, ctx.TargetNode))
                 .Where(static m => m is not null);
 
             context.RegisterSourceOutput(quantitiesToGenerate, static (spc, source) => Execute(source, spc));

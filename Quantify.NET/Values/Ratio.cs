@@ -5,7 +5,7 @@ using Quantify.NET.Quantities.Base.Contracts;
 namespace Quantify.NET.Values
 {
     /// <summary>
-    ///     Represents a ratio between two quantities
+    ///     Represents a ratio between two of the same quantity
     /// </summary>
     /// <typeparam name="T"></typeparam>
     /// <typeparam name="TQuantity"></typeparam>

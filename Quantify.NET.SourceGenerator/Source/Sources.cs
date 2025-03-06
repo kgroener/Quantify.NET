@@ -1,4 +1,5 @@
-﻿using Quantify.NET.SourceGenerator.Models;
+﻿using System.Text;
+using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
 {
@@ -11,6 +12,7 @@ using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Values;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -19,8 +21,10 @@ namespace #{NAMESPACE}#
 {
     public readonly partial struct #{QUANTITY_NAME}#
     {
+        [SetsRequiredMembers]
         public #{QUANTITY_NAME}#()
         {
+            Value = default;
             Unit = #{QUANTITY_UNIT}#.SIBaseUnit;
         }
 
@@ -205,6 +209,12 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
+        public static Ratio<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#> operator /(#{QUANTITY_NAME}# left, #{QUANTITY_NAME}# right)
+        {
+            return new Ratio<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#>(left.Value / right.ConvertTo(left.Unit).Value);
+        }
+
+        /// <inheritdoc />
         public static #{QUANTITY_NAME}# operator +(#{QUANTITY_NAME}# left, #{QUANTITY_DELTA}# right)
         {
             var delta = right.ConvertTo(left.Unit.AsDelta<#{QUANTITY_DELTA_UNIT}#>());
@@ -246,13 +256,15 @@ namespace Quantify.NET.Attributes
 
         public static string GetQuantitySource(QuantityToGenerate quantity)
         {
-            string source = QuantitySource
-                .Replace("#{NAMESPACE}#", quantity.Namespace)
-                .Replace("#{QUANTITY_NAME}#", quantity.Name)
-                .Replace("#{QUANTITY_VALUE}#", quantity.TValue)
-                .Replace("#{QUANTITY_DELTA}#", quantity.TDelta)
-                .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit)
-                .Replace("#{QUANTITY_UNIT}#", quantity.TUnit);
+            var builder = new StringBuilder(QuantitySource);
+            var source = builder
+                .Replace("#{NAMESPACE}#", quantity.Namespace!)
+                .Replace("#{QUANTITY_NAME}#", quantity.Name!)
+                .Replace("#{QUANTITY_VALUE}#", quantity.TValue!)
+                .Replace("#{QUANTITY_UNIT}#", quantity.TUnit!)
+                .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
+                .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit!)
+                .ToString();
 
             return source;
         }

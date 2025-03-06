@@ -1,7 +1,7 @@
-﻿using Quantify.NET.Quantities.Units;
+﻿using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
-using System.Numerics;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {

@@ -125,6 +125,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |AreaDensity|kg.m^-2|description|TODO
 |CentrifugalForce|N.rad|description|TODO
 |ChemicalPotential|J.mol^-1|description|TODO
+|Compressibility|Pa^-1|description|TODO
 |Crackle|m.s^-5|description|TODO
 |Density|kg.l^-1|description|TODO
 |DynamicViscosity|Pa.s|description|TODO

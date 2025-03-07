@@ -1,11 +1,20 @@
-﻿using Quantify.NET.Attributes;
+﻿using System.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
     [GeneratedQuantity]
-    public readonly partial struct Angle : IQuantity<Angle, double, AngleUnit>
+    public readonly partial struct Angle : IQuantity<Angle, double, AngleUnit>,
+                                           IDivisionOperators<Angle, Time, Frequency>
     {
+        /// <inheritdoc />
+        public static Frequency operator /(Angle left, Time right)
+        {
+            return new Frequency(
+                left.Value / right.Value,
+                FrequencyUnit.Create(left.Unit, right.Unit));
+        }
     }
 }

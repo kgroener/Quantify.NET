@@ -1,10 +1,10 @@
-﻿using Quantify.NET.Attributes;
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -23,11 +23,14 @@ namespace Quantify.NET.Quantities.Units
 
         public static VolumeUnit Create(LengthUnit length)
         {
-            return new VolumeUnit(
-                $"{length.Abbreviation}³",
-                $"cubic {length.Name}",
-                length.FactorToBase * length.FactorToBase * length.FactorToBase,
-                false);
+            var abbreviation = $"{length.Abbreviation}³";
+            return GetOrAdd(
+                abbreviation,
+                abr => new VolumeUnit(
+                    abr,
+                    $"cubic {length.Name}",
+                    length.FactorToBase * length.FactorToBase * length.FactorToBase,
+                    false));
         }
 
         /// <summary>

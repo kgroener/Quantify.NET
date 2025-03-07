@@ -35,11 +35,12 @@ namespace Quantify.NET.Quantities.Units
 
         public static AccelerationUnit Create(LengthUnit length, TimeUnit time)
         {
-            return new AccelerationUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}⁻²",
+            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻²";
+            return GetOrAdd(abbreviation, abr => new AccelerationUnit(
+                abr,
                 $"{length.Name} per {time.Name} squared",
                 length.FactorToBase / (time.FactorToBase * time.FactorToBase),
-                false);
+                false));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)

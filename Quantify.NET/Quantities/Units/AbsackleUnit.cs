@@ -1,15 +1,12 @@
-﻿using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition;
+﻿using System;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-
-using CompositeAccelerationUnitBuilder =
-    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
-        Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SixthPowerUnitBuilder<
-            Quantify.NET.Quantities.Units.LengthUnit,
-            Quantify.NET.Quantities.Units.TimeUnit,
-            Quantify.NET.Quantities.Units.AbsackleUnit>>;
+using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SixthPowerUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit,
+        Quantify.NET.Quantities.Units.TimeUnit,
+        Quantify.NET.Quantities.Units.AbsackleUnit>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -32,11 +29,14 @@ namespace Quantify.NET.Quantities.Units
 
         public static AbsackleUnit Create(LengthUnit length, TimeUnit time)
         {
-            return new AbsackleUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}⁶",
-                $"{length.Name} {time.Name} to the sixth power",
-                length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                false);
+            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁶";
+            return GetOrAdd(
+                abbreviation,
+                abr => new AbsackleUnit(
+                    abr,
+                    $"{length.Name} {time.Name} to the sixth power",
+                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
+                    false));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)

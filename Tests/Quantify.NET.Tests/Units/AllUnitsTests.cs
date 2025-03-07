@@ -1,23 +1,21 @@
-﻿using NUnit.Framework;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Quantify.NET.Tests.Units
 {
     public class AllUnitsTests
     {
-        private const System.Reflection.BindingFlags PublicStatic = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public;
-        private const System.Reflection.BindingFlags PublicInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
+        private const BindingFlags PublicStatic = BindingFlags.Static | BindingFlags.Public;
+        private const BindingFlags PublicInstance = BindingFlags.Instance | BindingFlags.Public;
 
 #if !DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
         [TestCaseSource(nameof(GetAllUnits))]
@@ -35,7 +33,7 @@ namespace Quantify.NET.Tests.Units
             Assert.That(b, Is.Not.NaN);
         }
 
-        [TestCaseSource(nameof(GetAllUnitTypes))]
+        [TestCaseSource(nameof(GetAllUnitTypes), [nameof(ValidateUnitHasNoPublicConstructors)])]
         [Parallelizable]
         public void ValidateUnitHasNoPublicConstructors(Type type)
         {
@@ -48,7 +46,38 @@ namespace Quantify.NET.Tests.Units
             });
         }
 
-        public static IEnumerable<TestCaseData> GetAllUnitTypes()
+        [TestCaseSource(nameof(GetAllUnitTypes), [nameof(ValidateCreateMethodDoesNotCreateDuplicates)])]
+        [Parallelizable]
+        public void ValidateCreateMethodDoesNotCreateDuplicates(Type type)
+        {
+            Assert.Multiple(
+                () =>
+                {
+                    foreach (var method in type.GetRuntimeMethods())
+                    {
+                        if (method.Name == "Create" && method.IsPublic && method.GetParameters().All(p => p.ParameterType.IsAssignableTo(typeof(IUnit))))
+                        {
+                            Assert.That(method.IsStatic, Is.True, method.ToString);
+
+                            object[] arguments = method
+                                .GetParameters()
+                                .Select(p => p.ParameterType.GetRuntimeProperty(nameof(MassUnit.SIBaseUnit)))
+                                .Select(p => p?.GetValue(null))
+                                .ToArray();
+
+                            Assert.That(arguments, Has.All.Not.Null, method.ToString);
+
+                            var unit1 = (IUnit)method.Invoke(null, arguments);
+                            var unit2 = (IUnit)method.Invoke(null, arguments);
+
+                            Assert.That(unit1, Is.Not.Null, method.ToString);
+                            Assert.That(unit1, Is.SameAs(unit2), method.ToString);
+                        }
+                    }
+                });
+        }
+
+        public static IEnumerable<TestCaseData> GetAllUnitTypes(string prefix)
         {
             foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
             {
@@ -57,7 +86,7 @@ namespace Quantify.NET.Tests.Units
                     continue;
                 }
 
-                yield return new TestCaseData(unitType).SetName(unitType.Name);
+                yield return new TestCaseData(unitType).SetName($"{prefix} {unitType.Name}");
             }
         }
 

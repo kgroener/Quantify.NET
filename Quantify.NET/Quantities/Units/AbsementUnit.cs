@@ -1,11 +1,10 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using System;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-using CompositeAccelerationUnitBuilder =
-    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
-        Quantify.NET.Quantities.Units.LengthUnit,
-        Quantify.NET.Quantities.Units.AbsementUnit>;
+using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.LengthUnit,
+    Quantify.NET.Quantities.Units.AbsementUnit>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -24,11 +23,14 @@ namespace Quantify.NET.Quantities.Units
 
         public static AbsementUnit Create(LengthUnit length, TimeUnit time)
         {
-            return new AbsementUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}",
-                $"{length.Name} {time.Name}",
-                length.FactorToBase * time.FactorToBase,
-                false);
+            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}";
+            return GetOrAdd(
+                abbreviation,
+                abr => new AbsementUnit(
+                    abr,
+                    $"{length.Name} {time.Name}",
+                    length.FactorToBase * time.FactorToBase,
+                    false));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)

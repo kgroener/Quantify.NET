@@ -1,14 +1,12 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using System;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-
-using CompositeAccelerationUnitBuilder =
-    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
-        Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
-            Quantify.NET.Quantities.Units.LengthUnit,
-            Quantify.NET.Quantities.Units.TimeUnit,
-            Quantify.NET.Quantities.Units.AbsityUnit>>;
+using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit,
+        Quantify.NET.Quantities.Units.TimeUnit,
+        Quantify.NET.Quantities.Units.AbsityUnit>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -31,11 +29,14 @@ namespace Quantify.NET.Quantities.Units
 
         public static AbsityUnit Create(LengthUnit length, TimeUnit time)
         {
-            return new AbsityUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}²",
-                $"{length.Name} {time.Name} squared",
-                length.FactorToBase * (time.FactorToBase * time.FactorToBase),
-                false);
+            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}²";
+            return GetOrAdd(
+                abbreviation,
+                abr => new AbsityUnit(
+                    abr,
+                    $"{length.Name} {time.Name} squared",
+                    length.FactorToBase * (time.FactorToBase * time.FactorToBase),
+                    false));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)

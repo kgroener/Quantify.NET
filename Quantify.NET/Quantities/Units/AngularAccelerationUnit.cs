@@ -35,16 +35,47 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
-        public static CompositeAngularAccelerationUnitBuilder Radian => AngleUnit.Radian;
-        public static CompositeAngularAccelerationUnitBuilder Degree => AngleUnit.Degree;
         public static CompositeAngularAccelerationUnitBuilder Arcminute => AngleUnit.Arcminute;
         public static CompositeAngularAccelerationUnitBuilder Arcsecond => AngleUnit.Arcsecond;
+        public static CompositeAngularAccelerationUnitBuilder BinaryDegree => AngleUnit.BinaryDegree;
+        public static CompositeAngularAccelerationUnitBuilder Degree => AngleUnit.Degree;
         public static CompositeAngularAccelerationUnitBuilder Grad => AngleUnit.Grad;
-        public static CompositeAngularAccelerationUnitBuilder Turn => AngleUnit.Turn;
         public static CompositeAngularAccelerationUnitBuilder HourAngle => AngleUnit.HourAngle;
         public static CompositeAngularAccelerationUnitBuilder Point => AngleUnit.Point;
-        public static CompositeAngularAccelerationUnitBuilder BinaryDegree => AngleUnit.BinaryDegree;
         public static CompositeAngularAccelerationUnitBuilder Quadrant => AngleUnit.Quadrant;
+
+        public static CompositeAngularAccelerationUnitBuilder Radian => AngleUnit.Radian;
+        public static CompositeAngularAccelerationUnitBuilder Turn => AngleUnit.Turn;
+
+        /// <inheritdoc />
+        static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.Create(AngleUnit unit1, TimeUnit unit2)
+        {
+            return Create(unit1, unit2);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out AngleUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            return TryGetComponents<AngleUnit, TimeUnit>(out unit1, out unit2);
+        }
+
+        /// <inheritdoc />
+        public static AngularAccelerationUnit SIBaseUnit => Radian.Per.Second.Squared;
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(ratio: 1, time: -2);
+
+        public static AngularAccelerationUnit Create(AngleUnit angle, TimeUnit time)
+        {
+            var abbreviation = $"{angle.Abbreviation}.{time.Abbreviation}⁻²";
+            return GetOrAdd(
+                abbreviation,
+                abr => new AngularAccelerationUnit(
+                    abr,
+                    $"{angle.Name} per {time.Name} squared",
+                    angle.FactorToBase / (time.FactorToBase * time.FactorToBase),
+                    false));
+        }
 
 
         /// <inheritdoc />
@@ -59,33 +90,6 @@ namespace Quantify.NET.Quantities.Units
             return new AngularAccelerationUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
-        public static AngularAccelerationUnit Create(AngleUnit angle, TimeUnit time)
-        {
-            return new AngularAccelerationUnit(
-                $"{angle.Abbreviation}.{time.Abbreviation}⁻²",
-                $"{angle.Name} per {time.Name} squared",
-                angle.FactorToBase / (time.FactorToBase * time.FactorToBase),
-                false);
-        }
-
-        /// <inheritdoc />
-        public static AngularAccelerationUnit SIBaseUnit => Radian.Per.Second.Squared;
-
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(ratio: 1, time: -2);
-
-        /// <inheritdoc />
-        static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.Create(AngleUnit unit1, TimeUnit unit2)
-        {
-            return Create(unit1, unit2);
-        }
-
-        /// <inheritdoc />
-        public bool TryGetComponents([NotNullWhen(true)] out AngleUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
-        {
-            return TryGetComponents<AngleUnit, TimeUnit>(out unit1, out unit2);
-        }
-
         public class PrefixedAngularAccelerationUnitBuilder<TCompositeBuilder> :
             IPrefixedUnitBuilder<PrefixedAngularAccelerationUnitBuilder<TCompositeBuilder>, IPrefixableAngleUnits<TCompositeBuilder>>,
             IPrefixableAngleUnits<TCompositeBuilder>
@@ -98,11 +102,6 @@ namespace Quantify.NET.Quantities.Units
                 _prefix = prefix;
             }
 
-            public static IPrefixableAngleUnits<TCompositeBuilder> Create(MetricUnitPrefix prefix)
-            {
-                return new PrefixedAngularAccelerationUnitBuilder<TCompositeBuilder>(prefix);
-            }
-
             /// <inheritdoc />
             public TCompositeBuilder Radian => TCompositeBuilder.Create(AngleUnit.Radian.GetPrefixedUnit(_prefix));
 
@@ -111,6 +110,11 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc />
             public TCompositeBuilder Grad => TCompositeBuilder.Create(AngleUnit.Grad.GetPrefixedUnit(_prefix));
+
+            public static IPrefixableAngleUnits<TCompositeBuilder> Create(MetricUnitPrefix prefix)
+            {
+                return new PrefixedAngularAccelerationUnitBuilder<TCompositeBuilder>(prefix);
+            }
         }
     }
 }

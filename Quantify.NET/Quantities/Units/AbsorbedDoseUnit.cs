@@ -1,20 +1,14 @@
-﻿using Quantify.NET.Attributes;
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.AbsorbedDoseUnit;
 using static Quantify.NET.Quantities.Units.EnergyUnit;
 using CompositeAbsorbedDoseUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.EnergyUnit,
-    Quantify.NET.Quantities.Units.MassUnit,
-    Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.EnergyUnit,
         Quantify.NET.Quantities.Units.AbsorbedDoseUnit>>;
 
@@ -52,11 +46,14 @@ namespace Quantify.NET.Quantities.Units
 
         public static AbsorbedDoseUnit Create(EnergyUnit energy, MassUnit mass)
         {
-            return new AbsorbedDoseUnit(
-                $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹",
-                $"{energy.Name} per {mass.Name}",
-                energy.FactorToBase / mass.FactorToBase,
-                false);
+            var abbreviation = $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹";
+            return GetOrAdd(
+                abbreviation,
+                abr => new AbsorbedDoseUnit(
+                    abr,
+                    $"{energy.Name} per {mass.Name}",
+                    energy.FactorToBase / mass.FactorToBase,
+                    false));
         }
 
         public bool TryGetComponents([NotNullWhen(true)] out EnergyUnit? unit1, [NotNullWhen(true)] out MassUnit? unit2)

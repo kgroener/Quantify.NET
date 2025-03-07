@@ -8,13 +8,15 @@ using static Quantify.NET.Quantities.Units.AngleUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AngleUnit : PrefixableUnit<AngleUnit, CompositeUnitBuilder<None, AngleUnit>, IPrefixableAngleUnits<AngleUnit>>, IUnitMetadata<AngleUnit>
+    public sealed record AngleUnit : PrefixableUnit<AngleUnit, CompositeUnitBuilder<None, AngleUnit>, IPrefixableAngleUnits<AngleUnit>>,
+                                     IUnitMetadata<AngleUnit>,
+                                     IStaticAngleUnits<AngleUnit>
     {
-        public AngleUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AngleUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public AngleUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AngleUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
@@ -27,6 +29,10 @@ namespace Quantify.NET.Quantities.Units
         [UnitAlias("gon")]
         public static AngleUnit Grad { get; } = new AngleUnit("grad", "gradian", Math.PI / 200, true);
         public static AngleUnit Turn { get; } = new AngleUnit("turn", "turn", 2 * Math.PI, false);
+
+        [UnitAlias("rev")]
+        public static AngleUnit Revolution { get; } = new("r", "revolution", 2 * Math.PI, false);
+
         public static AngleUnit HourAngle { get; } = new AngleUnit("h", "hour angle", Math.PI/12, false);
         public static AngleUnit Point { get; } = new AngleUnit("point", "point", Math.PI/16, false);
         public static AngleUnit BinaryDegree { get; } = new AngleUnit("BAM", "binary degree", Math.PI/128, false);
@@ -94,6 +100,21 @@ namespace Quantify.NET.Quantities.Units
             TCompositeUnit Radian { get; }
             TCompositeUnit Degree { get; }
             TCompositeUnit Grad { get; }
+        }
+
+        public interface IStaticAngleUnits<out TCompositeUnit>
+        {
+            public static abstract TCompositeUnit Radian { get; }
+            public static abstract TCompositeUnit Degree { get; }
+            public static abstract TCompositeUnit Arcminute { get; }
+            public static abstract TCompositeUnit Arcsecond { get; }
+            public static abstract TCompositeUnit Grad { get; }
+            public static abstract TCompositeUnit Turn { get; }
+            public static abstract TCompositeUnit Revolution { get; }
+            public static abstract TCompositeUnit HourAngle { get; }
+            public static abstract TCompositeUnit Point { get; }
+            public static abstract TCompositeUnit BinaryDegree { get; }
+            public static abstract TCompositeUnit Quadrant { get; }
         }
 
         protected override AngleUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

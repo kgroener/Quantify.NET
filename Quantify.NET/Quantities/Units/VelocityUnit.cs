@@ -1,19 +1,12 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Diagnostics.Metrics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Quantify.NET.Quantities.Units.VelocityUnit;
 using CompositeVelocityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.LengthUnit,
-    Quantify.NET.Quantities.Units.TimeUnit,
-    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.LengthUnit,
         Quantify.NET.Quantities.Units.VelocityUnit>>;
 
@@ -38,11 +31,14 @@ namespace Quantify.NET.Quantities.Units
 
         public static VelocityUnit Create(LengthUnit length, TimeUnit time)
         {
-            return new VelocityUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}⁻¹",
-                $"{length.Name} per {time.Name}",
-                length.FactorToBase / time.FactorToBase,
-                false);
+            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻¹";
+            return GetOrAdd(
+                abbreviation,
+                abr => new VelocityUnit(
+                    abr,
+                    $"{length.Name} per {time.Name}",
+                    length.FactorToBase / time.FactorToBase,
+                    false));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)

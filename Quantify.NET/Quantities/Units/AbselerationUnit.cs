@@ -1,13 +1,12 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using System;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-using CompositeAccelerationUnitBuilder =
-    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
-        Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.CubedUnitBuilder<
-            Quantify.NET.Quantities.Units.LengthUnit,
-            Quantify.NET.Quantities.Units.TimeUnit,
-            Quantify.NET.Quantities.Units.AbselerationUnit>>;
+using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.CubedUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit,
+        Quantify.NET.Quantities.Units.TimeUnit,
+        Quantify.NET.Quantities.Units.AbselerationUnit>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -26,11 +25,14 @@ namespace Quantify.NET.Quantities.Units
 
         public static AbselerationUnit Create(LengthUnit length, TimeUnit time)
         {
-            return new AbselerationUnit(
-                $"{length.Abbreviation}.{time.Abbreviation}³",
-                $"{length.Name} {time.Name} cubed",
-                length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                false);
+            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}³";
+            return GetOrAdd(
+                abbreviation,
+                abr => new AbselerationUnit(
+                    abr,
+                    $"{length.Name} {time.Name} cubed",
+                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase),
+                    false));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)

@@ -1,9 +1,14 @@
-﻿using Quantify.NET.Quantities.SI;
+﻿using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Metrics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.VelocityUnit;
 using CompositeVelocityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.LengthUnit,
@@ -14,15 +19,15 @@ using CompositeVelocityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record VelocityUnit : PrefixableUnit<VelocityUnit, PrefixedVelocityUnitBuilder, PrefixedVelocityUnitBuilder>,
+    public sealed record VelocityUnit : KinematicUnit<VelocityUnit, CompositeVelocityUnitBuilder>,
         IUnitMetadata<VelocityUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
-        public VelocityUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private VelocityUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public VelocityUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private VelocityUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
@@ -30,24 +35,6 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new Dimensions(length: 1, time: -1);
 
         public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", 0.44704, false);
-
-        public static CompositeVelocityUnitBuilder Meter => LengthUnit.Meter;
-        public static CompositeVelocityUnitBuilder Angstrom => LengthUnit.Angstrom;
-        public static CompositeVelocityUnitBuilder Mile => LengthUnit.Mile;
-        public static CompositeVelocityUnitBuilder Furlong => LengthUnit.Furlong;
-        public static CompositeVelocityUnitBuilder Chain => LengthUnit.Chain;
-        public static CompositeVelocityUnitBuilder Rod => LengthUnit.Rod;
-        public static CompositeVelocityUnitBuilder Pole => LengthUnit.Pole;
-        public static CompositeVelocityUnitBuilder Perch => LengthUnit.Perch;
-        public static CompositeVelocityUnitBuilder Fathom => LengthUnit.Fathom;
-        public static CompositeVelocityUnitBuilder Yard => LengthUnit.Yard;
-        public static CompositeVelocityUnitBuilder Foot => LengthUnit.Foot;
-        public static CompositeVelocityUnitBuilder Hand => LengthUnit.Hand;
-        public static CompositeVelocityUnitBuilder Inch => LengthUnit.Inch;
-        public static CompositeVelocityUnitBuilder NauticalMile => LengthUnit.NauticalMile;
-        public static CompositeVelocityUnitBuilder Parsec => LengthUnit.Parsec;
-        public static CompositeVelocityUnitBuilder LightYear => LengthUnit.LightYear;
-        public static CompositeVelocityUnitBuilder Astronomical => LengthUnit.AstronomicalUnit;
 
         public static VelocityUnit Create(LengthUnit length, TimeUnit time)
         {

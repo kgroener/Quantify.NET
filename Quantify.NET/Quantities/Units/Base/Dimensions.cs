@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace Quantify.NET.Quantities.SI
+namespace Quantify.NET.Quantities.Units.Base
 {
     [StructLayout(LayoutKind.Explicit)]
     public readonly struct Dimensions

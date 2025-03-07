@@ -1,5 +1,4 @@
-﻿using Quantify.NET.Quantities.SI;
-using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -13,11 +12,11 @@ namespace Quantify.NET.Quantities.Units
 {
     public sealed record AreaUnit : PrefixableUnit<AreaUnit, PrefixedAreaUnitBuilder, PrefixedAreaUnitBuilder>, IUnitMetadata<AreaUnit>, ICompositeUnit<None, LengthUnit>
     {
-        public AreaUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AreaUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public AreaUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AreaUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 

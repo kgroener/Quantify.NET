@@ -2,6 +2,10 @@
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using CompositeAbsorbedDoseRateUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.AbsorbedDoseUnit,
     Quantify.NET.Quantities.Units.TimeUnit,
@@ -25,7 +29,7 @@ using CompositeAbsorbedDoseRateFromEnergyUnitBuilder = Quantify.NET.Quantities.U
                 Quantify.NET.Quantities.Units.AbsorbedDoseRateUnit>>>>;
 using static Quantify.NET.Quantities.Units.AbsorbedDoseRateUnit;
 using System.Diagnostics.CodeAnalysis;
-using Quantify.NET.Quantities.SI;
+using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -35,11 +39,11 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<EnergyUnit, MassUnit, TimeUnit>
 
     {
-        public AbsorbedDoseRateUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AbsorbedDoseRateUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public AbsorbedDoseRateUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AbsorbedDoseRateUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
@@ -53,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAbsorbedDoseRateFromEnergyUnitBuilder Foe { get; } = EnergyUnit.Foe;
         public static CompositeAbsorbedDoseRateFromEnergyUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
 
-        public static AbsorbedDoseRateUnit SIBaseUnit => Joule.Per.Kilo.Gram.Per.Second;
+        public static AbsorbedDoseRateUnit SIBaseUnit => Gray.Per.Second;
         public static Dimensions Dimensions { get; } = new(length: 2, time: -3);
 
         public static AbsorbedDoseRateUnit Create(AbsorbedDoseUnit absorbedDose, TimeUnit time)

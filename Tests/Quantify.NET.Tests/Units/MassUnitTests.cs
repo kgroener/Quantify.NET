@@ -35,11 +35,11 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void MassUnit_Constructor_CreatesInstance()
         {
-            var unit = new MassUnit("kg", "kilogram", 1.0, true);
+            var unit = MassUnit.Kilo.Gram;
             Assert.That(unit.Abbreviation, Is.EqualTo("kg"));
             Assert.That(unit.Name, Is.EqualTo("kilogram"));
             Assert.That(unit.FactorToBase, Is.EqualTo(1.0));
-            Assert.That(unit.IsMetricPrefixAllowed, Is.True);
+            Assert.That(unit.IsMetricPrefixAllowed, Is.False);
         }
 
         [Test]

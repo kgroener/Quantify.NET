@@ -21,8 +21,8 @@ namespace Quantify.NET.Tests.Units
 
 #if !DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
         [TestCaseSource(nameof(GetAllUnits))]
-#endif
         [Parallelizable]
+#endif
         public void TestUnit(IUnit unit, IUnit baseUnit, MethodInfo parseMethod, MethodInfo convertMethod)
         {
             Assert.That(unit, Is.Not.Null);
@@ -33,6 +33,32 @@ namespace Quantify.NET.Tests.Units
 
             Assert.That(a, Is.Not.NaN);
             Assert.That(b, Is.Not.NaN);
+        }
+
+        [TestCaseSource(nameof(GetAllUnitTypes))]
+        [Parallelizable]
+        public void ValidateUnitHasNoPublicConstructors(Type type)
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var constructor in type.GetConstructors())
+                {
+                    Assert.That(constructor.IsPublic, Is.False, $"{constructor} is public");
+                }
+            });
+        }
+
+        public static IEnumerable<TestCaseData> GetAllUnitTypes()
+        {
+            foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
+            {
+                if (!unitType.IsClass || unitType.Namespace != "Quantify.NET.Quantities.Units" || !unitType.Name.EndsWith("Unit"))
+                {
+                    continue;
+                }
+
+                yield return new TestCaseData(unitType).SetName(unitType.Name);
+            }
         }
 
         public static IEnumerable<TestCaseData> GetAllUnits()

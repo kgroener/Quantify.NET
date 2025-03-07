@@ -34,7 +34,6 @@ using CompositePowerUnitFromEnergyUnitBuilder = Quantify.NET.Quantities.Units.Ba
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System.Diagnostics.CodeAnalysis;
-using Quantify.NET.Quantities.SI;
 
 namespace Quantify.NET.Quantities.Units
 {

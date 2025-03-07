@@ -1,5 +1,4 @@
-﻿using Quantify.NET.Quantities.SI;
-using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -9,15 +8,15 @@ using static Quantify.NET.Quantities.Units.FrequencyUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record FrequencyUnit : PrefixableUnit<FrequencyUnit, FrequencyUnitBuilder, IPrefixableFrequencyUnits<FrequencyUnit>>, 
+    public sealed record FrequencyUnit : PrefixableUnit<FrequencyUnit, CompositeUnitBuilder<None, FrequencyUnit>, IPrefixableFrequencyUnits<FrequencyUnit>>, 
         ICompositeUnit<None, TimeUnit>,
         IUnitMetadata<FrequencyUnit>
     {
-        public FrequencyUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private FrequencyUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public FrequencyUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private FrequencyUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
@@ -55,22 +54,63 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents(out unit1, out unit2);
         }
 
-        public class FrequencyUnitBuilder : 
-            IPrefixedUnitBuilder<FrequencyUnitBuilder, IPrefixableFrequencyUnits<FrequencyUnit>>,
-            IPrefixableFrequencyUnits<FrequencyUnit>
+        public bool TryGetTimeComponent([NotNullWhen(true)] out TimeUnit? time)
+        {
+            if (TryGetComponents(out None? none, out time))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            PrefixedCompositeUnitBuilder<EnergyUnit, IPrefixableFrequencyUnits<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableFrequencyUnits<TCompositeUnit>>,
+            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, FrequencyUnit>,
+            IPrefixableFrequencyUnits<TCompositeUnit>
+           where TCompositeUnit : ICompositeUnit<TUnitIn, FrequencyUnit>
+           where TUnitIn : IUnitMetadata<TUnitIn>
         {
             private readonly MetricUnitPrefix _prefix;
+            private readonly TUnitIn _precedingUnit;
 
-            private FrequencyUnitBuilder(MetricUnitPrefix prefix)
+            private CompositeUnitBuilder(MetricUnitPrefix prefix)
             {
+                if (typeof(TUnitIn) != typeof(None))
+                {
+                    throw new InvalidOperationException("Expected a None unit as preceding unit.");
+                }
+
+                _precedingUnit = default!;
                 _prefix = prefix;
             }
 
-            public FrequencyUnit Hertz => FrequencyUnit.Hertz.GetPrefixedUnit(_prefix);
-
-            public static IPrefixableFrequencyUnits<FrequencyUnit> Create(MetricUnitPrefix prefix)
+            private CompositeUnitBuilder(TUnitIn precedingUnit)
             {
-                return new FrequencyUnitBuilder(prefix);
+                _precedingUnit = precedingUnit;
+            }
+
+            public TCompositeUnit Hertz => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, FrequencyUnit.Hertz.GetPrefixedUnit(_prefix));
+
+            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn unit1)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit1);
+            }
+
+            static IPrefixableFrequencyUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableFrequencyUnits<TCompositeUnit>>.Create(MetricUnitPrefix prefix)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
+            }
+
+            public override IPrefixableFrequencyUnits<TCompositeUnit> Create(MetricUnitPrefix prefix)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
+            }
+
+            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
             }
         }
 

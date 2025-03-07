@@ -1,5 +1,4 @@
-﻿using Quantify.NET.Quantities.SI;
-using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
@@ -19,11 +18,11 @@ namespace Quantify.NET.Quantities.Units
     public sealed record AbsnapUnit : 
         KinematicUnit<AbsnapUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsnapUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
-        public AbsnapUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AbsnapUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        public AbsnapUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AbsnapUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
         public static Dimensions Dimensions { get; } = new(length: 1, time: 5);

@@ -20,24 +20,26 @@ namespace Quantify.NET.Benchmarks.Benchmarks
             
         }
 
-        public IEnumerable<PowerUnit> Units
+        public IEnumerable<object[]> UnitParsers
         {
             get
             {
-                return [
-                    PowerUnit.Watt,
-                    PowerUnit.Joule.Per.Second,
-                    PowerUnit.Horsepower,
-                    PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed,
-                    ];
+                yield return [(Func<string, IUnit>)((s) => PowerUnit.Parse(s)), PowerUnit.SIBaseUnit.Abbreviation];
+                yield return [(Func<string, IUnit>)((s) => PowerUnit.Parse(s)), PowerUnit.Joule.Per.Centi.Second.Abbreviation];
+                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), FrequencyUnit.SIBaseUnit.Abbreviation];
+                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), FrequencyUnit.Revolution.Per.Minute.Abbreviation];
+                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), FrequencyUnit.Degree.Per.Second.Abbreviation];
+                yield return [(Func<string, IUnit>)((s) => AbsorbedDoseRateUnit.Parse(s)), AbsorbedDoseRateUnit.SIBaseUnit.Abbreviation];
+                yield return [(Func<string, IUnit>)((s) => AbsorbedDoseRateUnit.Parse(s)), AbsorbedDoseRateUnit.Gray.Per.Week.Abbreviation];
+                yield return [(Func<string, IUnit>)((s) => AngularMomentumUnit.Parse(s)), AngularMomentumUnit.Deca.Ton.Giga.Parsec.Squared.Per.Nano.Second.Abbreviation];
             }
         }
 
         [Benchmark]
-        [ArgumentsSource(nameof(Units))]
-        public PowerUnit ParseUnit(PowerUnit unitTo)
+        [ArgumentsSource(nameof(UnitParsers))]
+        public IUnit ParseUnit(Func<string, IUnit> func, string str)
         {
-            return PowerUnit.Parse(unitTo.Abbreviation, null);
+            return func(str);
         }
     }
 }

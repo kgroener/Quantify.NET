@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -53,7 +54,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly Dictionary<(string, string), Func<TValue, TValue>> Conversions;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly Dictionary<string, TUnit> UnitCache;
+        private static readonly ConcurrentDictionary<string, TUnit> UnitCache;
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly Dictionary<string, (TUnit Unit, IUnit[] Components)> UnitComponents;
@@ -62,7 +63,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             Conversions = new Dictionary<(string, string), Func<TValue, TValue>>();
             UnitComponents = new Dictionary<string, (TUnit Unit, IUnit[] Components)>();
-            UnitCache = new Dictionary<string, TUnit>();
+            UnitCache = new ConcurrentDictionary<string, TUnit>();
 
             BaseUnits = GenerateUnits();
 
@@ -190,7 +191,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         public TUnit GetAlias(string abbreviation, string? name = null)
         {
-            return GetOrAdd(
+            return UnitCache.GetOrAdd(
                 abbreviation,
                 abr =>
                 {
@@ -235,7 +236,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not have a defined factor to base unit");
             }
 
-            return GetOrAdd(abbreviation, abr => Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * TValue.CreateChecked(prefix.Factor), false));
+            return UnitCache.GetOrAdd(abbreviation, abr => Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * TValue.CreateChecked(prefix.Factor), false));
         }
 
         /// <summary>
@@ -563,7 +564,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            unit = GetOrAdd(createdUnit.Abbreviation, s => createdUnit);
+            unit = createdUnit;
             UnitComponents[abbreviation] = (unit, components);
             return true;
         }
@@ -583,12 +584,14 @@ namespace Quantify.NET.Quantities.Units.Base
 
         protected static TUnit GetOrAdd(string abbreviation, Func<string, TUnit> creation)
         {
-            if (UnitCache.TryGetValue(abbreviation, out var unit))
-            {
-                return unit;
-            }
+            //return UnitCache.GetOrAdd(abbreviation, creation);
 
-            return UnitCache[abbreviation] = creation(abbreviation);
+            //if (UnitCache.TryGetValue(abbreviation, out var unit))
+            //{
+            //    return unit;
+            //}
+
+            return /*UnitCache[abbreviation] =*/ creation(abbreviation);
         }
 
         private static bool IsCompositeUnitType(Type i)

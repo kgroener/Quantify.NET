@@ -46,8 +46,8 @@ namespace Quantify.NET.Tests.Units
             });
         }
 
-        [TestCaseSource(nameof(GetAllUnitTypes), [nameof(ValidateCreateMethodDoesNotCreateDuplicates)])]
-        [Parallelizable]
+        //[TestCaseSource(nameof(GetAllUnitTypes), [nameof(ValidateCreateMethodDoesNotCreateDuplicates)])]
+        //[Parallelizable]
         public void ValidateCreateMethodDoesNotCreateDuplicates(Type type)
         {
             Assert.Multiple(

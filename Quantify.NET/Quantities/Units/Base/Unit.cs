@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -54,7 +53,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly Dictionary<(string, string), Func<TValue, TValue>> Conversions;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly ConcurrentDictionary<string, TUnit> UnitCache;
+        private static readonly Dictionary<string, TUnit> UnitCache;
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly Dictionary<string, (TUnit Unit, IUnit[] Components)> UnitComponents;
@@ -63,7 +62,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             Conversions = new Dictionary<(string, string), Func<TValue, TValue>>();
             UnitComponents = new Dictionary<string, (TUnit Unit, IUnit[] Components)>();
-            UnitCache = new ConcurrentDictionary<string, TUnit>();
+            UnitCache = new Dictionary<string, TUnit>();
 
             BaseUnits = GenerateUnits();
 
@@ -584,7 +583,12 @@ namespace Quantify.NET.Quantities.Units.Base
 
         protected static TUnit GetOrAdd(string abbreviation, Func<string, TUnit> creation)
         {
-            return UnitCache.GetOrAdd(abbreviation, creation);
+            if (UnitCache.TryGetValue(abbreviation, out var unit))
+            {
+                return unit;
+            }
+
+            return UnitCache[abbreviation] = creation(abbreviation);
         }
 
         private static bool IsCompositeUnitType(Type i)

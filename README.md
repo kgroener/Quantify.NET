@@ -118,7 +118,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Acceleration|m.s^-2|Acceleration is the rate of change of the velocity of an object with respect to time.|[link](https://en.wikipedia.org/wiki/Acceleration)
 |AmountOfSubstance|mol|Represents the quantity of amount of substance, the number of particles in a sample.|[link](https://en.wikipedia.org/wiki/Amount_of_substance)
 |Angle|rad|The ratio of circular arc length to radius|[link](https://en.wikipedia.org/wiki/Angle)
-|AngularAcceleration|rad.s^-2|description|TODO
+|AngularAcceleration|rad.s^-2|The time rate of change of angular velocity|[link](https://en.wikipedia.org/wiki/Angular_acceleration)
 |AngularMomentum|kg.m^2.s^-1|description|TODO
 |AngularVelocity|rad.s^-1|description|TODO
 |Area|m^2|description|link
@@ -169,6 +169,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |MagneticReluctance|H^-1|description|TODO
 |Magnetization|A.m^-1|description|TODO
 |Mass|kg|description|link
+|MassConcentration|kg/kg|description|link
 |MassFlow|kg.s^-1|description|link
 |MolarConcentration|mol.m^-3|description|TODO
 |MolarEnergy|J.mol^-1|description|TODO

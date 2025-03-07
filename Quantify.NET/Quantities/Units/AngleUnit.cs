@@ -1,14 +1,10 @@
-﻿using Quantify.NET.Attributes;
+﻿using System;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.SI;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static Quantify.NET.Quantities.Units.AngleUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -36,6 +32,7 @@ namespace Quantify.NET.Quantities.Units
         public static AngleUnit Point { get; } = new AngleUnit("point", "point", Math.PI/16, false);
         public static AngleUnit BinaryDegree { get; } = new AngleUnit("BAM", "binary degree", Math.PI/128, false);
         public static AngleUnit Quadrant { get; } = new AngleUnit("quad", "quadrant", Math.PI/2, false);
+
         public static Dimensions Dimensions { get; } = new Dimensions(ratio: 1);
         public static AngleUnit SIBaseUnit => Radian;
 

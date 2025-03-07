@@ -120,7 +120,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |AmountOfSubstance|mol|Represents the quantity of amount of substance, the number of particles in a sample.|[link](https://en.wikipedia.org/wiki/Amount_of_substance)
 |Angle|rad|The ratio of circular arc length to radius|[link](https://en.wikipedia.org/wiki/Angle)
 |AngularAcceleration|rad.s^-2|The time rate of change of angular velocity|[link](https://en.wikipedia.org/wiki/Angular_acceleration)
-|AngularMomentum|kg.m^2.s^-1|description|TODO
+|AngularMomentum|kg.m^2.s^-1|Angular momentum describes the rotary intertia of an object or system about an axis.|[link](https://en.wikipedia.org/wiki/Angular_momentum)
 |AngularVelocity|rad.s^-1|description|TODO
 |Area|m^2|description|link
 |AreaDensity|kg.m^-2|description|TODO

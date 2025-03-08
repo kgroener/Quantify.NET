@@ -89,7 +89,7 @@ namespace Quantify.NET.Quantities.Units.Base
         internal TValue FactorToBase { get; }
 
         /// <inheritdoc />
-        static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.Create(None unit1, TUnit unit2)
+        static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.CreateFrom(None unit1, TUnit unit2)
         {
             return unit2;
         }

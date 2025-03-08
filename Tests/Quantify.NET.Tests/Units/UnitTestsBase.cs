@@ -26,7 +26,7 @@ namespace Quantify.NET.Tests.Units
             {
                 foreach(var unit2 in T2.Units)
                 {
-                    var unit = (T)T.Create(unit1, unit2);
+                    var unit = (T)T.CreateFrom(unit1, unit2);
                     yield return new TestCaseData(unit).SetName(unit.Name);
                 }
             }
@@ -44,7 +44,7 @@ namespace Quantify.NET.Tests.Units
                 {
                     foreach (var unit3 in T3.Units)
                     {
-                        var unit = (T)T.Create(unit1, unit2, unit3);
+                        var unit = (T)T.CreateFrom(unit1, unit2, unit3);
                         yield return new TestCaseData(unit).SetName(unit.Name);
                     }
                 }

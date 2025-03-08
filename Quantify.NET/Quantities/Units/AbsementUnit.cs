@@ -8,7 +8,7 @@ using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AbsementUnit : KinematicUnit<AbsementUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsementUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+    public sealed partial record AbsementUnit : KinematicUnit<AbsementUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsementUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbsementUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -33,7 +33,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }

@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities.Units
     /// <summary>
     /// Abserk is the fourth time-integral of displacement
     /// </summary>
-    public sealed record AbserkUnit : 
+    public sealed partial record AbserkUnit : 
         KinematicUnit<AbserkUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbserkUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbserkUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -44,7 +44,7 @@ namespace Quantify.NET.Quantities.Units
             return [];
         }
 
-        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }

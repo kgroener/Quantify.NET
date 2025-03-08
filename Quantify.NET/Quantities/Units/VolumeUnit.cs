@@ -147,7 +147,7 @@ namespace Quantify.NET.Quantities.Units
 
         public static Dimensions Dimensions { get; } = new Dimensions(length: 3);
 
-        static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.Create(None _, LengthUnit unit2)
+        static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None _, LengthUnit unit2)
         {
             return Create(unit2);
         }

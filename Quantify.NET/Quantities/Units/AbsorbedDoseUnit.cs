@@ -31,7 +31,7 @@ namespace Quantify.NET.Quantities.Units
         public static AbsorbedDoseUnit SIBaseUnit => Joule.Per.Kilo.Gram;
         public static Dimensions Dimensions { get; } = new(length: 2, time: -2);
 
-        static ICompositeUnit<EnergyUnit, MassUnit> ICompositeUnit<EnergyUnit, MassUnit>.Create(EnergyUnit unit1, MassUnit unit2)
+        static ICompositeUnit<EnergyUnit, MassUnit> ICompositeUnit<EnergyUnit, MassUnit>.CreateFrom(EnergyUnit unit1, MassUnit unit2)
         {
             return Create(unit1, unit2);
         }

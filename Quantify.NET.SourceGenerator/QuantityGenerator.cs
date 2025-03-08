@@ -40,7 +40,10 @@ namespace Quantify.NET.SourceGenerator
 
             string source = Sources.GetQuantitySource(quantity);
 
+            string quantityFromUnitSource = Sources.GetQuantityFromUnitSource(quantity);
+
             spc.AddSource($"{quantity.Name}.g.cs", SourceText.From(source, Encoding.UTF8));
+            spc.AddSource($"{quantity.Name}From{quantity.UnitName}.g.cs", SourceText.From(quantityFromUnitSource, Encoding.UTF8));
         }
 
         private static QuantityToGenerate? GetQuantityToGenerate(SemanticModel semanticModel, SyntaxNode targetNode)
@@ -65,15 +68,21 @@ namespace Quantify.NET.SourceGenerator
             var name = symbol.Name;
             var namespaceValue = symbol.GetFullNamespace();
 
+            INamedTypeSymbol unitSymbol = (INamedTypeSymbol)typeArguments[2];
+            var unitNamespace = unitSymbol.GetFullNamespace();
+            var unitName = unitSymbol.Name;
+
             return new QuantityToGenerate
             {
                 Name = name,
                 Namespace = namespaceValue,
                 TSelf = typeArguments[0].GetFullyQualifiedMetadataName(),
                 TValue = typeArguments[1].GetFullyQualifiedMetadataName(),
-                TUnit = typeArguments[2].GetFullyQualifiedMetadataName(),
+                TUnit = unitSymbol.GetFullyQualifiedMetadataName(),
                 TDelta = typeArguments[3].GetFullyQualifiedMetadataName(),
                 TDeltaUnit = typeArguments[4].GetFullyQualifiedMetadataName(),
+                UnitNamespace = unitNamespace,
+                UnitName = unitName
             };
 
         }

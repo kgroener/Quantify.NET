@@ -66,7 +66,7 @@ namespace Quantify.NET.Quantities.Units
 
         
 
-        static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.Create(EnergyUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.CreateFrom(EnergyUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }
@@ -76,7 +76,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<EnergyUnit, TimeUnit>(out unit1, out unit2);
         }
 
-        static ICompositeUnit<ForceUnit, VelocityUnit> ICompositeUnit<ForceUnit, VelocityUnit>.Create(ForceUnit unit1, VelocityUnit unit2)
+        static ICompositeUnit<ForceUnit, VelocityUnit> ICompositeUnit<ForceUnit, VelocityUnit>.CreateFrom(ForceUnit unit1, VelocityUnit unit2)
         {
             return Create(unit1, unit2);
         }
@@ -86,7 +86,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<ForceUnit, VelocityUnit>(out unit1, out unit2);
         }
 
-        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.Create(
+        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.CreateFrom(
             IntermediateComposedUnit<MassUnit, LengthUnit> unit1,
             TimeUnit unit2)
         {
@@ -97,7 +97,7 @@ namespace Quantify.NET.Quantities.Units
         {
             if (TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out var unit11, out var unit12, out unit2))
             {
-                unit1 = (IntermediateComposedUnit<MassUnit, LengthUnit>?)IntermediateComposedUnit<MassUnit, LengthUnit>.Create(unit11, unit12)!;
+                unit1 = (IntermediateComposedUnit<MassUnit, LengthUnit>?)IntermediateComposedUnit<MassUnit, LengthUnit>.CreateFrom(unit11, unit12)!;
                 return true;
             }
 
@@ -106,7 +106,7 @@ namespace Quantify.NET.Quantities.Units
             return false;
         }
 
-        static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.Create(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
+        static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
         {
             return Create(unit1, unit2, unit3);
         }

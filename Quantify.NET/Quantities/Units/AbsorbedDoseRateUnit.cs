@@ -41,7 +41,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAbsorbedDoseRateUnitBuilder Gray => AbsorbedDoseUnit.Gray;
         public static CompositeAbsorbedDoseRateUnitBuilder Rad => AbsorbedDoseUnit.Rad;
 
-        static ICompositeUnit<AbsorbedDoseUnit, TimeUnit> ICompositeUnit<AbsorbedDoseUnit, TimeUnit>.Create(AbsorbedDoseUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<AbsorbedDoseUnit, TimeUnit> ICompositeUnit<AbsorbedDoseUnit, TimeUnit>.CreateFrom(AbsorbedDoseUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }
@@ -51,7 +51,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<AbsorbedDoseUnit, TimeUnit>(out unit1, out unit2);
         }
 
-        static ICompositeUnit<EnergyUnit, MassUnit, TimeUnit> ICompositeUnit<EnergyUnit, MassUnit, TimeUnit>.Create(EnergyUnit unit1, MassUnit unit2, TimeUnit unit3)
+        static ICompositeUnit<EnergyUnit, MassUnit, TimeUnit> ICompositeUnit<EnergyUnit, MassUnit, TimeUnit>.CreateFrom(EnergyUnit unit1, MassUnit unit2, TimeUnit unit3)
         {
             return Create(unit1, unit2, unit3);
         }
@@ -61,7 +61,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<EnergyUnit, MassUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
-        static ICompositeUnit<IntermediateComposedUnit<EnergyUnit, MassUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<EnergyUnit, MassUnit>, TimeUnit>.Create(
+        static ICompositeUnit<IntermediateComposedUnit<EnergyUnit, MassUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<EnergyUnit, MassUnit>, TimeUnit>.CreateFrom(
             IntermediateComposedUnit<EnergyUnit, MassUnit> unit1,
             TimeUnit unit2)
         {
@@ -72,7 +72,7 @@ namespace Quantify.NET.Quantities.Units
         {
             if (TryGetComponents<EnergyUnit, MassUnit, TimeUnit>(out var unit11, out var unit12, out unit2))
             {
-                unit1 = (IntermediateComposedUnit<EnergyUnit, MassUnit>?)IntermediateComposedUnit<EnergyUnit, MassUnit>.Create(unit11, unit12)!;
+                unit1 = (IntermediateComposedUnit<EnergyUnit, MassUnit>?)IntermediateComposedUnit<EnergyUnit, MassUnit>.CreateFrom(unit11, unit12)!;
                 return true;
             }
 

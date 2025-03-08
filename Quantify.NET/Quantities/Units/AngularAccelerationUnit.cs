@@ -32,7 +32,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAngularAccelerationUnitBuilder Revolution => AngleUnit.Revolution;
 
         /// <inheritdoc />
-        static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.Create(AngleUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.CreateFrom(AngleUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }

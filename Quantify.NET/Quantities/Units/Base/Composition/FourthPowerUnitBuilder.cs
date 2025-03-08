@@ -9,12 +9,12 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
     {
         protected FourthPowerUnitBuilder(TUnit1 unit1, TUnit2 unit2)
         {
-            ToTheFourthPower = (TCompositeUnit)TCompositeUnit.Create(unit1, unit2);
+            ToTheFourthPower = (TCompositeUnit)TCompositeUnit.CreateFrom(unit1, unit2);
         }
 
         public TCompositeUnit ToTheFourthPower { get; }
 
-        public static ICompositeUnit<TUnit1, TUnit2> Create(TUnit1 unit1, TUnit2 unit2)
+        public static ICompositeUnit<TUnit1, TUnit2> CreateFrom(TUnit1 unit1, TUnit2 unit2)
         {
             return new FourthPowerUnitBuilder<TUnit1, TUnit2, TCompositeUnit>(unit1, unit2);
         }

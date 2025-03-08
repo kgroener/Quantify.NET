@@ -18,7 +18,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeMassFlowUnitBuilder Pound => MassUnit.Pound;
         public static CompositeMassFlowUnitBuilder Ton => MassUnit.Ton;
 
-        static ICompositeUnit<MassUnit, TimeUnit> ICompositeUnit<MassUnit, TimeUnit>.Create(MassUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<MassUnit, TimeUnit> ICompositeUnit<MassUnit, TimeUnit>.CreateFrom(MassUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }

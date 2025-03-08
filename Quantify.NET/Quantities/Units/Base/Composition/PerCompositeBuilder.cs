@@ -21,7 +21,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         }
 
         /// <inheritdoc />
-        public static ICompositeUnit<None, TUnit1> Create(None none, TUnit1 unit1)
+        public static ICompositeUnit<None, TUnit1> CreateFrom(None none, TUnit1 unit1)
         {
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>(unit1);
         }
@@ -56,10 +56,10 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         
 
         /// <inheritdoc />
-        public static ICompositeUnit<TUnit1, TUnit2> Create(TUnit1 unit1, TUnit2 unit2)
+        public static ICompositeUnit<TUnit1, TUnit2> CreateFrom(TUnit1 unit1, TUnit2 unit2)
         {
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>(
-                (IntermediateComposedUnit<TUnit1, TUnit2>)IntermediateComposedUnit<TUnit1, TUnit2>.Create(unit1, unit2));
+                (IntermediateComposedUnit<TUnit1, TUnit2>)IntermediateComposedUnit<TUnit1, TUnit2>.CreateFrom(unit1, unit2));
         }
 
         bool ICompositeUnit<TUnit1, TUnit2>.TryGetComponents([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2)

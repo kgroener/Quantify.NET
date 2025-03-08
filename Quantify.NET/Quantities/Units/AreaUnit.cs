@@ -42,7 +42,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAreaUnitBuilder Rod => LengthUnit.Rod;
         public static CompositeAreaUnitBuilder Yard => LengthUnit.Yard;
 
-        static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.Create(None unit1, LengthUnit unit2)
+        static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None unit1, LengthUnit unit2)
         {
             return Create(unit2);
         }

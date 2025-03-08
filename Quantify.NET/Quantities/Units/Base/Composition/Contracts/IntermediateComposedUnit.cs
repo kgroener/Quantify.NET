@@ -15,7 +15,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
         public TUnit1 Unit1 { get; }
 
         /// <inheritdoc />
-        public static ICompositeUnit<TUnit1, TUnit2> Create(TUnit1 unit1, TUnit2 unit2)
+        public static ICompositeUnit<TUnit1, TUnit2> CreateFrom(TUnit1 unit1, TUnit2 unit2)
         {
             return new IntermediateComposedUnit<TUnit1, TUnit2>(unit1, unit2);
         }

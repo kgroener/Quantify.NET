@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities.Units
     /// <summary>
     /// Absop is the seventh time-integral of displacement
     /// </summary>
-    public sealed record AbsopUnit : 
+    public sealed partial record AbsopUnit : 
         KinematicUnit<AbsopUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsopUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbsopUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -39,7 +39,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }

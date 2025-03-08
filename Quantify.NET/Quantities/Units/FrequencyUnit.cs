@@ -24,7 +24,7 @@ namespace Quantify.NET.Quantities.Units
         public static FrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", 1 / 60d, false);
 
         /// <inheritdoc />
-        static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.Create(AngleUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.CreateFrom(AngleUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }
@@ -35,7 +35,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<AngleUnit, TimeUnit>(out unit1, out unit2);
         }
 
-        static ICompositeUnit<None, TimeUnit> ICompositeUnit<None, TimeUnit>.Create(None unit1, TimeUnit unit2)
+        static ICompositeUnit<None, TimeUnit> ICompositeUnit<None, TimeUnit>.CreateFrom(None unit1, TimeUnit unit2)
         {
             return Create(unit2);
         }

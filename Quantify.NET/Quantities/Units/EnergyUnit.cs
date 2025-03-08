@@ -55,7 +55,7 @@ namespace Quantify.NET.Quantities.Units
         [Prefixable]
         public static EnergyUnit Joule { get; } = new("J", "joule", 1, true);
 
-        static ICompositeUnit<ForceUnit, LengthUnit> ICompositeUnit<ForceUnit, LengthUnit>.Create(ForceUnit unit1, LengthUnit unit2)
+        static ICompositeUnit<ForceUnit, LengthUnit> ICompositeUnit<ForceUnit, LengthUnit>.CreateFrom(ForceUnit unit1, LengthUnit unit2)
         {
             return Create(unit1, unit2);
         }
@@ -65,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<ForceUnit, LengthUnit>(out unit1, out unit2);
         }
 
-        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.Create(
+        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.CreateFrom(
             IntermediateComposedUnit<MassUnit, LengthUnit> unit1,
             TimeUnit unit2)
         {
@@ -76,7 +76,7 @@ namespace Quantify.NET.Quantities.Units
         {
             if (TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out var unit11, out var unit12, out unit2))
             {
-                unit1 = (IntermediateComposedUnit<MassUnit, LengthUnit>?)IntermediateComposedUnit<MassUnit, LengthUnit>.Create(unit11, unit12)!;
+                unit1 = (IntermediateComposedUnit<MassUnit, LengthUnit>?)IntermediateComposedUnit<MassUnit, LengthUnit>.CreateFrom(unit11, unit12)!;
                 return true;
             }
 
@@ -85,7 +85,7 @@ namespace Quantify.NET.Quantities.Units
             return false;
         }
 
-        static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.Create(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
+        static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
         {
             return Create(unit1, unit2, unit3);
         }

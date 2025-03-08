@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities.Units
     /// <summary>
     /// Absnap is the fifth time-integral of displacement
     /// </summary>
-    public sealed record AbsnapUnit : 
+    public sealed partial record AbsnapUnit : 
         KinematicUnit<AbsnapUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsnapUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbsnapUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
@@ -39,7 +39,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.Create(LengthUnit unit1, TimeUnit unit2)
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
         {
             return Create(unit1, unit2);
         }

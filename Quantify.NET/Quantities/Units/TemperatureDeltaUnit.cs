@@ -1,41 +1,13 @@
-﻿using System;
-using Quantify.NET.Attributes;
+﻿using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
-using static Quantify.NET.Quantities.Units.TemperatureDeltaUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TemperatureDeltaUnit : PrefixableUnit<TemperatureDeltaUnit, CompositeUnitBuilder<None, TemperatureDeltaUnit>, IPrefixableTemperatureDeltaUnits<TemperatureDeltaUnit>>,
-                                                IUnitMetadata<TemperatureDeltaUnit>,
-                                                IDeltaUnit<TemperatureDeltaUnit, TemperatureUnit>
+    [GeneratedUnit]
+    public sealed partial record TemperatureDeltaUnit : IDeltaUnit<TemperatureDeltaUnit, TemperatureUnit>
 
     {
-        private TemperatureDeltaUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private TemperatureDeltaUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
-            abbreviation,
-            name,
-            conversionToSI,
-            conversionFromSI)
-        {
-        }
-
-        protected override TemperatureDeltaUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
-        {
-            return new TemperatureDeltaUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
-
-        /// <inheritdoc />
-        protected override TemperatureDeltaUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new TemperatureDeltaUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
         public static TemperatureDeltaUnit SIBaseUnit => Kelvin;
         public static Dimensions Dimensions { get; } = new(temperature: 1);
 
@@ -44,6 +16,7 @@ namespace Quantify.NET.Quantities.Units
         ///     scale is equal to absolute zero. A temperature difference of one in the Kelvin scale is equal to a temperature
         ///     difference of one in the Celsius scale.
         /// </summary>
+        [Prefixable]
         public static TemperatureDeltaUnit Kelvin { get; } = new("K", "Kelvin", 1, true);
 
         /// <summary>
@@ -90,63 +63,6 @@ namespace Quantify.NET.Quantities.Units
         ///     is at 33°.
         /// </summary>
         public static TemperatureDeltaUnit DegreesNewton { get; } = new("°N", "degree Newton", 100 / 33d, false);
-
-        public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TemperatureDeltaUnit, IPrefixableTemperatureDeltaUnits<TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureDeltaUnits<TCompositeUnit>>,
-            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TemperatureDeltaUnit>,
-            IPrefixableTemperatureDeltaUnits<TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, TemperatureDeltaUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
-        {
-            private readonly TUnitIn _precedingUnit;
-            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
-
-            private CompositeUnitBuilder(TUnitIn precedingUnit)
-            {
-                _precedingUnit = precedingUnit;
-            }
-
-            private CompositeUnitBuilder(MetricUnitPrefix prefix)
-            {
-                if (typeof(TUnitIn) != typeof(None))
-                {
-                    throw new InvalidOperationException("Expected a None unit as preceding unit.");
-                }
-
-                _precedingUnit = default!;
-                _prefix = prefix;
-            }
-
-            public TCompositeUnit Kelvin => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, TemperatureDeltaUnit.Kelvin.GetPrefixedUnit(_prefix));
-
-            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
-            }
-
-            static IPrefixableTemperatureDeltaUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureDeltaUnits<TCompositeUnit>>.Create(
-                MetricUnitPrefix prefix)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
-            }
-
-            public override IPrefixableTemperatureDeltaUnits<TCompositeUnit> Create(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-                return this;
-            }
-
-            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
-            }
-        }
-
-        public interface IPrefixableTemperatureDeltaUnits<out TCompositeUnit>
-        {
-            TCompositeUnit Kelvin { get; }
-        }
 
         /// <inheritdoc />
         public static TemperatureDeltaUnit Create(TemperatureUnit unit)

@@ -40,6 +40,11 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1, unit2);
         }
 
+        static AbselerationUnit[] IUnitMetadata<AbselerationUnit>.GetUnits()
+        {
+            return [];
+        }
+
         protected override AbselerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);

@@ -20,5 +20,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// The dimensions or powers, based on the SI base units, of the quantity.
         /// </summary>
         public static abstract Dimensions Dimensions { get; }
+
+        internal static abstract TUnit[] GetUnits();
     }
 }

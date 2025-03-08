@@ -1,46 +1,36 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
+using static Quantify.NET.Quantities.Units.MassUnit;
+using CompositeAngularMomentumUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.MassUnit,
+    Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+        Quantify.NET.Quantities.Units.MassUnit,
+        Quantify.NET.Quantities.Units.LengthUnit,
+        Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+            Quantify.NET.Quantities.Units.MassUnit,
+            Quantify.NET.Quantities.Units.LengthUnit,
+            Quantify.NET.Quantities.Units.TimeUnit,
+            Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+                Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
+                    Quantify.NET.Quantities.Units.MassUnit,
+                    Quantify.NET.Quantities.Units.LengthUnit>,
+                Quantify.NET.Quantities.Units.AngularMomentumUnit>>>>;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AngularMomentumUnit : PrefixableUnit<AngularMomentumUnit, AngularMomentumUnit.PrefixedAngularMomentumUnitBuilder, MassUnit.IPrefixableMassUnits<LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>>>>,
-                                               IUnitMetadata<AngularMomentumUnit>,
-                                               ICompositeUnit<MassUnit, LengthUnit, TimeUnit>
+    [GeneratedUnit]
+    public sealed partial record AngularMomentumUnit :
+        ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
+        IStaticMassUnits<CompositeAngularMomentumUnitBuilder>
     {
-        /// <inheritdoc />
-        private AngularMomentumUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        /// <inheritdoc />
-        private AngularMomentumUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
-            abbreviation,
-            name,
-            conversionToSI,
-            conversionFromSI)
-        {
-        }
-
-        public static LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>> Gram => MassUnit.Gram;
-        public static LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>> Ounce => MassUnit.Ounce;
-        public static LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>> Pound => MassUnit.Pound;
-        public static LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>> Ton => MassUnit.Ton;
-
-        /// <inheritdoc />
-        protected override AngularMomentumUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
-        {
-            return new AngularMomentumUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
-
-        /// <inheritdoc />
-        protected override AngularMomentumUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new AngularMomentumUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
+        public static CompositeAngularMomentumUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeAngularMomentumUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeAngularMomentumUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeAngularMomentumUnitBuilder Ton => MassUnit.Ton;
 
         public static AngularMomentumUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
         {
@@ -95,28 +85,19 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
-        public class PrefixedAngularMomentumUnitBuilder :
-            IPrefixedUnitBuilder<PrefixedAngularMomentumUnitBuilder, MassUnit.IPrefixableMassUnits<LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>>>>, MassUnit.IPrefixableMassUnits<LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>>>
+        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            IMassUnits<CompositeAngularMomentumUnitBuilder>
         {
-            private readonly MetricUnitPrefix _prefix;
+            public CompositeAngularMomentumUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+            public CompositeAngularMomentumUnitBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
+            public CompositeAngularMomentumUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
+            public CompositeAngularMomentumUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
+        }
 
-            private PrefixedAngularMomentumUnitBuilder(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
+        public partial interface IPrefixableAngularMomentumUnits<out TCompositeUnit> :
+            IPrefixableMassUnits<CompositeAngularMomentumUnitBuilder>
+        {
 
-
-            /// <inheritdoc />
-            public static MassUnit.IPrefixableMassUnits<LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>>> Create(MetricUnitPrefix prefix)
-            {
-                return new PrefixedAngularMomentumUnitBuilder(prefix);
-            }
-
-            /// <inheritdoc />
-            public LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>> Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
-
-            /// <inheritdoc />
-            public LengthUnit.CompositeUnitBuilder<MassUnit, SquaredUnitBuilder<MassUnit, LengthUnit, PerCompositeBuilder<MassUnit, LengthUnit, TimeUnit, TimeUnit.CompositeUnitBuilder<IntermediateComposedUnit<MassUnit, LengthUnit>, AngularMomentumUnit>>>> Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
         }
     }
 }

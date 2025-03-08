@@ -44,6 +44,11 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1, unit2);
         }
 
+        static AbsopUnit[] IUnitMetadata<AbsopUnit>.GetUnits()
+        {
+            return [];
+        }
+
         protected override AbsopUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);

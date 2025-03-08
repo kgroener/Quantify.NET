@@ -239,19 +239,182 @@ namespace #{NAMESPACE}#
 }
 ";
 
-        private const string MarkerAttribute = @"
+        private const string UnitSource = @"
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units;
+using System;
+using static #{NAMESPACE}#.#{UNIT_NAME}#;
+
+namespace #{NAMESPACE}#
+{
+    public partial record #{UNIT_NAME}# : 
+        PrefixableUnit<#{UNIT_NAME}#, CompositeUnitBuilder<None, #{UNIT_NAME}#>, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
+        IUnitMetadata<#{UNIT_NAME}#>,
+        IStatic#{UNIT_NAME}#s<#{UNIT_NAME}#>
+    {
+        /// <inheritdoc />
+        private #{UNIT_NAME}#(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        {
+        }
+
+        private #{UNIT_NAME}#(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        {
+        }
+
+        /// <inheritdoc />
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        {
+            return new #{UNIT_NAME}#(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        /// <inheritdoc />
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return new #{UNIT_NAME}#(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+
+        static #{UNIT_NAME}#[] IUnitMetadata<#{UNIT_NAME}#>.GetUnits()
+        {
+            return [#{UNITS}#];
+        }
+
+        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            PrefixedCompositeUnitBuilder<AngleUnit, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>,
+            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, #{UNIT_NAME}#>,
+            I#{UNIT_NAME}#s<TCompositeUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, #{UNIT_NAME}#>
+        {
+            private readonly TUnitIn _precedingUnit;
+            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
+
+            private CompositeUnitBuilder(TUnitIn precedingUnit)
+            {
+                _precedingUnit = precedingUnit;
+            }
+
+            private CompositeUnitBuilder(MetricUnitPrefix prefix)
+            {
+                if (typeof(TUnitIn) != typeof(None))
+                {
+                    throw new InvalidOperationException(""Expected a None unit as preceding unit."");
+                }
+
+                _precedingUnit = default!;
+                _prefix = prefix;
+            }
+
+            #{PREFIXABLE_UNIT_IMPLEMENTATIONS}#
+            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
+            }
+
+            static IPrefixable#{UNIT_NAME}#s<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>.Create(
+                MetricUnitPrefix prefix)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
+            }
+
+            public override IPrefixable#{UNIT_NAME}#s<TCompositeUnit> Create(MetricUnitPrefix prefix)
+            {
+                _prefix = prefix;
+                return this;
+            }
+
+            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
+            }
+        }
+
+        public interface I#{UNIT_NAME}#s<out TCompositeUnit> : IPrefixable#{UNIT_NAME}#s<TCompositeUnit>
+        {
+            #{NON_PREFIXABLE_UNITS}#
+        }
+
+        public partial interface IPrefixable#{UNIT_NAME}#s<out TCompositeUnit>
+        {
+            #{PREFIXABLE_UNITS}#
+        }
+
+        public interface IStatic#{UNIT_NAME}#s<out TCompositeUnit>
+        {
+            #{COMPOSITE_UNIT_INTERFACES}#
+        }
+    }
+}
+";
+
+        private const string QuantityMarkerAttribute = @"
 namespace Quantify.NET.Attributes
 {
     [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct)]
-    public class GeneratedQuantityAttribute : System.Attribute
+    internal class GeneratedQuantityAttribute : System.Attribute
     {
     }
 }
 ";
 
-        public static string GetMarkerAttributeSource()
+        private const string UnitMarkerAttribute = @"
+namespace Quantify.NET.Attributes
+{
+    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct)]
+    internal class GeneratedUnitAttribute : System.Attribute
+    {
+    }
+}
+";
+
+        private const string PrefixableMarkerAttribute = @"
+namespace Quantify.NET.Attributes
+{
+    [System.AttributeUsage(System.AttributeTargets.Property)]
+    internal class PrefixableAttribute : System.Attribute
+    {
+    }
+}
+";
+
+        private const string UnitAliasAttribute = @"
+namespace Quantify.NET.Attributes
+{
+    [System.AttributeUsage(System.AttributeTargets.Property, AllowMultiple = true)]
+    internal class UnitAliasAttribute : System.Attribute
+    {
+        public UnitAliasAttribute(string abbreviation, string? name = null)
         {
-            return MarkerAttribute;
+            Abbreviation = abbreviation;
+            Name = name;
+        }
+
+        public string Abbreviation { get; }
+        public string? Name { get; }
+    }
+}
+";
+
+        public static string GetQuantityAttributeSource()
+        {
+            return QuantityMarkerAttribute;
+        }
+
+        public static string GetUnitAttributeSource()
+        {
+            return UnitMarkerAttribute;
+        }
+
+        public static string GetPrefixableAttributeSource()
+        {
+            return PrefixableMarkerAttribute;
+        }
+
+        public static string GetUnitAliasAttributeSource()
+        {
+            return UnitAliasAttribute;
         }
 
         public static string GetQuantitySource(QuantityToGenerate quantity)
@@ -264,6 +427,49 @@ namespace Quantify.NET.Attributes
                 .Replace("#{QUANTITY_UNIT}#", quantity.TUnit!)
                 .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
                 .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit!)
+                .ToString();
+
+            return source;
+        }
+
+        public static string GetUnitSource(UnitToGenerate unit)
+        {
+            var builder = new StringBuilder(UnitSource);
+            
+            var nonPrefixableUnitProperties = new StringBuilder();
+            foreach(var u in unit.NonPrefixableUnits)
+            {
+                nonPrefixableUnitProperties.AppendLine($"public TCompositeUnit {u} {{ get; }}").Append("            ");
+            }
+
+            var prefixableUnitProperties = new StringBuilder();
+            foreach (var u in unit.PrefixableUnits)
+            {
+                prefixableUnitProperties.AppendLine($"public TCompositeUnit {u} {{ get; }}").Append("            ");
+            }
+
+            var compositeUnitInterfaces = new StringBuilder();
+            foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
+            {
+                compositeUnitInterfaces.AppendLine($"public static abstract TCompositeUnit {u} {{ get; }}").Append("            ");
+            }
+
+            var prefixableUnitImplementations = new StringBuilder();
+            foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
+            {
+                prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
+            }
+
+            var prefixUnits = unit.PrefixableUnits.Select(x => $"..GetPrefixedUnits({x})");
+
+            var source = builder
+                .Replace("#{NAMESPACE}#", unit.Namespace!)
+                .Replace("#{UNIT_NAME}#", unit.Name!)
+                .Replace("#{NON_PREFIXABLE_UNITS}#", nonPrefixableUnitProperties.ToString())
+                .Replace("#{PREFIXABLE_UNITS}#", prefixableUnitProperties.ToString())
+                .Replace("#{COMPOSITE_UNIT_INTERFACES}#", compositeUnitInterfaces.ToString())
+                .Replace("#{PREFIXABLE_UNIT_IMPLEMENTATIONS}#", prefixableUnitImplementations.ToString())
+                .Replace("#{UNITS}#", string.Join(", ", prefixUnits.Concat(unit.NonPrefixableUnits).Concat(unit.AliasUnits)))
                 .ToString();
 
             return source;

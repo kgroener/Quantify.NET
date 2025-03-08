@@ -4,23 +4,13 @@ using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
+using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record VolumeUnit :
-        PrefixableUnit<VolumeUnit, LengthUnit.CompositeUnitBuilder<None, CubedUnitBuilder<LengthUnit, VolumeUnit>>, LengthUnit.IPrefixableLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>>,
-        IUnitMetadata<VolumeUnit>,
-        ICompositeUnit<None, LengthUnit>
+    [GeneratedUnit]
+    public sealed partial record VolumeUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
     {
-        private VolumeUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private VolumeUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
-
         public static VolumeUnit Create(LengthUnit length)
         {
             var abbreviation = $"{length.Abbreviation}³";
@@ -37,8 +27,9 @@ namespace Quantify.NET.Quantities.Units
         /// The liter unit
         /// </summary>
         [UnitAlias("L")]
+        [Prefixable]
         public static VolumeUnit Liter { get; } = new VolumeUnit("l", "liter", 1E-3, true);
-        
+
         /// <summary>
         /// The imperial gallon
         /// </summary>
@@ -74,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         [UnitAlias("p")]
         public static VolumeUnit ImperialPint { get; } = new VolumeUnit("pt (imperial)", "pint", 0.00056826125, false);
-        
+
         /// <summary>
         /// The US customary pint (liquid) defined as one-eighth of a US gallon
         /// </summary>
@@ -108,7 +99,7 @@ namespace Quantify.NET.Quantities.Units
 
         public static VolumeUnit ImperialFluidOunce { get; } = new VolumeUnit("fl oz (imperial)", "imperial fluid ounce", 0.0000284130625, false);
         public static VolumeUnit USFluidOunce { get; } = new VolumeUnit("fl oz (US)", "US fluid ounce", 0.0000295735295625, false);
-        
+
         public static VolumeUnit ImperialFluidDram { get; } = new VolumeUnit("fl dr (imperial)", "fluid dram", 0.0000036966911953125, false);
         public static VolumeUnit USFluidDram { get; } = new VolumeUnit("fl dr (US)", "US fluid dram", 0.0000035516328125, false);
 
@@ -144,7 +135,7 @@ namespace Quantify.NET.Quantities.Units
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Perch { get; } = LengthUnit.Perch;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Fathom { get; } = LengthUnit.Fathom;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> League { get; } = LengthUnit.League;
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Yard { get; } =  LengthUnit.Yard;
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Yard { get; } = LengthUnit.Yard;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Foot { get; } = LengthUnit.Foot;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Hand { get; } = LengthUnit.Hand;
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Inch { get; } = LengthUnit.Inch;
@@ -161,75 +152,53 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit2);
         }
 
-        protected override VolumeUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
-        {
-            return new VolumeUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
-
-        protected override VolumeUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new VolumeUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
         bool ICompositeUnit<None, LengthUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
         {
             return TryGetComponents(out unit1, out unit2);
         }
 
-        public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-           PrefixedCompositeUnitBuilder<VolumeUnit, IPrefixableVolumeUnits<TCompositeUnit>>,
-           IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableVolumeUnits<TCompositeUnit>>,
-           ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, VolumeUnit>,
-           IPrefixableVolumeUnits<TCompositeUnit>
+        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : ILengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
            where TCompositeUnit : ICompositeUnit<TUnitIn, VolumeUnit>
-           where TUnitIn : IUnitMetadata<TUnitIn>
         {
-            private readonly TUnitIn _precedingUnit;
-            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);
 
-            private CompositeUnitBuilder(TUnitIn precedingUnit)
-            {
-                _precedingUnit = precedingUnit;
-            }
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Mile => LengthUnit.Mile.GetPrefixedUnit(_prefix);
 
-            private CompositeUnitBuilder(MetricUnitPrefix prefix)
-            {
-                if (typeof(TUnitIn) != typeof(None))
-                {
-                    throw new InvalidOperationException("Expected a None unit as preceding unit.");
-                }
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Furlong => LengthUnit.Furlong.GetPrefixedUnit(_prefix);
 
-                _precedingUnit = default!;
-                _prefix = prefix;
-            }
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Chain => LengthUnit.Chain.GetPrefixedUnit(_prefix);
 
-            public TCompositeUnit Liter => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, VolumeUnit.Liter.GetPrefixedUnit(_prefix));
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Rod => LengthUnit.Rod.GetPrefixedUnit(_prefix);
 
-            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
-            }
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Pole => LengthUnit.Pole.GetPrefixedUnit(_prefix);
 
-            static IPrefixableVolumeUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableVolumeUnits<TCompositeUnit>>.Create(MetricUnitPrefix prefix)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
-            }
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Perch => LengthUnit.Perch.GetPrefixedUnit(_prefix);
 
-            public override IPrefixableVolumeUnits<TCompositeUnit> Create(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-                return this;
-            }
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Fathom => LengthUnit.Fathom.GetPrefixedUnit(_prefix);
 
-            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
-            }
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> League => LengthUnit.League.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Yard => LengthUnit.Yard.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Foot => LengthUnit.Foot.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Hand => LengthUnit.Hand.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Inch => LengthUnit.Inch.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> NauticalMile => LengthUnit.NauticalMile.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> LightYear => LengthUnit.LightYear.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> AstronomicalUnit => LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
+
+            public CubedUnitBuilder<LengthUnit, VolumeUnit> Parsec => LengthUnit.Parsec.GetPrefixedUnit(_prefix);
         }
 
-        public interface IPrefixableVolumeUnits<out TCompositeUnit>
+        public partial interface IPrefixableVolumeUnits<out TCompositeUnit> : IPrefixableLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
         {
-            TCompositeUnit Liter { get; }
         }
     }
 }

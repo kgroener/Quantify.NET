@@ -2,49 +2,30 @@
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
 using static Quantify.NET.Quantities.Units.EnergyUnit;
-using static Quantify.NET.Quantities.Units.PowerUnit;
-using CompositePowerUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
-    Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
-        Quantify.NET.Quantities.Units.MassUnit,
-        Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
-            Quantify.NET.Quantities.Units.MassUnit,
-            Quantify.NET.Quantities.Units.LengthUnit,
-            Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
-                Quantify.NET.Quantities.Units.MassUnit,
-                Quantify.NET.Quantities.Units.LengthUnit>, Quantify.NET.Quantities.Units.Base.Composition.CubedUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
-                    Quantify.NET.Quantities.Units.MassUnit,
-                    Quantify.NET.Quantities.Units.LengthUnit>,
-                Quantify.NET.Quantities.Units.TimeUnit,
-                Quantify.NET.Quantities.Units.PowerUnit>>>>>;
+using static Quantify.NET.Quantities.Units.MassUnit;
+using static Quantify.NET.Quantities.Units.ForceUnit;
+
 using CompositePowerUnitFromEnergyUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.EnergyUnit,
     Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.EnergyUnit,
         Quantify.NET.Quantities.Units.PowerUnit>>;
 
+using CompositePowerUnitFromForceUnitBuilder = Quantify.NET.Quantities.Units.VelocityUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.ForceUnit, Quantify.NET.Quantities.Units.PowerUnit>;
+using Quantify.NET.Quantities.Units.Base.Composition;
+
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record PowerUnit :
-        PrefixableUnit<PowerUnit, PrefixedPowerUnitBuilder, PrefixedPowerUnitBuilder>,
-        IUnitMetadata<PowerUnit>,
-        ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
-        ICompositeUnit<EnergyUnit, TimeUnit>,
-        ICompositeUnit<ForceUnit, VelocityUnit>
+    [GeneratedUnit]
+    public sealed partial record PowerUnit :
+        ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositePowerUnitBuilder>,
+        ICompositeUnit<EnergyUnit, TimeUnit>, 
+        ICompositeUnit<ForceUnit, VelocityUnit>, IStaticForceUnits<CompositePowerUnitFromForceUnitBuilder>
     //TODO: ICompositeUnit<VoltageUnit, ElectricCurrentUnit>,
     //TODO: ICompositeUnit<TorqueUnit, AngularVelocityUnit>
     {
-        private PowerUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private PowerUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
-
         public static CompositePowerUnitBuilder Gram => MassUnit.Gram;
         public static CompositePowerUnitBuilder Ounce => MassUnit.Ounce;
         public static CompositePowerUnitBuilder Pound => MassUnit.Pound;
@@ -55,6 +36,15 @@ namespace Quantify.NET.Quantities.Units
         public static CompositePowerUnitFromEnergyUnitBuilder Erg => EnergyUnit.Erg;
         public static CompositePowerUnitFromEnergyUnitBuilder FootPound => EnergyUnit.FootPound;
         public static CompositePowerUnitFromEnergyUnitBuilder Joule => EnergyUnit.Joule;
+        public static CompositePowerUnitFromForceUnitBuilder Dyne => ForceUnit.Dyne;
+        public static CompositePowerUnitFromForceUnitBuilder GramForce => ForceUnit.GramForce;
+        public static CompositePowerUnitFromForceUnitBuilder Newton => ForceUnit.Newton;
+        public static CompositePowerUnitFromForceUnitBuilder Pond => ForceUnit.Pond;
+        public static CompositePowerUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène;
+        public static CompositePowerUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce;
+        public static CompositePowerUnitFromForceUnitBuilder Kip => ForceUnit.Kip;
+        public static CompositePowerUnitFromForceUnitBuilder Poundal => ForceUnit.Poundal;
+        public static CompositePowerUnitFromForceUnitBuilder PoundForce => ForceUnit.PoundForce;
 
         public static PowerUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed;
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3);
@@ -73,6 +63,8 @@ namespace Quantify.NET.Quantities.Units
 
         public static PowerUnit Watt { get; } = new("W", "watt", 1, true);
         public static PowerUnit DecibelMilliwatt { get; } = new("dBm", "decibel-milliwatt", d => Math.Pow(10, d / 10) / 1000, w => (10 * Math.Log10(w)) + 30);
+
+        
 
         static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.Create(EnergyUnit unit1, TimeUnit unit2)
         {
@@ -161,74 +153,20 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        protected override PowerUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
-        {
-            return new PowerUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
-
-        protected override PowerUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new PowerUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
-        public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<PowerUnit, IPrefixablePowerUnits<TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixablePowerUnits<TCompositeUnit>>,
-            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, PowerUnit>,
-            IPowerBaseUnits<TCompositeUnit>,
-            IEnergyBaseUnits<CompositePowerUnitFromEnergyUnitBuilder>
+        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            IMassUnits<CompositePowerUnitBuilder>,
+            IForceUnits<CompositePowerUnitFromForceUnitBuilder>
             where TCompositeUnit : ICompositeUnit<TUnitIn, PowerUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
         {
-            private readonly TUnitIn _precedingUnit;
-            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
-
-            private CompositeUnitBuilder(TUnitIn precedingUnit)
-            {
-                _precedingUnit = precedingUnit;
-            }
-
-            private CompositeUnitBuilder(MetricUnitPrefix prefix)
-            {
-                if (typeof(TUnitIn) != typeof(None))
-                {
-                    throw new InvalidOperationException("Expected a None unit as preceding unit.");
-                }
-
-                _precedingUnit = default!;
-                _prefix = prefix;
-            }
-
             public CompositePowerUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
             public CompositePowerUnitBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
             public CompositePowerUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
             public CompositePowerUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
-
-            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
-            }
-
-            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
-            }
-
             public CompositePowerUnitFromEnergyUnitBuilder Erg => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
 
             public CompositePowerUnitFromEnergyUnitBuilder FootPound => EnergyUnit.FootPound.GetPrefixedUnit(_prefix);
 
             public CompositePowerUnitFromEnergyUnitBuilder Foe => EnergyUnit.Foe.GetPrefixedUnit(_prefix);
-
-            public TCompositeUnit DecibelMilliwatt => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, PowerUnit.DecibelMilliwatt.GetPrefixedUnit(_prefix));
-
-            public TCompositeUnit Horsepower => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, PowerUnit.Horsepower.GetPrefixedUnit(_prefix));
-
-            public TCompositeUnit MechanicHorsepower => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, PowerUnit.MechanicHorsepower.GetPrefixedUnit(_prefix));
-
-            public TCompositeUnit MetricHorsepower => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, PowerUnit.MetricHorsepower.GetPrefixedUnit(_prefix));
-
-            public TCompositeUnit ElectricHorsepower => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, PowerUnit.ElectricHorsepower.GetPrefixedUnit(_prefix));
 
             public CompositePowerUnitFromEnergyUnitBuilder Joule => EnergyUnit.Joule.GetPrefixedUnit(_prefix);
 
@@ -238,55 +176,34 @@ namespace Quantify.NET.Quantities.Units
 
             public CompositePowerUnitFromEnergyUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);
 
-            public TCompositeUnit Watt => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, PowerUnit.Watt.GetPrefixedUnit(_prefix));
+            public CompositePowerUnitFromForceUnitBuilder Kip => ForceUnit.Kip.GetPrefixedUnit(_prefix);
 
-            static IPrefixablePowerUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixablePowerUnits<TCompositeUnit>>.Create(MetricUnitPrefix prefix)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
-            }
+            public CompositePowerUnitFromForceUnitBuilder Poundal => ForceUnit.Poundal.GetPrefixedUnit(_prefix);
 
-            public override IPrefixablePowerUnits<TCompositeUnit> Create(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-                return this;
-            }
+            public CompositePowerUnitFromForceUnitBuilder PoundForce => ForceUnit.PoundForce.GetPrefixedUnit(_prefix);
+
+            public CompositePowerUnitFromForceUnitBuilder Dyne => ForceUnit.Dyne.GetPrefixedUnit(_prefix);
+
+            public CompositePowerUnitFromForceUnitBuilder GramForce => ForceUnit.GramForce.GetPrefixedUnit(_prefix);
+
+            public CompositePowerUnitFromForceUnitBuilder Newton => ForceUnit.Newton.GetPrefixedUnit(_prefix);
+
+            public CompositePowerUnitFromForceUnitBuilder Pond => ForceUnit.Pond.GetPrefixedUnit(_prefix);
+
+            public CompositePowerUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
+
+            public CompositePowerUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
+
+            CompositeForceUnitBuilder IPrefixableMassUnits<CompositeForceUnitBuilder>.Gram => ForceUnit.Gram;
+
+            CompositeForceUnitBuilder IPrefixableMassUnits<CompositeForceUnitBuilder>.Ton => ForceUnit.Ton;
         }
 
-        public interface IPowerBaseUnits<out TCompositeUnit> : IPrefixablePowerUnits<TCompositeUnit>
+        public partial interface IPrefixablePowerUnits<out TCompositeUnit> : 
+            IPrefixableMassUnits<CompositePowerUnitBuilder>
         {
-            TCompositeUnit DecibelMilliwatt { get; }
-            TCompositeUnit ElectricHorsepower { get; }
-            TCompositeUnit Horsepower { get; }
-            TCompositeUnit MechanicHorsepower { get; }
-            TCompositeUnit MetricHorsepower { get; }
+
         }
 
-        public interface IPrefixablePowerUnits<out TCompositeUnit>
-        {
-            TCompositeUnit Watt { get; }
-        }
-
-        public sealed class PrefixedPowerUnitBuilder :
-            IPrefixedUnitBuilder<PrefixedPowerUnitBuilder, PrefixedPowerUnitBuilder>, MassUnit.IPrefixableMassUnits<CompositePowerUnitBuilder>,
-            IPrefixablePowerUnits<PowerUnit>
-        {
-            private readonly MetricUnitPrefix _prefix;
-
-            private PrefixedPowerUnitBuilder(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
-
-            public CompositePowerUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
-
-            public CompositePowerUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
-
-            public PowerUnit Watt => PowerUnit.Watt.GetPrefixedUnit(_prefix);
-
-            public static PrefixedPowerUnitBuilder Create(MetricUnitPrefix prefix)
-            {
-                return new PrefixedPowerUnitBuilder(prefix);
-            }
-        }
     }
 }

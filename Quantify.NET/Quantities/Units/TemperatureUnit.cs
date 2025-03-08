@@ -8,34 +8,16 @@ using static Quantify.NET.Quantities.Units.TemperatureUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record TemperatureUnit : PrefixableUnit<TemperatureUnit, CompositeUnitBuilder<None, TemperatureUnit>, IPrefixableTemperatureUnits<TemperatureUnit>>,
-        IUnitMetadata<TemperatureUnit>
+    [GeneratedUnit]
+    public sealed partial record TemperatureUnit 
     {
-        private TemperatureUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private TemperatureUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
-
-        protected override TemperatureUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
-        {
-            return new TemperatureUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
-
-        /// <inheritdoc />
-        protected override TemperatureUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new TemperatureUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
         public static TemperatureUnit SIBaseUnit => Kelvin;
         public static Dimensions Dimensions { get; } = new(temperature: 1);
 
         /// <summary>
         /// The Kelvin (K) is the base unit of temperature in the International System of Units (SI). A zero on the Kelvin scale is equal to absolute zero. A temperature difference of one in the Kelvin scale is equal to a temperature difference of one in the Celsius scale.
         /// </summary>
+        [Prefixable]
         public static TemperatureUnit Kelvin { get; } = new TemperatureUnit("K", "Kelvin", 1, true);
 
         /// <summary>
@@ -82,63 +64,5 @@ namespace Quantify.NET.Quantities.Units
         ///     is at 33°.
         /// </summary>
         public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", n => (n * 100 / 33d) + 273.15, k => (k - 273.15) * 33d / 100d);
-
-        public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<TemperatureUnit, IPrefixableTemperatureUnits<TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureUnits<TCompositeUnit>>,
-            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TemperatureUnit>,
-            IPrefixableTemperatureUnits<TCompositeUnit>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, TemperatureUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
-        {
-            private readonly TUnitIn _precedingUnit;
-            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
-
-            private CompositeUnitBuilder(TUnitIn precedingUnit)
-            {
-                _precedingUnit = precedingUnit;
-            }
-
-            private CompositeUnitBuilder(MetricUnitPrefix prefix)
-            {
-                if (typeof(TUnitIn) != typeof(None))
-                {
-                    throw new InvalidOperationException("Expected a None unit as preceding unit.");
-                }
-
-                _precedingUnit = default!;
-                _prefix = prefix;
-            }
-
-            public TCompositeUnit Kelvin => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, TemperatureUnit.Kelvin.GetPrefixedUnit(_prefix));
-
-            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
-            }
-
-            static IPrefixableTemperatureUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableTemperatureUnits<TCompositeUnit>>.Create(
-                MetricUnitPrefix prefix)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
-            }
-
-            public override IPrefixableTemperatureUnits<TCompositeUnit> Create(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-                return this;
-            }
-
-            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
-            }
-        }
-
-        public interface IPrefixableTemperatureUnits<out TCompositeUnit>
-        {
-            TCompositeUnit Kelvin { get; }
-        }
-
     }
 }

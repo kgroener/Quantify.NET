@@ -632,7 +632,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return TryGetComponents(s, out _, out unit);
         }
 
-        private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
+        protected static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
         {
             yield return quantityUnit;
             if (!quantityUnit.IsMetricPrefixAllowed)
@@ -652,28 +652,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private static Lazy<TUnit[]> GenerateUnits()
         {
-            return new Lazy<TUnit[]>(
-                () =>
-                {
-                    var type = typeof(TUnit);
-
-                    TUnit[] baseUnits = type
-                        .GetProperties(BindingFlags.Static | BindingFlags.Public)
-                        .Where(p => p.PropertyType == type && p.Name != nameof(IUnitMetadata<TUnit>.SIBaseUnit))
-                        .SelectMany(
-                            p =>
-                            {
-                                var u = (TUnit)p.GetValue(null)!;
-                                return p.GetCustomAttributes<UnitAliasAttribute>().Select(a => u.GetAlias(a.Abbreviation, a.Name)).Prepend(u);
-                            })
-                        .ToArray();
-
-                    IEnumerable<TUnit> prefixedUnits =
-                        baseUnits
-                            .SelectMany(GetPrefixedUnits);
-
-                    return baseUnits.Concat(prefixedUnits.Where(u => baseUnits.All(b => u.Abbreviation != b.Abbreviation))).ToArray();
-                });
+            return new Lazy<TUnit[]>(TUnit.GetUnits);
         }
 
         private static TUnit ParseInternal(string s, IFormatProvider? formatProvider)

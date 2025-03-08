@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
-using static Quantify.NET.Quantities.Units.AbsorbedDoseUnit;
 using static Quantify.NET.Quantities.Units.EnergyUnit;
 using CompositeAbsorbedDoseUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.EnergyUnit,
@@ -14,19 +13,12 @@ using CompositeAbsorbedDoseUnitBuilder = Quantify.NET.Quantities.Units.Base.Comp
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AbsorbedDoseUnit : PrefixableUnit<AbsorbedDoseUnit, PrefixedAbsorbedDoseUnitBuilder, PrefixedAbsorbedDoseUnitBuilder>, 
-        IUnitMetadata<AbsorbedDoseUnit>,
-        ICompositeUnit<EnergyUnit, MassUnit>
+    [GeneratedUnit]
+    public sealed partial record AbsorbedDoseUnit : ICompositeUnit<EnergyUnit, MassUnit>, IStaticEnergyUnits<CompositeAbsorbedDoseUnitBuilder>
     {
-        private AbsorbedDoseUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private AbsorbedDoseUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
-
+        [Prefixable]
         public static AbsorbedDoseUnit Gray { get; } = new AbsorbedDoseUnit("Gy", "Gray", 1, true);
+        [Prefixable]
         public static AbsorbedDoseUnit Rad { get; } = new AbsorbedDoseUnit("rad", "rad", 0.01, true);
         public static CompositeAbsorbedDoseUnitBuilder Joule => EnergyUnit.Joule;
         public static CompositeAbsorbedDoseUnitBuilder Btu { get; } = EnergyUnit.Btu;
@@ -61,36 +53,51 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<EnergyUnit, MassUnit>(out unit1, out unit2);
         }
 
-        protected override AbsorbedDoseUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            IEnergyUnits<CompositeAbsorbedDoseUnitBuilder>
         {
-            return new AbsorbedDoseUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
+            public CompositeAbsorbedDoseUnitBuilder Erg => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
 
-        protected override AbsorbedDoseUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new AbsorbedDoseUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
+            public CompositeAbsorbedDoseUnitBuilder Foe => EnergyUnit.Foe.GetPrefixedUnit(_prefix);
 
-        public class PrefixedAbsorbedDoseUnitBuilder : IPrefixedUnitBuilder<PrefixedAbsorbedDoseUnitBuilder, PrefixedAbsorbedDoseUnitBuilder>, IPrefixableEnergyUnits<CompositeAbsorbedDoseUnitBuilder>
-        {
-            private readonly MetricUnitPrefix _prefix;
+            public CompositeAbsorbedDoseUnitBuilder FootPound => EnergyUnit.FootPound.GetPrefixedUnit(_prefix);
 
-            private PrefixedAbsorbedDoseUnitBuilder(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
+
+            public CompositeAbsorbedDoseUnitBuilder Btu => EnergyUnit.Btu.GetPrefixedUnit(_prefix);
+
+            public CompositeAbsorbedDoseUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
+
+            public CompositeAbsorbedDoseUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);
 
             public CompositeAbsorbedDoseUnitBuilder Joule => EnergyUnit.Joule.GetPrefixedUnit(_prefix);
-            public CompositeAbsorbedDoseUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
-            public CompositeAbsorbedDoseUnitBuilder Btu => EnergyUnit.Btu.GetPrefixedUnit(_prefix);
-            public CompositeAbsorbedDoseUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);
-            public AbsorbedDoseUnit Gray => AbsorbedDoseUnit.Gray.GetPrefixedUnit(_prefix);
-            public AbsorbedDoseUnit Rad => AbsorbedDoseUnit.Rad.GetPrefixedUnit(_prefix);
 
-            public static PrefixedAbsorbedDoseUnitBuilder Create(MetricUnitPrefix prefix)
-            {
-                return new PrefixedAbsorbedDoseUnitBuilder(prefix);
-            }
+            CompositeEnergyUnitBuilder IPrefixableEnergyUnits<CompositeAbsorbedDoseUnitBuilder>.Gram => EnergyUnit.Gram;
+
+            CompositeEnergyUnitBuilder MassUnit.IPrefixableMassUnits<CompositeEnergyUnitBuilder>.Gram => EnergyUnit.Gram;
+
+            CompositeForceUnitBuilder MassUnit.IPrefixableMassUnits<CompositeForceUnitBuilder>.Gram => ForceUnit.Gram;
+
+            CompositeEnergyUnitBuilder MassUnit.IPrefixableMassUnits<CompositeEnergyUnitBuilder>.Ton => EnergyUnit.Ton   ;
+
+            CompositeForceUnitBuilder MassUnit.IPrefixableMassUnits<CompositeForceUnitBuilder>.Ton => ForceUnit.Ton;
+
+            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.Dyne => EnergyUnit.Dyne;
+
+            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.GramForce => EnergyUnit.GramForce;
+
+            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.Newton => EnergyUnit.Newton;
+
+            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.Pond => EnergyUnit.Pond;
+
+            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.Sthène => EnergyUnit.Sthène;
+
+            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.TonForce => EnergyUnit.TonForce;
+        }
+
+        public partial interface IPrefixableAbsorbedDoseUnits<out TCompositeUnit> :
+            IPrefixableEnergyUnits<CompositeAbsorbedDoseUnitBuilder>
+        {
+
         }
     }
 }

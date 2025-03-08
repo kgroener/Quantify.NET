@@ -12,17 +12,17 @@ namespace Quantify.NET.SourceGenerator
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
 #if DEBUG_SOURCE_GENERATOR
-            if (!Debugger.IsAttached)
+            if (!System.Diagnostics.Debugger.IsAttached)
             {
-                Debugger.Launch();
+                System.Diagnostics.Debugger.Launch();
             }
 #endif
             context.RegisterPostInitializationOutput(
                 ctx => ctx.AddSource(
                     "QuantityAttribute.g.cs",
-                    SourceText.From(Sources.GetMarkerAttributeSource(), Encoding.UTF8)));
+                    SourceText.From(Sources.GetQuantityAttributeSource(), Encoding.UTF8)));
 
-            IncrementalValuesProvider<QuantityToGenerate> quantitiesToGenerate = context.SyntaxProvider.ForAttributeWithMetadataName(
+            IncrementalValuesProvider<QuantityToGenerate?> quantitiesToGenerate = context.SyntaxProvider.ForAttributeWithMetadataName(
                     "Quantify.NET.Attributes.GeneratedQuantityAttribute",
                     static (_, _) => true,
                     static (ctx, _) => GetQuantityToGenerate(ctx.SemanticModel, ctx.TargetNode))
@@ -45,13 +45,6 @@ namespace Quantify.NET.SourceGenerator
 
         private static QuantityToGenerate? GetQuantityToGenerate(SemanticModel semanticModel, SyntaxNode targetNode)
         {
-#if DEBUG_SOURCE_GENERATOR
-            if (!Debugger.IsAttached)
-            {
-                Debugger.Launch();
-            }
-#endif 
-
             if (semanticModel.GetDeclaredSymbol(targetNode) is not INamedTypeSymbol symbol)
             {
                 return null;

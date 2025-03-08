@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -25,25 +26,19 @@ using CompositeActionUnitFromMassBuilder = Quantify.NET.Quantities.Units.LengthU
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record ActionUnit : PrefixableUnit<ActionUnit, PrefixedActionUnitBuilder, PrefixedActionUnitBuilder>,
-                                      IUnitMetadata<ActionUnit>,
-                                      ICompositeUnit<EnergyUnit, FrequencyUnit>,
+    [GeneratedUnit]
+    public sealed partial record ActionUnit :
+                                      ICompositeUnit<EnergyUnit, FrequencyUnit>, IStaticEnergyUnits<CompositeActionUnitBuilder>,
                                       ICompositeUnit<EnergyUnit, TimeUnit>,
-                                      ICompositeUnit<MassUnit, LengthUnit, TimeUnit>
+                                      ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeActionUnitFromMassBuilder>
     {
-        private ActionUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private ActionUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
-
         public static CompositeActionUnitBuilder Btu => EnergyUnit.Btu;
         public static CompositeActionUnitBuilder Calorie => EnergyUnit.Calorie;
         public static CompositeActionUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
-
         public static CompositeActionUnitBuilder Joule => EnergyUnit.Joule;
+        public static CompositeActionUnitBuilder Erg => EnergyUnit.Erg;
+        public static CompositeActionUnitBuilder Foe => EnergyUnit.Foe;
+        public static CompositeActionUnitBuilder FootPound => EnergyUnit.FootPound;
         public static CompositeActionUnitFromMassBuilder Gram => MassUnit.Gram;
         public static CompositeActionUnitFromMassBuilder Ounce => MassUnit.Ounce;
         public static CompositeActionUnitFromMassBuilder Pound => MassUnit.Pound;
@@ -107,6 +102,8 @@ namespace Quantify.NET.Quantities.Units
 
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -1);
 
+
+
         public static ActionUnit Create(EnergyUnit energy, FrequencyUnit frequency)
         {
             // Avoid units like "Joule per per second"
@@ -149,48 +146,29 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        protected override ActionUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
-        {
-            return new ActionUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
-
-        protected override ActionUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new ActionUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
-        public class PrefixedActionUnitBuilder :
-            IPrefixedUnitBuilder<PrefixedActionUnitBuilder, PrefixedActionUnitBuilder>,
-            IPrefixableEnergyUnits<CompositeActionUnitBuilder>,
+        public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            IEnergyUnits<CompositeActionUnitBuilder>,
             IMassUnits<CompositeActionUnitFromMassBuilder>
         {
-            private readonly MetricUnitPrefix _prefix;
-
-            private PrefixedActionUnitBuilder(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
+            public CompositeActionUnitBuilder Erg => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder Foe => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder FootPound => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder Btu => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder Calorie => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder ElectronVolt => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder Joule => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
 
             public CompositeActionUnitFromMassBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
-
             public CompositeActionUnitFromMassBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
-
-            public CompositeActionUnitBuilder Joule => EnergyUnit.Joule.GetPrefixedUnit(_prefix);
-
-            public CompositeActionUnitBuilder Btu => EnergyUnit.Btu.GetPrefixedUnit(_prefix);
-
-            public CompositeActionUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
-
-            public CompositeActionUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);
-
             public CompositeActionUnitFromMassBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
-
             public CompositeActionUnitFromMassBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
+        }
 
-            public static PrefixedActionUnitBuilder Create(MetricUnitPrefix prefix)
-            {
-                return new PrefixedActionUnitBuilder(prefix);
-            }
+        public partial interface IPrefixableActionUnits<out TCompositeUnit> :
+            IPrefixableEnergyUnits<CompositeActionUnitBuilder>,
+            IPrefixableMassUnits<CompositeActionUnitFromMassBuilder>
+        {
+
         }
     }
 }

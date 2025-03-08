@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -17,10 +16,6 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<LengthUnit, TimeUnit>
     {
         private VelocityUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private VelocityUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
@@ -46,9 +41,9 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1, unit2);
         }
 
-        public bool TryGetComponents([NotNullWhen(true)] out LengthUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        static VelocityUnit[] IUnitMetadata<VelocityUnit>.GetUnits()
         {
-            return TryGetComponents<LengthUnit, TimeUnit>(out unit1, out unit2);
+            return [];
         }
 
         protected override VelocityUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
@@ -59,23 +54,6 @@ namespace Quantify.NET.Quantities.Units
         protected override VelocityUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return Create(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
-        public class PrefixedVelocityUnitBuilder : IPrefixedUnitBuilder<PrefixedVelocityUnitBuilder, PrefixedVelocityUnitBuilder>
-        {
-            private readonly MetricUnitPrefix _prefix;
-
-            private PrefixedVelocityUnitBuilder(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
-
-            public CompositeVelocityUnitBuilder Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
-
-            public static PrefixedVelocityUnitBuilder Create(MetricUnitPrefix prefix)
-            {
-                return new PrefixedVelocityUnitBuilder(prefix);
-            }
         }
     }
 }

@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
 using static Quantify.NET.Quantities.Units.AngleUnit;
-using static Quantify.NET.Quantities.Units.AngularAccelerationUnit;
 using CompositeAngularAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.AngleUnit,
     Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
@@ -16,25 +14,11 @@ using CompositeAngularAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Ba
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AngularAccelerationUnit : PrefixableUnit<AngularAccelerationUnit, PrefixedAngularAccelerationUnitBuilder<CompositeAngularAccelerationUnitBuilder>,
-                                                       IPrefixableAngleUnits<CompositeAngularAccelerationUnitBuilder>>,
-                                                   IUnitMetadata<AngularAccelerationUnit>,
-                                                   ICompositeUnit<AngleUnit, TimeUnit>
+    [GeneratedUnit]
+    public sealed partial record AngularAccelerationUnit :
+        ICompositeUnit<AngleUnit, TimeUnit>,
+        IStaticAngleUnits<CompositeAngularAccelerationUnitBuilder>
     {
-        /// <inheritdoc />
-        private AngularAccelerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        /// <inheritdoc />
-        private AngularAccelerationUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
-            abbreviation,
-            name,
-            conversionToSI,
-            conversionFromSI)
-        {
-        }
-
         public static CompositeAngularAccelerationUnitBuilder Arcminute => AngleUnit.Arcminute;
         public static CompositeAngularAccelerationUnitBuilder Arcsecond => AngleUnit.Arcsecond;
         public static CompositeAngularAccelerationUnitBuilder BinaryDegree => AngleUnit.BinaryDegree;
@@ -43,9 +27,9 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAngularAccelerationUnitBuilder HourAngle => AngleUnit.HourAngle;
         public static CompositeAngularAccelerationUnitBuilder Point => AngleUnit.Point;
         public static CompositeAngularAccelerationUnitBuilder Quadrant => AngleUnit.Quadrant;
-
         public static CompositeAngularAccelerationUnitBuilder Radian => AngleUnit.Radian;
         public static CompositeAngularAccelerationUnitBuilder Turn => AngleUnit.Turn;
+        public static CompositeAngularAccelerationUnitBuilder Revolution => AngleUnit.Revolution;
 
         /// <inheritdoc />
         static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.Create(AngleUnit unit1, TimeUnit unit2)
@@ -77,44 +61,37 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
+        public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            IAngleUnits<CompositeAngularAccelerationUnitBuilder>
 
-        /// <inheritdoc />
-        protected override AngularAccelerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new AngularAccelerationUnit(abbreviation, name, factor, isPrefixAllowed);
+            public CompositeAngularAccelerationUnitBuilder Arcminute => AngleUnit.Arcminute.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder Arcsecond => AngleUnit.Arcsecond.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder Turn => AngleUnit.Turn.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder Revolution => AngleUnit.Revolution.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder HourAngle => AngleUnit.HourAngle.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder Point => AngleUnit.Point.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder BinaryDegree => AngleUnit.BinaryDegree.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder Quadrant => AngleUnit.Quadrant.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder Radian => AngleUnit.Radian.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder Degree => AngleUnit.Degree.GetPrefixedUnit(_prefix);
+
+            public CompositeAngularAccelerationUnitBuilder Grad => AngleUnit.Grad.GetPrefixedUnit(_prefix);
         }
 
-        /// <inheritdoc />
-        protected override AngularAccelerationUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        public partial interface IPrefixableAngularAccelerationUnits<out TCompositeUnit> :
+            IPrefixableAngleUnits<CompositeAngularAccelerationUnitBuilder>
         {
-            return new AngularAccelerationUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
 
-        public class PrefixedAngularAccelerationUnitBuilder<TCompositeBuilder> :
-            IPrefixedUnitBuilder<PrefixedAngularAccelerationUnitBuilder<TCompositeBuilder>, IPrefixableAngleUnits<TCompositeBuilder>>,
-            IPrefixableAngleUnits<TCompositeBuilder>
-            where TCompositeBuilder : ICompositeUnitBuilder<TCompositeBuilder, AngleUnit, TimeUnit>
-        {
-            private readonly MetricUnitPrefix _prefix;
-
-            private PrefixedAngularAccelerationUnitBuilder(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
-
-            /// <inheritdoc />
-            public TCompositeBuilder Radian => TCompositeBuilder.Create(AngleUnit.Radian.GetPrefixedUnit(_prefix));
-
-            /// <inheritdoc />
-            public TCompositeBuilder Degree => TCompositeBuilder.Create(AngleUnit.Degree.GetPrefixedUnit(_prefix));
-
-            /// <inheritdoc />
-            public TCompositeBuilder Grad => TCompositeBuilder.Create(AngleUnit.Grad.GetPrefixedUnit(_prefix));
-
-            public static IPrefixableAngleUnits<TCompositeBuilder> Create(MetricUnitPrefix prefix)
-            {
-                return new PrefixedAngularAccelerationUnitBuilder<TCompositeBuilder>(prefix);
-            }
         }
     }
 }

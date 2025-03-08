@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
-using static Quantify.NET.Quantities.Units.FrequencyUnit;
 using CompositeFrequencyUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.AngleUnit,
     Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
@@ -13,22 +11,15 @@ using CompositeFrequencyUnitBuilder = Quantify.NET.Quantities.Units.Base.Composi
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record FrequencyUnit : PrefixableUnit<FrequencyUnit, CompositeUnitBuilder<None, FrequencyUnit>, IPrefixableFrequencyUnits<FrequencyUnit>>,
+    [GeneratedUnit]
+    public sealed partial record FrequencyUnit :
                                          ICompositeUnit<None, TimeUnit>,
-                                         IUnitMetadata<FrequencyUnit>,
                                          ICompositeUnit<AngleUnit, TimeUnit>, AngleUnit.IStaticAngleUnits<CompositeFrequencyUnitBuilder>
     {
-        private FrequencyUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private FrequencyUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
-
         public static TimeUnit.CompositeUnitBuilder<None, FrequencyUnit> Per { get; } = TimeUnit.CompositeUnitBuilder<None, FrequencyUnit>.Create(None.SIBaseUnit);
         public static FrequencyUnit CyclePerSecond { get; } = new("cps", "cycle per second", 1, false);
 
+        [Prefixable]
         public static FrequencyUnit Hertz { get; } = new("Hz", "hertz", 1, true);
         public static FrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", 1 / 60d, false);
 
@@ -119,53 +110,9 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        protected override FrequencyUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            AngleUnit.IPrefixableAngleUnits<CompositeFrequencyUnitBuilder>
         {
-            return new FrequencyUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
-
-        protected override FrequencyUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new FrequencyUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
-        public class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<EnergyUnit, IPrefixableFrequencyUnits<TCompositeUnit>>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableFrequencyUnits<TCompositeUnit>>,
-            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, FrequencyUnit>,
-            IPrefixableFrequencyUnits<TCompositeUnit>, AngleUnit.IPrefixableAngleUnits<CompositeFrequencyUnitBuilder>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, FrequencyUnit>
-            where TUnitIn : IUnitMetadata<TUnitIn>
-        {
-            private readonly MetricUnitPrefix _prefix;
-            private readonly TUnitIn _precedingUnit;
-
-            private CompositeUnitBuilder(MetricUnitPrefix prefix)
-            {
-                if (typeof(TUnitIn) != typeof(None))
-                {
-                    throw new InvalidOperationException("Expected a None unit as preceding unit.");
-                }
-
-                _precedingUnit = default!;
-                _prefix = prefix;
-            }
-
-            private CompositeUnitBuilder(TUnitIn precedingUnit)
-            {
-                _precedingUnit = precedingUnit;
-            }
-
-            public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn unit1)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit1);
-            }
-
-            public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
-            }
-
             /// <inheritdoc />
             public CompositeFrequencyUnitBuilder Radian => AngleUnit.Radian.GetPrefixedUnit(_prefix);
 
@@ -174,24 +121,10 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc />
             public CompositeFrequencyUnitBuilder Grad => AngleUnit.Grad.GetPrefixedUnit(_prefix);
-
-            public TCompositeUnit Hertz => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, FrequencyUnit.Hertz.GetPrefixedUnit(_prefix));
-
-            static IPrefixableFrequencyUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableFrequencyUnits<TCompositeUnit>>.Create(
-                MetricUnitPrefix prefix)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
-            }
-
-            public override IPrefixableFrequencyUnits<TCompositeUnit> Create(MetricUnitPrefix prefix)
-            {
-                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
-            }
         }
 
-        public interface IPrefixableFrequencyUnits<out TCompositeUnit>
+        public partial interface IPrefixableFrequencyUnits<out TCompositeUnit> : AngleUnit.IPrefixableAngleUnits<CompositeFrequencyUnitBuilder>
         {
-            TCompositeUnit Hertz { get; }
         }
     }
 }

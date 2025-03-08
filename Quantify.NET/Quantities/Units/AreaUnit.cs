@@ -1,29 +1,25 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
-using static Quantify.NET.Quantities.Units.AreaUnit;
+using static Quantify.NET.Quantities.Units.EnergyUnit;
+using static Quantify.NET.Quantities.Units.ForceUnit;
 using static Quantify.NET.Quantities.Units.LengthUnit;
+using static Quantify.NET.Quantities.Units.MassUnit;
 using CompositeAreaUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.AreaUnit>;
 
 namespace Quantify.NET.Quantities.Units
 {
-    public sealed record AreaUnit : PrefixableUnit<AreaUnit, PrefixedAreaUnitBuilder, PrefixedAreaUnitBuilder>, IUnitMetadata<AreaUnit>, ICompositeUnit<None, LengthUnit>
+    [GeneratedUnit]
+    public sealed partial record AreaUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CompositeAreaUnitBuilder>
     {
-        private AreaUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        private AreaUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
-
         public static AreaUnit Acre { get; } = new("ac", "acre", 4046.8564224, false);
+        [Prefixable]
         public static AreaUnit Are { get; } = new("a", "are", 100, true);
 
-
+        [Prefixable]
         public static AreaUnit Barn { get; } = new("b", "barn", 10E-28, true);
         public static AreaUnit Decare { get; } = new("daa", "decare", 1000, false);
         public static AreaUnit Hectare { get; } = new("ha", "hectare", 10000, false);
@@ -37,7 +33,6 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAreaUnitBuilder Inch => LengthUnit.Inch;
         public static CompositeAreaUnitBuilder League => LengthUnit.League;
         public static CompositeAreaUnitBuilder LightYear => LengthUnit.LightYear;
-
         public static CompositeAreaUnitBuilder Meter => LengthUnit.Meter;
         public static CompositeAreaUnitBuilder Mile => LengthUnit.Mile;
         public static CompositeAreaUnitBuilder NauticalMile => LengthUnit.NauticalMile;
@@ -66,37 +61,33 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new AreaUnit(abr, $"{length.Name} squared", length.FactorToBase * length.FactorToBase, false));
         }
 
-        protected override AreaUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+            ILengthUnits<CompositeAreaUnitBuilder>
         {
-            return new AreaUnit(abbreviation, name, factor, isPrefixAllowed);
-        }
-
-        protected override AreaUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
-        {
-            return new AreaUnit(abbreviation, name, conversionToSI, conversionFromSI);
-        }
-
-        public class PrefixedAreaUnitBuilder : IPrefixedUnitBuilder<PrefixedAreaUnitBuilder, PrefixedAreaUnitBuilder>, IPrefixableLengthUnits<CompositeAreaUnitBuilder>
-        {
-            private readonly MetricUnitPrefix _prefix;
-
-            private PrefixedAreaUnitBuilder(MetricUnitPrefix prefix)
-            {
-                _prefix = prefix;
-            }
-
-            public AreaUnit Are => AreaUnit.Are.GetPrefixedUnit(_prefix);
-
-            public AreaUnit Barn => AreaUnit.Barn.GetPrefixedUnit(_prefix);
-
+            public CompositeAreaUnitBuilder Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Mile => LengthUnit.Mile.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Furlong => LengthUnit.Furlong.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Chain => LengthUnit.Chain.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Rod => LengthUnit.Rod.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Pole => LengthUnit.Pole.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Perch => LengthUnit.Perch.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Fathom => LengthUnit.Fathom.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder League => LengthUnit.League.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Yard => LengthUnit.Yard.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Foot => LengthUnit.Foot.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Hand => LengthUnit.Hand.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder Inch => LengthUnit.Inch.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder NauticalMile => LengthUnit.NauticalMile.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder LightYear => LengthUnit.LightYear.GetPrefixedUnit(_prefix);
+            public CompositeAreaUnitBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix);
             public CompositeAreaUnitBuilder Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
-
             public CompositeAreaUnitBuilder Parsec => LengthUnit.Parsec.GetPrefixedUnit(_prefix);
+        }
 
-            public static PrefixedAreaUnitBuilder Create(MetricUnitPrefix prefix)
-            {
-                return new PrefixedAreaUnitBuilder(prefix);
-            }
+        public partial interface IPrefixableAreaUnits<out TCompositeUnit> :
+            IPrefixableLengthUnits<CompositeAreaUnitBuilder>
+        {
+
         }
     }
 }

@@ -44,6 +44,10 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1, unit2);
         }
 
+        static AbsnapUnit[] IUnitMetadata<AbsnapUnit>.GetUnits()
+        {
+            return [];
+        }
         protected override AbsnapUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);

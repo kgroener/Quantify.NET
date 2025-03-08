@@ -4,7 +4,7 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-    public sealed record None : Unit<None>, IUnitMetadata<None>
+    public sealed record None : Unit<None, double>, IUnitMetadata<None>
     {
         private None(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {

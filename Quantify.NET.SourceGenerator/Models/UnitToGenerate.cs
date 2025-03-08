@@ -19,5 +19,6 @@ namespace Quantify.NET.SourceGenerator.Models
         public string[] NonPrefixableUnits { get; internal set; }
         public string[] PrefixableUnits { get; internal set; }
         public IReadOnlyDictionary<string, List<(string Abbreviation, string? Name)>> AliasUnits { get; internal set; }
+        public string? ValueType { get; internal set; }
     }
 }

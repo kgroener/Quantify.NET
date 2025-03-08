@@ -37,7 +37,7 @@ namespace Quantify.NET.SourceGenerator
             IncrementalValuesProvider<UnitToGenerate?> unitsToGenerate = context.SyntaxProvider.ForAttributeWithMetadataName(
                     "Quantify.NET.Attributes.GeneratedUnitAttribute",
                     static (_, _) => true,
-                    static (ctx, _) => GetUnitToGenerate(ctx.SemanticModel, ctx.TargetNode))
+                    static (ctx, _) => GetUnitToGenerate(ctx.SemanticModel, ctx.TargetNode, ctx.Attributes[0]))
                 .Where(static m => m is not null);
 
             context.RegisterSourceOutput(unitsToGenerate, static (spc, source) => Execute(source, spc));
@@ -55,7 +55,7 @@ namespace Quantify.NET.SourceGenerator
             spc.AddSource($"{unit.Name}.g.cs", SourceText.From(source, Encoding.UTF8));
         }
 
-        private static UnitToGenerate? GetUnitToGenerate(SemanticModel semanticModel, SyntaxNode targetNode)
+        private static UnitToGenerate? GetUnitToGenerate(SemanticModel semanticModel, SyntaxNode targetNode, AttributeData attributeData)
         {
             if (semanticModel.GetDeclaredSymbol(targetNode) is not INamedTypeSymbol symbol)
             {
@@ -115,6 +115,7 @@ namespace Quantify.NET.SourceGenerator
                 PrefixableUnits = prefixableUnits.ToArray(),
                 NonPrefixableUnits = nonPrefixableUnits.ToArray(),
                 AliasUnits = aliasUnits,
+                ValueType = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "double"
             };
 
         }

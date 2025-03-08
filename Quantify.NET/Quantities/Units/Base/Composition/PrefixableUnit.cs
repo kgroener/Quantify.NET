@@ -1,18 +1,20 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
+using System.Numerics;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
-    public abstract record PrefixableUnit<TUnit, TPrefixBuilder, TPrefixableUnits> : Unit<TUnit>, IPrefixBuilder<TPrefixBuilder, TPrefixableUnits>
-        where TUnit : PrefixableUnit<TUnit, TPrefixBuilder, TPrefixableUnits>, IUnitMetadata<TUnit>
+    public abstract record PrefixableUnit<TUnit, TValue, TPrefixBuilder, TPrefixableUnits> : Unit<TUnit, TValue>, IPrefixBuilder<TPrefixBuilder, TPrefixableUnits>
+        where TUnit : PrefixableUnit<TUnit, TValue, TPrefixBuilder, TPrefixableUnits>, IUnitMetadata<TUnit>
         where TPrefixBuilder : IPrefixedUnitBuilder<TPrefixBuilder, TPrefixableUnits>, TPrefixableUnits
+        where TValue : struct, IFloatingPoint<TValue>
     {
-        protected PrefixableUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        protected PrefixableUnit(string abbreviation, string name, TValue factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        protected PrefixableUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        protected PrefixableUnit(string abbreviation, string name, Func<TValue, TValue> conversionToSI, Func<TValue, TValue> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 

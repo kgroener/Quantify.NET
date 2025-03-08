@@ -17,28 +17,6 @@ using static Quantify.NET.Quantities.Units.Base.Constants;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
-    public abstract record Unit<TUnit> : Unit<TUnit, double>, ICompositeUnit<None, TUnit>
-        where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>
-    {
-        protected Unit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
-        {
-        }
-
-        protected Unit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
-
-        static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.Create(None unit1, TUnit unit2)
-        {
-            return unit2;
-        }
-
-        bool ICompositeUnit<None, TUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out TUnit? unit2)
-        {
-            return base.TryGetComponents(out unit1, out unit2);
-        }
-    }
-
     public abstract record Unit<TUnit, TValue> : IUnit<TUnit>, ICompositeUnit<None, TUnit>, IDeltaUnit<TUnit, TUnit>
         where TUnit : Unit<TUnit, TValue>,
         IUnitMetadata<TUnit>,
@@ -65,7 +43,7 @@ namespace Quantify.NET.Quantities.Units.Base
             UnitComponents = new Dictionary<string, (TUnit Unit, IUnit[] Components)>();
             UnitCache = new ConcurrentDictionary<string, TUnit>();
 
-            BaseUnits = GenerateUnits();
+            BaseUnits = new Lazy<TUnit[]>(GenerateUnits);
 
             Compositions = new Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]>(
                 () => typeof(TUnit).GetInterfaces()
@@ -224,7 +202,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             var abbreviation = $"{prefix.SymbolPrefix}{Abbreviation}";
-            var existingUnit = BaseUnits.Value.SingleOrDefault(u => u.Abbreviation == abbreviation);
+            var existingUnit = TUnit.GetUnits().SingleOrDefault(u => u.Abbreviation == abbreviation);
 
             if (existingUnit != null)
             {
@@ -564,7 +542,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            unit = createdUnit;
+            unit = UnitCache.GetOrAdd(createdUnit.Abbreviation, createdUnit);
             UnitComponents[abbreviation] = (unit, components);
             return true;
         }
@@ -584,14 +562,14 @@ namespace Quantify.NET.Quantities.Units.Base
 
         protected static TUnit GetOrAdd(string abbreviation, Func<string, TUnit> creation)
         {
-            //return UnitCache.GetOrAdd(abbreviation, creation);
+            return UnitCache.GetOrAdd(abbreviation, creation);
 
             //if (UnitCache.TryGetValue(abbreviation, out var unit))
             //{
             //    return unit;
             //}
 
-            return /*UnitCache[abbreviation] =*/ creation(abbreviation);
+            //return /*UnitCache[abbreviation] =*/ creation(abbreviation);
         }
 
         private static bool IsCompositeUnitType(Type i)
@@ -619,6 +597,14 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
+            if (formatProvider is null)
+            {
+                if(UnitCache.TryGetValue(s, out unit))
+                {
+                    return true;
+                }
+            }
+
             var frmt = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
             s = s.Trim();
 
@@ -644,27 +630,20 @@ namespace Quantify.NET.Quantities.Units.Base
             foreach (var prefix in MetricUnitPrefix.Prefixes)
             {
                 string abbreviation = $"{prefix.SymbolPrefix}{quantityUnit.Abbreviation}";
-                if (baseUnits.Any(u => u.Abbreviation == abbreviation))
-                {
-                    continue;
-                }
-
-                yield return quantityUnit.Create(
-                    abbreviation,
-                    $"{prefix.NamePrefix}{quantityUnit.Name}",
-                    quantityUnit.FactorToBase * TValue.CreateChecked(prefix.Factor),
-                    false);
+                yield return quantityUnit.GetPrefixedUnit(prefix);
             }
         }
 
-        private static Lazy<TUnit[]> GenerateUnits()
+        private static TUnit[] GenerateUnits()
         {
-            return new Lazy<TUnit[]>(() =>
-            {
-                var units = TUnit.GetUnits();
+            var units = TUnit.GetUnits();
 
-                return units.SelectMany(u => GetPrefixedUnits(u, units)).ToArray();
-            });
+            foreach(var unit in units)
+            {
+                UnitCache.TryAdd(unit.Abbreviation, unit);
+            }
+
+            return units.SelectMany(u => GetPrefixedUnits(u, units)).ToArray();
         }
 
         private static TUnit ParseInternal(string s, IFormatProvider? formatProvider)

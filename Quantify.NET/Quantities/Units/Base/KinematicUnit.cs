@@ -7,7 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Quantify.NET.Quantities.Units.Base
 {
     public abstract record KinematicUnit<TSelf, TCompositeBuilder> :
-        PrefixableUnit<TSelf, KinematicUnit<TSelf, TCompositeBuilder>.CompositeUnitBuilder<None, TSelf>, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>
+        PrefixableUnit<TSelf, double, KinematicUnit<TSelf, TCompositeBuilder>.CompositeUnitBuilder<None, TSelf>, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>
         where TCompositeBuilder : ICompositeUnitBuilder<TCompositeBuilder, LengthUnit, TimeUnit>
         where TSelf : KinematicUnit<TSelf, TCompositeBuilder>, IUnitMetadata<TSelf>, ICompositeUnit<LengthUnit, TimeUnit>
     {

@@ -255,27 +255,27 @@ using static #{NAMESPACE}#.#{UNIT_NAME}#;
 namespace #{NAMESPACE}#
 {
     public partial record #{UNIT_NAME}# : 
-        PrefixableUnit<#{UNIT_NAME}#, CompositeUnitBuilder<None, #{UNIT_NAME}#>, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
+        PrefixableUnit<#{UNIT_NAME}#, #{VALUE_TYPE}#, CompositeUnitBuilder<None, #{UNIT_NAME}#>, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
         IUnitMetadata<#{UNIT_NAME}#>,
         IStatic#{UNIT_NAME}#s<#{UNIT_NAME}#>
     {
         /// <inheritdoc />
-        private #{UNIT_NAME}#(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
-        private #{UNIT_NAME}#(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private #{UNIT_NAME}#(string abbreviation, string name, Func<#{VALUE_TYPE}#, #{VALUE_TYPE}#> conversionToSI, Func<#{VALUE_TYPE}#, #{VALUE_TYPE}#> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
         /// <inheritdoc />
-        protected override #{UNIT_NAME}# Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, bool isPrefixAllowed)
         {
             return new #{UNIT_NAME}#(abbreviation, name, factor, isPrefixAllowed);
         }
 
         /// <inheritdoc />
-        protected override #{UNIT_NAME}# Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, Func<#{VALUE_TYPE}#, #{VALUE_TYPE}#> conversionToSI, Func<#{VALUE_TYPE}#, #{VALUE_TYPE}#> conversionFromSI)
         {
             return new #{UNIT_NAME}#(abbreviation, name, conversionToSI, conversionFromSI);
         }
@@ -384,6 +384,12 @@ namespace Quantify.NET.Attributes
     [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct)]
     internal class GeneratedUnitAttribute : System.Attribute
     {
+        public GeneratedUnitAttribute()
+        {
+            ValueType = typeof(double);
+        }
+
+        public System.Type ValueType { get; set; }
     }
 }
 ";
@@ -497,6 +503,7 @@ namespace Quantify.NET.Attributes
             var source = builder
                 .Replace("#{NAMESPACE}#", unit.Namespace!)
                 .Replace("#{UNIT_NAME}#", unit.Name!)
+                .Replace("#{VALUE_TYPE}#", unit.ValueType)
                 .Replace("#{NON_PREFIXABLE_UNITS}#", nonPrefixableUnitProperties.ToString())
                 .Replace("#{PREFIXABLE_UNITS}#", prefixableUnitProperties.ToString())
                 .Replace("#{COMPOSITE_UNIT_INTERFACES}#", compositeUnitInterfaces.ToString())

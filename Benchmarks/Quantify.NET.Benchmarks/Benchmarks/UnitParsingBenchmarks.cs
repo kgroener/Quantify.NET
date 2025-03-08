@@ -24,14 +24,14 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         {
             get
             {
-                yield return [(Func<string, IUnit>)((s) => PowerUnit.Parse(s)), PowerUnit.SIBaseUnit.Abbreviation];
-                yield return [(Func<string, IUnit>)((s) => PowerUnit.Parse(s)), PowerUnit.Joule.Per.Centi.Second.Abbreviation];
-                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), FrequencyUnit.SIBaseUnit.Abbreviation];
-                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), FrequencyUnit.Revolution.Per.Minute.Abbreviation];
-                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), FrequencyUnit.Degree.Per.Second.Abbreviation];
-                yield return [(Func<string, IUnit>)((s) => AbsorbedDoseRateUnit.Parse(s)), AbsorbedDoseRateUnit.SIBaseUnit.Abbreviation];
-                yield return [(Func<string, IUnit>)((s) => AbsorbedDoseRateUnit.Parse(s)), AbsorbedDoseRateUnit.Gray.Per.Week.Abbreviation];
-                yield return [(Func<string, IUnit>)((s) => AngularMomentumUnit.Parse(s)), AngularMomentumUnit.Deca.Ton.Giga.Parsec.Squared.Per.Nano.Second.Abbreviation];
+                yield return [(Func<string, IUnit>)((s) => PowerUnit.Parse(s)), "kg.m².s⁻³"];
+                yield return [(Func<string, IUnit>)((s) => PowerUnit.Parse(s)), "J.cs⁻¹"];
+                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), "s⁻¹"];
+                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), "r.m⁻¹"];
+                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), "°.s⁻¹"];
+                yield return [(Func<string, IUnit>)((s) => AbsorbedDoseRateUnit.Parse(s)), "Gy.s⁻¹"];
+                yield return [(Func<string, IUnit>)((s) => AbsorbedDoseRateUnit.Parse(s)), "Gy.wk⁻¹"];
+                yield return [(Func<string, IUnit>)((s) => AngularMomentumUnit.Parse(s)), "dat.Gpc².ns⁻¹"];
             }
         }
 
@@ -41,5 +41,26 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         {
             return func(str);
         }
+
+        [Benchmark]
+        [ArgumentsSource(nameof(UnitParsers))]
+        public IUnit ParseCachedUnit(Func<string, IUnit> func, string str)
+        {
+            return func(str);
+        }
+
+        [GlobalSetup(Target = nameof(ParseCachedUnit))]
+        public void CacheUnits()
+        {
+            PowerUnit.Parse("kg.m².s⁻³");
+            PowerUnit.Parse("J.cs⁻¹");
+            FrequencyUnit.Parse("s⁻¹");
+            FrequencyUnit.Parse("r.m⁻¹");
+            FrequencyUnit.Parse("°.s⁻¹");
+            AbsorbedDoseRateUnit.Parse("Gy.s⁻¹");
+            AbsorbedDoseRateUnit.Parse("Gy.wk⁻¹");
+            AngularMomentumUnit.Parse("dat.Gpc².ns⁻¹");
+        }
+
     }
 }

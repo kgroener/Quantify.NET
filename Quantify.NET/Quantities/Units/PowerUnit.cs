@@ -60,7 +60,7 @@ namespace Quantify.NET.Quantities.Units
         [UnitAlias("hpM")] [UnitAlias("cv")] [UnitAlias("PS")] [UnitAlias("KM")] [UnitAlias("hk")] [UnitAlias("pk")] [UnitAlias("k")] [UnitAlias("ks")] [UnitAlias("ch")] [UnitAlias("CP")]
         [UnitAlias("к.с.")]
         public static PowerUnit MetricHorsepower { get; } = new("hpₘ", "metric horsepower", 735.49875, false);
-
+        [Prefixable]
         public static PowerUnit Watt { get; } = new("W", "watt", 1, true);
         public static PowerUnit DecibelMilliwatt { get; } = new("dBm", "decibel-milliwatt", d => Math.Pow(10, d / 10) / 1000, w => (10 * Math.Log10(w)) + 30);
 
@@ -125,7 +125,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new PowerUnit(
                     abr,
                     $"{mass.Name} {length.Name} squared per {time.Name} cubed",
-                    (mass.FactorToBase * length.FactorToBase) / (time.FactorToBase * time.FactorToBase * time.FactorToBase),
+                    mass.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase),
                     false));
         }
 
@@ -154,8 +154,9 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            IMassUnits<CompositePowerUnitBuilder>,
-            IForceUnits<CompositePowerUnitFromForceUnitBuilder>
+            IBaseMassUnits<CompositePowerUnitBuilder>,
+            IBaseForceUnits<CompositePowerUnitFromForceUnitBuilder>,
+            IBaseEnergyUnits<CompositePowerUnitFromEnergyUnitBuilder>
             where TCompositeUnit : ICompositeUnit<TUnitIn, PowerUnit>
         {
             public CompositePowerUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
@@ -193,14 +194,12 @@ namespace Quantify.NET.Quantities.Units
             public CompositePowerUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
 
             public CompositePowerUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
-
-            CompositeForceUnitBuilder IPrefixableMassUnits<CompositeForceUnitBuilder>.Gram => ForceUnit.Gram;
-
-            CompositeForceUnitBuilder IPrefixableMassUnits<CompositeForceUnitBuilder>.Ton => ForceUnit.Ton;
         }
 
         public partial interface IPrefixablePowerUnits<out TCompositeUnit> : 
-            IPrefixableMassUnits<CompositePowerUnitBuilder>
+            IPrefixableBaseMassUnits<CompositePowerUnitBuilder>,
+            IPrefixableBaseForceUnits<CompositePowerUnitFromForceUnitBuilder>,
+            IPrefixableBaseEnergyUnits<CompositePowerUnitFromEnergyUnitBuilder>
         {
 
         }

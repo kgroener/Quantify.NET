@@ -106,7 +106,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new EnergyUnit(
                     abr,
                     $"{mass.Name} {length.Name} squared per {time.Name} squared",
-                    (mass.FactorToBase * length.FactorToBase * length.FactorToBase) / (time.FactorToBase * time.FactorToBase),
+                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase),
                     false));
         }
 
@@ -123,7 +123,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            IForceUnits<CompositeEnergyUnitFromForceUnitBuilder>,
+            IBaseForceUnits<CompositeEnergyUnitFromForceUnitBuilder>,
             IMassUnits<CompositeEnergyUnitBuilder>
         {
             public CompositeEnergyUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
@@ -140,17 +140,14 @@ namespace Quantify.NET.Quantities.Units
             public CompositeEnergyUnitFromForceUnitBuilder Pond => ForceUnit.Pond.GetPrefixedUnit(_prefix);
             public CompositeEnergyUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
             public CompositeEnergyUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
-
-            CompositeForceUnitBuilder IPrefixableMassUnits<CompositeForceUnitBuilder>.Gram => ForceUnit.Gram;
-
-            CompositeForceUnitBuilder IPrefixableMassUnits<CompositeForceUnitBuilder>.Ton => ForceUnit.Ton;
         }
 
         public partial interface IPrefixableEnergyUnits<out TCompositeUnit> : 
-            IPrefixableMassUnits<CompositeEnergyUnitBuilder>
+            IPrefixableBaseMassUnits<CompositeEnergyUnitBuilder>,
+            IPrefixableBaseForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
         {
-
+        
+            
         }
-
     }
 }

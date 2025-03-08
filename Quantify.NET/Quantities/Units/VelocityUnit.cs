@@ -43,7 +43,7 @@ namespace Quantify.NET.Quantities.Units
 
         static VelocityUnit[] IUnitMetadata<VelocityUnit>.GetUnits()
         {
-            return [];
+            return [MilesPerHour];
         }
 
         protected override VelocityUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)

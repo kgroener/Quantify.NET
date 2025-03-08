@@ -64,7 +64,7 @@ namespace Quantify.NET.SourceGenerator
 
             List<string> prefixableUnits = new List<string>();
             List<string> nonPrefixableUnits = new List<string>();
-            List<string> aliasUnits = new List<string>();
+            Dictionary<string, List<(string, string?)>> aliasUnits = new Dictionary<string, List<(string, string?)>>();
 
             foreach (var member in symbol.GetMembers())
             {
@@ -88,6 +88,8 @@ namespace Quantify.NET.SourceGenerator
                     nonPrefixableUnits.Add(propertySymbol.Name);
                 }
 
+                List<(string, string?)> aliases = new();
+                aliasUnits.Add(propertySymbol.Name, aliases);
                 var attributes = propertySymbol.GetAttributes();
                 foreach (var attribute in attributes)
                 {
@@ -96,19 +98,10 @@ namespace Quantify.NET.SourceGenerator
                         continue;
                     }
 
-                    var aliasAbbreviation = attribute.ConstructorArguments[0].Value as string;
+                    var aliasAbbreviation = attribute.ConstructorArguments[0].Value as string ?? string.Empty;
                     var aliasName = attribute.ConstructorArguments[1].Value as string;
 
-                    if (aliasName != null)
-                    {
-                        aliasName = $"\"{aliasName}\"";
-                    }
-                    else
-                    {
-                        aliasName = "null";
-                    }
-
-                    aliasUnits.Add($"{propertySymbol.Name}.GetAlias(\"{aliasAbbreviation}\", {aliasName})");
+                    aliases.Add((aliasAbbreviation, aliasName));
                 }
             }
 
@@ -121,7 +114,7 @@ namespace Quantify.NET.SourceGenerator
                 Namespace = namespaceValue,
                 PrefixableUnits = prefixableUnits.ToArray(),
                 NonPrefixableUnits = nonPrefixableUnits.ToArray(),
-                AliasUnits = aliasUnits.ToArray(),
+                AliasUnits = aliasUnits,
             };
 
         }

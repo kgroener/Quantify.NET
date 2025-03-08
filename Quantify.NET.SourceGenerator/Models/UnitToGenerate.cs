@@ -6,11 +6,18 @@ namespace Quantify.NET.SourceGenerator.Models
 {
     internal class UnitToGenerate
     {
+        public UnitToGenerate()
+        {
+            NonPrefixableUnits = Array.Empty<string>();
+            PrefixableUnits = Array.Empty<string>();
+            AliasUnits = new Dictionary<string, List<(string, string?)>>();
+        }
+
         public string? Name { get; internal set; }
         public string? Namespace { get; internal set; }
 
         public string[] NonPrefixableUnits { get; internal set; }
         public string[] PrefixableUnits { get; internal set; }
-        public string[] AliasUnits { get; internal set; }
+        public IReadOnlyDictionary<string, List<(string Abbreviation, string? Name)>> AliasUnits { get; internal set; }
     }
 }

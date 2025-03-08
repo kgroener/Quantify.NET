@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Microsoft.CodeAnalysis;
 using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
@@ -240,12 +241,15 @@ namespace #{NAMESPACE}#
 ";
 
         private const string UnitSource = @"
+#nullable enable
+
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units;
 using System;
+using System.Linq;
 using static #{NAMESPACE}#.#{UNIT_NAME}#;
 
 namespace #{NAMESPACE}#
@@ -278,7 +282,8 @@ namespace #{NAMESPACE}#
 
         static #{UNIT_NAME}#[] IUnitMetadata<#{UNIT_NAME}#>.GetUnits()
         {
-            return [#{UNITS}#];
+            return [
+                #{UNITS}#]; 
         }
 
         public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
@@ -331,14 +336,24 @@ namespace #{NAMESPACE}#
             }
         }
 
-        public interface I#{UNIT_NAME}#s<out TCompositeUnit> : IPrefixable#{UNIT_NAME}#s<TCompositeUnit>
+        public interface IBase#{UNIT_NAME}#s<out TCompositeUnit> : IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>
         {
             #{NON_PREFIXABLE_UNITS}#
         }
 
-        public partial interface IPrefixable#{UNIT_NAME}#s<out TCompositeUnit>
+        public partial interface I#{UNIT_NAME}#s<out TCompositeUnit> : IBase#{UNIT_NAME}#s<TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>
+        {
+            
+        }
+
+        public interface IPrefixableBase#{UNIT_NAME}#s<out TCompositeUnit>
         {
             #{PREFIXABLE_UNITS}#
+        }
+
+        public partial interface IPrefixable#{UNIT_NAME}#s<out TCompositeUnit> : IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>
+        {
+            
         }
 
         public interface IStatic#{UNIT_NAME}#s<out TCompositeUnit>
@@ -350,6 +365,8 @@ namespace #{NAMESPACE}#
 ";
 
         private const string QuantityMarkerAttribute = @"
+#nullable enable
+
 namespace Quantify.NET.Attributes
 {
     [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct)]
@@ -360,6 +377,8 @@ namespace Quantify.NET.Attributes
 ";
 
         private const string UnitMarkerAttribute = @"
+#nullable enable
+
 namespace Quantify.NET.Attributes
 {
     [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct)]
@@ -370,6 +389,8 @@ namespace Quantify.NET.Attributes
 ";
 
         private const string PrefixableMarkerAttribute = @"
+#nullable enable
+
 namespace Quantify.NET.Attributes
 {
     [System.AttributeUsage(System.AttributeTargets.Property)]
@@ -380,6 +401,8 @@ namespace Quantify.NET.Attributes
 ";
 
         private const string UnitAliasAttribute = @"
+#nullable enable
+
 namespace Quantify.NET.Attributes
 {
     [System.AttributeUsage(System.AttributeTargets.Property, AllowMultiple = true)]
@@ -455,12 +478,21 @@ namespace Quantify.NET.Attributes
             }
 
             var prefixableUnitImplementations = new StringBuilder();
+            var unitsStringBuilder = new StringBuilder();
+
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
             {
                 prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
-            }
 
-            var prefixUnits = unit.PrefixableUnits.Select(x => $"..GetPrefixedUnits({x})");
+                unitsStringBuilder.Append(u).Append(", ");
+                foreach(var alias in unit.AliasUnits[u])
+                {
+                    var aliasName = alias.Name != null ? $"\"{alias.Name}\"" : "null";
+                    unitsStringBuilder.Append($"{u}.GetAlias(\"{alias.Abbreviation}\", {aliasName})").Append(", ");
+                }
+
+                unitsStringBuilder.AppendLine().Append("                ");
+            }
 
             var source = builder
                 .Replace("#{NAMESPACE}#", unit.Namespace!)
@@ -469,7 +501,7 @@ namespace Quantify.NET.Attributes
                 .Replace("#{PREFIXABLE_UNITS}#", prefixableUnitProperties.ToString())
                 .Replace("#{COMPOSITE_UNIT_INTERFACES}#", compositeUnitInterfaces.ToString())
                 .Replace("#{PREFIXABLE_UNIT_IMPLEMENTATIONS}#", prefixableUnitImplementations.ToString())
-                .Replace("#{UNITS}#", string.Join(", ", prefixUnits.Concat(unit.NonPrefixableUnits).Concat(unit.AliasUnits)))
+                .Replace("#{UNITS}#", unitsStringBuilder.ToString())
                 .ToString();
 
             return source;

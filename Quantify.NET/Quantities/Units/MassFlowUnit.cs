@@ -23,6 +23,7 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1, unit2);
         }
 
+
         public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
         {
             return TryGetComponents<MassUnit, TimeUnit>(out unit1, out unit2);

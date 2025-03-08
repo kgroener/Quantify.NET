@@ -98,7 +98,8 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : IMassUnits<CompositeForceUnitBuilder>
+        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : 
+            IBaseMassUnits<CompositeForceUnitBuilder>
         {
             public CompositeForceUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
             public CompositeForceUnitBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
@@ -107,7 +108,8 @@ namespace Quantify.NET.Quantities.Units
 
         }
 
-        public partial interface IPrefixableForceUnits<out TCompositeUnit> : IPrefixableMassUnits<CompositeForceUnitBuilder>
+        public partial interface IPrefixableForceUnits<out TCompositeUnit> :
+            IPrefixableBaseMassUnits<CompositeForceUnitBuilder>
         {
         }
     }

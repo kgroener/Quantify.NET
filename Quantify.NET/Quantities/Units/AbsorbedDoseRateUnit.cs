@@ -109,8 +109,8 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            IEnergyUnits<CompositeAbsorbedDoseRateFromEnergyUnitBuilder>,
-            IAbsorbedDoseUnits<CompositeAbsorbedDoseRateUnitBuilder>
+            IBaseEnergyUnits<CompositeAbsorbedDoseRateFromEnergyUnitBuilder>,
+            IBaseAbsorbedDoseUnits<CompositeAbsorbedDoseRateUnitBuilder>
         {
             public CompositeAbsorbedDoseRateFromEnergyUnitBuilder Erg => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
 
@@ -130,43 +130,11 @@ namespace Quantify.NET.Quantities.Units
             public CompositeAbsorbedDoseRateUnitBuilder Gray => AbsorbedDoseUnit.Gray.GetPrefixedUnit(_prefix);
 
             public CompositeAbsorbedDoseRateUnitBuilder Rad => AbsorbedDoseUnit.Rad.GetPrefixedUnit(_prefix);
-
-            CompositeEnergyUnitBuilder IPrefixableEnergyUnits<CompositeAbsorbedDoseRateFromEnergyUnitBuilder>.Gram => EnergyUnit.Gram;
-
-            CompositeEnergyUnitBuilder MassUnit.IPrefixableMassUnits<CompositeEnergyUnitBuilder>.Gram => EnergyUnit.Gram;
-
-            CompositeForceUnitBuilder MassUnit.IPrefixableMassUnits<CompositeForceUnitBuilder>.Gram => ForceUnit.Gram;
-
-            CompositeEnergyUnitBuilder IPrefixableEnergyUnits<PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>>>.Gram => EnergyUnit.Gram;
-
-            CompositeEnergyUnitBuilder MassUnit.IPrefixableMassUnits<CompositeEnergyUnitBuilder>.Ton => EnergyUnit.Ton;
-
-            CompositeForceUnitBuilder MassUnit.IPrefixableMassUnits<CompositeForceUnitBuilder>.Ton => ForceUnit.Ton;
-
-            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.Dyne => EnergyUnit.Dyne;
-
-            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.GramForce => EnergyUnit.GramForce;
-
-            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.Newton => EnergyUnit.Newton;
-
-            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.Pond => EnergyUnit.Pond;
-
-            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.Sthène => EnergyUnit.Sthène;
-
-            LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit> ForceUnit.IPrefixableForceUnits<LengthUnit.CompositeUnitBuilder<ForceUnit, EnergyUnit>>.TonForce => EnergyUnit.TonForce;
-
-            PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>> IPrefixableEnergyUnits<PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>>>.Btu => AbsorbedDoseUnit.Btu;
-
-            PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>> IPrefixableEnergyUnits<PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>>>.Calorie => AbsorbedDoseUnit.Calorie;
-
-            PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>> IPrefixableEnergyUnits<PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>>>.ElectronVolt => AbsorbedDoseUnit.ElectronVolt;
-
-            PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>> IPrefixableEnergyUnits<PerCompositeBuilder<EnergyUnit, MassUnit, MassUnit.CompositeUnitBuilder<EnergyUnit, AbsorbedDoseUnit>>>.Joule => AbsorbedDoseUnit.Joule;
         }
 
         public partial interface IPrefixableAbsorbedDoseRateUnits<out TCompositeUnit> :
-            IPrefixableEnergyUnits<CompositeAbsorbedDoseRateFromEnergyUnitBuilder>,
-            IPrefixableAbsorbedDoseUnits<CompositeAbsorbedDoseRateUnitBuilder>
+            IPrefixableBaseEnergyUnits<CompositeAbsorbedDoseRateFromEnergyUnitBuilder>,
+            IPrefixableBaseAbsorbedDoseUnits<CompositeAbsorbedDoseRateUnitBuilder>
         {
 
         }

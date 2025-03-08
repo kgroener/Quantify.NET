@@ -142,13 +142,13 @@ namespace Quantify.NET.Quantities.Units
                 abr => new ActionUnit(
                     abr,
                     $"{mass.Name} {length.Name} squared per {time.Name}",
-                    (mass.FactorToBase * length.FactorToBase * length.FactorToBase) / time.FactorToBase,
+                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / time.FactorToBase,
                     false));
         }
 
         public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
-            IEnergyUnits<CompositeActionUnitBuilder>,
-            IMassUnits<CompositeActionUnitFromMassBuilder>
+            IBaseEnergyUnits<CompositeActionUnitBuilder>,
+            IBaseMassUnits<CompositeActionUnitFromMassBuilder>
         {
             public CompositeActionUnitBuilder Erg => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
             public CompositeActionUnitBuilder Foe => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
@@ -165,8 +165,8 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public partial interface IPrefixableActionUnits<out TCompositeUnit> :
-            IPrefixableEnergyUnits<CompositeActionUnitBuilder>,
-            IPrefixableMassUnits<CompositeActionUnitFromMassBuilder>
+            IPrefixableBaseEnergyUnits<CompositeActionUnitBuilder>,
+            IPrefixableBaseMassUnits<CompositeActionUnitFromMassBuilder>
         {
 
         }

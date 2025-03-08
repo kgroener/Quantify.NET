@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities.Units
     /// <summary>
     /// Absackle is the sixth time-integral of displacement
     /// </summary>
-    public sealed record AbsackleUnit : 
+    public sealed partial record AbsackleUnit : 
         KinematicUnit<AbsackleUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsackleUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbsackleUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)

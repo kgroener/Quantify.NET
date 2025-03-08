@@ -504,7 +504,7 @@ namespace Quantify.NET.Attributes
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
             {
-                prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.Create(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
+                prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.CreateFrom(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
 
                 unitsStringBuilder.Append(u).Append(", ");
                 foreach(var alias in unit.AliasUnits[u])

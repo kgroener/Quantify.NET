@@ -8,6 +8,9 @@ using static Quantify.NET.Quantities.Units.TemperatureUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Temperature is a physical quantity that quantitatively expresses the attribute of hotness or coldness. It reflects the average kinetic energy of the vibrating and colliding atoms making up a substance. 
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record TemperatureUnit 
     {

@@ -10,6 +10,9 @@ using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Abseleration is the third time-integral of displacement
+    /// </summary>
     public sealed partial record AbselerationUnit : KinematicUnit<AbselerationUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbselerationUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbselerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)

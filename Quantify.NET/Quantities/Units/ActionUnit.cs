@@ -26,6 +26,9 @@ using CompositeActionUnitFromMassBuilder = Quantify.NET.Quantities.Units.LengthU
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    ///  Action is a scalar quantity that describes how the balance of kinetic versus potential energy of a physical system changes with trajectory
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record ActionUnit :
                                       ICompositeUnit<EnergyUnit, FrequencyUnit>, IStaticEnergyUnits<CompositeActionUnitBuilder>,

@@ -13,6 +13,9 @@ using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Base.Comp
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Acceleration is the rate of change of velocity with respect to time.
+    /// </summary>
     public sealed partial record AccelerationUnit :
         KinematicUnit<AccelerationUnit, CompositeAccelerationUnitBuilder>,
         IUnitMetadata<AccelerationUnit>,

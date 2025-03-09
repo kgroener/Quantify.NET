@@ -4,6 +4,9 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
+    /// <summary>
+    /// Absackle is the sixth time-integral of displacement
+    /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Absackle : IQuantity<Absackle, double, AbsackleUnit>
     {

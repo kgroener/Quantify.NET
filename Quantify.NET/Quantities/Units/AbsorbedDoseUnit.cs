@@ -13,6 +13,9 @@ using CompositeAbsorbedDoseUnitBuilder = Quantify.NET.Quantities.Units.Base.Comp
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    ///    The absorbed dose is the amount of energy absorbed per unit mass.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record AbsorbedDoseUnit : ICompositeUnit<EnergyUnit, MassUnit>, IStaticEnergyUnits<CompositeAbsorbedDoseUnitBuilder>
     {

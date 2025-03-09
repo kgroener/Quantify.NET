@@ -5,6 +5,9 @@ using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
+    /// <summary>
+    ///   The angle is a measurement of rotation of a point about a fixed point.
+    /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Angle : IQuantity<Angle, double, AngleUnit>,
                                            IDivisionOperators<Angle, Time, Frequency>

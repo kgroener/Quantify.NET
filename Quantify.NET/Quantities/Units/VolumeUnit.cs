@@ -8,6 +8,9 @@ using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Volume is the quantity that expresses the three-dimensional space occupied by a substance or enclosed by a surface.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record VolumeUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
     {
@@ -29,6 +32,11 @@ namespace Quantify.NET.Quantities.Units
         [UnitAlias("L")]
         [Prefixable]
         public static VolumeUnit Liter { get; } = new VolumeUnit("l", "liter", 1E-3, true);
+
+        /// <summary>
+        /// The cubic centimeter unit
+        /// </summary>
+        public static VolumeUnit CubicCentimeter { get; } = new VolumeUnit("cc", "cubic centimeter", 1E-6, true);
 
         /// <summary>
         /// The imperial gallon

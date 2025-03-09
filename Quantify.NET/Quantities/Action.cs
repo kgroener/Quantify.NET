@@ -9,6 +9,9 @@ using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
+    /// <summary>
+    ///  Action is a scalar quantity that describes how the balance of kinetic versus potential energy of a physical system changes with trajectory
+    /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Action : IQuantity<Action, double, ActionUnit>
     {

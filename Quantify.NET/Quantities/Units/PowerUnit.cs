@@ -18,6 +18,9 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Power is the rate at which work is done or energy is transferred.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record PowerUnit :
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositePowerUnitBuilder>,

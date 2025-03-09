@@ -4,6 +4,9 @@ using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    ///   The angle is a measurement of rotation of a point about a fixed point.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record AngleUnit 
     {

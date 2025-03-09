@@ -12,6 +12,9 @@ using CompositeAreaUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Area is the quantity that expresses the extent of a two-dimensional surface or shape in the plane.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record AreaUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CompositeAreaUnitBuilder>
     {

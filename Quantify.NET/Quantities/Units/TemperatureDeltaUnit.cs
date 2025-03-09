@@ -4,6 +4,9 @@ using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    ///    Temperature delta is a difference in temperature.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record TemperatureDeltaUnit : IDeltaUnit<TemperatureDeltaUnit, TemperatureUnit>
 

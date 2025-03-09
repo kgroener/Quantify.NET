@@ -22,6 +22,9 @@ using CompositeAngularMomentumUnitBuilder = Quantify.NET.Quantities.Units.Length
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Angular momentum is the product of the moment of inertia and the angular velocity of an object.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record AngularMomentumUnit :
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,

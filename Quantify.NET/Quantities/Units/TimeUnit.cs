@@ -5,6 +5,9 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Time is the indefinite continued progress of existence and events that occur in an apparently irreversible succession from the past, through the present, into the future.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record TimeUnit
     {

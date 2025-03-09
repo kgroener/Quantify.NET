@@ -20,9 +20,6 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
-        private AbsackleUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
-        {
-        }
         public static Dimensions Dimensions { get; } = new(length: 1, time: 6);
 
         public static AbsackleUnit SIBaseUnit => Meter.Second.ToTheSixthPower;

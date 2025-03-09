@@ -7,6 +7,9 @@ using static Quantify.NET.Quantities.Units.MassUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Force is the push or pull exerted on an object to change its motion.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record ForceUnit :
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,

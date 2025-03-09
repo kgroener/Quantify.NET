@@ -8,6 +8,9 @@ using static Quantify.NET.Quantities.Units.MassUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Mass is a measure of the amount of matter in an object.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record MassUnit
     {

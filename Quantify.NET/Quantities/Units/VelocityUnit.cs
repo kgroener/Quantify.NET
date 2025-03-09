@@ -11,6 +11,9 @@ using CompositeVelocityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Velocity is the rate of change of the position of an object with respect to a frame of reference.
+    /// </summary>
     public sealed partial record VelocityUnit : KinematicUnit<VelocityUnit, CompositeVelocityUnitBuilder>,
         IUnitMetadata<VelocityUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>

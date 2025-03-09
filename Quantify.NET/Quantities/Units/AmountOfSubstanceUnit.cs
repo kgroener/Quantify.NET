@@ -4,6 +4,9 @@ using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    ///    The amount of substance is a standard measurement of the number of entities (usually atoms or molecules) in a sample.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record AmountOfSubstanceUnit
     {

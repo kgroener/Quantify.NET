@@ -11,6 +11,9 @@ using CompositeFrequencyUnitBuilder = Quantify.NET.Quantities.Units.Base.Composi
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Frequency is the number of occurrences of a repeating event per unit of time.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record FrequencyUnit :
                                          ICompositeUnit<None, TimeUnit>,

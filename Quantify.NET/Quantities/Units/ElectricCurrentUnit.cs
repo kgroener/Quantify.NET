@@ -3,6 +3,9 @@ using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Electric current is the rate of flow of electric charge past a point or region.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record ElectricCurrentUnit
     {

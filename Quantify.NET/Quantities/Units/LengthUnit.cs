@@ -4,6 +4,9 @@ using Quantify.NET.Quantities.Units.Base;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Length is a measure of distance between two points.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record LengthUnit
     {

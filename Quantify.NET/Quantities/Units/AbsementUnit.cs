@@ -8,6 +8,9 @@ using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Absement is the first time-integral of displacement
+    /// </summary>
     public sealed partial record AbsementUnit : KinematicUnit<AbsementUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsementUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbsementUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)

@@ -14,6 +14,9 @@ using CompositeAngularAccelerationUnitBuilder = Quantify.NET.Quantities.Units.Ba
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Angular acceleration is the rate of change of angular velocity with respect to time.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record AngularAccelerationUnit :
         ICompositeUnit<AngleUnit, TimeUnit>,

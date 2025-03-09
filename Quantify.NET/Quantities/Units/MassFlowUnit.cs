@@ -10,6 +10,9 @@ using CompositeMassFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// Mass flow is the movement of mass per unit of time.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record MassFlowUnit : ICompositeUnit<MassUnit, TimeUnit>, MassUnit.IStaticMassUnits<CompositeMassFlowUnitBuilder>
     {

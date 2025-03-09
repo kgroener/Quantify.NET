@@ -15,6 +15,9 @@ using CompositeEnergyUnitFromForceUnitBuilder = Quantify.NET.Quantities.Units.Le
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    ///    Energy is the capacity to do work, where work is the action of a force through a distance.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record EnergyUnit : 
                                       ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeEnergyUnitBuilder>,

@@ -24,6 +24,9 @@ using static Quantify.NET.Quantities.Units.AbsorbedDoseUnit;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    ///    The absorbed dose rate is the amount of energy absorbed per unit mass per unit time.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record AbsorbedDoseRateUnit : 
                                                 ICompositeUnit<AbsorbedDoseUnit, TimeUnit>, IStaticAbsorbedDoseUnits<CompositeAbsorbedDoseRateUnitBuilder>,

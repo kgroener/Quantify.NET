@@ -71,7 +71,7 @@ using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Create a new quantity
-Length length1 = new Length(5, LengthUnit.Meter);
+Length length1 = new Length(500, LengthUnit.Mile);
 Length length2 = new Length(10, LengthUnit.Meter);
 
 // Add two quantities
@@ -134,6 +134,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |AngularVelocity|rad.s^-1|Angular velocity is the rate of change of angular displacement with respect to time.|[link](https://en.wikipedia.org/wiki/Angular_velocity)
 |Area|m^2|Area is the quantity that expresses the extent of a two-dimensional surface or shape in the plane.|[link](https://en.wikipedia.org/wiki/Area)
 |AreaDensity|kg.m^-2|Area density is the mass per unit area.|[link](https://en.wikipedia.org/wiki/Area_density)
+|Capacitance|F|Capacitance is the ability of a body to store an electrical charge.|[link](https://en.wikipedia.org/wiki/Capacitance)
 |CentrifugalForce|N.rad|description|TODO
 |ChemicalPotential|J.mol^-1|description|TODO
 |Compressibility|Pa^-1|description|TODO
@@ -152,6 +153,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ElectricChargeDensity|C.m^-3|description|TODO
 |ElectricCurrent|A|description|link
 |ElectricCurrentDensity|A.m^-2|description|TODO
+|ElectricDipoleMoment|C.m|description|TODO
 |ElectricDisplacementField|C.m^-2|description|TODO
 |ElectricPotential|V|description|TODO
 |Energy|J|description|link
@@ -178,6 +180,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |MagneticFieldStrength|A.m^-1|description|TODO
 |MagneticFlux|Wb|description|TODO
 |MagneticFluxDensity|T|description|TODO
+|MagneticMoment|A.m^2|description|TODO
 |MagneticReluctance|H^-1|description|TODO
 |Magnetization|A.m^-1|description|TODO
 |Mass|kg|description|link
@@ -195,6 +198,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Pop|m.s^-6|description|TODO
 |Power|W|description|link
 |Pressure|Pa|description|TODO
+|PressureGradient|Pa.m^-1|description|TODO
 |Radiance|W.sr^-1.m^-2|description|TODO
 |RadiantIntensity|W.sr^-1|description|TODO
 |Radioactivity|Bq|description|TODO
@@ -203,15 +207,18 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |SolidAngle|sr|description|TODO
 |SpecificHeatCapacity|J.K^-1.kg^-1|description|TODO
 |Temperature|K|description|link
+|TemperatureGradient|K.m^-1|description|TODO
 |ThermalConductivity|W.m^-1.K^-1|description|TODO
 |ThermalInsulance|m^2.K.W^-1|description|TODO
 |ThermalResistance|K.W^-1|description|TODO
 |ThermalResistivity|K.m.W^-1|description|TODO
 |Time|s|description|link
+|Torque|N.m|description|TODO
 |Velocity|m.s^-1|description|link
 |Volume|m^3|description|link
 |VolumeConcentration|m\^3/m^3|description|TODO
 |VolumeFlow|m^3^.s^-1^|description|TODO
+|Weight|N|description|TODO
 |Work|J|description|TODO
 
 ### Roadmap

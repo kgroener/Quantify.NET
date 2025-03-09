@@ -244,6 +244,18 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
+        public static #{QUANTITY_NAME}# operator +(#{QUANTITY_NAME}# left, #{QUANTITY_VALUE}# right)
+        {
+            return new #{QUANTITY_NAME}#(left.Value + right, left.Unit);
+        }
+
+        /// <inheritdoc />
+        public static #{QUANTITY_NAME}# operator -(#{QUANTITY_NAME}# left, #{QUANTITY_VALUE}# right)
+        {
+            return new #{QUANTITY_NAME}#(left.Value - right, left.Unit);
+        }
+
+        /// <inheritdoc />
         public static explicit operator #{QUANTITY_VALUE}#(#{QUANTITY_NAME}# self)
         {
             return self.Value;

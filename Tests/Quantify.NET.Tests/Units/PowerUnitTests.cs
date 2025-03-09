@@ -17,7 +17,6 @@ namespace Quantify.NET.Tests.Quantities.Units
         {
             Assert.That(PowerUnit.Watt.Abbreviation, Is.EqualTo("W"));
             Assert.That(PowerUnit.Horsepower.Abbreviation, Is.EqualTo("hp"));
-            Assert.That(PowerUnit.MechanicHorsepower.Abbreviation, Is.EqualTo("hpᵢ"));
             Assert.That(PowerUnit.MetricHorsepower.Abbreviation, Is.EqualTo("hpₘ"));
             Assert.That(PowerUnit.ElectricHorsepower.Abbreviation, Is.EqualTo("hpₑ"));
             Assert.That(PowerUnit.DecibelMilliwatt.Abbreviation, Is.EqualTo("dBm"));

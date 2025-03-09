@@ -126,7 +126,7 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethodFromBase("Create", PublicStatic, [unitType1, unitType2]);
+                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), PublicStatic, [unitType1, unitType2]);
                     if (createMethod == null)
                     {
                         throw new Exception($"Could not find the create method for {unitType1} and {unitType2}");
@@ -156,7 +156,7 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethodFromBase("Create", PublicStatic, [unitType1, unitType2, unitType3]);
+                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None, None>.CreateFrom), PublicStatic, [unitType1, unitType2, unitType3]);
 
                     if (createMethod == null)
                     {

@@ -23,10 +23,13 @@ namespace Quantify.NET.Quantities.Units
         private AbserkUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 1, time: 4);
 
+        /// <inheritdoc />
         public static AbserkUnit SIBaseUnit => Meter.Second.ToTheFourthPower;
 
+        /// <inheritdoc />
         public static AbserkUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁴";
@@ -49,11 +52,13 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
+        /// <inheritdoc />
         protected override AbserkUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc />
         protected override AbserkUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return Create(abbreviation, name, conversionToSI, conversionFromSI);

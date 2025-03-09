@@ -23,10 +23,13 @@ namespace Quantify.NET.Quantities.Units
         private AbsnapUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 1, time: 5);
 
+        /// <inheritdoc />
         public static AbsnapUnit SIBaseUnit => Meter.Second.ToTheFifthPower;
 
+        /// <inheritdoc />
         public static AbsnapUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁵";
@@ -48,11 +51,13 @@ namespace Quantify.NET.Quantities.Units
         {
             return [];
         }
+        /// <inheritdoc />
         protected override AbsnapUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc />
         protected override AbsnapUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return Create(abbreviation, name, conversionToSI, conversionFromSI);

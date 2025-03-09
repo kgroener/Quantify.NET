@@ -35,16 +35,27 @@ namespace Quantify.NET.Quantities.Units
                                       ICompositeUnit<EnergyUnit, TimeUnit>,
                                       ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeActionUnitFromMassBuilder>
     {
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder Btu => EnergyUnit.Btu;
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder Calorie => EnergyUnit.Calorie;
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder Joule => EnergyUnit.Joule;
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder Erg => EnergyUnit.Erg;
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder Foe => EnergyUnit.Foe;
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder FootPound => EnergyUnit.FootPound;
+        /// <inheritdoc />
         public static CompositeActionUnitFromMassBuilder Gram => MassUnit.Gram;
+        /// <inheritdoc />
         public static CompositeActionUnitFromMassBuilder Ounce => MassUnit.Ounce;
+        /// <inheritdoc />
         public static CompositeActionUnitFromMassBuilder Pound => MassUnit.Pound;
+        /// <inheritdoc />
         public static CompositeActionUnitFromMassBuilder Ton => MassUnit.Ton;
 
         static ICompositeUnit<EnergyUnit, FrequencyUnit> ICompositeUnit<EnergyUnit, FrequencyUnit>.CreateFrom(EnergyUnit unit1, FrequencyUnit unit2)
@@ -52,6 +63,7 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1, unit2);
         }
 
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out EnergyUnit? unit1, [NotNullWhen(true)] out FrequencyUnit? unit2)
         {
             return TryGetComponents<EnergyUnit, FrequencyUnit>(out unit1, out unit2);
@@ -62,6 +74,7 @@ namespace Quantify.NET.Quantities.Units
             return Create(unit1, unit2);
         }
 
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out EnergyUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
         {
             return TryGetComponents<EnergyUnit, TimeUnit>(out unit1, out unit2);
@@ -101,12 +114,18 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents(out unit1, out unit2, out unit3);
         }
 
+        /// <inheritdoc />
         public static ActionUnit SIBaseUnit => Joule.Per.Hertz;
 
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -1);
 
-
-
+        /// <summary>
+        ///    Create a new ActionUnit from the given energy and frequency units.
+        /// </summary>
+        /// <param name="energy"></param>
+        /// <param name="frequency"></param>
+        /// <returns></returns>
         public static ActionUnit Create(EnergyUnit energy, FrequencyUnit frequency)
         {
             // Avoid units like "Joule per per second"
@@ -125,6 +144,12 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
+        /// <summary>
+        ///   Create a new ActionUnit from the given energy and time units.
+        /// </summary>
+        /// <param name="energy"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static ActionUnit Create(EnergyUnit energy, TimeUnit time)
         {
             var abbreviation = $"{energy.Abbreviation}.{time.Abbreviation}";
@@ -137,6 +162,13 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
+        /// <summary>
+        ///  Create a new ActionUnit from the given mass, length and time units.
+        /// </summary>
+        /// <param name="mass"></param>
+        /// <param name="length"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static ActionUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time}⁻¹";
@@ -153,17 +185,28 @@ namespace Quantify.NET.Quantities.Units
             IBaseEnergyUnits<CompositeActionUnitBuilder>,
             IBaseMassUnits<CompositeActionUnitFromMassBuilder>
         {
+            /// <inheritdoc />
             public CompositeActionUnitBuilder Erg => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitBuilder Foe => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitBuilder FootPound => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitBuilder Btu => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitBuilder Calorie => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitBuilder ElectronVolt => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitBuilder Joule => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeActionUnitFromMassBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitFromMassBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitFromMassBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeActionUnitFromMassBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
         }
 

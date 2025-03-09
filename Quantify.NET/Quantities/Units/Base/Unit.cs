@@ -17,6 +17,11 @@ using static Quantify.NET.Quantities.Units.Base.Constants;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
+    /// <summary>
+    ///    Represents a unit of measurement.
+    /// </summary>
+    /// <typeparam name="TUnit"></typeparam>
+    /// <typeparam name="TValue"></typeparam>
     public abstract record Unit<TUnit, TValue> : IUnit<TUnit>, ICompositeUnit<None, TUnit>, IDeltaUnit<TUnit, TUnit>
         where TUnit : Unit<TUnit, TValue>,
         IUnitMetadata<TUnit>,
@@ -64,6 +69,13 @@ namespace Quantify.NET.Quantities.Units.Base
                     .ToArray());
         }
 
+        /// <summary>
+        /// Creates a new unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="factorToBase"></param>
+        /// <param name="isPrefixAllowed"></param>
         protected Unit(string abbreviation, string name, TValue factorToBase, bool isPrefixAllowed)
         {
             Abbreviation = abbreviation;
@@ -72,6 +84,13 @@ namespace Quantify.NET.Quantities.Units.Base
             FactorToBase = factorToBase;
         }
 
+        /// <summary>
+        /// Creates a new unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="conversionToSI"></param>
+        /// <param name="conversionFromSI"></param>
         protected Unit(string abbreviation, string name, Func<TValue, TValue> conversionToSI, Func<TValue, TValue> conversionFromSI)
         {
             Abbreviation = abbreviation;
@@ -277,6 +296,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return unit.Abbreviation;
         }
 
+        /// <inheritdoc/>
         public sealed override string ToString()
         {
             return ToString("u", CultureInfo.CurrentCulture);
@@ -351,6 +371,14 @@ namespace Quantify.NET.Quantities.Units.Base
             Conversions.Add((from.Abbreviation, to.Abbreviation), conversion);
         }
 
+        /// <summary>
+        /// Tries to get the individual unit components from a composed unit.
+        /// </summary>
+        /// <typeparam name="TUnit1"></typeparam>
+        /// <typeparam name="TUnit2"></typeparam>
+        /// <param name="unit1"></param>
+        /// <param name="unit2"></param>
+        /// <returns></returns>
         protected virtual bool TryGetComponents<TUnit1, TUnit2>([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2)
             where TUnit1 : class, IUnit
             where TUnit2 : class, IUnit
@@ -374,6 +402,16 @@ namespace Quantify.NET.Quantities.Units.Base
             return false;
         }
 
+        /// <summary>
+        /// Tries to get the individual unit components from a composed unit.
+        /// </summary>
+        /// <typeparam name="TUnit1"></typeparam>
+        /// <typeparam name="TUnit2"></typeparam>
+        /// <typeparam name="TUnit3"></typeparam>
+        /// <param name="unit1"></param>
+        /// <param name="unit2"></param>
+        /// <param name="unit3"></param>
+        /// <returns></returns>
         protected virtual bool TryGetComponents<TUnit1, TUnit2, TUnit3>([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2, [NotNullWhen(true)] out TUnit3? unit3)
             where TUnit1 : class, IUnit
             where TUnit2 : class, IUnit
@@ -393,6 +431,13 @@ namespace Quantify.NET.Quantities.Units.Base
             return false;
         }
 
+        /// <summary>
+        /// Tries to get the individual unit components from a composed unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="components"></param>
+        /// <param name="unit"></param>
+        /// <returns></returns>
         protected static bool TryGetComponents(string abbreviation, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
         {
             if (UnitComponents.TryGetValue(abbreviation, out (TUnit Unit, IUnit[] Components) cache))
@@ -547,6 +592,10 @@ namespace Quantify.NET.Quantities.Units.Base
             return true;
         }
 
+        /// <summary>
+        /// Gets all the components of a composed unit.
+        /// </summary>
+        /// <returns></returns>
         protected IUnit[] GetComponents()
         {
             if (TryGetComponents(Abbreviation, out IUnit[]? components, out _))
@@ -557,19 +606,35 @@ namespace Quantify.NET.Quantities.Units.Base
             return [this];
         }
 
+        /// <summary>
+        /// Creates a new unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="factor"></param>
+        /// <param name="isPrefixAllowed"></param>
+        /// <returns></returns>
         protected abstract TUnit Create(string abbreviation, string name, TValue factor, bool isPrefixAllowed);
+
+        /// <summary>
+        /// Creates a new unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="conversionToSI"></param>
+        /// <param name="conversionFromSI"></param>
+        /// <returns></returns>
         protected abstract TUnit Create(string abbreviation, string name, Func<TValue, TValue> conversionToSI, Func<TValue, TValue> conversionFromSI);
 
+        /// <summary>
+        /// Gets or adds the unit to the cache.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="creation"></param>
+        /// <returns></returns>
         protected static TUnit GetOrAdd(string abbreviation, Func<string, TUnit> creation)
         {
             return UnitCache.GetOrAdd(abbreviation, creation);
-
-            //if (UnitCache.TryGetValue(abbreviation, out var unit))
-            //{
-            //    return unit;
-            //}
-
-            //return /*UnitCache[abbreviation] =*/ creation(abbreviation);
         }
 
         private static bool IsCompositeUnitType(Type i)

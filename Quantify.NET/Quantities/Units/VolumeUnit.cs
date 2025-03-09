@@ -14,6 +14,11 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record VolumeUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
     {
+        /// <summary>
+        /// Creates a new volume unit from the given length unit
+        /// </summary>
+        /// <param name="length"></param>
+        /// <returns></returns>
         public static VolumeUnit CreateFrom(LengthUnit length)
         {
             var abbreviation = $"{length.Abbreviation}³";
@@ -102,57 +107,135 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static VolumeUnit Cup { get; } = new VolumeUnit("c", "cup", 0.000250, false);
 
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit ImperialGill { get; } = new VolumeUnit("gi (imperial)", "imperial gill", 0.0001420653125, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit USGill { get; } = new VolumeUnit("gi (US)", "US gill", 0.00011829411825, false);
-
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit ImperialFluidOunce { get; } = new VolumeUnit("fl oz (imperial)", "imperial fluid ounce", 0.0000284130625, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit USFluidOunce { get; } = new VolumeUnit("fl oz (US)", "US fluid ounce", 0.0000295735295625, false);
-
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit ImperialFluidDram { get; } = new VolumeUnit("fl dr (imperial)", "fluid dram", 0.0000036966911953125, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit USFluidDram { get; } = new VolumeUnit("fl dr (US)", "US fluid dram", 0.0000035516328125, false);
-
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit Tablespoon { get; } = new VolumeUnit("tbsp", "tablespoon", 0.000015, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit Teaspoon { get; } = new VolumeUnit("tsp", "teaspoon", 0.000005, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit ImperialTablespoon { get; } = new VolumeUnit("tbsp (imperial)", "imperial tablespoon", 1.420653125E-05, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit ImperialTeaspoon { get; } = new VolumeUnit("tsp (imperial)", "imperial teaspoon", 3.5516328125E-06, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit USTablespoon { get; } = new VolumeUnit("tbsp (US)", "US tablespoon", 0.00001478676478125, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit USTeaspoon { get; } = new VolumeUnit("tsp (US)", "US teaspoon", 0.00000492892159375, false);
-
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit ImperialMinim { get; } = new VolumeUnit("min (imperial)", "imperial minim", 5.919388020833334e-08, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit USMinim { get; } = new VolumeUnit("min (US)", "US minim", 6.1611519921875E-08, false);
-
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit ImperialPeck { get; } = new VolumeUnit("pk (imperial)", "imperial peck", 0.00880976754172, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit USPeck { get; } = new VolumeUnit("pk (US)", "US peck", 0.00880976754172, false);
-
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit ImperialBushel { get; } = new VolumeUnit("bu (imperial)", "imperial bushel", 0.03523907016688, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit USBushel { get; } = new VolumeUnit("bu (US)", "US bushel", 0.03523907016688, false);
-
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit LiquidBarrel { get; } = new VolumeUnit("bbl (liquid)", "barrel (liquid)", 0.119240471196, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit OilBarrel { get; } = new VolumeUnit("bbl (oil)", "barrel (oil)", 0.158987294928, false);
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit DryBarrel { get; } = new VolumeUnit("bbl (dry)", "barrel (dry)", 0.115627123584, false);
-
+        /// <summary>
+        /// TODO: Add description
+        /// </summary>
         public static VolumeUnit Hogshead { get; } = new VolumeUnit("hogshead", "hogshead", 0.238480942392, false);
 
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Meter { get; } = LengthUnit.Meter;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Angstrom { get; } = LengthUnit.Angstrom;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Mile { get; } = LengthUnit.Mile;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Furlong { get; } = LengthUnit.Furlong;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Chain { get; } = LengthUnit.Chain;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Rod { get; } = LengthUnit.Rod;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Pole { get; } = LengthUnit.Pole;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Perch { get; } = LengthUnit.Perch;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Fathom { get; } = LengthUnit.Fathom;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> League { get; } = LengthUnit.League;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Yard { get; } = LengthUnit.Yard;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Foot { get; } = LengthUnit.Foot;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Hand { get; } = LengthUnit.Hand;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Inch { get; } = LengthUnit.Inch;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> NauticalMile { get; } = LengthUnit.NauticalMile;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> Parsec { get; } = LengthUnit.Parsec;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> LightYear { get; } = LengthUnit.LightYear;
+        /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
+        /// <inheritdoc />
         public static VolumeUnit SIBaseUnit { get; } = Meter.Cubed;
 
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new Dimensions(length: 3);
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None _, LengthUnit unit2)
@@ -168,40 +251,58 @@ namespace Quantify.NET.Quantities.Units
         public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : ILengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
            where TCompositeUnit : ICompositeUnit<TUnitIn, VolumeUnit>
         {
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Mile => LengthUnit.Mile.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Furlong => LengthUnit.Furlong.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Chain => LengthUnit.Chain.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Rod => LengthUnit.Rod.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Pole => LengthUnit.Pole.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Perch => LengthUnit.Perch.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Fathom => LengthUnit.Fathom.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> League => LengthUnit.League.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Yard => LengthUnit.Yard.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Foot => LengthUnit.Foot.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Hand => LengthUnit.Hand.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Inch => LengthUnit.Inch.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> NauticalMile => LengthUnit.NauticalMile.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> LightYear => LengthUnit.LightYear.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> AstronomicalUnit => LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Parsec => LengthUnit.Parsec.GetPrefixedUnit(_prefix);
         }
 

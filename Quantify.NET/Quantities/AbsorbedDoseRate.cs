@@ -12,6 +12,12 @@ namespace Quantify.NET.Quantities
     public readonly partial struct AbsorbedDoseRate : IQuantity<AbsorbedDoseRate, double, AbsorbedDoseRateUnit>, 
         IMultiplyOperators<AbsorbedDoseRate, Time, AbsorbedDose>
     {
+        /// <summary>
+        /// Divides an absorbed dose rate by a time to get an absorbed dose.
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
         public static AbsorbedDose operator *(AbsorbedDoseRate left, Time right)
         {
             var siLeft = left.ConvertToBaseUnit();

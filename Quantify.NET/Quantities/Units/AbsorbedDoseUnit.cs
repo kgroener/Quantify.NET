@@ -19,19 +19,36 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record AbsorbedDoseUnit : ICompositeUnit<EnergyUnit, MassUnit>, IStaticEnergyUnits<CompositeAbsorbedDoseUnitBuilder>
     {
+        /// <summary>
+        ///    Gray is the SI unit of absorbed dose, where 1 Gray is equal to 1 joule of energy absorbed per kilogram of mass.
+        /// </summary>
         [Prefixable]
         public static AbsorbedDoseUnit Gray { get; } = new AbsorbedDoseUnit("Gy", "Gray", 1, true);
+
+        /// <summary>
+        ///   Rad is the unit of absorbed dose, where 1 Rad is equal to 0.01 joules of energy absorbed per kilogram of mass.
+        /// </summary>
         [Prefixable]
         public static AbsorbedDoseUnit Rad { get; } = new AbsorbedDoseUnit("rad", "rad", 0.01, true);
+
+        /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder Joule => EnergyUnit.Joule;
+        /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder Btu { get; } = EnergyUnit.Btu;
+        /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
+        /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
+        /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder Erg { get; } = EnergyUnit.Erg;
+        /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder Foe { get; } = EnergyUnit.Foe;
+        /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
 
+        /// <inheritdoc />
         public static AbsorbedDoseUnit SIBaseUnit => Joule.Per.Kilo.Gram;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 2, time: -2);
 
         static ICompositeUnit<EnergyUnit, MassUnit> ICompositeUnit<EnergyUnit, MassUnit>.CreateFrom(EnergyUnit unit1, MassUnit unit2)
@@ -39,6 +56,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
+        /// <inheritdoc />
         public static AbsorbedDoseUnit CreateFrom(EnergyUnit energy, MassUnit mass)
         {
             var abbreviation = $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹";
@@ -51,6 +69,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out EnergyUnit? unit1, [NotNullWhen(true)] out MassUnit? unit2)
         {
             return TryGetComponents<EnergyUnit, MassUnit>(out unit1, out unit2);
@@ -59,18 +78,25 @@ namespace Quantify.NET.Quantities.Units
         public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             IBaseEnergyUnits<CompositeAbsorbedDoseUnitBuilder>
         {
+            /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder Erg => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder Foe => EnergyUnit.Foe.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder FootPound => EnergyUnit.FootPound.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder Btu => EnergyUnit.Btu.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder Joule => EnergyUnit.Joule.GetPrefixedUnit(_prefix);
 
         }

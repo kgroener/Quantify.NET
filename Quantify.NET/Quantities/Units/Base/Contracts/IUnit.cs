@@ -5,9 +5,13 @@ using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
-    public interface IUnit<TUnit> : IUnit, IFormattable, IParsable<TUnit>
-        where TUnit : IUnit<TUnit>,
-                      IUnitMetadata<TUnit>
+    /// <summary>
+    ///    Represents a unit of measure.
+    /// </summary>
+    /// <typeparam name="TSelf"></typeparam>
+    public interface IUnit<TSelf> : IUnit, IFormattable, IParsable<TSelf>
+        where TSelf : IUnit<TSelf>,
+                      IUnitMetadata<TSelf>
     {
         /// <summary>
         /// Returns an alias of this unit.
@@ -15,14 +19,14 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
         /// <returns></returns>
-        TUnit GetAlias(string abbreviation, string? name = null);
+        TSelf GetAlias(string abbreviation, string? name = null);
 
         /// <summary>
         /// Returns a prefixed unit of this unit.
         /// </summary>
         /// <param name="prefix"></param>
         /// <returns></returns>
-        TUnit GetPrefixedUnit(MetricUnitPrefix prefix);
+        TSelf GetPrefixedUnit(MetricUnitPrefix prefix);
 
         /// <summary>
         ///     Tries to get a prefixed unit of this unit.
@@ -30,18 +34,20 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <param name="prefix">the prefix to use</param>
         /// <param name="prefixedUnit">the prefixed unit if successful</param>
         /// <returns>true if succeeded and false if the prefix is not supported for this unit.</returns>
-        bool TryGetPrefixedUnit(MetricUnitPrefix prefix, [NotNullWhen(true)] out TUnit? prefixedUnit);
+        bool TryGetPrefixedUnit(MetricUnitPrefix prefix, [NotNullWhen(true)] out TSelf? prefixedUnit);
 
         /// <summary>
         ///     Returns the delta unit variant of this unit
         /// </summary>
         /// <typeparam name="TDelta"></typeparam>
-        /// <param name="unit"></param>
         /// <returns></returns>
         TDelta AsDelta<TDelta>()
-            where TDelta : IDeltaUnit<TDelta, TUnit>, IUnit<TDelta>, IUnitMetadata<TDelta>;
+            where TDelta : IDeltaUnit<TDelta, TSelf>, IUnit<TDelta>, IUnitMetadata<TDelta>;
     }
 
+    /// <summary>
+    ///    Represents a unit of measure.
+    /// </summary>
     public interface IUnit
     {
         /// <summary>

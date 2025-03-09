@@ -6,15 +6,34 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
+    /// <summary>
+    /// Represents a kinematic unit.
+    /// </summary>
+    /// <typeparam name="TSelf"></typeparam>
+    /// <typeparam name="TCompositeBuilder"></typeparam>
     public abstract record KinematicUnit<TSelf, TCompositeBuilder> :
         PrefixableUnit<TSelf, double, KinematicUnit<TSelf, TCompositeBuilder>.CompositeUnitBuilder<None, TSelf>, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>
         where TCompositeBuilder : ICompositeUnitBuilder<TCompositeBuilder, LengthUnit, TimeUnit>
         where TSelf : KinematicUnit<TSelf, TCompositeBuilder>, IUnitMetadata<TSelf>, ICompositeUnit<LengthUnit, TimeUnit>
     {
+        /// <summary>
+        /// Creates a new instance of a KinematicUnit
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="factorToBase"></param>
+        /// <param name="isPrefixAllowed"></param>
         protected KinematicUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
 
+        /// <summary>
+        /// Creates a new instance of a KinematicUnit
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="conversionToSI"></param>
+        /// <param name="conversionFromSI"></param>
         protected KinematicUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
             abbreviation,
             name,
@@ -23,28 +42,84 @@ namespace Quantify.NET.Quantities.Units.Base
         {
         }
 
+        /// <summary>
+        /// Composes a new unit based on Meter
+        /// </summary>
         public static TCompositeBuilder Meter => LengthUnit.Meter;
+        /// <summary>
+        /// Composes a new unit based on Angstrom
+        /// </summary>
         public static TCompositeBuilder Angstrom => LengthUnit.Angstrom;
+        /// <summary>
+        /// Composes a new unit based on Mile
+        /// </summary>
         public static TCompositeBuilder Mile => LengthUnit.Mile;
+        /// <summary>
+        /// Composes a new unit based on Furlong
+        /// </summary>
         public static TCompositeBuilder Furlong => LengthUnit.Furlong;
+        /// <summary>
+        /// Composes a new unit based on Chain
+        /// </summary>
         public static TCompositeBuilder Chain => LengthUnit.Chain;
+        /// <summary>
+        /// Composes a new unit based on Rod
+        /// </summary>
         public static TCompositeBuilder Rod => LengthUnit.Rod;
+        /// <summary>
+        /// Composes a new unit based on Pole
+        /// </summary>
         public static TCompositeBuilder Pole => LengthUnit.Pole;
+        /// <summary>
+        /// Composes a new unit based on Perch
+        /// </summary>
         public static TCompositeBuilder Perch => LengthUnit.Perch;
+        /// <summary>
+        /// Composes a new unit based on Fathom
+        /// </summary>
         public static TCompositeBuilder Fathom => LengthUnit.Fathom;
+        /// <summary>
+        /// Composes a new unit based on League
+        /// </summary>
         public static TCompositeBuilder Yard => LengthUnit.Yard;
+        /// <summary>
+        /// Composes a new unit based on Foot
+        /// </summary>
         public static TCompositeBuilder Foot => LengthUnit.Foot;
+        /// <summary>
+        /// Composes a new unit based on Hand
+        /// </summary>
         public static TCompositeBuilder Hand => LengthUnit.Hand;
+        /// <summary>
+        /// Composes a new unit based on Inch
+        /// </summary>
         public static TCompositeBuilder Inch => LengthUnit.Inch;
+        /// <summary>
+        /// Composes a new unit based on NauticalMile
+        /// </summary>
         public static TCompositeBuilder NauticalMile => LengthUnit.NauticalMile;
+        /// <summary>
+        /// Composes a new unit based on Parsec
+        /// </summary>
         public static TCompositeBuilder Parsec => LengthUnit.Parsec;
+        /// <summary>
+        /// Composes a new unit based on LightYear
+        /// </summary>
         public static TCompositeBuilder LightYear => LengthUnit.LightYear;
+        /// <summary>
+        /// Composes a new unit based on AstronomicalUnit
+        /// </summary>
         public static TCompositeBuilder Astronomical => LengthUnit.AstronomicalUnit;
 
+        /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out LengthUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
         {
             return TryGetComponents<LengthUnit, TimeUnit>(out unit1, out unit2);
         }
+
+        /// <summary>
+        /// The composite builder class.
+        /// </summary>
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : 
                 PrefixedCompositeUnitBuilder<TSelf, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>,
                 IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>,
@@ -72,42 +147,65 @@ namespace Quantify.NET.Quantities.Units.Base
                 _prefix = prefix;
             }
 
+            /// <inheritdoc/>
             public TCompositeBuilder Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Parsec => LengthUnit.Parsec.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Mile => LengthUnit.Mile.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Furlong => LengthUnit.Furlong.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Chain => LengthUnit.Chain.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Rod => LengthUnit.Rod.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Pole => LengthUnit.Pole.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Perch => LengthUnit.Perch.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Fathom => LengthUnit.Fathom.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder League => LengthUnit.League.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Yard => LengthUnit.Yard.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Foot => LengthUnit.Foot.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Hand => LengthUnit.Hand.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder Inch => LengthUnit.Inch.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder NauticalMile => LengthUnit.NauticalMile.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder LightYear => LengthUnit.LightYear.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc/>
             public TCompositeBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix);
 
+            /// <summary>
+            /// Creates a new composite unit builder.
+            /// </summary>
+            /// <param name="precedingUnit"></param>
+            /// <returns></returns>
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
@@ -119,12 +217,21 @@ namespace Quantify.NET.Quantities.Units.Base
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
+            /// <summary>
+            /// Creates a new composite unit builder.
+            /// </summary>
+            /// <param name="prefix"></param>
+            /// <returns></returns>
             public override LengthUnit.IPrefixableLengthUnits<TCompositeBuilder> Create(MetricUnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
             }
 
+            /// <summary>
+            /// Implicitly converts a unit to a composite unit builder.
+            /// </summary>
+            /// <param name="unit"></param>
             public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);

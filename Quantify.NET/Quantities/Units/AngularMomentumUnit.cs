@@ -30,11 +30,26 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>,
         IStaticMassUnits<CompositeAngularMomentumUnitBuilder>
     {
+
+        /// <inheritdoc />
         public static CompositeAngularMomentumUnitBuilder Gram => MassUnit.Gram;
+
+        /// <inheritdoc />
         public static CompositeAngularMomentumUnitBuilder Ounce => MassUnit.Ounce;
+
+        /// <inheritdoc />
         public static CompositeAngularMomentumUnitBuilder Pound => MassUnit.Pound;
+
+        /// <inheritdoc />
         public static CompositeAngularMomentumUnitBuilder Ton => MassUnit.Ton;
 
+        /// <summary>
+        /// Creates a new instance of <see cref="AngularMomentumUnit"/> from the given mass, length and time units.
+        /// </summary>
+        /// <param name="mass"></param>
+        /// <param name="length"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static AngularMomentumUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻¹";
@@ -43,7 +58,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new AngularMomentumUnit(
                     abr,
                     $"{mass.Name} {length.Name} squared per {time.Name}",
-                    (mass.FactorToBase * length.FactorToBase * length.FactorToBase) / time.FactorToBase,
+                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / time.FactorToBase,
                     false));
         }
 
@@ -91,9 +106,13 @@ namespace Quantify.NET.Quantities.Units
         public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             IMassUnits<CompositeAngularMomentumUnitBuilder>
         {
+        /// <inheritdoc />
             public CompositeAngularMomentumUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+        /// <inheritdoc />
             public CompositeAngularMomentumUnitBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
+        /// <inheritdoc />
             public CompositeAngularMomentumUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
+        /// <inheritdoc />
             public CompositeAngularMomentumUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
         }
 

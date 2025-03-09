@@ -3,6 +3,10 @@ using System.Collections.Generic;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
+    /// <summary>
+    /// Indicates metadata about a unit of measure.
+    /// </summary>
+    /// <typeparam name="TUnit"></typeparam>
     public interface IUnitMetadata<TUnit> : IParsable<TUnit>, IUnit
         where TUnit : IUnitMetadata<TUnit>
     {

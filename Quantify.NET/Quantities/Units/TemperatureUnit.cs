@@ -14,7 +14,9 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record TemperatureUnit 
     {
+        /// <inheritdoc />
         public static TemperatureUnit SIBaseUnit => Kelvin;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(temperature: 1);
 
         /// <summary>

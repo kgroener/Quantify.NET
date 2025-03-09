@@ -19,11 +19,25 @@ namespace Quantify.NET.Quantities.Units
                                          ICompositeUnit<None, TimeUnit>,
                                          ICompositeUnit<AngleUnit, TimeUnit>, AngleUnit.IStaticAngleUnits<CompositeFrequencyUnitBuilder>
     {
+        /// <summary>
+        /// Starts creating a new frequency unit
+        /// </summary>
         public static TimeUnit.CompositeUnitBuilder<None, FrequencyUnit> Per { get; } = TimeUnit.CompositeUnitBuilder<None, FrequencyUnit>.Create(None.SIBaseUnit);
+
+        /// <summary>
+        /// The cylce per second unit is a unit of frequency equal to 1 hertz.
+        /// </summary>
         public static FrequencyUnit CyclePerSecond { get; } = new("cps", "cycle per second", 1, false);
 
+        /// <summary>
+        /// The hertz is the SI unit of frequency, where 1 hertz is equal to 1 occurrence per second.
+        /// </summary>
         [Prefixable]
         public static FrequencyUnit Hertz { get; } = new("Hz", "hertz", 1, true);
+
+        /// <summary>
+        /// The revolutions per minute unit is a unit of frequency equal to 1/60 hertz.
+        /// </summary>
         public static FrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", 1 / 60d, false);
 
         /// <inheritdoc />
@@ -82,9 +96,12 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static CompositeFrequencyUnitBuilder Quadrant => AngleUnit.Quadrant;
 
+        /// <inheritdoc />
         public static FrequencyUnit SIBaseUnit => Per.Second;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(-1);
 
+        /// <inheritdoc />
         public bool TryGetTimeComponent([NotNullWhen(true)] out TimeUnit? time)
         {
             if (TryGetComponents(out None? _, out time))
@@ -95,12 +112,23 @@ namespace Quantify.NET.Quantities.Units
             return false;
         }
 
+        /// <summary>
+        /// Creates a new frequency unit from the specified time unit.
+        /// </summary>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static FrequencyUnit CreateFrom(TimeUnit time)
         {
             var abbreviation = $"{time.Abbreviation}⁻¹";
             return GetOrAdd(abbreviation, abr => new FrequencyUnit(abr, $"per {time.Name}", 1 / time.FactorToBase, false));
         }
 
+        /// <summary>
+        /// Creates a new frequency unit from the specified angle and time units.
+        /// </summary>
+        /// <param name="angle"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static FrequencyUnit CreateFrom(AngleUnit angle, TimeUnit time)
         {
             var abbreviation = $"{angle.Abbreviation}.{time.Abbreviation}⁻¹";

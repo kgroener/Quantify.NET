@@ -22,6 +22,9 @@ namespace #{NAMESPACE}#
 {
     public readonly partial struct #{QUANTITY_NAME}#
     {
+        /// <summary>
+        /// Creates a default instance of #{QUANTITY_NAME}#.
+        /// </summary>
         [SetsRequiredMembers]
         public #{QUANTITY_NAME}#()
         {
@@ -29,6 +32,9 @@ namespace #{NAMESPACE}#
             Unit = #{QUANTITY_UNIT}#.SIBaseUnit;
         }
 
+        /// <summary>
+        /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
+        /// </summary>
         [SetsRequiredMembers]
         public #{QUANTITY_NAME}#(#{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit)
         {
@@ -246,8 +252,10 @@ using #{NAMESPACE}#;
 
 namespace #{UNIT_NAMESPACE}#
 {
+
     public partial record #{UNIT_NAME}# : ICreateQuantityFromUnit<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#> 
     {
+        /// <inheritdoc />
         public #{QUANTITY_TYPE}# OfValue(#{QUANTITY_VALUE}# value)
         {
             return new #{QUANTITY_TYPE}#(value, this);
@@ -275,7 +283,6 @@ namespace #{NAMESPACE}#
         IUnitMetadata<#{UNIT_NAME}#>,
         IStatic#{UNIT_NAME}#s<#{UNIT_NAME}#>
     {
-        /// <inheritdoc />
         private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
         }
@@ -296,12 +303,16 @@ namespace #{NAMESPACE}#
             return new #{UNIT_NAME}#(abbreviation, name, conversionToSI, conversionFromSI);
         }
 
+        /// <inheritdoc />
         static #{UNIT_NAME}#[] IUnitMetadata<#{UNIT_NAME}#>.GetUnits()
         {
             return [
                 #{UNITS}#]; 
         }
 
+        /// <summary>
+        /// The composite builder class for #{UNIT_NAME}#.
+        /// </summary>
         public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             PrefixedCompositeUnitBuilder<AngleUnit, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>,
@@ -329,49 +340,69 @@ namespace #{NAMESPACE}#
             }
 
             #{PREFIXABLE_UNIT_IMPLEMENTATIONS}#
+
+            /// <inheritdoc />
             public static CompositeUnitBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
+            /// <inheritdoc />
             static IPrefixable#{UNIT_NAME}#s<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>.Create(
                 MetricUnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
             }
 
+            /// <inheritdoc />
             public override IPrefixable#{UNIT_NAME}#s<TCompositeUnit> Create(MetricUnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;
             }
 
+            /// <inheritdoc />
             public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
             }
         }
 
+        /// <summary>
+        /// Contains all base units of #{UNIT_NAME}#.
+        /// </summary>
         public interface IBase#{UNIT_NAME}#s<out TCompositeUnit> : IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>
         {
             #{NON_PREFIXABLE_UNITS}#
         }
 
+        /// <summary>
+        /// Contains all base and extended units of #{UNIT_NAME}#.
+        /// </summary>
         public partial interface I#{UNIT_NAME}#s<out TCompositeUnit> : IBase#{UNIT_NAME}#s<TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>
         {
             
         }
 
+        /// <summary>
+        /// Contains all base prefixable units of #{UNIT_NAME}#.
+        /// </summary>
         public interface IPrefixableBase#{UNIT_NAME}#s<out TCompositeUnit>
         {
             #{PREFIXABLE_UNITS}#
         }
 
+        /// <summary>
+        /// Contains all base and extended prefixable units of #{UNIT_NAME}#.
+        /// </summary>
         public partial interface IPrefixable#{UNIT_NAME}#s<out TCompositeUnit> : IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>
         {
             
         }
 
+        /// <summary>
+        /// Contains all base units of #{UNIT_NAME}# as static properties.
+        /// </summary>
         public interface IStatic#{UNIT_NAME}#s<out TCompositeUnit>
         {
             #{COMPOSITE_UNIT_INTERFACES}#
@@ -484,18 +515,27 @@ namespace Quantify.NET.Attributes
             var nonPrefixableUnitProperties = new StringBuilder();
             foreach(var u in unit.NonPrefixableUnits)
             {
+                nonPrefixableUnitProperties.AppendLine("/// <summary>").Append("            ");
+                nonPrefixableUnitProperties.AppendLine($"/// Continues composing a new unit using {u}").Append("            ");
+                nonPrefixableUnitProperties.AppendLine("/// </summary>").Append("            ");
                 nonPrefixableUnitProperties.AppendLine($"public TCompositeUnit {u} {{ get; }}").Append("            ");
             }
 
             var prefixableUnitProperties = new StringBuilder();
             foreach (var u in unit.PrefixableUnits)
             {
+                prefixableUnitProperties.AppendLine("/// <summary>").Append("            ");
+                prefixableUnitProperties.AppendLine($"/// Continues composing a new unit using {u}").Append("            ");
+                prefixableUnitProperties.AppendLine("/// </summary>").Append("            ");
                 prefixableUnitProperties.AppendLine($"public TCompositeUnit {u} {{ get; }}").Append("            ");
             }
 
             var compositeUnitInterfaces = new StringBuilder();
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
             {
+                compositeUnitInterfaces.AppendLine("/// <summary>").Append("            ");
+                compositeUnitInterfaces.AppendLine($"/// Starts composing a new unit using {u}").Append("            ");
+                compositeUnitInterfaces.AppendLine("/// </summary>").Append("            ");
                 compositeUnitInterfaces.AppendLine($"public static abstract TCompositeUnit {u} {{ get; }}").Append("            ");
             }
 
@@ -504,6 +544,7 @@ namespace Quantify.NET.Attributes
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
             {
+                prefixableUnitImplementations.AppendLine("/// <inheritdoc/>").Append("            ");
                 prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.CreateFrom(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
 
                 unitsStringBuilder.Append(u).Append(", ");

@@ -32,6 +32,7 @@ namespace Quantify.NET.Quantities.Units
         /// The base unit of amount of substance is the mole (mol).
         /// </summary>
         public static AmountOfSubstanceUnit SIBaseUnit => Mole;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(amountOfSubstance: 1);
     }
 }

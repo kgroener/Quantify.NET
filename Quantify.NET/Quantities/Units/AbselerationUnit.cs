@@ -22,10 +22,13 @@ namespace Quantify.NET.Quantities.Units
         private AbselerationUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 1, time: 3);
 
+        /// <inheritdoc />
         public static AbselerationUnit SIBaseUnit => Meter.Second.Cubed;
 
+        /// <inheritdoc />
         public static AbselerationUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}³";
@@ -48,11 +51,13 @@ namespace Quantify.NET.Quantities.Units
             return [];
         }
 
+        /// <inheritdoc />
         protected override AbselerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc />
         protected override AbselerationUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return Create(abbreviation, name, conversionToSI, conversionFromSI);

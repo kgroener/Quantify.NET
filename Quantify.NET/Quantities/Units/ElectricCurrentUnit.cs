@@ -9,10 +9,15 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record ElectricCurrentUnit
     {
+        /// <summary>
+        /// The ampere is the base unit of electric current in the International System of Units.
+        /// </summary>
         [Prefixable]
         public static ElectricCurrentUnit Ampere { get; } = new("A", "ampere", 1, true);
 
+        /// <inheritdoc />
         public static ElectricCurrentUnit SIBaseUnit => Ampere;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(electricCurrent: 1);
     }
 }

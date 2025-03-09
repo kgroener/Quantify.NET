@@ -23,10 +23,13 @@ namespace Quantify.NET.Quantities.Units
         private AbsopUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 1, time: 7);
 
+        /// <inheritdoc />
         public static AbsopUnit SIBaseUnit => Meter.Second.ToTheSeventhPower;
 
+        /// <inheritdoc />
         public static AbsopUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁷";
@@ -49,11 +52,13 @@ namespace Quantify.NET.Quantities.Units
             return [];
         }
 
+        /// <inheritdoc />
         protected override AbsopUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc />
         protected override AbsopUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return Create(abbreviation, name, conversionToSI, conversionFromSI);

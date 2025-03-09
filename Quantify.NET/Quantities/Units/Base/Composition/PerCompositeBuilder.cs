@@ -4,6 +4,12 @@ using System;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
+    /// <summary>
+    /// A builder for creating a composite unit that is a ratio of two units.
+    /// </summary>
+    /// <typeparam name="TUnit1"></typeparam>
+    /// <typeparam name="TUnit2"></typeparam>
+    /// <typeparam name="TUnit2Builder"></typeparam>
     public class PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder> : ICompositeUnit<None, TUnit1>,
         ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>, TUnit1, TUnit2>
         where TUnit2Builder : ICompositeUnitBuilder<TUnit2Builder, TUnit1, TUnit2>
@@ -13,8 +19,15 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
             Per = TUnit2Builder.Create(unit);
         }
 
+        /// <summary>
+        /// Indicates the previous unit is divided by the next unit.
+        /// </summary>
         public TUnit2Builder Per { get; }
 
+        /// <summary>
+        /// Implicitly converts a unit to a builder.
+        /// </summary>
+        /// <param name="unit"></param>
         public static implicit operator PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>(TUnit1 unit)
         {
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>(unit);
@@ -31,12 +44,24 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
             throw new NotSupportedException();
         }
 
+        /// <summary>
+        /// Creates a new instance of <see cref="PerCompositeBuilder{TUnit1, TUnit2, TUnit2Builder}"/> from the given unit.
+        /// </summary>
+        /// <param name="unit1"></param>
+        /// <returns></returns>
         public static PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder> Create(TUnit1 unit1)
         {
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>(unit1);
         }
     }
 
+    /// <summary>
+    /// A builder for creating a composite unit that is a ratio of two units.
+    /// </summary>
+    /// <typeparam name="TUnit1"></typeparam>
+    /// <typeparam name="TUnit2"></typeparam>
+    /// <typeparam name="TUnit3"></typeparam>
+    /// <typeparam name="TUnitBuilder"></typeparam>
     public class PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder> : ICompositeUnit<TUnit1, TUnit2>,
         ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>, IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3>
         where TUnitBuilder : ICompositeUnitBuilder<TUnitBuilder, IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3>
@@ -46,14 +71,19 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
             Per = TUnitBuilder.Create(unit);
         }
 
+        /// <summary>
+        /// Indicates the previous unit is divided by the next unit.
+        /// </summary>
         public TUnitBuilder Per { get; }
 
+        /// <summary>
+        /// Implicitly converts a unit to a builder.
+        /// </summary>
+        /// <param name="unit"></param>
         public static implicit operator PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>(IntermediateComposedUnit<TUnit1, TUnit2> unit)
         {
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>(unit);
         }
-
-        
 
         /// <inheritdoc />
         public static ICompositeUnit<TUnit1, TUnit2> CreateFrom(TUnit1 unit1, TUnit2 unit2)

@@ -15,6 +15,7 @@
 		<PackageTags>quantity;conversion;units</PackageTags>
 		<PackageIcon>Quantify.NET_Icon_128x128.png</PackageIcon>
 		<Nullable>enable</Nullable>
+		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 	</PropertyGroup>
 
 	<ItemGroup>

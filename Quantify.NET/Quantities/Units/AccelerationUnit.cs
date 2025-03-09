@@ -33,9 +33,12 @@ namespace Quantify.NET.Quantities.Units
         {
         }
         
+        /// <inheritdoc />
         public static AccelerationUnit SIBaseUnit => Meter.Per.Second.Squared;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 1, time: -2);
 
+        /// <inheritdoc />
         public static AccelerationUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻²";
@@ -56,6 +59,7 @@ namespace Quantify.NET.Quantities.Units
             return [];
         }
 
+        /// <inheritdoc />
         protected override AccelerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return new AccelerationUnit(abbreviation, name, factor, isPrefixAllowed);

@@ -20,10 +20,18 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
+        /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(length: 1, time: 6);
 
+        /// <inheritdoc/>
         public static AbsackleUnit SIBaseUnit => Meter.Second.ToTheSixthPower;
 
+        /// <summary>
+        /// Create a new AbsackleUnit from a LengthUnit and a TimeUnit
+        /// </summary>
+        /// <param name="length"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static AbsackleUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁶";
@@ -36,21 +44,25 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
+        /// <inheritdoc/>
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
         {
             return CreateFrom(unit1, unit2);
         }
 
+        /// <inheritdoc/>
         static AbsackleUnit[] IUnitMetadata<AbsackleUnit>.GetUnits()
         {
             return [];
         }
 
+        /// <inheritdoc/>
         protected override AbsackleUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc/>
         protected override AbsackleUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return Create(abbreviation, name, conversionToSI, conversionFromSI);

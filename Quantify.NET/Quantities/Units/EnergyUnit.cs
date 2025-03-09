@@ -19,32 +19,59 @@ namespace Quantify.NET.Quantities.Units
     ///    Energy is the capacity to do work, where work is the action of a force through a distance.
     /// </summary>
     [GeneratedUnit]
-    public sealed partial record EnergyUnit : 
+    public sealed partial record EnergyUnit :
                                       ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeEnergyUnitBuilder>,
                                       ICompositeUnit<ForceUnit, LengthUnit>, IStaticForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
     {
+        /// <inheritdoc />
         public static CompositeEnergyUnitBuilder Gram => MassUnit.Gram;
+        /// <inheritdoc />
         public static CompositeEnergyUnitBuilder Ounce => MassUnit.Ounce;
+        /// <inheritdoc />
         public static CompositeEnergyUnitBuilder Pound => MassUnit.Pound;
+        /// <inheritdoc />
         public static CompositeEnergyUnitBuilder Ton => MassUnit.Ton;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder Dyne { get; } = ForceUnit.Dyne;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder GramForce { get; } = ForceUnit.GramForce;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder Kip { get; } = ForceUnit.Kip;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder Newton { get; } = ForceUnit.Newton;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder Pond { get; } = ForceUnit.Pond;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder Poundal { get; } = ForceUnit.Poundal;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder PoundForce { get; } = ForceUnit.PoundForce;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder Sthène { get; } = ForceUnit.Sthène;
+        /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder TonForce { get; } = ForceUnit.TonForce;
 
+        /// <summary>
+        ///    The British thermal unit (Btu) is a traditional unit of heat energy equal to about 1055.05585 joules.
+        /// </summary>
         [UnitAlias("BTU")]
         [Prefixable]
         public static EnergyUnit Btu { get; } = new("Btu", "British thermal unit", 1055.05585, true);
 
+        /// <summary>
+        ///   The calorie is a unit of energy, equal to approximately 4.184 joules.
+        /// </summary>
         [Prefixable]
         public static EnergyUnit Calorie { get; } = new("cal", "calorie", 4.184, true);
+
+        /// <summary>
+        ///   The electronvolt (eV) is a unit of energy, equal to approximately 1.602176634 × 10^-19 joules.
+        /// </summary>
         [Prefixable]
         public static EnergyUnit ElectronVolt { get; } = new("eV", "electronvolt", 1.602176634e-19, true);
+
+        /// <summary>
+        ///  The erg is a unit of energy, equal to 10^-7 joules.
+        /// </summary>
         public static EnergyUnit Erg { get; } = new("erg", "erg", 1e-7, false);
 
         /// <summary>
@@ -54,7 +81,14 @@ namespace Quantify.NET.Quantities.Units
         [UnitAlias("B", "bethe")]
         public static EnergyUnit Foe { get; } = new("foe", "foe", 1E-44, false);
 
+        /// <summary>
+        ///   The foot-pound is a unit of energy, equal to 1.3558179483314004 joules.
+        /// </summary>
         public static EnergyUnit FootPound { get; } = new("ft.lbf", "foot-pound", 1.3558179483314004, false);
+
+        /// <summary>
+        ///  The joule is the SI unit of energy, where 1 joule is equal to the energy transferred to an object when a force of 1 newton acts on that object in the direction of the force's motion through a distance of 1 metre.
+        /// </summary>
         [Prefixable]
         public static EnergyUnit Joule { get; } = new("J", "joule", 1, true);
 
@@ -63,6 +97,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out ForceUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
         {
             return TryGetComponents<ForceUnit, LengthUnit>(out unit1, out unit2);
@@ -75,6 +110,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
         }
 
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit>? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
         {
             if (TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out var unit11, out var unit12, out unit2))
@@ -93,14 +129,24 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2, unit3);
         }
 
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2, [NotNullWhen(true)] out TimeUnit? unit3)
         {
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
+        /// <inheritdoc />
         public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -2);
 
+        /// <summary>
+        /// Creates a new instance of <see cref="EnergyUnit"/> from the given mass, length and time units.
+        /// </summary>
+        /// <param name="mass"></param>
+        /// <param name="length"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static EnergyUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻²";
@@ -113,6 +159,12 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
+        /// <summary>
+        /// Creates a new instance of <see cref="EnergyUnit"/> from the given force and length units.
+        /// </summary>
+        /// <param name="force"></param>
+        /// <param name="length"></param>
+        /// <returns></returns>
         public static EnergyUnit CreateFrom(ForceUnit force, LengthUnit length)
         {
             var abbreviation = $"{force.Abbreviation}.{length.Abbreviation}";
@@ -129,28 +181,41 @@ namespace Quantify.NET.Quantities.Units
             IBaseForceUnits<CompositeEnergyUnitFromForceUnitBuilder>,
             IMassUnits<CompositeEnergyUnitBuilder>
         {
+            /// <inheritdoc />
             public CompositeEnergyUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder Kip => ForceUnit.Kip.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder Poundal => ForceUnit.Poundal.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder PoundForce => ForceUnit.PoundForce.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder Dyne => ForceUnit.Dyne.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder GramForce => ForceUnit.GramForce.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder Newton => ForceUnit.Newton.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder Pond => ForceUnit.Pond.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
         }
 
-        public partial interface IPrefixableEnergyUnits<out TCompositeUnit> : 
+        public partial interface IPrefixableEnergyUnits<out TCompositeUnit> :
             IPrefixableBaseMassUnits<CompositeEnergyUnitBuilder>,
             IPrefixableBaseForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
         {
-        
-            
+
+
         }
     }
 }

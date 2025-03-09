@@ -22,11 +22,22 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
+        /// <inheritdoc />
         public static VelocityUnit SIBaseUnit => Meter.Per.Second;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new Dimensions(length: 1, time: -1);
 
+        /// <summary>
+        /// Miles per hour is a unit of speed, expressing the number of international miles covered per hour.
+        /// </summary>
         public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", 0.44704, false);
 
+        /// <summary>
+        /// Creates a new instance of <see cref="VelocityUnit"/> using the given length and time.
+        /// </summary>
+        /// <param name="length"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static VelocityUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻¹";
@@ -49,11 +60,13 @@ namespace Quantify.NET.Quantities.Units
             return [MilesPerHour];
         }
 
+        /// <inheritdoc />
         protected override VelocityUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
             return Create(abbreviation, name, factor, isPrefixAllowed);
         }
 
+        /// <inheritdoc />
         protected override VelocityUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
             return Create(abbreviation, name, conversionToSI, conversionFromSI);

@@ -16,9 +16,13 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record MassFlowUnit : ICompositeUnit<MassUnit, TimeUnit>, MassUnit.IStaticMassUnits<CompositeMassFlowUnitBuilder>
     {
+        /// <inheritdoc />
         public static CompositeMassFlowUnitBuilder Gram => MassUnit.Gram;
+        /// <inheritdoc />
         public static CompositeMassFlowUnitBuilder Ounce => MassUnit.Ounce;
+        /// <inheritdoc />
         public static CompositeMassFlowUnitBuilder Pound => MassUnit.Pound;
+        /// <inheritdoc />
         public static CompositeMassFlowUnitBuilder Ton => MassUnit.Ton;
 
         static ICompositeUnit<MassUnit, TimeUnit> ICompositeUnit<MassUnit, TimeUnit>.CreateFrom(MassUnit unit1, TimeUnit unit2)
@@ -27,23 +31,34 @@ namespace Quantify.NET.Quantities.Units
         }
 
 
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
         {
             return TryGetComponents<MassUnit, TimeUnit>(out unit1, out unit2);
         }
 
+        /// <inheritdoc />
         public static MassFlowUnit SIBaseUnit => Kilo.Gram.Per.Kilo.Second;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, time: -1);
 
+        /// <summary>
+        /// Creates a new instance of <see cref="MassFlowUnit"/> from the given mass and time units.
+        /// </summary>
+        /// <param name="unit1"></param>
+        /// <param name="unit2"></param>
+        /// <returns></returns>
         public static MassFlowUnit CreateFrom(MassUnit unit1, TimeUnit unit2)
         {
             var abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹";
             return GetOrAdd(abbreviation, abr => new MassFlowUnit(abr, $"{unit1.Name} per {unit2.Name}", unit1.FactorToBase / unit2.FactorToBase, false));
         }
 
-        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> 
+        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit>
         {
+            /// <inheritdoc />
             public CompositeMassFlowUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeMassFlowUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
         }
 

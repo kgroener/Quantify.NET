@@ -18,31 +18,68 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record AreaUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CompositeAreaUnitBuilder>
     {
+        /// <summary>
+        /// The acre is a unit of land area used in the imperial and US customary systems.
+        /// </summary>
         public static AreaUnit Acre { get; } = new("ac", "acre", 4046.8564224, false);
+
+        /// <summary>
+        /// The are is a unit of area, equal to 100 square metres.
+        /// </summary>
         [Prefixable]
         public static AreaUnit Are { get; } = new("a", "are", 100, true);
 
+        /// <summary>
+        /// The barn is a unit of area, equal to 10^-28 square metres.
+        /// </summary>
         [Prefixable]
         public static AreaUnit Barn { get; } = new("b", "barn", 10E-28, true);
+
+        /// <summary>
+        /// The decare is a unit of area, equal to 1000 square metres.
+        /// </summary>
         public static AreaUnit Decare { get; } = new("daa", "decare", 1000, false);
+
+        /// <summary>
+        /// The hectare is a unit of area, equal to 10000 square metres.
+        /// </summary>
         public static AreaUnit Hectare { get; } = new("ha", "hectare", 10000, false);
+
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Angstrom => LengthUnit.Angstrom;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Chain => LengthUnit.Chain;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Fathom => LengthUnit.Fathom;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Foot => LengthUnit.Foot;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Furlong => LengthUnit.Furlong;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Hand => LengthUnit.Hand;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Inch => LengthUnit.Inch;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder League => LengthUnit.League;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder LightYear => LengthUnit.LightYear;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Meter => LengthUnit.Meter;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Mile => LengthUnit.Mile;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder NauticalMile => LengthUnit.NauticalMile;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Parsec => LengthUnit.Parsec;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Perch => LengthUnit.Perch;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Pole => LengthUnit.Pole;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Rod => LengthUnit.Rod;
+        /// <inheritdoc />
         public static CompositeAreaUnitBuilder Yard => LengthUnit.Yard;
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None unit1, LengthUnit unit2)
@@ -55,9 +92,12 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents(out unit1, out unit2);
         }
 
+        /// <inheritdoc />
         public static AreaUnit SIBaseUnit => Meter.Squared;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 2);
 
+        /// <inheritdoc />
         public static AreaUnit CreateFrom(LengthUnit length)
         {
             var abbreviation = $"{length.Abbreviation}²";
@@ -67,23 +107,41 @@ namespace Quantify.NET.Quantities.Units
         public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
             ILengthUnits<CompositeAreaUnitBuilder>
         {
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Mile => LengthUnit.Mile.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Furlong => LengthUnit.Furlong.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Chain => LengthUnit.Chain.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Rod => LengthUnit.Rod.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Pole => LengthUnit.Pole.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Perch => LengthUnit.Perch.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Fathom => LengthUnit.Fathom.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder League => LengthUnit.League.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Yard => LengthUnit.Yard.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Foot => LengthUnit.Foot.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Hand => LengthUnit.Hand.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Inch => LengthUnit.Inch.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder NauticalMile => LengthUnit.NauticalMile.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder LightYear => LengthUnit.LightYear.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
             public CompositeAreaUnitBuilder Parsec => LengthUnit.Parsec.GetPrefixedUnit(_prefix);
         }
 

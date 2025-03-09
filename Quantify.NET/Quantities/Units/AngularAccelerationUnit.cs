@@ -22,16 +22,27 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<AngleUnit, TimeUnit>,
         IStaticAngleUnits<CompositeAngularAccelerationUnitBuilder>
     {
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Arcminute => AngleUnit.Arcminute;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Arcsecond => AngleUnit.Arcsecond;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder BinaryDegree => AngleUnit.BinaryDegree;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Degree => AngleUnit.Degree;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Grad => AngleUnit.Grad;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder HourAngle => AngleUnit.HourAngle;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Point => AngleUnit.Point;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Quadrant => AngleUnit.Quadrant;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Radian => AngleUnit.Radian;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Turn => AngleUnit.Turn;
+        /// <inheritdoc />
         public static CompositeAngularAccelerationUnitBuilder Revolution => AngleUnit.Revolution;
 
         /// <inheritdoc />
@@ -52,6 +63,12 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(ratio: 1, time: -2);
 
+        /// <summary>
+        /// Creates a new instance of <see cref="AngularAccelerationUnit"/> from the given angle and time units.
+        /// </summary>
+        /// <param name="angle"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static AngularAccelerationUnit CreateFrom(AngleUnit angle, TimeUnit time)
         {
             var abbreviation = $"{angle.Abbreviation}.{time.Abbreviation}⁻²";
@@ -68,26 +85,37 @@ namespace Quantify.NET.Quantities.Units
             IAngleUnits<CompositeAngularAccelerationUnitBuilder>
 
         {
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Arcminute => AngleUnit.Arcminute.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Arcsecond => AngleUnit.Arcsecond.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Turn => AngleUnit.Turn.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Revolution => AngleUnit.Revolution.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder HourAngle => AngleUnit.HourAngle.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Point => AngleUnit.Point.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder BinaryDegree => AngleUnit.BinaryDegree.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Quadrant => AngleUnit.Quadrant.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Radian => AngleUnit.Radian.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Degree => AngleUnit.Degree.GetPrefixedUnit(_prefix);
 
+            /// <inheritdoc />
             public CompositeAngularAccelerationUnitBuilder Grad => AngleUnit.Grad.GetPrefixedUnit(_prefix);
         }
 

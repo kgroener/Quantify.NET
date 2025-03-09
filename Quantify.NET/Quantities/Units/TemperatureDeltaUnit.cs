@@ -65,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
         public static TemperatureDeltaUnit DegreesNewton { get; } = new("°N", "degree Newton", 100 / 33d, false);
 
         /// <inheritdoc />
-        public static TemperatureDeltaUnit Create(TemperatureUnit unit)
+        public static TemperatureDeltaUnit CreateFrom(TemperatureUnit unit)
         {
             return Parse(unit.Abbreviation);
         }

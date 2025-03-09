@@ -26,7 +26,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.CreateFrom(AngleUnit unit1, TimeUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
         /// <inheritdoc />
@@ -37,7 +37,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<None, TimeUnit> ICompositeUnit<None, TimeUnit>.CreateFrom(None unit1, TimeUnit unit2)
         {
-            return Create(unit2);
+            return CreateFrom(unit2);
         }
 
         bool ICompositeUnit<None, TimeUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
@@ -92,13 +92,13 @@ namespace Quantify.NET.Quantities.Units
             return false;
         }
 
-        public static FrequencyUnit Create(TimeUnit time)
+        public static FrequencyUnit CreateFrom(TimeUnit time)
         {
             var abbreviation = $"{time.Abbreviation}⁻¹";
             return GetOrAdd(abbreviation, abr => new FrequencyUnit(abr, $"per {time.Name}", 1 / time.FactorToBase, false));
         }
 
-        public static FrequencyUnit Create(AngleUnit angle, TimeUnit time)
+        public static FrequencyUnit CreateFrom(AngleUnit angle, TimeUnit time)
         {
             var abbreviation = $"{angle.Abbreviation}.{time.Abbreviation}⁻¹";
             return GetOrAdd(

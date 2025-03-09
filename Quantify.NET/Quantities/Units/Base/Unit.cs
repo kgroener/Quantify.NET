@@ -52,8 +52,7 @@ namespace Quantify.NET.Quantities.Units.Base
                         i =>
                         {
                             Type[] types = i.GetGenericArguments();
-                            var createMethod = typeof(TUnit).GetMethodFromBase(nameof(Create), BindingFlags.Static | BindingFlags.Public, types)
-                            ?? typeof(TUnit).GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), BindingFlags.Static | BindingFlags.Public, types)!;
+                            var createMethod = typeof(TUnit).GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), BindingFlags.Static | BindingFlags.Public, types)!;
                             return (
                                 Types: types,
                                 TryParseMethods: types.Select(
@@ -103,7 +102,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <inheritdoc />
-        static TUnit IDeltaUnit<TUnit, TUnit>.Create(TUnit unit)
+        static TUnit IDeltaUnit<TUnit, TUnit>.CreateFrom(TUnit unit)
         {
             return unit;
         }
@@ -239,7 +238,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <inheritdoc />
         public TDelta AsDelta<TDelta>() where TDelta : IDeltaUnit<TDelta, TUnit>, IUnit<TDelta>, IUnitMetadata<TDelta>
         {
-            return TDelta.Create((TUnit)this);
+            return TDelta.CreateFrom((TUnit)this);
         }
 
         /// <summary>

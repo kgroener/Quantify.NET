@@ -55,7 +55,7 @@ namespace Quantify.NET.Tests.Units
                 {
                     foreach (var method in type.GetRuntimeMethods())
                     {
-                        if (method.Name == "Create" && method.IsPublic && method.GetParameters().All(p => p.ParameterType.IsAssignableTo(typeof(IUnit))))
+                        if (method.Name == nameof(ICompositeUnit<None, None>.CreateFrom) && method.IsPublic && method.GetParameters().All(p => p.ParameterType.IsAssignableTo(typeof(IUnit))))
                         {
                             Assert.That(method.IsStatic, Is.True, method.ToString);
 

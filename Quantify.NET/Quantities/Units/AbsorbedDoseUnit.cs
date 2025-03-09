@@ -33,10 +33,10 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<EnergyUnit, MassUnit> ICompositeUnit<EnergyUnit, MassUnit>.CreateFrom(EnergyUnit unit1, MassUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
-        public static AbsorbedDoseUnit Create(EnergyUnit energy, MassUnit mass)
+        public static AbsorbedDoseUnit CreateFrom(EnergyUnit energy, MassUnit mass)
         {
             var abbreviation = $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹";
             return GetOrAdd(

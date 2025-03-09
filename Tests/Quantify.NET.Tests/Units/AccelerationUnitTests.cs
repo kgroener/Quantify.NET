@@ -19,7 +19,7 @@ namespace Quantify.NET.Tests.Units
         {
             var lengthUnit = LengthUnit.Meter;
             var timeUnit = TimeUnit.Second;
-            var accelerationUnit = AccelerationUnit.Create(lengthUnit, timeUnit);
+            var accelerationUnit = AccelerationUnit.CreateFrom(lengthUnit, timeUnit);
 
             Assert.That(accelerationUnit.Abbreviation, Is.EqualTo("m.s⁻²"));
             Assert.That(accelerationUnit.Name, Is.EqualTo("meter per second squared"));

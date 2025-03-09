@@ -57,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<ForceUnit, LengthUnit> ICompositeUnit<ForceUnit, LengthUnit>.CreateFrom(ForceUnit unit1, LengthUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
         public bool TryGetComponents([NotNullWhen(true)] out ForceUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
@@ -69,7 +69,7 @@ namespace Quantify.NET.Quantities.Units
             IntermediateComposedUnit<MassUnit, LengthUnit> unit1,
             TimeUnit unit2)
         {
-            return Create(unit1.Unit1, unit1.Unit2, unit2);
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
         }
 
         public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit>? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
@@ -87,7 +87,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
         {
-            return Create(unit1, unit2, unit3);
+            return CreateFrom(unit1, unit2, unit3);
         }
 
         public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2, [NotNullWhen(true)] out TimeUnit? unit3)
@@ -98,7 +98,7 @@ namespace Quantify.NET.Quantities.Units
         public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -2);
 
-        public static EnergyUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
+        public static EnergyUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻²";
             return GetOrAdd(
@@ -110,7 +110,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public static EnergyUnit Create(ForceUnit force, LengthUnit length)
+        public static EnergyUnit CreateFrom(ForceUnit force, LengthUnit length)
         {
             var abbreviation = $"{force.Abbreviation}.{length.Abbreviation}";
             return GetOrAdd(

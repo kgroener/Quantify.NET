@@ -15,7 +15,7 @@ namespace Quantify.NET.Tests.Units
             var time = TimeUnit.Second;
 
             // Act
-            var energyUnit = EnergyUnit.Create(mass, length, time);
+            var energyUnit = EnergyUnit.CreateFrom(mass, length, time);
 
             // Assert
             Assert.That(energyUnit.Abbreviation, Is.EqualTo("kg.m².s⁻²"));
@@ -31,7 +31,7 @@ namespace Quantify.NET.Tests.Units
             var length = LengthUnit.Meter;
 
             // Act
-            var energyUnit = EnergyUnit.Create(force, length);
+            var energyUnit = EnergyUnit.CreateFrom(force, length);
 
             // Assert
             Assert.That(energyUnit.Abbreviation, Is.EqualTo("N.m"));

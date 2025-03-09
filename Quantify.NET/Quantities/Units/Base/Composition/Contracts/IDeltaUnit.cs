@@ -6,6 +6,6 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
         where TSelf : IUnit<TSelf>, IUnitMetadata<TSelf>
         where TUnit : IUnit<TUnit>, IUnitMetadata<TUnit>
     {
-        public static abstract TSelf Create(TUnit unit);
+        public static abstract TSelf CreateFrom(TUnit unit);
     }
 }

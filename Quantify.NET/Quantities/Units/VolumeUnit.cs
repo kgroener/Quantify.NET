@@ -11,7 +11,7 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record VolumeUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
     {
-        public static VolumeUnit Create(LengthUnit length)
+        public static VolumeUnit CreateFrom(LengthUnit length)
         {
             var abbreviation = $"{length.Abbreviation}³";
             return GetOrAdd(
@@ -149,7 +149,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None _, LengthUnit unit2)
         {
-            return Create(unit2);
+            return CreateFrom(unit2);
         }
 
         bool ICompositeUnit<None, LengthUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out LengthUnit? unit2)

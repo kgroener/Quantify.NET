@@ -83,7 +83,7 @@ namespace Quantify.NET.Quantities.Units
 
         public static ForceUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            return Create(mass, AccelerationUnit.Create(length, time));
+            return Create(mass, AccelerationUnit.CreateFrom(length, time));
         }
 
         public static ForceUnit Create(MassUnit mass, AccelerationUnit acceleration)

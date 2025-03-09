@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<MassUnit, TimeUnit> ICompositeUnit<MassUnit, TimeUnit>.CreateFrom(MassUnit unit1, TimeUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
 
@@ -32,7 +32,7 @@ namespace Quantify.NET.Quantities.Units
         public static MassFlowUnit SIBaseUnit => Kilo.Gram.Per.Kilo.Second;
         public static Dimensions Dimensions { get; } = new(mass: 1, time: -1);
 
-        public static MassFlowUnit Create(MassUnit unit1, TimeUnit unit2)
+        public static MassFlowUnit CreateFrom(MassUnit unit1, TimeUnit unit2)
         {
             var abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹";
             return GetOrAdd(abbreviation, abr => new MassFlowUnit(abr, $"{unit1.Name} per {unit2.Name}", unit1.FactorToBase / unit2.FactorToBase, false));

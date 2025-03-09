@@ -44,7 +44,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None unit1, LengthUnit unit2)
         {
-            return Create(unit2);
+            return CreateFrom(unit2);
         }
 
         bool ICompositeUnit<None, LengthUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
@@ -55,7 +55,7 @@ namespace Quantify.NET.Quantities.Units
         public static AreaUnit SIBaseUnit => Meter.Squared;
         public static Dimensions Dimensions { get; } = new(length: 2);
 
-        public static AreaUnit Create(LengthUnit length)
+        public static AreaUnit CreateFrom(LengthUnit length)
         {
             var abbreviation = $"{length.Abbreviation}²";
             return GetOrAdd(abbreviation, abr => new AreaUnit(abr, $"{length.Name} squared", length.FactorToBase * length.FactorToBase, false));

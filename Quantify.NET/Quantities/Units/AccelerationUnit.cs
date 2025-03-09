@@ -33,7 +33,7 @@ namespace Quantify.NET.Quantities.Units
         public static AccelerationUnit SIBaseUnit => Meter.Per.Second.Squared;
         public static Dimensions Dimensions { get; } = new(length: 1, time: -2);
 
-        public static AccelerationUnit Create(LengthUnit length, TimeUnit time)
+        public static AccelerationUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻²";
             return GetOrAdd(abbreviation, abr => new AccelerationUnit(
@@ -45,7 +45,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
         static AccelerationUnit[] IUnitMetadata<AccelerationUnit>.GetUnits()

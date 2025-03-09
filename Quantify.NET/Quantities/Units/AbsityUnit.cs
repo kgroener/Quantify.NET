@@ -27,7 +27,7 @@ namespace Quantify.NET.Quantities.Units
 
         public static AbsityUnit SIBaseUnit => Meter.Second.Squared;
 
-        public static AbsityUnit Create(LengthUnit length, TimeUnit time)
+        public static AbsityUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}²";
             return GetOrAdd(
@@ -41,7 +41,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
         static AbsityUnit[] IUnitMetadata<AbsityUnit>.GetUnits()

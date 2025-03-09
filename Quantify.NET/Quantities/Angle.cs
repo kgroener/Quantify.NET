@@ -14,7 +14,7 @@ namespace Quantify.NET.Quantities
         {
             return new Frequency(
                 left.Value / right.Value,
-                FrequencyUnit.Create(left.Unit, right.Unit));
+                FrequencyUnit.CreateFrom(left.Unit, right.Unit));
         }
     }
 }

@@ -43,7 +43,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<AbsorbedDoseUnit, TimeUnit> ICompositeUnit<AbsorbedDoseUnit, TimeUnit>.CreateFrom(AbsorbedDoseUnit unit1, TimeUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
         public bool TryGetComponents([NotNullWhen(true)] out AbsorbedDoseUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
@@ -53,7 +53,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<EnergyUnit, MassUnit, TimeUnit> ICompositeUnit<EnergyUnit, MassUnit, TimeUnit>.CreateFrom(EnergyUnit unit1, MassUnit unit2, TimeUnit unit3)
         {
-            return Create(unit1, unit2, unit3);
+            return CreateFrom(unit1, unit2, unit3);
         }
 
         public bool TryGetComponents([NotNullWhen(true)] out EnergyUnit? unit1, [NotNullWhen(true)] out MassUnit? unit2, [NotNullWhen(true)] out TimeUnit? unit3)
@@ -65,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
             IntermediateComposedUnit<EnergyUnit, MassUnit> unit1,
             TimeUnit unit2)
         {
-            return Create(unit1.Unit1, unit1.Unit2, unit2);
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
         }
 
         public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<EnergyUnit, MassUnit>? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
@@ -84,7 +84,7 @@ namespace Quantify.NET.Quantities.Units
         public static AbsorbedDoseRateUnit SIBaseUnit => Gray.Per.Second;
         public static Dimensions Dimensions { get; } = new(length: 2, time: -3);
 
-        public static AbsorbedDoseRateUnit Create(AbsorbedDoseUnit absorbedDose, TimeUnit time)
+        public static AbsorbedDoseRateUnit CreateFrom(AbsorbedDoseUnit absorbedDose, TimeUnit time)
         {
             var abbreviation = $"{absorbedDose.Abbreviation}.{time.Abbreviation}⁻¹";
             return GetOrAdd(
@@ -96,7 +96,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public static AbsorbedDoseRateUnit Create(EnergyUnit energy, MassUnit mass, TimeUnit time)
+        public static AbsorbedDoseRateUnit CreateFrom(EnergyUnit energy, MassUnit mass, TimeUnit time)
         {
             var abbreviation = $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹.{time.Abbreviation}⁻¹";
             return GetOrAdd(

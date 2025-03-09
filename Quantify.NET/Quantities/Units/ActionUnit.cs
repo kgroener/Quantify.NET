@@ -68,7 +68,7 @@ namespace Quantify.NET.Quantities.Units
             IntermediateComposedUnit<MassUnit, LengthUnit> unit1,
             TimeUnit unit2)
         {
-            return Create(unit1.Unit1, unit1.Unit2, unit2);
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
         }
 
         bool ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.TryGetComponents(
@@ -87,7 +87,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
         {
-            return Create(unit1, unit2, unit3);
+            return CreateFrom(unit1, unit2, unit3);
         }
 
         bool ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.TryGetComponents(
@@ -134,7 +134,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public static ActionUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
+        public static ActionUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time}⁻¹";
             return GetOrAdd(

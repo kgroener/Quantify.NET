@@ -21,9 +21,9 @@ namespace Quantify.NET.Tests.Units
         public void TestAbsackleConversionFromSIBaseUnit()
         {
             var absackle = new Absackle(1, AbsackleUnit.SIBaseUnit);
-            var convertedValue = absackle.ConvertTo(AbsackleUnit.Create(LengthUnit.Meter, TimeUnit.Second));
+            var convertedValue = absackle.ConvertTo(AbsackleUnit.CreateFrom(LengthUnit.Meter, TimeUnit.Second));
             Assert.That(convertedValue.Value, Is.EqualTo(1));
-            Assert.That(convertedValue.Unit, Is.EqualTo(AbsackleUnit.Create(LengthUnit.Meter, TimeUnit.Second)));
+            Assert.That(convertedValue.Unit, Is.EqualTo(AbsackleUnit.CreateFrom(LengthUnit.Meter, TimeUnit.Second)));
         }
 
         [Test]

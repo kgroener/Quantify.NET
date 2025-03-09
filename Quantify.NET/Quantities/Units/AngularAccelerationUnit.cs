@@ -34,7 +34,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.CreateFrom(AngleUnit unit1, TimeUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
         /// <inheritdoc />
@@ -49,7 +49,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(ratio: 1, time: -2);
 
-        public static AngularAccelerationUnit Create(AngleUnit angle, TimeUnit time)
+        public static AngularAccelerationUnit CreateFrom(AngleUnit angle, TimeUnit time)
         {
             var abbreviation = $"{angle.Abbreviation}.{time.Abbreviation}⁻²";
             return GetOrAdd(

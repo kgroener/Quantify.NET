@@ -18,12 +18,12 @@ namespace Quantify.NET.Quantities
             var unit = left.Unit;
             var convertedRight = right.ConvertTo(unit);
 
-            return Area.Create(left.Value * convertedRight.Value, AreaUnit.Create(unit));
+            return Area.Create(left.Value * convertedRight.Value, AreaUnit.CreateFrom(unit));
         }
 
         public static Velocity operator /(Length left, Time right)
         {
-            return Velocity.Create(left.Value / right.Value, VelocityUnit.Create(left.Unit, right.Unit));
+            return Velocity.Create(left.Value / right.Value, VelocityUnit.CreateFrom(left.Unit, right.Unit));
         }
     }
 }

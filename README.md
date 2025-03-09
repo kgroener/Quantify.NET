@@ -131,7 +131,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Angle|rad|The ratio of circular arc length to radius|[link](https://en.wikipedia.org/wiki/Angle)
 |AngularAcceleration|rad.s^-2|The time rate of change of angular velocity|[link](https://en.wikipedia.org/wiki/Angular_acceleration)
 |AngularMomentum|kg.m^2.s^-1|Angular momentum describes the rotary intertia of an object or system about an axis.|[link](https://en.wikipedia.org/wiki/Angular_momentum)
-|AngularVelocity|rad.s^-1|description|TODO
+|AngularVelocity|rad.s^-1|Angular velocity is the rate of change of angular displacement with respect to time.|[link](https://en.wikipedia.org/wiki/Angular_velocity)
 |Area|m^2|description|link
 |AreaDensity|kg.m^-2|description|TODO
 |CentrifugalForce|N.rad|description|TODO

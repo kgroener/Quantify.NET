@@ -75,7 +75,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new AngularVelocityUnit(
                     abr,
                     $"{angle.Name} per {time.Name}",
-                    angle.FactorToBase / (time.FactorToBase * time.FactorToBase),
+                    angle.FactorToBase / time.FactorToBase,
                     false));
         }
 

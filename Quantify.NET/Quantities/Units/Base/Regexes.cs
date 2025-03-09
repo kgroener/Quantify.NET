@@ -7,9 +7,9 @@ namespace Quantify.NET.Quantities.Units.Base
         [GeneratedRegex(@"(?<OPERATOR>[\.\/])?(?<UNIT>[\w°′″Δ]+)(?<POWER>(?:(?:\^-?\d+?)|(?:⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)))?")]
         public static partial Regex UnitCompositionRegex { get; }
 
-        [GeneratedRegex(@"[vV](\{(?<VALUE_FORMAT>.+)\})?")]
+        [GeneratedRegex(@"(\{[vV](?::(?<VALUE_FORMAT>.+))?\})")]
         public static partial Regex ValueRegex { get; }
-        [GeneratedRegex(@"[uU](\{(?<UNIT_FORMAT>.+)\})?")]
+        [GeneratedRegex(@"(\{[uU](?::(?<UNIT_FORMAT>.+))?\})")]
         public static partial Regex UnitRegex { get; }
     }
 }

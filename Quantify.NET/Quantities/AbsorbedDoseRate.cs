@@ -13,19 +13,24 @@ namespace Quantify.NET.Quantities
         IMultiplyOperators<AbsorbedDoseRate, Time, AbsorbedDose>
     {
         /// <summary>
-        /// Divides an absorbed dose rate by a time to get an absorbed dose.
+        /// Multiplies an absorbed dose rate by a time to get the absorbed dose.
         /// </summary>
         /// <param name="left"></param>
         /// <param name="right"></param>
         /// <returns></returns>
         public static AbsorbedDose operator *(AbsorbedDoseRate left, Time right)
         {
+            if (left.Unit.TryGetComponents(out AbsorbedDoseUnit? dose, out TimeUnit? leftTime))
+            {
+                right = right.ConvertTo(leftTime);
+
+                return dose.WithValue(left.Value * right.Value);
+            }
+
             var siLeft = left.ConvertToBaseUnit();
             var siRight = right.ConvertToBaseUnit();
 
-            var newValue = siLeft.Value * siRight.Value;
-
-            return AbsorbedDose.Create(newValue, AbsorbedDoseUnit.SIBaseUnit);
+            return AbsorbedDose.Create(siLeft.Value * siRight.Value, AbsorbedDoseUnit.SIBaseUnit);
         }
     }
 }

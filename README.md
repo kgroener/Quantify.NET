@@ -132,8 +132,8 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |AngularAcceleration|rad.s^-2|The time rate of change of angular velocity|[link](https://en.wikipedia.org/wiki/Angular_acceleration)
 |AngularMomentum|kg.m^2.s^-1|Angular momentum describes the rotary intertia of an object or system about an axis.|[link](https://en.wikipedia.org/wiki/Angular_momentum)
 |AngularVelocity|rad.s^-1|Angular velocity is the rate of change of angular displacement with respect to time.|[link](https://en.wikipedia.org/wiki/Angular_velocity)
-|Area|m^2|description|link
-|AreaDensity|kg.m^-2|description|TODO
+|Area|m^2|Area is the quantity that expresses the extent of a two-dimensional surface or shape in the plane.|[link](https://en.wikipedia.org/wiki/Area)
+|AreaDensity|kg.m^-2|Area density is the mass per unit area.|[link](https://en.wikipedia.org/wiki/Area_density)
 |CentrifugalForce|N.rad|description|TODO
 |ChemicalPotential|J.mol^-1|description|TODO
 |Compressibility|Pa^-1|description|TODO

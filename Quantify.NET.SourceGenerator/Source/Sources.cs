@@ -108,6 +108,12 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
+        public override string ToString()
+        {
+            return this.ToString<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(null, null);
+        }
+
+        /// <inheritdoc />
         public string ToString(string format)
         {
             return this.ToString<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, null);

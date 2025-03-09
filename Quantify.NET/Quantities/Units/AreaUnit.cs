@@ -87,6 +87,16 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit2);
         }
 
+        /// <summary>
+        /// Tries to get the length component of the area unit.
+        /// </summary>
+        /// <param name="unit"></param>
+        /// <returns></returns>
+        public bool TryGetLengthComponent([NotNullWhen(true)] out LengthUnit? unit)
+        {
+            return TryGetComponents<None, LengthUnit>(out _, out unit);
+        }
+
         bool ICompositeUnit<None, LengthUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
         {
             return TryGetComponents(out unit1, out unit2);

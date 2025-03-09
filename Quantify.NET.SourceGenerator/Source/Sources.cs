@@ -256,7 +256,7 @@ namespace #{UNIT_NAMESPACE}#
     public partial record #{UNIT_NAME}# : ICreateQuantityFromUnit<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#> 
     {
         /// <inheritdoc />
-        public #{QUANTITY_TYPE}# OfValue(#{QUANTITY_VALUE}# value)
+        public #{QUANTITY_TYPE}# WithValue(#{QUANTITY_VALUE}# value)
         {
             return new #{QUANTITY_TYPE}#(value, this);
         }

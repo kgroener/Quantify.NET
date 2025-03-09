@@ -28,23 +28,26 @@ using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Create a new quantity
-var length = new Length(5, LengthUnit.Meter);
+Length meters = new Length(5, LengthUnit.Meter);
+
+// Or using the factory method
+Length kilometers = LengthUnit.Kilo.Meter.WithValue(5);
 
 // Convert the quantity to another unit
-var lengthInFeet = length.ConvertTo(LengthUnit.Foot);
+Length lengthInFeet = meters.ConvertTo(LengthUnit.Foot);
 ```
 
-### Complex units
+### More complex units
 ```csharp
 
 using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Create more complex units (1 Watt == 1 kg * m^2 / s^3))
-var power = new Power(5, PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed);
+Power power = new Power(5, PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed);
 
-// Convert the quantity to another unit in logarithmic scale (dBm)
-var powerInDecibelMilliwatts = power.ConvertTo(PowerUnit.DecibelMilliwatt);
+// Convert the quantity to another unit (in logarithmic scale for example)
+Power powerInDecibelMilliwatts = power.ConvertTo(PowerUnit.DecibelMilliwatt);
 
 ```
 ### Parsing
@@ -53,11 +56,11 @@ using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Parse a quantity
-var length = Length.Parse("5 m");
+Length length = Length.Parse("5 m");
 
 // Parse a unit
-var lengthUnit = LengthUnit.Parse("m");
-var powerUnit = PowerUnit.Parse("kg.m².s⁻³");
+LengthUnit lengthUnit = LengthUnit.Parse("cm");
+PowerUnit powerUnit = PowerUnit.Parse("kg.m².s⁻³");
 
 ```
 
@@ -68,20 +71,27 @@ using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Create a new quantity
-var length1 = new Length(5, LengthUnit.Meter);
-var length2 = new Length(10, LengthUnit.Meter);
+Length length1 = new Length(5, LengthUnit.Meter);
+Length length2 = new Length(10, LengthUnit.Meter);
 
 // Add two quantities
-var length3 = length1 + length2;
+Length length3 = length1 + length2;
 
 // Subtract two quantities
-var length4 = length1 - length2;
+Length length4 = length1 - length2;
+
+// Substract or add non-absolute quantities
+Temperature t = Temperature.Celsius.WithValue(10) + TemperatureDelta.Fahrenheit.WithValue(32);
 
 // Multiply a quantity with a scalar
-var length5 = length1 * 5;
+Length length5 = length1 * 5;
 
 // Divide a quantity by a scalar
-var length6 = length1 / 5;
+Length length6 = length1 / 5;
+
+// Arithmetics between two quantities can result in a new quantity type
+Area area = length1 * length2;
+Velocity velocity = length1 / Time.Minute.WithValue(10);
 
 ```
 
@@ -128,6 +138,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ChemicalPotential|J.mol^-1|description|TODO
 |Compressibility|Pa^-1|description|TODO
 |Crackle|m.s^-5|description|TODO
+|DeltaTemperature|ΔK|The difference in temperature|[link](https://en.wikipedia.org/wiki/Temperature)
 |Density|kg.l^-1|description|TODO
 |DynamicViscosity|Pa.s|description|TODO
 |ElectricalCapacitance|F|description|TODO

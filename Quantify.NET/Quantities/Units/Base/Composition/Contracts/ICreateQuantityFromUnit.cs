@@ -22,6 +22,6 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
-        TQuantity OfValue(TValue value);
+        TQuantity WithValue(TValue value);
     }
 }

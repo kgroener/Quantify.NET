@@ -121,7 +121,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// The composite builder class.
         /// </summary>
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : 
-                PrefixedCompositeUnitBuilder<TSelf, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>,
+                PrefixedCompositeUnitBuilder<LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>,
                 IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>,
                 ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TSelf>,
                 LengthUnit.ILengthUnits<TCompositeBuilder>

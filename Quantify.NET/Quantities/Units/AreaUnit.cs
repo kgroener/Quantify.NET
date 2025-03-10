@@ -114,7 +114,7 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new AreaUnit(abr, $"{length.Name} squared", length.FactorToBase * length.FactorToBase, false));
         }
 
-        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             ILengthUnits<CompositeAreaUnitBuilder>
         {
             /// <inheritdoc />

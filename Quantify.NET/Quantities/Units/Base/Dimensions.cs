@@ -18,7 +18,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="temperature"></param>
         /// <param name="amountOfSubstance"></param>
         /// <param name="luminousIntensity"></param>
-        /// <param name="ratio"></param>
+        /// <param name="other"></param>
         public Dimensions(
             sbyte time = 0,
             sbyte length = 0,
@@ -27,7 +27,7 @@ namespace Quantify.NET.Quantities.Units.Base
             sbyte temperature = 0,
             sbyte amountOfSubstance = 0,
             sbyte luminousIntensity = 0,
-            sbyte ratio = 0)
+            sbyte other = 0)
         {
             Time = time;
             Length = length;
@@ -36,7 +36,7 @@ namespace Quantify.NET.Quantities.Units.Base
             Temperature = temperature;
             AmountOfSubstance = amountOfSubstance;
             LuminousIntensity = luminousIntensity;
-            Ratio = ratio;
+            Other = other;
         }
 
         /// <summary>
@@ -82,10 +82,10 @@ namespace Quantify.NET.Quantities.Units.Base
         public readonly sbyte LuminousIntensity;
 
         /// <summary>
-        /// The ratio dimension.
+        /// Other non SI dimension.
         /// </summary>
         [FieldOffset(7)]
-        public readonly sbyte Ratio;
+        public readonly sbyte Other;
 
         /// <summary>
         /// The hash code of the dimensions.

@@ -15,7 +15,7 @@ using CompositeAngularMomentumUnitBuilder = Quantify.NET.Quantities.Units.Length
             Quantify.NET.Quantities.Units.LengthUnit,
             Quantify.NET.Quantities.Units.TimeUnit,
             Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
-                Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
+                Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
                     Quantify.NET.Quantities.Units.MassUnit,
                     Quantify.NET.Quantities.Units.LengthUnit>,
                 Quantify.NET.Quantities.Units.AngularMomentumUnit>>>>;
@@ -103,7 +103,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
-        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IMassUnits<CompositeAngularMomentumUnitBuilder>
         {
         /// <inheritdoc />

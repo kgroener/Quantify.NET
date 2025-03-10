@@ -19,7 +19,7 @@ using CompositeActionUnitFromMassBuilder = Quantify.NET.Quantities.Units.LengthU
         Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
             Quantify.NET.Quantities.Units.MassUnit,
             Quantify.NET.Quantities.Units.LengthUnit,
-            Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.Contracts.IntermediateComposedUnit<
+            Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
                     Quantify.NET.Quantities.Units.MassUnit,
                     Quantify.NET.Quantities.Units.LengthUnit>,
                 Quantify.NET.Quantities.Units.ActionUnit>>>>;
@@ -181,7 +181,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IBaseEnergyUnits<CompositeActionUnitBuilder>,
             IBaseMassUnits<CompositeActionUnitFromMassBuilder>
         {

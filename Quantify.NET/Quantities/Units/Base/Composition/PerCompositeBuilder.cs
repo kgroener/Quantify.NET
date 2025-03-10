@@ -102,4 +102,63 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
             return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>(unit1);
         }
     }
+
+    /// <summary>
+    /// A builder for creating a composite unit that is a ratio of two units.
+    /// </summary>
+    /// <typeparam name="TUnit1"></typeparam>
+    /// <typeparam name="TUnit2"></typeparam>
+    /// <typeparam name="TUnit3"></typeparam>
+    /// <typeparam name="TUnit4"></typeparam>
+    /// <typeparam name="TUnitBuilder"></typeparam>
+    public class PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder> : ICompositeUnit<TUnit1, TUnit2, TUnit3>,
+        ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder>, IntermediateComposedUnit<TUnit1, TUnit2, TUnit3>, TUnit4>
+        where TUnitBuilder : 
+            ICompositeUnitBuilder<TUnitBuilder, IntermediateComposedUnit<TUnit1, TUnit2, TUnit3>, TUnit4>
+    {
+        private PerCompositeBuilder(IntermediateComposedUnit<TUnit1, TUnit2, TUnit3> unit)
+        {
+            Per = TUnitBuilder.Create(unit);
+        }
+
+        /// <summary>
+        /// Indicates the previous unit is divided by the next unit.
+        /// </summary>
+        public TUnitBuilder Per { get; }
+
+        /// <inheritdoc />
+        public static PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder> Create(IntermediateComposedUnit<TUnit1, TUnit2, TUnit3> unit1)
+        {
+            return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder>(unit1);
+        }
+
+        /// <inheritdoc/>
+        public static ICompositeUnit<TUnit1, TUnit2, TUnit3> CreateFrom(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3)
+        {
+            return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder>(
+                (IntermediateComposedUnit<TUnit1, TUnit2, TUnit3>)IntermediateComposedUnit<TUnit1, TUnit2, TUnit3>.CreateFrom(unit1, unit2, unit3));
+        }
+
+        /// <inheritdoc/>
+        public static ICompositeUnit<IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3> CreateFrom(IntermediateComposedUnit<TUnit1, TUnit2> unit1, TUnit3 unit2)
+        {
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
+        }
+
+        bool ICompositeUnit<TUnit1, TUnit2, TUnit3>.TryGetComponents([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2, [NotNullWhen(true)] out TUnit3? unit3)
+        {
+            throw new NotSupportedException(); 
+        }
+
+        bool ICompositeUnit<IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3>.TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<TUnit1, TUnit2>? unit1, [NotNullWhen(true)] out TUnit3? unit2)
+        {
+            throw new NotSupportedException(); 
+        }
+
+        /// <inheritdoc />
+        public static implicit operator PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder>(IntermediateComposedUnit<TUnit1, TUnit2, TUnit3> unit)
+        {
+            return new PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder>(unit);
+        }
+    }
 }

@@ -75,7 +75,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<EnergyUnit, MassUnit>(out unit1, out unit2);
         }
 
-        public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IBaseEnergyUnits<CompositeAbsorbedDoseUnitBuilder>
         {
             /// <inheritdoc />

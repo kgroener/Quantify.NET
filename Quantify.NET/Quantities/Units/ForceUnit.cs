@@ -2,6 +2,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.MassUnit;
 
@@ -157,7 +158,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IBaseMassUnits<CompositeForceUnitBuilder>
         {
             /// <inheritdoc />

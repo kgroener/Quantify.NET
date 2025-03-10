@@ -434,6 +434,40 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <summary>
         /// Tries to get the individual unit components from a composed unit.
         /// </summary>
+        /// <typeparam name="TUnit1"></typeparam>
+        /// <typeparam name="TUnit2"></typeparam>
+        /// <typeparam name="TUnit3"></typeparam>
+        /// <typeparam name="TUnit4"></typeparam>
+        /// <param name="unit1"></param>
+        /// <param name="unit2"></param>
+        /// <param name="unit3"></param>
+        /// <param name="unit4"></param>
+        /// <returns></returns>
+        protected virtual bool TryGetComponents<TUnit1, TUnit2, TUnit3, TUnit4>([NotNullWhen(true)] out TUnit1? unit1, [NotNullWhen(true)] out TUnit2? unit2, [NotNullWhen(true)] out TUnit3? unit3, [NotNullWhen(true)] out TUnit4? unit4)
+            where TUnit1 : class, IUnit
+            where TUnit2 : class, IUnit
+            where TUnit3 : class, IUnit
+            where TUnit4 : class, IUnit
+        {
+            if (TryGetComponents(Abbreviation, out IUnit[]? components, out var unit) && components.Length == 4)
+            {
+                unit1 = components[0] as TUnit1;
+                unit2 = components[1] as TUnit2;
+                unit3 = components[2] as TUnit3;
+                unit4 = components[3] as TUnit4;
+                return unit1 is not null && unit2 is not null && unit3 is not null && unit4 is not null;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            unit3 = null;
+            unit4 = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Tries to get the individual unit components from a composed unit.
+        /// </summary>
         /// <param name="abbreviation"></param>
         /// <param name="components"></param>
         /// <param name="unit"></param>
@@ -645,7 +679,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             if (i.GetGenericArguments()
-                .Any(t => t == typeof(TUnit) || (t.IsGenericType && t.GetGenericTypeDefinition() == IntermediateType)))
+                .Any(t => t == typeof(TUnit) || (t.IsGenericType && IntermediateTypes.Contains(t.GetGenericTypeDefinition()))))
             {
                 return false;
             }

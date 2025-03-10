@@ -141,7 +141,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             AngleUnit.IPrefixableAngleUnits<CompositeFrequencyUnitBuilder>
         {
             /// <inheritdoc />

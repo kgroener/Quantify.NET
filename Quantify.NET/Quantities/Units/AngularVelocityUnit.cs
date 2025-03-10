@@ -59,7 +59,7 @@ namespace Quantify.NET.Quantities.Units
         public static AngularVelocityUnit SIBaseUnit => Radian.Per.Second;
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(ratio: 1, time: -1);
+        public static Dimensions Dimensions { get; } = new(other: 1, time: -1);
 
         /// <summary>
         /// Creates a new instance of <see cref="AngularVelocityUnit"/> from the given angle and time units.
@@ -80,7 +80,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
 
-        public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IAngleUnits<CompositeAngularVelocityUnitBuilder>
 
         {

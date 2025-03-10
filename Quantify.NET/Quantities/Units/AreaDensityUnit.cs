@@ -102,7 +102,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -2);
 
-        public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit>
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit>
             : IBaseMassUnits<CompositeAreaDensityUnitBuilder>
         {
             /// <inheritdoc />

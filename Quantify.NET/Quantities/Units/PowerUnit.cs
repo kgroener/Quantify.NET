@@ -220,11 +220,10 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IBaseMassUnits<CompositePowerUnitBuilder>,
             IBaseForceUnits<CompositePowerUnitFromForceUnitBuilder>,
             IBaseEnergyUnits<CompositePowerUnitFromEnergyUnitBuilder>
-            where TCompositeUnit : ICompositeUnit<TUnitIn, PowerUnit>
         {
             /// <inheritdoc />
             public CompositePowerUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);

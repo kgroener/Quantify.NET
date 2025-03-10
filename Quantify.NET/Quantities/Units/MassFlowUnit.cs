@@ -54,7 +54,7 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new MassFlowUnit(abr, $"{unit1.Name} per {unit2.Name}", unit1.FactorToBase / unit2.FactorToBase, false));
         }
 
-        public sealed partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit>
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit>
         {
             /// <inheritdoc />
             public CompositeMassFlowUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);

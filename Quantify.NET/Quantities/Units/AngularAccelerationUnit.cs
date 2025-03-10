@@ -61,7 +61,7 @@ namespace Quantify.NET.Quantities.Units
         public static AngularAccelerationUnit SIBaseUnit => Radian.Per.Second.Squared;
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(ratio: 1, time: -2);
+        public static Dimensions Dimensions { get; } = new(other: 1, time: -2);
 
         /// <summary>
         /// Creates a new instance of <see cref="AngularAccelerationUnit"/> from the given angle and time units.
@@ -81,7 +81,7 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        public partial class CompositeUnitBuilder<TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IAngleUnits<CompositeAngularAccelerationUnitBuilder>
 
         {

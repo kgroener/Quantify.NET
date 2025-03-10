@@ -1,6 +1,10 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -73,7 +77,7 @@ namespace Quantify.NET.Quantities.Units
         public static AngleUnit Quadrant { get; } = new AngleUnit("quad", "quadrant", Math.PI/2, false);
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new Dimensions(ratio: 1);
+        public static Dimensions Dimensions { get; } = new Dimensions(other: 1);
 
         /// <inheritdoc />
         public static AngleUnit SIBaseUnit => Radian;

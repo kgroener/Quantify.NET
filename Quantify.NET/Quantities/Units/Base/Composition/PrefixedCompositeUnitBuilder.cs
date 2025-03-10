@@ -1,14 +1,13 @@
-﻿using Quantify.NET.Quantities.Units.Base.Contracts;
+﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     /// <summary>
     /// A builder for creating prefixed composite units.
     /// </summary>
-    /// <typeparam name="TPrefixableUnit"></typeparam>
     /// <typeparam name="TPrefixableUnits"></typeparam>
-    public abstract class PrefixedCompositeUnitBuilder<TPrefixableUnit, TPrefixableUnits>
-        where TPrefixableUnit : IUnitMetadata<TPrefixableUnit>
+    public abstract class PrefixedCompositeUnitBuilder<TPrefixableUnits>
     {
         /// <summary>
         /// The Yotta prefix. Equal to 10^24.

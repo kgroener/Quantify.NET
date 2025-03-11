@@ -44,11 +44,11 @@ namespace Quantify.NET.Tests.Quantities.Units
         public void CreateUnitFromBuilder_ReturnsCorrectCentrifugalForceUnit()
         {
             // Arrange
-            var result = CentrifugalForceUnit.Kilo.Gram.Meter.Radian.Per.Second.Squared;
+            var result = CentrifugalForceUnit.Kilo.Gram.Centi.Meter.Kilo.Radian.Per.Milli.Second.Squared;
 
             // Assert
-            Assert.That(result.Abbreviation, Is.EqualTo("kg.m.rad.s⁻²"));
-            Assert.That(result.Name, Is.EqualTo("kilogram meter radian per second squared"));
+            Assert.That(result.Abbreviation, Is.EqualTo("kg.cm.krad.ms⁻²"));
+            Assert.That(result.Name, Is.EqualTo("kilogram centimeter kiloradian per millisecond squared"));
         }
 
         [Test]

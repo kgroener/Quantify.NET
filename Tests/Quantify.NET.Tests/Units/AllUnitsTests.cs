@@ -7,7 +7,6 @@ using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 
@@ -18,10 +17,9 @@ namespace Quantify.NET.Tests.Units
         private const BindingFlags PublicStatic = BindingFlags.Static | BindingFlags.Public;
         private const BindingFlags PublicInstance = BindingFlags.Instance | BindingFlags.Public;
 
-#if !DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
+
         [TestCaseSource(nameof(GetAllUnits))]
         [Parallelizable]
-#endif
         public void TestUnit(IUnit unit, IUnit baseUnit, MethodInfo parseMethod, MethodInfo convertMethod)
         {
             Assert.That(unit, Is.Not.Null);
@@ -47,8 +45,8 @@ namespace Quantify.NET.Tests.Units
             });
         }
 
-        //[TestCaseSource(nameof(GetAllUnitTypes), [nameof(ValidateCreateMethodDoesNotCreateDuplicates)])]
-        //[Parallelizable]
+        [TestCaseSource(nameof(GetAllUnitTypes), [nameof(ValidateCreateMethodDoesNotCreateDuplicates)])]
+        [Parallelizable]
         public void ValidateCreateMethodDoesNotCreateDuplicates(Type type)
         {
             Assert.Multiple(
@@ -93,6 +91,12 @@ namespace Quantify.NET.Tests.Units
 
         public static IEnumerable<TestCaseData> GetAllUnits()
         {
+            var maxCompositeUnitCases = int.MaxValue;
+#if DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
+            maxCompositeUnitCases = 1;
+#endif
+
+
             foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
             {
                 if (!unitType.IsClass || unitType.Namespace != "Quantify.NET.Quantities.Units" || !unitType.Name.EndsWith("Unit"))
@@ -100,9 +104,9 @@ namespace Quantify.NET.Tests.Units
                     continue;
                 }
 
-                var parseMethod = unitType.GetMethodFromBase("Parse", PublicStatic, [typeof(string), typeof(IFormatProvider)]);
-                var convertMethod = unitType.GetMethodFromBase("Convert", PublicInstance, [typeof(double), unitType]);
-                var baseUnit = unitType.GetProperty(nameof(IUnitMetadata<MassUnit>.SIBaseUnit), PublicStatic).GetValue(null);
+                var parseMethod = unitType.GetMethodFromBase("Parse", PublicStatic, typeof(string), typeof(IFormatProvider));
+                var convertMethod = unitType.GetMethodFromBase("Convert", PublicInstance, typeof(double), unitType);
+                object baseUnit = unitType.GetProperty(nameof(IUnitMetadata<MassUnit>.SIBaseUnit), PublicStatic).GetValue(null);
 
                 var units = (IEnumerable)unitType.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                 foreach (var unit in units.Cast<IUnit>())
@@ -110,7 +114,7 @@ namespace Quantify.NET.Tests.Units
                     yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
                 }
 
-                var compositions1 = unitType.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,>));
+                IEnumerable<Type> compositions1 = unitType.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,>));
                 foreach (var composition in compositions1)
                 {
                     var unitType1 = composition.GetGenericArguments()[0];
@@ -121,31 +125,42 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    if ((unitType1.IsGenericType && unitType1.GetGenericTypeDefinition() == typeof(IntermediateComposedUnit<,>))
-                        || (unitType2.IsGenericType && unitType2.GetGenericTypeDefinition() == typeof(IntermediateComposedUnit<,>)))
+                    if ((unitType1.IsGenericType && Constants.IntermediateTypes.Contains(unitType1.GetGenericTypeDefinition())) ||
+                        (unitType2.IsGenericType && Constants.IntermediateTypes.Contains(unitType2.GetGenericTypeDefinition())))
                     {
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), PublicStatic, [unitType1, unitType2]);
+                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), PublicStatic, unitType1, unitType2);
                     if (createMethod == null)
                     {
                         throw new Exception($"Could not find the create method for {unitType1} and {unitType2}");
                     }
 
+                    var cases = 0;
                     var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    foreach (var unit1 in units1)
+                    foreach (object unit1 in units1)
                     {
-                        foreach (var unit2 in units2)
+                        foreach (object unit2 in units2)
                         {
                             var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2]);
                             yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
+                            cases++;
+                            if (cases >= maxCompositeUnitCases)
+                            {
+                                break;
+                            }
+                        }
+
+                        if (cases >= maxCompositeUnitCases)
+                        {
+                            break;
                         }
                     }
                 }
 
-                var compositions2 = unitType.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,,>));
+                IEnumerable<Type> compositions2 = unitType.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,,>));
                 foreach (var composition in compositions2)
                 {
                     var unitType1 = composition.GetGenericArguments()[0];
@@ -157,7 +172,15 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None, None>.CreateFrom), PublicStatic, [unitType1, unitType2, unitType3]);
+                    if ((unitType1.IsGenericType && Constants.IntermediateTypes.Contains(unitType1.GetGenericTypeDefinition())) ||
+                        (unitType2.IsGenericType && Constants.IntermediateTypes.Contains(unitType2.GetGenericTypeDefinition())) ||
+                        (unitType3.IsGenericType && Constants.IntermediateTypes.Contains(unitType3.GetGenericTypeDefinition()))
+                       )
+                    {
+                        continue;
+                    }
+
+                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None, None>.CreateFrom), PublicStatic, unitType1, unitType2, unitType3);
 
                     if (createMethod == null)
                     {
@@ -167,15 +190,106 @@ namespace Quantify.NET.Tests.Units
                     var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    foreach (var unit1 in units1)
+
+                    var cases = 0;
+                    foreach (object unit1 in units1)
                     {
-                        foreach (var unit2 in units2)
+                        foreach (object unit2 in units2)
                         {
-                            foreach (var unit3 in units3)
+                            foreach (object unit3 in units3)
                             {
                                 var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2, unit3]);
                                 yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
+
+                                cases++;
+                                if (cases >= maxCompositeUnitCases)
+                                {
+                                    break;
+                                }
                             }
+
+                            if (cases >= maxCompositeUnitCases)
+                            {
+                                break;
+                            }
+                        }
+
+                        if (cases >= maxCompositeUnitCases)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                IEnumerable<Type> compositions3 = unitType.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICompositeUnit<,,,>));
+                foreach (var composition in compositions3)
+                {
+                    var unitType1 = composition.GetGenericArguments()[0];
+                    var unitType2 = composition.GetGenericArguments()[1];
+                    var unitType3 = composition.GetGenericArguments()[2];
+                    var unitType4 = composition.GetGenericArguments()[3];
+
+                    if (unitType1 == unitType || unitType2 == unitType || unitType3 == unitType || unitType4 == unitType)
+                    {
+                        continue;
+                    }
+
+                    if ((unitType1.IsGenericType && Constants.IntermediateTypes.Contains(unitType1.GetGenericTypeDefinition())) ||
+                        (unitType2.IsGenericType && Constants.IntermediateTypes.Contains(unitType2.GetGenericTypeDefinition())) ||
+                        (unitType3.IsGenericType && Constants.IntermediateTypes.Contains(unitType3.GetGenericTypeDefinition())) ||
+                        (unitType4.IsGenericType && Constants.IntermediateTypes.Contains(unitType4.GetGenericTypeDefinition()))
+                       )
+                    {
+                        continue;
+                    }
+
+                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None, None, None>.CreateFrom), PublicStatic, unitType1, unitType2, unitType3, unitType4);
+
+                    if (createMethod == null)
+                    {
+                        throw new Exception($"Could not find the create method for {unitType1} and {unitType2} and {unitType3}");
+                    }
+
+                    var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    var units4 = (IEnumerable)unitType4.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+
+                    var cases = 0;
+
+                    foreach (object unit1 in units1)
+                    {
+                        foreach (object unit2 in units2)
+                        {
+                            foreach (object unit3 in units3)
+                            {
+                                foreach (object unit4 in units4)
+                                {
+                                    var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2, unit3, unit4]);
+                                    yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
+
+                                    cases++;
+                                    if (cases >= maxCompositeUnitCases)
+                                    {
+                                        break;
+                                    }
+                                }
+
+                                if (cases >= maxCompositeUnitCases)
+                                {
+                                    break;
+                                }
+                            }
+
+                            if (cases >= maxCompositeUnitCases)
+                            {
+                                break;
+                            }
+                        }
+
+                        if (cases >= maxCompositeUnitCases)
+                        {
+                            break;
                         }
                     }
                 }

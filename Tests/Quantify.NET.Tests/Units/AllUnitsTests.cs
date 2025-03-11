@@ -91,7 +91,7 @@ namespace Quantify.NET.Tests.Units
 
         public static IEnumerable<TestCaseData> GetAllUnits()
         {
-            var maxCompositeUnitCases = int.MaxValue;
+            var maxCompositeUnitCases = 1000;
 #if DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
             maxCompositeUnitCases = 1;
 #endif

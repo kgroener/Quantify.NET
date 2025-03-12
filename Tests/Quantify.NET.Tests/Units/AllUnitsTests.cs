@@ -91,12 +91,6 @@ namespace Quantify.NET.Tests.Units
 
         public static IEnumerable<TestCaseData> GetAllUnits()
         {
-            var maxCompositeUnitCases = 1000;
-#if DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
-            maxCompositeUnitCases = 1;
-#endif
-
-
             foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
             {
                 if (!unitType.IsClass || unitType.Namespace != "Quantify.NET.Quantities.Units" || !unitType.Name.EndsWith("Unit"))
@@ -137,25 +131,16 @@ namespace Quantify.NET.Tests.Units
                         throw new Exception($"Could not find the create method for {unitType1} and {unitType2}");
                     }
 
-                    var cases = 0;
+                    int cases = GetMaxNumberOfCompositeCases(2);
                     var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    foreach (object unit1 in units1)
+
+                    foreach (var unit1 in units1.Cast<IUnit>().Take(cases))
                     {
-                        foreach (object unit2 in units2)
+                        foreach (var unit2 in units2.Cast<IUnit>().Take(cases))
                         {
                             var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2]);
                             yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
-                            cases++;
-                            if (cases >= maxCompositeUnitCases)
-                            {
-                                break;
-                            }
-                        }
-
-                        if (cases >= maxCompositeUnitCases)
-                        {
-                            break;
                         }
                     }
                 }
@@ -191,32 +176,17 @@ namespace Quantify.NET.Tests.Units
                     var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
 
-                    var cases = 0;
-                    foreach (object unit1 in units1)
+                    int cases = GetMaxNumberOfCompositeCases(3);
+
+                    foreach (var unit1 in units1.Cast<IUnit>().Take(cases))
                     {
-                        foreach (object unit2 in units2)
+                        foreach (var unit2 in units2.Cast<IUnit>().Take(cases))
                         {
-                            foreach (object unit3 in units3)
+                            foreach (var unit3 in units3.Cast<IUnit>().Take(cases))
                             {
                                 var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2, unit3]);
                                 yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
-
-                                cases++;
-                                if (cases >= maxCompositeUnitCases)
-                                {
-                                    break;
-                                }
                             }
-
-                            if (cases >= maxCompositeUnitCases)
-                            {
-                                break;
-                            }
-                        }
-
-                        if (cases >= maxCompositeUnitCases)
-                        {
-                            break;
                         }
                     }
                 }
@@ -255,45 +225,33 @@ namespace Quantify.NET.Tests.Units
                     var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
                     var units4 = (IEnumerable)unitType4.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
 
-                    var cases = 0;
+                    int cases = GetMaxNumberOfCompositeCases(4);
 
-                    foreach (object unit1 in units1)
+                    foreach (var unit1 in units1.Cast<IUnit>().Take(cases))
                     {
-                        foreach (object unit2 in units2)
+                        foreach (var unit2 in units2.Cast<IUnit>().Take(cases))
                         {
-                            foreach (object unit3 in units3)
+                            foreach (var unit3 in units3.Cast<IUnit>().Take(cases))
                             {
-                                foreach (object unit4 in units4)
+                                foreach (var unit4 in units4.Cast<IUnit>().Take(cases))
                                 {
                                     var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2, unit3, unit4]);
                                     yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
-
-                                    cases++;
-                                    if (cases >= maxCompositeUnitCases)
-                                    {
-                                        break;
-                                    }
-                                }
-
-                                if (cases >= maxCompositeUnitCases)
-                                {
-                                    break;
                                 }
                             }
-
-                            if (cases >= maxCompositeUnitCases)
-                            {
-                                break;
-                            }
-                        }
-
-                        if (cases >= maxCompositeUnitCases)
-                        {
-                            break;
                         }
                     }
                 }
             }
+        }
+
+        private static int GetMaxNumberOfCompositeCases(int numberOfCompositeUnits)
+        {
+#if DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
+            return 1;
+#endif
+            // Get max 10000 cases for composite units
+            return (int)Math.Ceiling(Math.Pow(10, 4d / numberOfCompositeUnits));
         }
     }
 }

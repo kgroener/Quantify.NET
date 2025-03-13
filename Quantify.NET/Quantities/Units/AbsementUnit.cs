@@ -2,16 +2,16 @@
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+using CompositeAbsementUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
     Quantify.NET.Quantities.Units.LengthUnit,
     Quantify.NET.Quantities.Units.AbsementUnit>;
 
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
-    /// Absement is the first time-integral of displacement
+    ///     Absement is the first time-integral of displacement
     /// </summary>
-    public sealed partial record AbsementUnit : KinematicUnit<AbsementUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsementUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+    public sealed partial record AbsementUnit : KinematicUnit<AbsementUnit, CompositeAbsementUnitBuilder>, IUnitMetadata<AbsementUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbsementUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {

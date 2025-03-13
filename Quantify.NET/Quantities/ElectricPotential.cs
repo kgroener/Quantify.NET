@@ -1,0 +1,49 @@
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Units;
+
+namespace Quantify.NET.Quantities
+{
+    /// <summary>
+    ///     Electric potential, not to be confused with <see cref="Voltage" /> or <see cref="ElectricPotentialDifference" />,
+    ///     is defined as the amount of energy or work needed per unit of electric charge to move the charge from a reference
+    ///     point to a specific point in an electric field.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct ElectricPotential : IQuantity<ElectricPotential, double, ElectricPotentialUnit, ElectricPotentialDifference, ElectricPotentialDifferenceUnit>
+    {
+    }
+
+    /// <summary>
+    ///     A difference in <see cref="ElectricPotential" />>
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct ElectricPotentialDifference : IQuantity<ElectricPotentialDifference, double, ElectricPotentialDifferenceUnit>
+    {
+        /// <summary>
+        ///     Implicitly converts this quantity to the voltage type
+        /// </summary>
+        /// <param name="v"></param>
+        public static implicit operator Voltage(ElectricPotentialDifference v)
+        {
+            return new Voltage(v.Value, v.Unit);
+        }
+    }
+
+    /// <summary>
+    ///     Voltage is commonly used to describe an <see cref="ElectricPotentialDifference" />
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Voltage : IQuantity<Voltage, double, ElectricPotentialDifferenceUnit>
+    {
+        /// <summary>
+        ///     Implicitly converts this quantity to the electric potential difference type
+        /// </summary>
+        /// <param name="v"></param>
+        public static implicit operator ElectricPotentialDifference(Voltage v)
+        {
+            //v = ElectricPotentialDifferenceUnit.Volt.WithValue(10);
+            return new ElectricPotentialDifference(v.Value, v.Unit);
+        }
+    }
+}

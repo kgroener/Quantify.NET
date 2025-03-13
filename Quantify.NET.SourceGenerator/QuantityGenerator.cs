@@ -9,6 +9,8 @@ namespace Quantify.NET.SourceGenerator
     [Generator(LanguageNames.CSharp)]
     public class QuantityGenerator : IIncrementalGenerator
     {
+        private static readonly HashSet<string> _unitsGenerated = new();
+
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
 #if DEBUG_SOURCE_GENERATOR
@@ -40,7 +42,7 @@ namespace Quantify.NET.SourceGenerator
 
             string source = Sources.GetQuantitySource(quantity);
 
-            string quantityFromUnitSource = Sources.GetQuantityFromUnitSource(quantity);
+            string quantityFromUnitSource = Sources.GetQuantityFromUnitSource(quantity, _unitsGenerated.Add(quantity.UnitName + quantity.TValue));
 
             spc.AddSource($"{quantity.Name}.g.cs", SourceText.From(source, Encoding.UTF8));
             spc.AddSource($"{quantity.Name}From{quantity.UnitName}.g.cs", SourceText.From(quantityFromUnitSource, Encoding.UTF8));

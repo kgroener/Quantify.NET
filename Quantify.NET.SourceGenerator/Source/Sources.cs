@@ -281,6 +281,24 @@ namespace #{UNIT_NAMESPACE}#
 }
 ";
 
+        private const string ExplicitQuantityFromUnitSource = @"
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using #{NAMESPACE}#;
+
+namespace #{UNIT_NAMESPACE}#
+{
+
+    public partial record #{UNIT_NAME}# : ICreateQuantityFromUnit<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#> 
+    {
+        /// <inheritdoc />
+        #{QUANTITY_TYPE}# ICreateQuantityFromUnit<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#>.WithValue(#{QUANTITY_VALUE}# value)
+        {
+            return new #{QUANTITY_TYPE}#(value, this);
+        }
+    }
+}
+";
+
         private const string UnitSource = @"
 #nullable enable
 
@@ -409,6 +427,68 @@ namespace #{NAMESPACE}#
             bool ICompositeUnit<TUnitIn1, TUnitIn2>.TryGetComponents([NotNullWhen(true)] out TUnitIn1? unit1, [NotNullWhen(true)] out TUnitIn2? unit2)
             {
                 throw new NotSupportedException();
+            }
+        }
+
+        /// <summary>
+        ///     The composite builder class for #{UNIT_NAME}#.
+        /// </summary>
+        public sealed class CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit> :
+            CompositeUnitBuilderBase<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, IntermediateComposedUnit<TUnitIn1, TUnitIn2, TUnitIn3>, TCompositeUnit>,
+            ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, TUnitIn1, TUnitIn2, TUnitIn3, #{UNIT_NAME}#>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>
+            where TCompositeUnit : ICompositeUnit<TUnitIn1, TUnitIn2, TUnitIn3, #{UNIT_NAME}#>
+        {
+            private CompositeUnitBuilder(IntermediateComposedUnit<TUnitIn1, TUnitIn2, TUnitIn3> precedingUnit) : base(precedingUnit)
+            {
+            }
+
+            private CompositeUnitBuilder(MetricUnitPrefix prefix) : base(prefix)
+            {
+            }
+
+            /// <inheritdoc />
+            public static CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit> Create(IntermediateComposedUnit<TUnitIn1, TUnitIn2, TUnitIn3> unit1)
+            {
+                return new CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>(unit1);
+            }
+
+            /// <inheritdoc />
+            public static implicit operator CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>(IntermediateComposedUnit<TUnitIn1, TUnitIn2, TUnitIn3> unit)
+            {
+                return new CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>(unit);
+            }
+
+
+            /// <inheritdoc />
+            public static ICompositeUnit<IntermediateComposedUnit<TUnitIn1, TUnitIn2>, TUnitIn3> CreateFrom(IntermediateComposedUnit<TUnitIn1, TUnitIn2> unit1, TUnitIn3 unit2)
+            {
+                return new CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>(new IntermediateComposedUnit<TUnitIn1, TUnitIn2, TUnitIn3>(unit1.Unit1, unit1.Unit2, unit2));
+            }
+
+            /// <inheritdoc />
+            public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<TUnitIn1, TUnitIn2>? unit1, [NotNullWhen(true)] out TUnitIn3? unit2)
+            {
+                throw new NotImplementedException();
+            }
+
+            /// <inheritdoc />
+            public static ICompositeUnit<TUnitIn1, TUnitIn2, TUnitIn3> CreateFrom(TUnitIn1 unit1, TUnitIn2 unit2, TUnitIn3 unit3)
+            {
+                return new CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>(new IntermediateComposedUnit<TUnitIn1, TUnitIn2, TUnitIn3>(unit1, unit2, unit3));
+            }
+
+            /// <inheritdoc />
+            public bool TryGetComponents([NotNullWhen(true)] out TUnitIn1? unit1, [NotNullWhen(true)] out TUnitIn2? unit2, [NotNullWhen(true)] out TUnitIn3? unit3)
+            {
+                throw new NotImplementedException();
+            }
+
+            /// <inheritdoc />
+            static IPrefixable#{UNIT_NAME}#s<TCompositeUnit>
+                IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>.Create(MetricUnitPrefix prefix)
+            {
+                return new CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>(prefix);
             }
         }
 
@@ -599,9 +679,9 @@ namespace Quantify.NET.Attributes
         public static string GetUnitSource(UnitToGenerate unit)
         {
             var builder = new StringBuilder(UnitSource);
-            
+
             var nonPrefixableUnitProperties = new StringBuilder();
-            foreach(var u in unit.NonPrefixableUnits)
+            foreach (string u in unit.NonPrefixableUnits)
             {
                 nonPrefixableUnitProperties.AppendLine("/// <summary>").Append("            ");
                 nonPrefixableUnitProperties.AppendLine($"/// Continues composing a new unit using {u}").Append("            ");
@@ -636,9 +716,9 @@ namespace Quantify.NET.Attributes
                 prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.CreateFrom(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
 
                 unitsStringBuilder.Append(u).Append(", ");
-                foreach(var alias in unit.AliasUnits[u])
+                foreach (var alias in unit.AliasUnits[u])
                 {
-                    var aliasName = alias.Name != null ? $"\"{alias.Name}\"" : "null";
+                    string aliasName = alias.Name != null ? $"\"{alias.Name}\"" : "null";
                     unitsStringBuilder.Append($"{u}.GetAlias(\"{alias.Abbreviation}\", {aliasName})").Append(", ");
                 }
 
@@ -659,9 +739,10 @@ namespace Quantify.NET.Attributes
             return source;
         }
 
-        internal static string GetQuantityFromUnitSource(QuantityToGenerate quantity)
+        internal static string GetQuantityFromUnitSource(QuantityToGenerate quantity, bool isFirst)
         {
-            var builder = new StringBuilder(QuantityFromUnitSource);
+            var builder = isFirst ? new StringBuilder(QuantityFromUnitSource) : new StringBuilder(ExplicitQuantityFromUnitSource);
+
             var source = builder
                 .Replace("#{NAMESPACE}#", quantity.Namespace!)
                 .Replace("#{UNIT_NAMESPACE}#", quantity.UnitNamespace!)

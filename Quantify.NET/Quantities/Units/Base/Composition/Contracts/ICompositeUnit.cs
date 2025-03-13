@@ -55,14 +55,14 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
     }
 
     /// <summary>
-    /// Represents a unit that is composed of other units.
+    ///     Represents a unit that is composed of other units.
     /// </summary>
     /// <typeparam name="TUnit1"></typeparam>
     /// <typeparam name="TUnit2"></typeparam>
     /// <typeparam name="TUnit3"></typeparam>
     /// <typeparam name="TUnit4"></typeparam>
-    public interface ICompositeUnit<TUnit1, TUnit2, TUnit3, TUnit4> : 
-        ICompositeUnit<IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3, TUnit4>,
+    public interface ICompositeUnit<TUnit1, TUnit2, TUnit3, TUnit4> :
+        //ICompositeUnit<IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3, TUnit4>,
         ICompositeUnit<IntermediateComposedUnit<TUnit1, TUnit2, TUnit3>, TUnit4>
     {
         /// <summary>

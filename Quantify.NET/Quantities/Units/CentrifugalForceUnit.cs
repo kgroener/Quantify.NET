@@ -1,33 +1,25 @@
-﻿using Quantify.NET.Attributes;
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System;
-using System.Diagnostics.CodeAnalysis;
-
-using CompositeCentrifugalForceFromMassUnitBuilder =
-    Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+using CompositeCentrifugalForceFromMassUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.AngleUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.MassUnit,
-        Quantify.NET.Quantities.Units.AngleUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+            Quantify.NET.Quantities.Units.MassUnit,
+            Quantify.NET.Quantities.Units.LengthUnit,
+            Quantify.NET.Quantities.Units.AngleUnit,
+            Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
                 Quantify.NET.Quantities.Units.MassUnit,
                 Quantify.NET.Quantities.Units.LengthUnit,
-            Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
-                Quantify.NET.Quantities.Units.MassUnit,
-                Quantify.NET.Quantities.Units.LengthUnit,
-                Quantify.NET.Quantities.Units.AngleUnit,
+                Quantify.NET.Quantities.Units.AngleUnit>, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
+                    Quantify.NET.Quantities.Units.MassUnit,
+                    Quantify.NET.Quantities.Units.LengthUnit,
+                    Quantify.NET.Quantities.Units.AngleUnit>,
                 Quantify.NET.Quantities.Units.TimeUnit,
-                Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
-                    Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
-                        Quantify.NET.Quantities.Units.MassUnit,
-                        Quantify.NET.Quantities.Units.LengthUnit,
-                        Quantify.NET.Quantities.Units.AngleUnit>,
-                    Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
-                        Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
-                            Quantify.NET.Quantities.Units.MassUnit,
-                            Quantify.NET.Quantities.Units.LengthUnit,
-                            Quantify.NET.Quantities.Units.AngleUnit>,
-                    Quantify.NET.Quantities.Units.TimeUnit,
-                    Quantify.NET.Quantities.Units.CentrifugalForceUnit>>>>>;
+                Quantify.NET.Quantities.Units.CentrifugalForceUnit>>>>>;
 
 using CompositeCentrifugalForceUnitBuilder = Quantify.NET.Quantities.Units.AngleUnit.CompositeUnitBuilder<
     Quantify.NET.Quantities.Units.ForceUnit,
@@ -41,9 +33,7 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record CentrifugalForceUnit :
         ICompositeUnit<ForceUnit, AngleUnit>,
-        ICompositeUnit<MassUnit, LengthUnit, AngleUnit, TimeUnit>,
-        ForceUnit.IStaticForceUnits<CompositeCentrifugalForceUnitBuilder>,
-        MassUnit.IStaticMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
+        ICompositeUnit<MassUnit, LengthUnit, AngleUnit, TimeUnit>, ForceUnit.IStaticForceUnits<CompositeCentrifugalForceUnitBuilder>, MassUnit.IStaticMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
     {
         /// <inheritdoc />
         public static CompositeCentrifugalForceUnitBuilder Dyne => ForceUnit.Dyne;
@@ -153,54 +143,23 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, AngleUnit, TimeUnit>(out unit1, out unit2, out unit3, out unit4);
         }
 
-        /// <inheritdoc/>
-        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, AngleUnit, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, AngleUnit, TimeUnit>.CreateFrom(IntermediateComposedUnit<MassUnit, LengthUnit> unit1, AngleUnit unit2, TimeUnit unit3)
-        {
-            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2, unit3);
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit>? unit1, [NotNullWhen(true)] out AngleUnit? unit2, [NotNullWhen(true)] out TimeUnit? unit3)
-        {
-            if (TryGetComponents<MassUnit, LengthUnit, AngleUnit, TimeUnit>(out var unit11, out var unit12, out unit2, out unit3))
-            {
-                unit1 = (IntermediateComposedUnit<MassUnit, LengthUnit>)IntermediateComposedUnit<MassUnit, LengthUnit>.CreateFrom(unit11, unit12);
-                return true;
-            }
-
-            unit1 = null;
-            unit2 = null;
-            unit3 = null;
-            return false;
-        }
-
-        /// <inheritdoc/>
-        public static ICompositeUnit<IntermediateComposedUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, AngleUnit>, TimeUnit> CreateFrom(IntermediateComposedUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, AngleUnit> unit1, TimeUnit unit2)
-        {
-            return CreateFrom(unit1.Unit1.Unit1, unit1.Unit1.Unit2, unit1.Unit2, unit2);
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, AngleUnit>? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
-        {
-            throw new NotSupportedException();
-        }
-
-        /// <inheritdoc/>
-        public static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, AngleUnit>, TimeUnit> CreateFrom(IntermediateComposedUnit<MassUnit, LengthUnit, AngleUnit> unit1, TimeUnit unit2)
+        /// <inheritdoc />
+        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, AngleUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, AngleUnit>, TimeUnit>.CreateFrom(
+            IntermediateComposedUnit<MassUnit, LengthUnit, AngleUnit> unit1,
+            TimeUnit unit2)
         {
             return CreateFrom(unit1.Unit1, unit1.Unit2, unit1.Unit3, unit2);
         }
 
-        /// <inheritdoc/>
-        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit, AngleUnit>? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        /// <inheritdoc />
+        bool ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, AngleUnit>, TimeUnit>.TryGetComponents(
+            [NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit, AngleUnit>? unit1,
+            [NotNullWhen(true)] out TimeUnit? unit2)
         {
             throw new NotSupportedException();
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
-            ForceUnit.IBaseForceUnits<CompositeCentrifugalForceUnitBuilder>,
-            MassUnit.IBaseMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : ForceUnit.IBaseForceUnits<CompositeCentrifugalForceUnitBuilder>, MassUnit.IBaseMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
         {
             /// <inheritdoc/>
             public CompositeCentrifugalForceFromMassUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
@@ -242,9 +201,7 @@ namespace Quantify.NET.Quantities.Units
             public CompositeCentrifugalForceUnitBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
         }
 
-        public partial interface IPrefixableCentrifugalForceUnits<out TCompositeUnit> :
-            ForceUnit.IPrefixableBaseForceUnits<CompositeCentrifugalForceUnitBuilder>,
-            MassUnit.IPrefixableBaseMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
+        public partial interface IPrefixableCentrifugalForceUnits<out TCompositeUnit> : ForceUnit.IPrefixableBaseForceUnits<CompositeCentrifugalForceUnitBuilder>, MassUnit.IPrefixableBaseMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
         {
 
 

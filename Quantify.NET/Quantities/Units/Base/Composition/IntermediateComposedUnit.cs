@@ -1,5 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
@@ -10,7 +10,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
     /// <typeparam name="TUnit2"></typeparam>
     public class IntermediateComposedUnit<TUnit1, TUnit2> : ICompositeUnit<TUnit1, TUnit2>
     {
-        private IntermediateComposedUnit(TUnit1 unit1, TUnit2 unit2)
+        internal IntermediateComposedUnit(TUnit1 unit1, TUnit2 unit2)
         {
             Unit1 = unit1;
             Unit2 = unit2;
@@ -54,7 +54,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
     /// <typeparam name="TUnit3"></typeparam>
     public class IntermediateComposedUnit<TUnit1, TUnit2, TUnit3> : ICompositeUnit<TUnit1, TUnit2, TUnit3>
     {
-        private IntermediateComposedUnit(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3)
+        internal IntermediateComposedUnit(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3)
         {
             Unit1 = unit1;
             Unit2 = unit2;

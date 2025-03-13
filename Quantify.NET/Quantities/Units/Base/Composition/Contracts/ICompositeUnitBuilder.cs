@@ -38,4 +38,19 @@
     {
 
     }
+
+    /// <summary>
+    ///     Represents a builder for a composite unit.
+    /// </summary>
+    /// <typeparam name="TSelf"></typeparam>
+    /// <typeparam name="TUnit1"></typeparam>
+    /// <typeparam name="TUnit2"></typeparam>
+    /// <typeparam name="TUnit3"></typeparam>
+    /// <typeparam name="TUnit4"></typeparam>
+    public interface ICompositeUnitBuilder<out TSelf, TUnit1, TUnit2, TUnit3, TUnit4> :
+        ICompositeUnitBuilder<TSelf, IntermediateComposedUnit<TUnit1, TUnit2, TUnit3>, TUnit4>,
+        ICompositeUnit<TUnit1, TUnit2, TUnit3>
+        where TSelf : ICompositeUnitBuilder<TSelf, TUnit1, TUnit2, TUnit3, TUnit4>
+    {
+    }
 }

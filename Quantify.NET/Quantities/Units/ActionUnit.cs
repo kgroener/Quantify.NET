@@ -1,11 +1,8 @@
-﻿using System;
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
-using static Quantify.NET.Quantities.Units.ActionUnit;
 using static Quantify.NET.Quantities.Units.EnergyUnit;
 using static Quantify.NET.Quantities.Units.MassUnit;
 using CompositeActionUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<

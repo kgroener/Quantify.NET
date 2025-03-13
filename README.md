@@ -156,6 +156,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ElectricDipoleMoment|C.m|description|TODO
 |ElectricDisplacementField|C.m^-2|description|TODO
 |ElectricPotential|V|description|TODO
+|ElectricPotentialDifference (Voltage)|V|description|TODO
 |Energy|J|description|link
 |EnergyDensity|J.m^-3|description|TODO
 |Entropy|J.K^-1|description|TODO

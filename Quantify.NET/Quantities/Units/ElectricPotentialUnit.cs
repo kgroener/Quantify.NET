@@ -115,6 +115,24 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
+        /// <summary>
+        ///     Creates a new <see cref="ElectricPotentialUnit" /> from the given power and electric current units
+        /// </summary>
+        /// <param name="power"></param>
+        /// <param name="electricCurrent"></param>
+        /// <returns></returns>
+        public static ElectricPotentialUnit CreateFrom(PowerUnit power, ElectricCurrentUnit electricCurrent)
+        {
+            var abbreviation = $"{power.Abbreviation}.{electricCurrent.Abbreviation}⁻¹";
+            return GetOrAdd(
+                abbreviation,
+                abr => new ElectricPotentialUnit(
+                    abr,
+                    $"{power.Name} per {electricCurrent.Name}",
+                    power.FactorToBase / electricCurrent.FactorToBase,
+                    false));
+        }
+
         /// <inheritdoc />
         static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>, ElectricCurrentUnit>
             ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>, ElectricCurrentUnit>.CreateFrom(
@@ -125,7 +143,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static ICompositeUnit<PowerUnit, ElectricCurrentUnit> CreateFrom(PowerUnit unit1, ElectricCurrentUnit unit2)
+        static ICompositeUnit<PowerUnit, ElectricCurrentUnit> ICompositeUnit<PowerUnit, ElectricCurrentUnit>.CreateFrom(PowerUnit unit1, ElectricCurrentUnit unit2)
         {
             return CreateFrom(unit1, unit2);
         }
@@ -164,8 +182,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>(out unit1, out unit2, out unit3, out unit4);
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : MassUnit.IBaseMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>,
-                                                                                        PowerUnit.IBasePowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : MassUnit.IBaseMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>, PowerUnit.IBasePowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
 
         {
             /// <inheritdoc />

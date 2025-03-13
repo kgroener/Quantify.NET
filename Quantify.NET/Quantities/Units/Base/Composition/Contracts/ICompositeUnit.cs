@@ -66,11 +66,12 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
         ICompositeUnit<IntermediateComposedUnit<TUnit1, TUnit2, TUnit3>, TUnit4>
     {
         /// <summary>
-        /// Creates a new instance of <see cref="ICompositeUnit{TUnit1, TUnit2, TUnit3}"/> from the given units.
+        ///     Creates a new instance of <see cref="ICompositeUnit{TUnit1, TUnit2, TUnit3}" /> from the given units.
         /// </summary>
         /// <param name="unit1"></param>
         /// <param name="unit2"></param>
         /// <param name="unit3"></param>
+        /// <param name="unit4"></param>
         /// <returns></returns>
         public static abstract ICompositeUnit<TUnit1, TUnit2, TUnit3, TUnit4> CreateFrom(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3, TUnit4 unit4);
 

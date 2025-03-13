@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using Microsoft.CodeAnalysis;
 using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
@@ -425,11 +424,17 @@ namespace #{NAMESPACE}#
             private readonly TUnitIn _precedingUnit;
             private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
 
+            /// <summary>
+            /// Creates a new composite builder class for #{UNIT_NAME}# with a specified preceding unit.
+            /// </summary>
             protected CompositeUnitBuilderBase(TUnitIn precedingUnit)
             {
                 _precedingUnit = precedingUnit;
             }
 
+            /// <summary>
+            /// Creates a new composite builder class for #{UNIT_NAME}# with a specfied prefix.
+            /// </summary>
             protected CompositeUnitBuilderBase(MetricUnitPrefix prefix)
             {
                 if (typeof(TUnitIn) != typeof(None))

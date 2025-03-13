@@ -125,6 +125,18 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
+        public static ICompositeUnit<PowerUnit, ElectricCurrentUnit> CreateFrom(PowerUnit unit1, ElectricCurrentUnit unit2)
+        {
+            return CreateFrom(unit1, unit2);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out PowerUnit? unit1, [NotNullWhen(true)] out ElectricCurrentUnit? unit2)
+        {
+            return TryGetComponents<PowerUnit, ElectricCurrentUnit>(out unit1, out unit2);
+        }
+
+        /// <inheritdoc />
         bool ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>, ElectricCurrentUnit>.TryGetComponents(
             [NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>? unit1,
             [NotNullWhen(true)] out ElectricCurrentUnit? unit2)
@@ -152,7 +164,8 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>(out unit1, out unit2, out unit3, out unit4);
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : MassUnit.IBaseMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>, PowerUnit.IBasePowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : MassUnit.IBaseMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>,
+                                                                                        PowerUnit.IBasePowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
 
         {
             /// <inheritdoc />
@@ -185,18 +198,6 @@ namespace Quantify.NET.Quantities.Units
 
         public partial interface IPrefixableElectricPotentialUnits<out TCompositeUnit> : MassUnit.IPrefixableBaseMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>, PowerUnit.IPrefixableBasePowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
         {
-        }
-
-        /// <inheritdoc />
-        public static ICompositeUnit<PowerUnit, ElectricCurrentUnit> CreateFrom(PowerUnit unit1, ElectricCurrentUnit unit2)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public bool TryGetComponents([NotNullWhen(true)] out PowerUnit? unit1, [NotNullWhen(true)] out ElectricCurrentUnit? unit2)
-        {
-            throw new NotImplementedException();
         }
     }
 }

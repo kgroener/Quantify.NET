@@ -134,8 +134,8 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |AngularVelocity|rad.s^-1|Angular velocity is the rate of change of angular displacement with respect to time.|[link](https://en.wikipedia.org/wiki/Angular_velocity)
 |Area|m^2|Area is the quantity that expresses the extent of a two-dimensional surface or shape in the plane.|[link](https://en.wikipedia.org/wiki/Area)
 |AreaDensity|kg.m^-2|Area density is the mass per unit area.|[link](https://en.wikipedia.org/wiki/Area_density)
-|Capacitance|F|Capacitance is the ability of a body to store an electrical charge.|[link](https://en.wikipedia.org/wiki/Capacitance)
-|CentrifugalForce|N.rad|description|TODO
+|TODO Capacitance|F|Capacitance is the ability of a body to store an electrical charge.|[link](https://en.wikipedia.org/wiki/Capacitance)
+|CentrifugalForce|N.rad| Centrifugal force is a fictitious force that appears to act on an object moving in a circular path.|[link](https://en.wikipedia.org/wiki/Centrifugal_force)
 |ChemicalPotential|J.mol^-1|description|TODO
 |Compressibility|Pa^-1|description|TODO
 |Crackle|m.s^-5|description|TODO
@@ -149,7 +149,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ElectricalInductance|H|description|TODO
 |ElectricalResistance|Ω|description|TODO
 |ElectricalResistivity|Ω.m|description|TODO
-|ElectricCharge|C|description|TODO
+|ElectricCharge|C|Electric charge is a physical property of matter that causes it to experience a force when placed in an electromagnetic field|[link](https://en.wikipedia.org/wiki/Electric_charge)
 |ElectricChargeDensity|C.m^-3|description|TODO
 |ElectricCurrent|A|description|link
 |ElectricCurrentDensity|A.m^-2|description|TODO

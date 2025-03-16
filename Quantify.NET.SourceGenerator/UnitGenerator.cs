@@ -69,6 +69,7 @@ namespace Quantify.NET.SourceGenerator
 
             List<string> prefixableUnits = new List<string>();
             List<string> nonPrefixableUnits = new List<string>();
+            List<string> nonCompositeUnits = new List<string>();
             Dictionary<string, List<(string, string?)>> aliasUnits = new Dictionary<string, List<(string, string?)>>();
 
             foreach (var member in symbol.GetMembers())
@@ -86,17 +87,19 @@ namespace Quantify.NET.SourceGenerator
                 bool isNonCompositeUnit = propertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.NonCompositeUnitAttribute");
                 if (isNonCompositeUnit)
                 {
-                    continue;
-                }
-
-                bool isPrefixable = propertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.PrefixableAttribute");
-                if (isPrefixable)
-                {
-                    prefixableUnits.Add(propertySymbol.Name);
+                    nonCompositeUnits.Add(propertySymbol.Name);
                 }
                 else
                 {
-                    nonPrefixableUnits.Add(propertySymbol.Name);
+                    bool isPrefixable = propertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.PrefixableAttribute");
+                    if (isPrefixable)
+                    {
+                        prefixableUnits.Add(propertySymbol.Name);
+                    }
+                    else
+                    {
+                        nonPrefixableUnits.Add(propertySymbol.Name);
+                    }
                 }
 
                 List<(string, string?)> aliases = new();
@@ -125,6 +128,7 @@ namespace Quantify.NET.SourceGenerator
                 Namespace = namespaceValue,
                 PrefixableUnits = prefixableUnits.ToArray(),
                 NonPrefixableUnits = nonPrefixableUnits.ToArray(),
+                NonCompositeUnits = nonCompositeUnits.ToArray(),
                 AliasUnits = aliasUnits,
                 ValueType = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "double"
             };

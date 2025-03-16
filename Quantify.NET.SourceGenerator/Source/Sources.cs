@@ -746,7 +746,7 @@ namespace Quantify.NET.Attributes
             var prefixableUnitImplementations = new StringBuilder();
             var unitsStringBuilder = new StringBuilder();
 
-            foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
+            foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
                 prefixableUnitImplementations.AppendLine("/// <inheritdoc/>").Append("            ");
                 prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.CreateFrom(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");

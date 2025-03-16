@@ -16,6 +16,11 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         public static abstract TUnit SIBaseUnit { get; }
 
         /// <summary>
+        /// The base unit of the quantity.
+        /// </summary>
+        public static abstract TUnit BaseUnit { get; }
+
+        /// <summary>
         /// The base (non-composite) units of the quantity.
         /// </summary>
         public static abstract TUnit[] Units { get; }

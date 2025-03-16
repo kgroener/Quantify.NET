@@ -103,7 +103,10 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AreaUnit SIBaseUnit => Meter.Squared;
+        public static AreaUnit SIBaseUnit { get; } = Meter.Squared;
+
+        /// <inheritdoc />
+        public static AreaUnit BaseUnit => SIBaseUnit;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 2);
 

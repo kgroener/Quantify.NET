@@ -24,6 +24,13 @@ namespace Quantify.NET.Quantities.Units
                                       ICompositeUnit<ForceUnit, LengthUnit>, IStaticForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
     {
         /// <inheritdoc />
+        public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;
+        /// <inheritdoc />
+        public static EnergyUnit BaseUnit => Joule;
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -2);
+
+        /// <inheritdoc />
         public static CompositeEnergyUnitBuilder Gram => MassUnit.Gram;
         /// <inheritdoc />
         public static CompositeEnergyUnitBuilder Ounce => MassUnit.Ounce;
@@ -135,10 +142,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
-        /// <inheritdoc />
-        public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -2);
+        
 
         /// <summary>
         /// Creates a new instance of <see cref="EnergyUnit"/> from the given mass, length and time units.

@@ -16,7 +16,9 @@ namespace Quantify.NET.Quantities.Units
         public static ElectricCurrentUnit Ampere { get; } = new("A", "ampere", 1, true);
 
         /// <inheritdoc />
-        public static ElectricCurrentUnit SIBaseUnit => Ampere;
+        public static ElectricCurrentUnit SIBaseUnit { get; } = Ampere;
+        /// <inheritdoc />
+        public static ElectricCurrentUnit BaseUnit => SIBaseUnit;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(electricCurrent: 1);
     }

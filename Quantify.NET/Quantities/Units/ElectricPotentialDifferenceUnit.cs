@@ -40,7 +40,9 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>, MassUnit.IStaticMassUnits<CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder>, EnergyUnit.IStaticEnergyUnits<CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder>
     {
         /// <inheritdoc />
-        public static ElectricPotentialDifferenceUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere;
+        public static ElectricPotentialDifferenceUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere;
+        /// <inheritdoc />
+        public static ElectricPotentialDifferenceUnit BaseUnit => Volt;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3, electricCurrent: -1);

@@ -73,7 +73,9 @@ namespace Quantify.NET.Quantities.Units
         public static ElectricChargeUnit ElementaryCharge { get; } = new("e", "elementary charge", 1.602176634E-19, true);
 
         /// <inheritdoc />
-        public static ElectricChargeUnit SIBaseUnit => Ampere.Second;
+        public static ElectricChargeUnit SIBaseUnit { get; } = Ampere.Second;
+        /// <inheritdoc />
+        public static ElectricChargeUnit BaseUnit => SIBaseUnit;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(electricCurrent: 1, time: 1);

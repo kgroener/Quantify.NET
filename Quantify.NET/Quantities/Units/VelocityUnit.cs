@@ -23,7 +23,9 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static VelocityUnit SIBaseUnit => Meter.Per.Second;
+        public static VelocityUnit SIBaseUnit { get; } = Meter.Per.Second;
+        /// <inheritdoc />
+        public static VelocityUnit BaseUnit { get; } = SIBaseUnit;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new Dimensions(length: 1, time: -1);
 

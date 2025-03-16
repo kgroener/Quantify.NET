@@ -38,6 +38,9 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc />
         public static MassUnit SIBaseUnit { get; } = Kilo.Gram;
+
+        /// <inheritdoc />
+        public static MassUnit BaseUnit { get; } = SIBaseUnit;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1);
     }

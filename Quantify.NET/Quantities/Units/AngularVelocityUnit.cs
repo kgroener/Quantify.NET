@@ -56,7 +56,9 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AngularVelocityUnit SIBaseUnit => Radian.Per.Second;
+        public static AngularVelocityUnit SIBaseUnit { get; } = Radian.Per.Second;
+        /// <inheritdoc />
+        public static AngularVelocityUnit BaseUnit => Radian.Per.Second;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(other: 1, time: -1);

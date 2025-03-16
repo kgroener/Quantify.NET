@@ -98,7 +98,11 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AreaDensityUnit SIBaseUnit => Kilo.Gram.Per.Meter.Squared;
+        public static AreaDensityUnit SIBaseUnit { get; } = Kilo.Gram.Per.Meter.Squared;
+
+        /// <inheritdoc />
+        public static AreaDensityUnit BaseUnit => SIBaseUnit;
+
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -2);
 

@@ -33,7 +33,11 @@ namespace Quantify.NET.Quantities.Units
         }
         
         /// <inheritdoc />
-        public static AccelerationUnit SIBaseUnit => Meter.Per.Second.Squared;
+        public static AccelerationUnit SIBaseUnit { get; } = Meter.Per.Second.Squared;
+
+        /// <inheritdoc/>
+        public static AccelerationUnit BaseUnit => SIBaseUnit;
+
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 1, time: -2);
 

@@ -19,6 +19,13 @@ namespace Quantify.NET.Quantities.Units
                                          ICompositeUnit<None, TimeUnit>,
                                          ICompositeUnit<AngleUnit, TimeUnit>, AngleUnit.IStaticAngleUnits<CompositeFrequencyUnitBuilder>
     {
+        /// <inheritdoc />
+        public static FrequencyUnit SIBaseUnit { get; } = Per.Second;
+        /// <inheritdoc />
+        public static FrequencyUnit BaseUnit => Per.Second;
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(-1);
+
         /// <summary>
         /// Starts creating a new frequency unit
         /// </summary>
@@ -96,10 +103,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static CompositeFrequencyUnitBuilder Quadrant => AngleUnit.Quadrant;
 
-        /// <inheritdoc />
-        public static FrequencyUnit SIBaseUnit => Per.Second;
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(-1);
+        
 
         /// <inheritdoc />
         public bool TryGetTimeComponent([NotNullWhen(true)] out TimeUnit? time)

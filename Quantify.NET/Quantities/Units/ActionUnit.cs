@@ -33,6 +33,17 @@ namespace Quantify.NET.Quantities.Units
                                       ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeActionUnitFromMassBuilder>
     {
         /// <inheritdoc />
+        public static ActionUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Cubed.Per.Second;
+
+        /// <summary>
+        /// The base unit of action in the International System of Units is the Joule per Hertz.
+        /// </summary>
+        public static ActionUnit BaseUnit => Joule.Per.Hertz;
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -1);
+
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder Btu => EnergyUnit.Btu;
         /// <inheritdoc />
         public static CompositeActionUnitBuilder Calorie => EnergyUnit.Calorie;
@@ -111,11 +122,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents(out unit1, out unit2, out unit3);
         }
 
-        /// <inheritdoc />
-        public static ActionUnit SIBaseUnit => Joule.Per.Hertz;
-
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -1);
+        
 
         /// <summary>
         ///    Create a new ActionUnit from the given energy and frequency units.

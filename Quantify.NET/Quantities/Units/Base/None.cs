@@ -21,7 +21,12 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <summary>
         /// The base unit of None.
         /// </summary>
-        public static None SIBaseUnit => Unit;
+        public static None SIBaseUnit { get; } = Unit;
+
+        /// <summary>
+        /// The base unit of None.
+        /// </summary>
+        public static None BaseUnit { get; } = Unit;
 
         /// <summary>
         /// The dimensions of None.

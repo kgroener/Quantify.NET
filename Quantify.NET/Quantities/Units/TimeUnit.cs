@@ -66,6 +66,8 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static TimeUnit SIBaseUnit { get; } = Second;
         /// <inheritdoc />
+        public static TimeUnit BaseUnit { get; } = SIBaseUnit;
+        /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(1);
     }
 }

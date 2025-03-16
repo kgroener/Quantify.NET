@@ -14,6 +14,14 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record VolumeUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
     {
+        /// <inheritdoc />
+        public static VolumeUnit SIBaseUnit { get; } = Meter.Cubed;
+        /// <inheritdoc />
+        public static VolumeUnit BaseUnit { get; } = SIBaseUnit;
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new Dimensions(length: 3);
+
         /// <summary>
         /// Creates a new volume unit from the given length unit
         /// </summary>
@@ -232,11 +240,7 @@ namespace Quantify.NET.Quantities.Units
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> LightYear { get; } = LengthUnit.LightYear;
         /// <inheritdoc />
         public static CubedUnitBuilder<LengthUnit, VolumeUnit> AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
-        /// <inheritdoc />
-        public static VolumeUnit SIBaseUnit { get; } = Meter.Cubed;
-
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new Dimensions(length: 3);
+        
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None _, LengthUnit unit2)
         {

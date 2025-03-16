@@ -18,6 +18,15 @@ namespace Quantify.NET.Quantities.Units
         IStaticMassUnits<CompositeForceUnitBuilder>
     {
         /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2);
+
+        /// <inheritdoc />
+        public static ForceUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Squared;
+
+        /// <inheritdoc />
+        public static ForceUnit BaseUnit => Newton;
+
+        /// <inheritdoc />
         public static CompositeForceUnitBuilder Gram => MassUnit.Gram;
         /// <inheritdoc />
         public static CompositeForceUnitBuilder Ounce => MassUnit.Ounce;
@@ -122,11 +131,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2);
-
-        /// <inheritdoc />
-        public static ForceUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Squared;
+        
 
         /// <summary>
         /// Creates a new instance of <see cref="ForceUnit"/> from the given mass, length and time units.

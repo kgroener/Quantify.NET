@@ -24,7 +24,10 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(length: 1, time: 6);
 
         /// <inheritdoc/>
-        public static AbsackleUnit SIBaseUnit => Meter.Second.ToTheSixthPower;
+        public static AbsackleUnit SIBaseUnit { get; } = Meter.Second.ToTheSixthPower;
+
+        /// <inheritdoc/>
+        public static AbsackleUnit BaseUnit => SIBaseUnit;
 
         /// <summary>
         /// Create a new AbsackleUnit from a LengthUnit and a TimeUnit

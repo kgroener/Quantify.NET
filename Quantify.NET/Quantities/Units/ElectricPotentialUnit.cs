@@ -130,6 +130,15 @@ namespace Quantify.NET.Quantities.Units
                 abbreviation,
                 abr =>
                 {
+                    if (power.FactorToBase == 0)
+                    {
+                        return new ElectricPotentialUnit(
+                        abr,
+                        $"{power.Name} per {electricCurrent.Name}",
+                        v => power.Convert((v * electricCurrent.FactorToBase), PowerUnit.SIBaseUnit),
+                        v => PowerUnit.SIBaseUnit.Convert(v, power) / electricCurrent.FactorToBase);
+                    }
+
                     return new ElectricPotentialUnit(
                         abr,
                         $"{power.Name} per {electricCurrent.Name}",

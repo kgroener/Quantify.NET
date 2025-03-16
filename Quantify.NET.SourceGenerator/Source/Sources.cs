@@ -488,7 +488,7 @@ namespace #{NAMESPACE}#
             /// <inheritdoc />
             public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<TUnitIn1, TUnitIn2>? unit1, [NotNullWhen(true)] out TUnitIn3? unit2)
             {
-                throw new NotImplementedException();
+                throw new NotSupportedException();
             }
 
             /// <inheritdoc />
@@ -500,7 +500,7 @@ namespace #{NAMESPACE}#
             /// <inheritdoc />
             public bool TryGetComponents([NotNullWhen(true)] out TUnitIn1? unit1, [NotNullWhen(true)] out TUnitIn2? unit2, [NotNullWhen(true)] out TUnitIn3? unit3)
             {
-                throw new NotImplementedException();
+                throw new NotSupportedException();
             }
 
             /// <inheritdoc />
@@ -734,6 +734,7 @@ namespace Quantify.NET.Attributes
                 prefixableUnitProperties.AppendLine($"public TCompositeUnit {u} {{ get; }}").Append("            ");
             }
 
+            var prefixableUnitImplementations = new StringBuilder();
             var compositeUnitInterfaces = new StringBuilder();
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
             {
@@ -741,16 +742,15 @@ namespace Quantify.NET.Attributes
                 compositeUnitInterfaces.AppendLine($"/// Starts composing a new unit using {u}").Append("            ");
                 compositeUnitInterfaces.AppendLine("/// </summary>").Append("            ");
                 compositeUnitInterfaces.AppendLine($"public static abstract TCompositeUnit {u} {{ get; }}").Append("            ");
+                
+                prefixableUnitImplementations.AppendLine("/// <inheritdoc/>").Append("            ");
+                prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.CreateFrom(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
             }
 
-            var prefixableUnitImplementations = new StringBuilder();
             var unitsStringBuilder = new StringBuilder();
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
-                prefixableUnitImplementations.AppendLine("/// <inheritdoc/>").Append("            ");
-                prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.CreateFrom(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
-
                 unitsStringBuilder.Append(u).Append(", ");
                 foreach (var alias in unit.AliasUnits[u])
                 {

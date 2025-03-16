@@ -32,7 +32,7 @@ namespace Quantify.NET.Quantities
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricCurrentUnit.SIBaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return ElectricCurrentUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
         }
 
         /// <summary>
@@ -53,7 +53,7 @@ namespace Quantify.NET.Quantities
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return TimeUnit.SIBaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return TimeUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
         }
     }
 }

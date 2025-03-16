@@ -135,6 +135,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
     /// <typeparam name="TUnit1"></typeparam>
     /// <typeparam name="TUnit2"></typeparam>
     /// <typeparam name="TUnit3"></typeparam>
+    /// <typeparam name="TUnit4"></typeparam>
     /// <typeparam name="TCompositeUnit"></typeparam>
     public class SquaredUnitBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TCompositeUnit> : ICompositeUnit<TUnit1, TUnit2, TUnit3, TUnit4>
         where TCompositeUnit : ICompositeUnit<TUnit1, TUnit2, TUnit3, TUnit4>

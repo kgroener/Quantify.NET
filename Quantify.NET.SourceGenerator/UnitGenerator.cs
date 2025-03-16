@@ -31,6 +31,11 @@ namespace Quantify.NET.SourceGenerator
 
             context.RegisterPostInitializationOutput(
                 ctx => ctx.AddSource(
+                    "NonCompositeUnitAttribute.g.cs",
+                    SourceText.From(Sources.GetNonCompositeUnitAttributeSource(), Encoding.UTF8)));
+
+            context.RegisterPostInitializationOutput(
+                ctx => ctx.AddSource(
                     "UnitAliasAttribute.g.cs",
                     SourceText.From(Sources.GetUnitAliasAttributeSource(), Encoding.UTF8)));
 
@@ -74,6 +79,12 @@ namespace Quantify.NET.SourceGenerator
                 }
 
                 if (!propertySymbol.Type.HasOrInheritsFromType(propertySymbol.ContainingType) || propertySymbol.Name.EndsWith("BaseUnit"))
+                {
+                    continue;
+                }
+
+                bool isNonCompositeUnit = propertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.NonCompositeUnitAttribute");
+                if (isNonCompositeUnit)
                 {
                     continue;
                 }

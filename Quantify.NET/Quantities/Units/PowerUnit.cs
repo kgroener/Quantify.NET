@@ -9,9 +9,15 @@ using static Quantify.NET.Quantities.Units.ForceUnit;
 
 using CompositePowerUnitFromEnergyUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.EnergyUnit,
-    Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.TimeUnit, 
+    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
         Quantify.NET.Quantities.Units.EnergyUnit,
         Quantify.NET.Quantities.Units.PowerUnit>>;
+
+using CompositePowerUnitFromElectricUnitBuilder = 
+    Quantify.NET.Quantities.Units.ElectricCurrentUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.ElectricPotentialDifferenceUnit,
+        Quantify.NET.Quantities.Units.PowerUnit>;
 
 using CompositePowerUnitFromForceUnitBuilder = Quantify.NET.Quantities.Units.VelocityUnit.CompositeUnitBuilder<Quantify.NET.Quantities.Units.ForceUnit, Quantify.NET.Quantities.Units.PowerUnit>;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -24,9 +30,9 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record PowerUnit :
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositePowerUnitBuilder>,
-        ICompositeUnit<EnergyUnit, TimeUnit>,
-        ICompositeUnit<ForceUnit, VelocityUnit>, IStaticForceUnits<CompositePowerUnitFromForceUnitBuilder>
-    //TODO: ICompositeUnit<VoltageUnit, ElectricCurrentUnit>,
+        ICompositeUnit<EnergyUnit, TimeUnit>, IStaticEnergyUnits<CompositePowerUnitFromEnergyUnitBuilder>,
+        ICompositeUnit<ForceUnit, VelocityUnit>, IStaticForceUnits<CompositePowerUnitFromForceUnitBuilder>,
+        ICompositeUnit<ElectricPotentialDifferenceUnit, ElectricCurrentUnit>, ElectricPotentialDifferenceUnit.IStaticElectricPotentialDifferenceUnits<CompositePowerUnitFromElectricUnitBuilder>
     //TODO: ICompositeUnit<TorqueUnit, AngularVelocityUnit>
     {
         /// <inheritdoc />
@@ -45,6 +51,8 @@ namespace Quantify.NET.Quantities.Units
         public static CompositePowerUnitFromEnergyUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
         /// <inheritdoc />
         public static CompositePowerUnitFromEnergyUnitBuilder Erg => EnergyUnit.Erg;
+        /// <inheritdoc />
+        public static CompositePowerUnitFromEnergyUnitBuilder Foe => EnergyUnit.Foe;
         /// <inheritdoc />
         public static CompositePowerUnitFromEnergyUnitBuilder FootPound => EnergyUnit.FootPound;
         /// <inheritdoc />
@@ -67,6 +75,10 @@ namespace Quantify.NET.Quantities.Units
         public static CompositePowerUnitFromForceUnitBuilder Poundal => ForceUnit.Poundal;
         /// <inheritdoc />
         public static CompositePowerUnitFromForceUnitBuilder PoundForce => ForceUnit.PoundForce;
+        /// <inheritdoc />
+        public static CompositePowerUnitFromElectricUnitBuilder Volt => ElectricPotentialDifferenceUnit.Volt;
+        /// <inheritdoc />
+        public static CompositePowerUnitFromElectricUnitBuilder Statvolt => ElectricPotentialDifferenceUnit.Statvolt;
 
         /// <inheritdoc />
         public static PowerUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Cubed;
@@ -112,7 +124,9 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The decibel-milliwatt is a logarithmic scale unit of power. Where 0 dBm is equal to 1 milliwatt and a 10 dBm increase is equal to a ten-fold increase in power.
         /// </summary>
+        [NonCompositeUnit]
         public static PowerUnit DecibelMilliwatt { get; } = new("dBm", "decibel-milliwatt", d => Math.Pow(10, d / 10) / 1000, w => (10 * Math.Log10(w)) + 30);
+
 
         static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.CreateFrom(EnergyUnit unit1, TimeUnit unit2)
         {
@@ -168,6 +182,17 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
+        static ICompositeUnit<ElectricPotentialDifferenceUnit, ElectricCurrentUnit> ICompositeUnit<ElectricPotentialDifferenceUnit, ElectricCurrentUnit>.CreateFrom(ElectricPotentialDifferenceUnit unit1, ElectricCurrentUnit unit2)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public bool TryGetComponents([NotNullWhen(true)] out ElectricPotentialDifferenceUnit? unit1, [NotNullWhen(true)] out ElectricCurrentUnit? unit2)
+        {
+            return TryGetComponents<ElectricPotentialDifferenceUnit, ElectricCurrentUnit>(out unit1, out unit2);
+        }
+
         /// <summary>
         /// Creates a new instance of <see cref="PowerUnit"/> from the given mass, length and time units.
         /// </summary>
@@ -206,6 +231,24 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <summary>
+        /// Creates a new instance of <see cref="PowerUnit"/> from the given electric potential and electric current units.
+        /// </summary>
+        /// <param name="electricPotential"></param>
+        /// <param name="electricCurrent"></param>
+        /// <returns></returns>
+        public static PowerUnit CreateFrom(ElectricPotentialDifferenceUnit electricPotential, ElectricCurrentUnit electricCurrent)
+        {
+            var abbreviation = $"{electricPotential.Abbreviation}.{electricCurrent.Abbreviation}";
+            return GetOrAdd(
+                abbreviation,
+                abr => new PowerUnit(
+                    abr,
+                    $"{electricPotential.Name} {electricCurrent.Name}",
+                    electricPotential.FactorToBase * electricCurrent.FactorToBase,
+                    false));
+        }
+
+        /// <summary>
         /// Creates a new instance of <see cref="PowerUnit"/> from the given force and velocity units.
         /// </summary>
         /// <param name="force"></param>
@@ -223,10 +266,13 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
+        
+
         public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IBaseMassUnits<CompositePowerUnitBuilder>,
             IBaseForceUnits<CompositePowerUnitFromForceUnitBuilder>,
-            IBaseEnergyUnits<CompositePowerUnitFromEnergyUnitBuilder>
+            IBaseEnergyUnits<CompositePowerUnitFromEnergyUnitBuilder>,
+            ElectricPotentialDifferenceUnit.IBaseElectricPotentialDifferenceUnits<CompositePowerUnitFromElectricUnitBuilder>
         {
             /// <inheritdoc />
             public CompositePowerUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
@@ -283,12 +329,19 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc />
             public CompositePowerUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc />
+            public CompositePowerUnitFromElectricUnitBuilder Volt => ElectricPotentialDifferenceUnit.Volt.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc />
+            public CompositePowerUnitFromElectricUnitBuilder Statvolt => ElectricPotentialDifferenceUnit.Statvolt.GetPrefixedUnit(_prefix);
         }
 
         public partial interface IPrefixablePowerUnits<out TCompositeUnit> :
             IPrefixableBaseMassUnits<CompositePowerUnitBuilder>,
             IPrefixableBaseForceUnits<CompositePowerUnitFromForceUnitBuilder>,
-            IPrefixableBaseEnergyUnits<CompositePowerUnitFromEnergyUnitBuilder>
+            IPrefixableBaseEnergyUnits<CompositePowerUnitFromEnergyUnitBuilder>,
+            ElectricPotentialDifferenceUnit.IPrefixableBaseElectricPotentialDifferenceUnits<CompositePowerUnitFromElectricUnitBuilder>
         {
 
         }

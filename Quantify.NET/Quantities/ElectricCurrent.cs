@@ -11,7 +11,8 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricCurrent : IQuantity<ElectricCurrent, double, ElectricCurrentUnit>,
-                                                     IMultiplyOperators<ElectricCurrent, Time, ElectricCharge>
+                                                     IMultiplyOperators<ElectricCurrent, Time, ElectricCharge>,
+        IMultiplyOperators<ElectricCurrent, ElectricPotentialDifference, Power>
     {
         /// <summary>
         ///     Multiplies the electric current by time resulting in an electric charge
@@ -22,6 +23,17 @@ namespace Quantify.NET.Quantities
         public static ElectricCharge operator *(ElectricCurrent left, Time right)
         {
             return ElectricChargeUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value * right.Value);
+        }
+
+        /// <summary>
+        ///    Multiplies the electric current by electric potential difference resulting in power
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Power operator *(ElectricCurrent left, ElectricPotentialDifference right)
+        {
+            return PowerUnit.CreateFrom(right.Unit, left.Unit).WithValue(left.Value * right.Value);
         }
     }
 }

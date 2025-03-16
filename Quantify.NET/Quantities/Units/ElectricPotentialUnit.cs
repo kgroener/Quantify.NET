@@ -128,11 +128,14 @@ namespace Quantify.NET.Quantities.Units
             var abbreviation = $"{power.Abbreviation}.{electricCurrent.Abbreviation}⁻¹";
             return GetOrAdd(
                 abbreviation,
-                abr => new ElectricPotentialUnit(
-                    abr,
-                    $"{power.Name} per {electricCurrent.Name}",
-                    power.FactorToBase / electricCurrent.FactorToBase,
-                    false));
+                abr =>
+                {
+                    return new ElectricPotentialUnit(
+                        abr,
+                        $"{power.Name} per {electricCurrent.Name}",
+                        power.FactorToBase / electricCurrent.FactorToBase,
+                        false);
+                });
         }
 
         /// <inheritdoc />
@@ -184,8 +187,9 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>(out unit1, out unit2, out unit3, out unit4);
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : MassUnit.IBaseMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>, PowerUnit.IBasePowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
-
+        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : 
+            MassUnit.IBaseMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>, 
+            PowerUnit.IBasePowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
         {
             /// <inheritdoc />
             public CompositeElectricPotentialUnitFromMassUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
@@ -210,9 +214,6 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc />
             public CompositeElectricPotentialUnitFromPowerUnitBuilder MetricHorsepower => PowerUnit.MetricHorsepower.GetPrefixedUnit(_prefix);
-
-            /// <inheritdoc />
-            public CompositeElectricPotentialUnitFromPowerUnitBuilder DecibelMilliwatt => PowerUnit.DecibelMilliwatt.GetPrefixedUnit(_prefix);
         }
 
         public partial interface IPrefixableElectricPotentialUnits<out TCompositeUnit> : MassUnit.IPrefixableBaseMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>, PowerUnit.IPrefixableBasePowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>

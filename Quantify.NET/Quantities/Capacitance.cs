@@ -30,7 +30,7 @@ namespace Quantify.NET.Quantities
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricChargeUnit.SIBaseUnit.WithValue(leftBase.Value * rightBase.Value);
+            return ElectricChargeUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
         }
 
         /// <summary>
@@ -51,7 +51,7 @@ namespace Quantify.NET.Quantities
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricPotentialUnit.SIBaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return ElectricPotentialUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
         }
     }
 }

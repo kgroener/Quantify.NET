@@ -1,6 +1,7 @@
 ﻿using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
+using System.Numerics;
 
 namespace Quantify.NET.Quantities
 {
@@ -18,8 +19,20 @@ namespace Quantify.NET.Quantities
     ///     A difference in <see cref="ElectricPotential" />>
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct ElectricPotentialDifference : IQuantity<ElectricPotentialDifference, double, ElectricPotentialDifferenceUnit>
+    public readonly partial struct ElectricPotentialDifference : IQuantity<ElectricPotentialDifference, double, ElectricPotentialDifferenceUnit>,
+        IMultiplyOperators<ElectricPotentialDifference, ElectricCurrent, Power>
     {
+        /// <summary>
+        ///    Multiplies the electric potential difference by electric current resulting in power
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Power operator *(ElectricPotentialDifference left, ElectricCurrent right)
+        {
+            return PowerUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value * right.Value);
+        }
+
         /// <summary>
         ///     Implicitly converts this quantity to the voltage type
         /// </summary>

@@ -140,11 +140,14 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1.Unit1, unit1.Unit2, unit1.Unit3, unit2);
         }
 
+        
+        /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out ElectricChargeUnit? unit1, [NotNullWhen(true)] out ElectricPotentialUnit? unit2)
         {
             return TryGetComponents<ElectricChargeUnit, ElectricPotentialUnit>(out unit1, out unit2);
         }
 
+        /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out ElectricCurrentUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2, [NotNullWhen(true)] out MassUnit? unit3, [NotNullWhen(true)] out LengthUnit? unit4)
         {
             return TryGetComponents<ElectricCurrentUnit, TimeUnit, MassUnit, LengthUnit>(out unit1, out unit2, out unit3, out unit4);

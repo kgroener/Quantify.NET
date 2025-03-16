@@ -640,6 +640,18 @@ namespace Quantify.NET.Attributes
 }
 ";
 
+        private const string NonCompositeUnitMarkerAttribute = @"
+#nullable enable
+
+namespace Quantify.NET.Attributes
+{
+    [System.AttributeUsage(System.AttributeTargets.Property)]
+    internal class NonCompositeUnitAttribute : System.Attribute
+    {
+    }
+}
+";
+
         private const string UnitAliasAttribute = @"
 #nullable enable
 
@@ -678,6 +690,11 @@ namespace Quantify.NET.Attributes
         public static string GetUnitAliasAttributeSource()
         {
             return UnitAliasAttribute;
+        }
+
+        public static string GetNonCompositeUnitAttributeSource()
+        {
+            return NonCompositeUnitMarkerAttribute;
         }
 
         public static string GetQuantitySource(QuantityToGenerate quantity)

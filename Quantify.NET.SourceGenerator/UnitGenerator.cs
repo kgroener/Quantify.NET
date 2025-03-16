@@ -73,7 +73,7 @@ namespace Quantify.NET.SourceGenerator
                     continue;
                 }
 
-                if (!propertySymbol.Type.HasOrInheritsFromType(propertySymbol.ContainingType) || propertySymbol.Name == "SIBaseUnit")
+                if (!propertySymbol.Type.HasOrInheritsFromType(propertySymbol.ContainingType) || propertySymbol.Name.EndsWith("BaseUnit"))
                 {
                     continue;
                 }

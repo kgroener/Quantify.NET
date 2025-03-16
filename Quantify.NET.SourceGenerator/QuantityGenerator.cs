@@ -9,7 +9,7 @@ namespace Quantify.NET.SourceGenerator
     [Generator(LanguageNames.CSharp)]
     public class QuantityGenerator : IIncrementalGenerator
     {
-        private static readonly HashSet<string> _unitsGenerated = new();
+        private readonly HashSet<string> _unitsGenerated = new();
 
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
@@ -30,10 +30,10 @@ namespace Quantify.NET.SourceGenerator
                     static (ctx, _) => GetQuantityToGenerate(ctx.SemanticModel, ctx.TargetNode))
                 .Where(static m => m is not null);
 
-            context.RegisterSourceOutput(quantitiesToGenerate, static (spc, source) => Execute(source, spc));
+            context.RegisterSourceOutput(quantitiesToGenerate, (spc, source) => Execute(source, spc));
         }
 
-        private static void Execute(QuantityToGenerate? quantity, SourceProductionContext spc)
+        private void Execute(QuantityToGenerate? quantity, SourceProductionContext spc)
         {
             if (quantity == null)
             {

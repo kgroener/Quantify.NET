@@ -117,7 +117,7 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2, other: 1);
 
         /// <inheritdoc />
-        public static CentrifugalForceUnit SIBaseUnit { get; } = Gram.Meter.Radian.Per.Second.Squared;
+        public static CentrifugalForceUnit SIBaseUnit => Gram.Meter.Radian.Per.Second.Squared;
 
         /// <inheritdoc />
         public static CentrifugalForceUnit BaseUnit => SIBaseUnit;

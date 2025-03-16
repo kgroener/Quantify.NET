@@ -39,7 +39,7 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>, MassUnit.IStaticMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>, PowerUnit.IStaticPowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
     {
         /// <inheritdoc />
-        public static ElectricPotentialUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere;
+        public static ElectricPotentialUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere;
         /// <inheritdoc />
         public static ElectricPotentialUnit BaseUnit => Volt;
 

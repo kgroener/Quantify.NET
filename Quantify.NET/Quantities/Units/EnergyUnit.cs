@@ -24,7 +24,7 @@ namespace Quantify.NET.Quantities.Units
                                       ICompositeUnit<ForceUnit, LengthUnit>, IStaticForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
     {
         /// <inheritdoc />
-        public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;
+        public static EnergyUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Squared;
         /// <inheritdoc />
         public static EnergyUnit BaseUnit => Joule;
         /// <inheritdoc />

@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities.Units
                                          ICompositeUnit<AngleUnit, TimeUnit>, AngleUnit.IStaticAngleUnits<CompositeFrequencyUnitBuilder>
     {
         /// <inheritdoc />
-        public static FrequencyUnit SIBaseUnit { get; } = Per.Second;
+        public static FrequencyUnit SIBaseUnit => Per.Second;
         /// <inheritdoc />
         public static FrequencyUnit BaseUnit => Per.Second;
         /// <inheritdoc />

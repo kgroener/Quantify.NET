@@ -103,7 +103,7 @@ namespace Quantify.NET.Quantities.Units
         public static LengthUnit AstronomicalUnit { get; } = new LengthUnit("AU", "astronomical unit", 149598072995, false);
 
         /// <inheritdoc />
-        public static LengthUnit SIBaseUnit { get; } = Meter;
+        public static LengthUnit SIBaseUnit => Meter;
         /// <inheritdoc />
         public static LengthUnit BaseUnit => SIBaseUnit;
         /// <inheritdoc />

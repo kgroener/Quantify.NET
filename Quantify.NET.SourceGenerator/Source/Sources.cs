@@ -65,6 +65,12 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public #{QUANTITY_NAME}# ConvertToBaseUnit()
         {
+            return Create(Unit.Convert(Value, #{QUANTITY_UNIT}#.BaseUnit), #{QUANTITY_UNIT}#.BaseUnit);
+        }
+
+        /// <inheritdoc />
+        public #{QUANTITY_NAME}# ConvertToSIUnit()
+        {
             return Create(Unit.Convert(Value, #{QUANTITY_UNIT}#.SIBaseUnit), #{QUANTITY_UNIT}#.SIBaseUnit);
         }
 
@@ -351,6 +357,7 @@ namespace #{NAMESPACE}#
         /// </summary>
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : 
             CompositeUnitBuilderBase<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TCompositeUnit>,
+            ICompositeUnit<None, TUnitIn>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, #{UNIT_NAME}#>,
             IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>
             where TCompositeUnit : ICompositeUnit<TUnitIn, #{UNIT_NAME}#>
@@ -380,6 +387,18 @@ namespace #{NAMESPACE}#
             public static implicit operator CompositeUnitBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit);
+            }
+
+            /// <inheritdoc />
+            public static ICompositeUnit<None, TUnitIn> CreateFrom(None unit1, TUnitIn unit2)
+            {
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(unit2);
+            }
+
+            /// <inheritdoc />
+            bool ICompositeUnit<None, TUnitIn>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out TUnitIn? unit2)
+            {
+                throw new NotSupportedException();
             }
         }
 

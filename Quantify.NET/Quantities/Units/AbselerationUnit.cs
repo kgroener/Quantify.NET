@@ -26,7 +26,7 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(length: 1, time: 3);
 
         /// <inheritdoc />
-        public static AbselerationUnit SIBaseUnit { get; } = Meter.Second.Cubed;
+        public static AbselerationUnit SIBaseUnit => Meter.Second.Cubed;
 
         /// <inheritdoc/>
         public static AbselerationUnit BaseUnit => SIBaseUnit;

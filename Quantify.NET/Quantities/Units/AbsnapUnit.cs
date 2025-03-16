@@ -27,7 +27,7 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(length: 1, time: 5);
 
         /// <inheritdoc />
-        public static AbsnapUnit SIBaseUnit { get; } = Meter.Second.ToTheFifthPower;
+        public static AbsnapUnit SIBaseUnit => Meter.Second.ToTheFifthPower;
 
         /// <inheritdoc/>
         public static AbsnapUnit BaseUnit => SIBaseUnit;

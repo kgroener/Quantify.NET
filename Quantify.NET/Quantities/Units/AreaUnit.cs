@@ -8,7 +8,9 @@ using static Quantify.NET.Quantities.Units.EnergyUnit;
 using static Quantify.NET.Quantities.Units.ForceUnit;
 using static Quantify.NET.Quantities.Units.LengthUnit;
 using static Quantify.NET.Quantities.Units.MassUnit;
-using CompositeAreaUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.AreaUnit>;
+using CompositeAreaUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+    Quantify.NET.Quantities.Units.LengthUnit, 
+    Quantify.NET.Quantities.Units.AreaUnit>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -103,7 +105,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AreaUnit SIBaseUnit { get; } = Meter.Squared;
+        public static AreaUnit SIBaseUnit => Meter.Squared;
 
         /// <inheritdoc />
         public static AreaUnit BaseUnit => SIBaseUnit;

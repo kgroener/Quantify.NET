@@ -15,9 +15,9 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record VolumeUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
     {
         /// <inheritdoc />
-        public static VolumeUnit SIBaseUnit { get; } = Meter.Cubed;
+        public static VolumeUnit SIBaseUnit => Meter.Cubed;
         /// <inheritdoc />
-        public static VolumeUnit BaseUnit { get; } = SIBaseUnit;
+        public static VolumeUnit BaseUnit => SIBaseUnit;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new Dimensions(length: 3);

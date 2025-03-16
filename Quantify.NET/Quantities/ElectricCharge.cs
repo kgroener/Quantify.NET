@@ -29,10 +29,10 @@ namespace Quantify.NET.Quantities
                 return electricCurrent.WithValue(left.Value / right.Value);
             }
 
-            var siLeft = left.ConvertToBaseUnit();
-            var siRight = right.ConvertToBaseUnit();
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricCurrentUnit.SIBaseUnit.WithValue(siLeft.Value / siRight.Value);
+            return ElectricCurrentUnit.SIBaseUnit.WithValue(leftBase.Value / rightBase.Value);
         }
 
         /// <summary>
@@ -50,10 +50,10 @@ namespace Quantify.NET.Quantities
                 return time.WithValue(left.Value / right.Value);
             }
 
-            var siLeft = left.ConvertToBaseUnit();
-            var siRight = right.ConvertToBaseUnit();
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
 
-            return TimeUnit.SIBaseUnit.WithValue(siLeft.Value / siRight.Value);
+            return TimeUnit.SIBaseUnit.WithValue(leftBase.Value / rightBase.Value);
         }
     }
 }

@@ -48,7 +48,7 @@ namespace Quantify.NET.Quantities.Units
 
     {
         /// <inheritdoc />
-        public static AbsorbedDoseRateUnit SIBaseUnit { get; } = Meter.Squared.Per.Second.Cubed;
+        public static AbsorbedDoseRateUnit SIBaseUnit => Meter.Squared.Per.Second.Cubed;
 
         /// <inheritdoc/>
         public static AbsorbedDoseRateUnit BaseUnit => Gray.Per.Second;

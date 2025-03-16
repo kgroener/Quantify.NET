@@ -60,7 +60,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeAbsorbedDoseUnitBuilder FootPound => EnergyUnit.FootPound;
 
         /// <inheritdoc />
-        public static AbsorbedDoseUnit SIBaseUnit { get; } = Meter.Squared.Per.Second.Squared;
+        public static AbsorbedDoseUnit SIBaseUnit => Meter.Squared.Per.Second.Squared;
 
         /// <summary>
         ///   The base unit of absorbed dose in the International System of Units is the Gray.

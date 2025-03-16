@@ -31,7 +31,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The base unit of luminous intensity is the candela (cd).
         /// </summary>
-        public static LuminousIntensityUnit SIBaseUnit { get; } = Candela;
+        public static LuminousIntensityUnit SIBaseUnit => Candela;
         /// <inheritdoc/>
         public static LuminousIntensityUnit BaseUnit => SIBaseUnit;
         /// <inheritdoc />

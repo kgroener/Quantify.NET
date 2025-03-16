@@ -33,7 +33,7 @@ namespace Quantify.NET.Quantities.Units
                                       ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeActionUnitFromMassBuilder>
     {
         /// <inheritdoc />
-        public static ActionUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Cubed.Per.Second;
+        public static ActionUnit SIBaseUnit => Kilo.Gram.Meter.Cubed.Per.Second;
 
         /// <summary>
         /// The base unit of action in the International System of Units is the Joule per Hertz.

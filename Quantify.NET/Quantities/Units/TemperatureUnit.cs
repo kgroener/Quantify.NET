@@ -15,10 +15,10 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record TemperatureUnit 
     {
         /// <inheritdoc />
-        public static TemperatureUnit SIBaseUnit { get; } = Kelvin;
+        public static TemperatureUnit SIBaseUnit => Kelvin;
 
         /// <inheritdoc />
-        public static TemperatureUnit BaseUnit { get; } = SIBaseUnit;
+        public static TemperatureUnit BaseUnit => SIBaseUnit;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(temperature: 1);

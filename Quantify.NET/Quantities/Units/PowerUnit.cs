@@ -69,10 +69,10 @@ namespace Quantify.NET.Quantities.Units
         public static CompositePowerUnitFromForceUnitBuilder PoundForce => ForceUnit.PoundForce;
 
         /// <inheritdoc />
-        public static PowerUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed;
+        public static PowerUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Cubed;
 
         /// <inheritdoc />
-        public static PowerUnit BaseUnit { get; } = Joule.Per.Second;
+        public static PowerUnit BaseUnit => Joule.Per.Second;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3);
 

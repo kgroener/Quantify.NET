@@ -64,9 +64,9 @@ namespace Quantify.NET.Quantities.Units
         public static TimeUnit Century { get; } = new("century", "century", 3153600000, false);
 
         /// <inheritdoc />
-        public static TimeUnit SIBaseUnit { get; } = Second;
+        public static TimeUnit SIBaseUnit => Second;
         /// <inheritdoc />
-        public static TimeUnit BaseUnit { get; } = SIBaseUnit;
+        public static TimeUnit BaseUnit => SIBaseUnit;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(1);
     }

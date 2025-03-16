@@ -28,10 +28,10 @@ namespace Quantify.NET.Quantities
                 return mass.WithValue(left.Value * right.Value);
             }
 
-            var siLeft = left.ConvertToBaseUnit();
-            var siRight = right.ConvertToBaseUnit();
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
 
-            return Mass.Create(siLeft.Value * siRight.Value, MassUnit.SIBaseUnit);
+            return Mass.Create(leftBase.Value * rightBase.Value, MassUnit.SIBaseUnit);
         }
     }
 }

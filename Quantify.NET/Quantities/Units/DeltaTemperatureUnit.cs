@@ -12,7 +12,7 @@ namespace Quantify.NET.Quantities.Units
 
     {
         /// <inheritdoc />
-        public static DeltaTemperatureUnit SIBaseUnit { get; } = Kelvin;
+        public static DeltaTemperatureUnit SIBaseUnit => Kelvin;
         /// <inheritdoc />
         public static DeltaTemperatureUnit BaseUnit => SIBaseUnit;
 

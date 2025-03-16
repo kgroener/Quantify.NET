@@ -38,7 +38,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static MassFlowUnit SIBaseUnit { get; } = Kilo.Gram.Per.Kilo.Second;
+        public static MassFlowUnit SIBaseUnit => Kilo.Gram.Per.Kilo.Second;
         /// <inheritdoc />
         public static MassFlowUnit BaseUnit => SIBaseUnit;
         /// <inheritdoc />

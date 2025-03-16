@@ -21,7 +21,7 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2);
 
         /// <inheritdoc />
-        public static ForceUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Squared;
+        public static ForceUnit SIBaseUnit => Kilo.Gram.Meter.Per.Second.Squared;
 
         /// <inheritdoc />
         public static ForceUnit BaseUnit => Newton;

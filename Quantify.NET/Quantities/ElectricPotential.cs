@@ -42,7 +42,6 @@ namespace Quantify.NET.Quantities
         /// <param name="v"></param>
         public static implicit operator ElectricPotentialDifference(Voltage v)
         {
-            //v = ElectricPotentialDifferenceUnit.Volt.WithValue(10);
             return new ElectricPotentialDifference(v.Value, v.Unit);
         }
     }

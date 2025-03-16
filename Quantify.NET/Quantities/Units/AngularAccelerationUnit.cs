@@ -58,7 +58,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AngularAccelerationUnit SIBaseUnit { get; } = Radian.Per.Second.Squared;
+        public static AngularAccelerationUnit SIBaseUnit => Radian.Per.Second.Squared;
 
         /// <inheritdoc/>
         public static AngularAccelerationUnit BaseUnit => SIBaseUnit;

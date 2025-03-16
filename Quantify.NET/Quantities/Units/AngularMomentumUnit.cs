@@ -63,7 +63,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AngularMomentumUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second;
+        public static AngularMomentumUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second;
 
         /// <inheritdoc />
         public static AngularMomentumUnit BaseUnit => Kilo.Gram.Meter.Squared.Per.Second;

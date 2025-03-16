@@ -184,7 +184,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<ElectricPotentialDifferenceUnit, ElectricCurrentUnit> ICompositeUnit<ElectricPotentialDifferenceUnit, ElectricCurrentUnit>.CreateFrom(ElectricPotentialDifferenceUnit unit1, ElectricCurrentUnit unit2)
         {
-            throw new NotImplementedException();
+            return CreateFrom(unit1, unit2);
         }
 
         /// <inheritdoc/>
@@ -265,8 +265,6 @@ namespace Quantify.NET.Quantities.Units
                     force.FactorToBase * velocity.FactorToBase,
                     false));
         }
-
-        
 
         public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
             IBaseMassUnits<CompositePowerUnitBuilder>,

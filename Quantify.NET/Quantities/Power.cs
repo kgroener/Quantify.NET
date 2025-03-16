@@ -64,7 +64,6 @@ namespace Quantify.NET.Quantities
         /// <param name="left"></param>
         /// <param name="right"></param>
         /// <returns></returns>
-        /// <exception cref="System.NotImplementedException"></exception>
         public static ElectricPotentialDifference operator /(Power left, ElectricCurrent right)
         {
             if (left.Unit.TryGetComponents(out ElectricPotentialDifferenceUnit? electricPotential, out ElectricCurrentUnit? electricCurrent))

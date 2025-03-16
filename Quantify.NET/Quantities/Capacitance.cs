@@ -39,7 +39,6 @@ namespace Quantify.NET.Quantities
         /// <param name="left"></param>
         /// <param name="right"></param>
         /// <returns></returns>
-        /// <exception cref="System.NotImplementedException"></exception>
         public static ElectricPotential operator /(Capacitance left, ElectricCharge right)
         {
             if (left.Unit.TryGetComponents(out var electricCharge, out var electricPotential))

@@ -136,7 +136,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |AreaDensity|kg.m^-2|Area density is the mass per unit area.|[link](https://en.wikipedia.org/wiki/Area_density)
 |Capacitance|F|Capacitance is the ability of a body to store an electrical charge.|[link](https://en.wikipedia.org/wiki/Capacitance)
 |CentrifugalForce|N.rad| Centrifugal force is a fictitious force that appears to act on an object moving in a circular path.|[link](https://en.wikipedia.org/wiki/Centrifugal_force)
-|ChemicalPotential|J.mol^-1|description|TODO
+|ChemicalPotential|J.mol^-1|Chemical potential is a measure of the energy that is stored in a substance due to the arrangement of its atoms or molecules.|[link](https://en.wikipedia.org/wiki/Chemical_potential)
 |Compressibility|Pa^-1|description|TODO
 |Crackle|m.s^-5|description|TODO
 |DeltaTemperature|ΔK|The difference in temperature|[link](https://en.wikipedia.org/wiki/Temperature)

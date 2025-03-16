@@ -1,0 +1,30 @@
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Units;
+using System.ComponentModel.DataAnnotations;
+using System.Numerics;
+
+namespace Quantify.NET.Quantities
+{
+    /// <summary>
+    /// Chemical potential is a measure of the energy that is stored in a substance due to the arrangement of its atoms or molecules.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct ChemicalPotential : IQuantity<ChemicalPotential, double, ChemicalPotentialUnit>,
+        IMultiplyOperators<ChemicalPotential, AmountOfSubstance, Energy>
+    {
+        public static Energy operator *(ChemicalPotential left, AmountOfSubstance right)
+        {
+            if (left.Unit.TryGetComponents(out EnergyUnit? energy, out AmountOfSubstanceUnit? amountOfSubstance))
+            {
+                right.ConvertTo(amountOfSubstance);
+                return energy.WithValue(left.Value * right.Value);
+            }
+
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return EnergyUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
+        }
+    }
+}

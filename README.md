@@ -142,7 +142,6 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |DeltaTemperature|ΔK|The difference in temperature|[link](https://en.wikipedia.org/wiki/Temperature)
 |Density|kg.l^-1|description|TODO
 |DynamicViscosity|Pa.s|description|TODO
-|ElectricalCapacitance|F|description|TODO
 |ElectricalConductance|S|description|TODO
 |ElectricalConductivity|S.m^-1|description|TODO
 |ElectricalFieldStrength|V.m^-1|description|TODO
@@ -155,13 +154,13 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ElectricCurrentDensity|A.m^-2|description|TODO
 |ElectricDipoleMoment|C.m|description|TODO
 |ElectricDisplacementField|C.m^-2|description|TODO
-|ElectricPotential|V|description|TODO
-|ElectricPotentialDifference (Voltage)|V|description|TODO
-|Energy|J|description|link
+|ElectricPotential|V|Electric potential is defined as the amount of work/energy needed per unit of electric charge to move the charge from a reference point to a specific point in an electric field.|[link](https://en.wikipedia.org/wiki/Electric_potential)
+|ElectricPotentialDifference (Voltage)|V|Electric potential difference is the difference in electric potential between two points|[link](https://en.wikipedia.org/wiki/Voltage)
+|Energy|J| Energy is the capacity to do work, where work is the action of a force through a distance.|[link](https://en.wikipedia.org/wiki/Energy)
 |EnergyDensity|J.m^-3|description|TODO
 |Entropy|J.K^-1|description|TODO
 |EquivalentDose|Sv|description|TODO
-|Force|N|description|link
+|Force|N|Force is the push or pull exerted on an object to change its motion.|[link](https://en.wikipedia.org/wiki/Force)
 |Frequency|Hz|description|link
 |HalfLife|s|description|TODO
 |Heat|J|description|TODO
@@ -174,17 +173,17 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Irradiance|W.m^-2|description|TODO
 |Jerk|m.s^-3|description|TODO
 |KinematicViscosity|m^2.s^-1|description|TODO
-|Length|m|description|link
+|Length|m|Length is a measure of distance between two points.|[link](https://en.wikipedia.org/wiki/Length)
 |LinearDensity|kg.m^-1|description|TODO
 |LuminousFlux|lm|description|TODO
-|LuminousIntensity|cd|description|TODO
+|LuminousIntensity|cd|Luminous intensity is a measure of the wavelength-weighted power emitted by a light source in a particular direction per unit solid angle, based on the luminosity function, a standardized model of the sensitivity of the human eye.|[link](https://en.wikipedia.org/wiki/Luminous_intensity)
 |MagneticFieldStrength|A.m^-1|description|TODO
 |MagneticFlux|Wb|description|TODO
 |MagneticFluxDensity|T|description|TODO
 |MagneticMoment|A.m^2|description|TODO
 |MagneticReluctance|H^-1|description|TODO
 |Magnetization|A.m^-1|description|TODO
-|Mass|kg|description|link
+|Mass|kg|Mass is a measure of the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Mass)
 |MassConcentration|kg/kg|description|link
 |MassFlow|kg.s^-1|description|link
 |MolarConcentration|mol.m^-3|description|TODO
@@ -197,7 +196,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Permeability|H.m^-1|description|TODO
 |Permittivity|F.m^-1|description|TODO
 |Pop|m.s^-6|description|TODO
-|Power|W|description|link
+|Power|W|Power is the rate at which work is done or energy is transferred.|[link](https://en.wikipedia.org/wiki/Power_%28physics%29)
 |Pressure|Pa|description|TODO
 |PressureGradient|Pa.m^-1|description|TODO
 |Radiance|W.sr^-1.m^-2|description|TODO
@@ -207,16 +206,16 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Snap|m.s^-4|description|TODO
 |SolidAngle|sr|description|TODO
 |SpecificHeatCapacity|J.K^-1.kg^-1|description|TODO
-|Temperature|K|description|link
+|Temperature|K| Temperature is a physical quantity that quantitatively expresses the attribute of hotness or coldness. It reflects the average kinetic energy of the vibrating and colliding atoms making up a substance.|[link](https://en.wikipedia.org/wiki/Temperature)
 |TemperatureGradient|K.m^-1|description|TODO
 |ThermalConductivity|W.m^-1.K^-1|description|TODO
 |ThermalInsulance|m^2.K.W^-1|description|TODO
 |ThermalResistance|K.W^-1|description|TODO
 |ThermalResistivity|K.m.W^-1|description|TODO
-|Time|s|description|link
+|Time|s|Time is the indefinite continued progress of existence and events that occur in an apparently irreversible succession from the past, through the present, into the future.|[link](https://en.wikipedia.org/wiki/Time)
 |Torque|N.m|description|TODO
-|Velocity|m.s^-1|description|link
-|Volume|m^3|description|link
+|Velocity|m.s^-1|Velocity is the rate of change of the position of an object with respect to a frame of reference.|[link](https://en.wikipedia.org/wiki/Velocity)
+|Volume|m^3|Volume is the quantity that expresses the three-dimensional space occupied by a substance or enclosed by a surface.|[link](https://en.wikipedia.org/wiki/Volume)
 |VolumeConcentration|m\^3/m^3|description|TODO
 |VolumeFlow|m^3^.s^-1^|description|TODO
 |Weight|N|description|TODO

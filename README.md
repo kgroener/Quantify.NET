@@ -197,7 +197,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Permittivity|F.m^-1|description|TODO
 |Pop|m.s^-6|description|TODO
 |Power|W|Power is the rate at which work is done or energy is transferred.|[link](https://en.wikipedia.org/wiki/Power_%28physics%29)
-|Pressure|Pa|description|TODO
+|Pressure|Pa|Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.|[link](https://en.wikipedia.org/wiki/Pressure)
 |PressureGradient|Pa.m^-1|description|TODO
 |Radiance|W.sr^-1.m^-2|description|TODO
 |RadiantIntensity|W.sr^-1|description|TODO

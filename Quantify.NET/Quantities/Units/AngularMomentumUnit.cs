@@ -106,7 +106,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
             IMassUnits<CompositeAngularMomentumUnitBuilder>
         {
         /// <inheritdoc />

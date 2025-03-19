@@ -321,7 +321,7 @@ using static #{NAMESPACE}#.#{UNIT_NAME}#;
 namespace #{NAMESPACE}#
 {
     public partial record #{UNIT_NAME}# : 
-        PrefixableUnit<#{UNIT_NAME}#, #{VALUE_TYPE}#, CompositeUnitBuilder<None, #{UNIT_NAME}#>, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
+        PrefixableUnit<#{UNIT_NAME}#, #{VALUE_TYPE}#, CompositeUnitBuilder, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
         IUnitMetadata<#{UNIT_NAME}#>,
         IStatic#{UNIT_NAME}#s<#{UNIT_NAME}#>
     {
@@ -355,11 +355,47 @@ namespace #{NAMESPACE}#
         /// <summary>
         /// The composite builder class for #{UNIT_NAME}#.
         /// </summary>
+        public sealed class CompositeUnitBuilder :
+            CompositeUnitBuilderExtended<CompositeUnitBuilder, None, #{UNIT_NAME}#>,
+            ICompositeUnitBuilder<CompositeUnitBuilder, None, #{UNIT_NAME}#>,
+            IPrefixedUnitBuilder<CompositeUnitBuilder, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>
+        {
+            private CompositeUnitBuilder(None precedingUnit) : base(precedingUnit)
+            {
+            }
+
+            private CompositeUnitBuilder(MetricUnitPrefix prefix) : base(prefix)
+            {
+            }
+
+            /// <inheritdoc />
+            static IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#> IPrefixedUnitBuilder<CompositeUnitBuilder, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>.Create(
+                MetricUnitPrefix prefix)
+            {
+                return new CompositeUnitBuilder(prefix);
+            }
+
+            /// <inheritdoc />
+            public static CompositeUnitBuilder Create(None precedingUnit)
+            {
+                return new CompositeUnitBuilder(precedingUnit);
+            }
+
+            /// <inheritdoc />
+            public static implicit operator CompositeUnitBuilder(None unit)
+            {
+                return new CompositeUnitBuilder(unit);
+            }
+        }
+
+        /// <summary>
+        /// The composite builder class for #{UNIT_NAME}#.
+        /// </summary>
         public sealed class CompositeUnitBuilder<TUnitIn, TCompositeUnit> : 
             CompositeUnitBuilderBase<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TCompositeUnit>,
             ICompositeUnit<None, TUnitIn>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, TUnitIn, #{UNIT_NAME}#>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>>
             where TCompositeUnit : ICompositeUnit<TUnitIn, #{UNIT_NAME}#>
         {
             private CompositeUnitBuilder(TUnitIn precedingUnit) : base(precedingUnit)
@@ -371,7 +407,7 @@ namespace #{NAMESPACE}#
             }
 
             /// <inheritdoc />
-            static IPrefixable#{UNIT_NAME}#s<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>.Create(
+            static IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn, TCompositeUnit>, IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>>.Create(
                 MetricUnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(prefix);
@@ -408,7 +444,7 @@ namespace #{NAMESPACE}#
         public sealed class CompositeUnitBuilder<TUnitIn1, TUnitIn2, TCompositeUnit> : 
             CompositeUnitBuilderBase<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TCompositeUnit>, IntermediateComposedUnit<TUnitIn1, TUnitIn2>, TCompositeUnit>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TCompositeUnit>, TUnitIn1, TUnitIn2, #{UNIT_NAME}#>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TCompositeUnit>, IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>>
             where TCompositeUnit : ICompositeUnit<TUnitIn1, TUnitIn2, #{UNIT_NAME}#>
         {
             private CompositeUnitBuilder(IntermediateComposedUnit<TUnitIn1, TUnitIn2> precedingUnit) : base(precedingUnit)
@@ -420,7 +456,7 @@ namespace #{NAMESPACE}#
             }
 
             /// <inheritdoc />
-            static IPrefixable#{UNIT_NAME}#s<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>.Create(
+            static IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit> IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TCompositeUnit>, IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>>.Create(
                 MetricUnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn1, TUnitIn2, TCompositeUnit>(prefix);
@@ -455,7 +491,7 @@ namespace #{NAMESPACE}#
         public sealed class CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit> :
             CompositeUnitBuilderBase<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, IntermediateComposedUnit<TUnitIn1, TUnitIn2, TUnitIn3>, TCompositeUnit>,
             ICompositeUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, TUnitIn1, TUnitIn2, TUnitIn3, #{UNIT_NAME}#>,
-            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>
+            IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>>
             where TCompositeUnit : ICompositeUnit<TUnitIn1, TUnitIn2, TUnitIn3, #{UNIT_NAME}#>
         {
             private CompositeUnitBuilder(IntermediateComposedUnit<TUnitIn1, TUnitIn2, TUnitIn3> precedingUnit) : base(precedingUnit)
@@ -504,8 +540,8 @@ namespace #{NAMESPACE}#
             }
 
             /// <inheritdoc />
-            static IPrefixable#{UNIT_NAME}#s<TCompositeUnit>
-                IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>.Create(MetricUnitPrefix prefix)
+            static IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>
+                IPrefixedUnitBuilder<CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>, IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>>.Create(MetricUnitPrefix prefix)
             {
                 return new CompositeUnitBuilder<TUnitIn1, TUnitIn2, TUnitIn3, TCompositeUnit>(prefix);
             }
@@ -514,14 +550,38 @@ namespace #{NAMESPACE}#
         /// <summary>
         /// The composite builder class for #{UNIT_NAME}#.
         /// </summary>
-        public abstract partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
-            PrefixedCompositeUnitBuilder<IPrefixable#{UNIT_NAME}#s<TCompositeUnit>>,
+        public abstract partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit>,
             I#{UNIT_NAME}#s<TCompositeUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, #{UNIT_NAME}#>
+            where TSelf : CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit>
+        {
+            /// <summary>
+            /// Creates a new composite builder class for #{UNIT_NAME}# with a specified preceding unit.
+            /// </summary>
+            protected CompositeUnitBuilderExtended(TUnitIn precedingUnit) : base(precedingUnit)
+            {
+            }
+
+            /// <summary>
+            /// Creates a new composite builder class for #{UNIT_NAME}# with a specfied prefix.
+            /// </summary>
+            protected CompositeUnitBuilderExtended(MetricUnitPrefix prefix) : base(prefix)
+            {
+            }
+        }
+
+        /// <summary>
+        /// The composite builder class for #{UNIT_NAME}#.
+        /// </summary>
+        public abstract class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
+            PrefixedCompositeUnitBuilder<IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit>>,
+            IBase#{UNIT_NAME}#s<TCompositeUnit>
             where TCompositeUnit : ICompositeUnit<TUnitIn, #{UNIT_NAME}#>
             where TSelf : CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit>
         {
-            private readonly TUnitIn _precedingUnit;
-            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
+            protected readonly TUnitIn _precedingUnit;
+            protected MetricUnitPrefix _prefix = MetricUnitPrefix.None;
 
             /// <summary>
             /// Creates a new composite builder class for #{UNIT_NAME}# with a specified preceding unit.
@@ -548,7 +608,7 @@ namespace #{NAMESPACE}#
             #{PREFIXABLE_UNIT_IMPLEMENTATIONS}#
 
             /// <inheritdoc />
-            public override IPrefixable#{UNIT_NAME}#s<TCompositeUnit> Create(MetricUnitPrefix prefix)
+            public override IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit> Create(MetricUnitPrefix prefix)
             {
                 _prefix = prefix;
                 return this;

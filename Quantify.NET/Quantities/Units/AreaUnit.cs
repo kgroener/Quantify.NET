@@ -4,10 +4,7 @@ using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using static Quantify.NET.Quantities.Units.EnergyUnit;
-using static Quantify.NET.Quantities.Units.ForceUnit;
 using static Quantify.NET.Quantities.Units.LengthUnit;
-using static Quantify.NET.Quantities.Units.MassUnit;
 using CompositeAreaUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
     Quantify.NET.Quantities.Units.LengthUnit, 
     Quantify.NET.Quantities.Units.AreaUnit>;
@@ -119,8 +116,8 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new AreaUnit(abr, $"{length.Name} squared", length.FactorToBase * length.FactorToBase, false));
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
-            ILengthUnits<CompositeAreaUnitBuilder>
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            IBaseLengthUnits<CompositeAreaUnitBuilder>
         {
             /// <inheritdoc />
             public CompositeAreaUnitBuilder Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);
@@ -161,9 +158,91 @@ namespace Quantify.NET.Quantities.Units
         }
 
         public partial interface IPrefixableAreaUnits<out TCompositeUnit> :
-            IPrefixableLengthUnits<CompositeAreaUnitBuilder>
+            IPrefixableBaseLengthUnits<CompositeAreaUnitBuilder>
         {
 
+        }
+
+        /// <summary>
+        /// A builder for creating composite area units
+        /// </summary>
+        /// <typeparam name="TUnitIn"></typeparam>
+        /// <typeparam name="TCompositeUnit"></typeparam>
+        public sealed class CompositeAreaBuilder<TUnitIn, TCompositeUnit> : 
+            CompositeUnitBuilderBase<CompositeAreaBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TCompositeUnit>,
+            IBaseLengthUnits<SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit>>,
+            ICompositeUnitBuilder<CompositeAreaBuilder<TUnitIn, TCompositeUnit>, TUnitIn, AreaUnit>,
+            IPrefixedUnitBuilder<CompositeAreaBuilder<TUnitIn, TCompositeUnit>, IPrefixableBaseAreaUnits<TCompositeUnit>>,
+            IPrefixableBaseAreaUnits<TCompositeUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, LengthUnit>, ICompositeUnit<TUnitIn, AreaUnit>
+        {
+            private CompositeAreaBuilder(TUnitIn precedingUnit) : base(precedingUnit)
+            {
+            }
+
+            private CompositeAreaBuilder(MetricUnitPrefix prefix) : base(prefix)
+            {
+            }
+
+            private SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Create(LengthUnit unit)
+            {
+                return (SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit>)SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit>.CreateFrom(_precedingUnit, unit.GetPrefixedUnit(_prefix));
+            }
+
+            /// <inheritdoc />
+            public static implicit operator CompositeAreaBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
+            {
+                return new CompositeAreaBuilder<TUnitIn, TCompositeUnit>(unit);
+            }
+
+            /// <inheritdoc />
+            static IPrefixableBaseAreaUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeAreaBuilder<TUnitIn, TCompositeUnit>, IPrefixableBaseAreaUnits<TCompositeUnit>>.Create(
+                MetricUnitPrefix prefix)
+            {
+                return new CompositeAreaBuilder<TUnitIn, TCompositeUnit>(prefix);
+            }
+
+            /// <inheritdoc />
+            public static CompositeAreaBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
+            {
+                return new CompositeAreaBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
+            }
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Angstrom => Create(LengthUnit.Angstrom);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Mile => Create(LengthUnit.Mile);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Furlong => Create(LengthUnit.Furlong);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Chain => Create(LengthUnit.Chain);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Rod => Create(LengthUnit.Rod);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Pole => Create(LengthUnit.Pole);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Perch => Create(LengthUnit.Perch);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Fathom => Create(LengthUnit.Fathom);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> League => Create(LengthUnit.League);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Yard => Create(LengthUnit.Yard);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Foot => Create(LengthUnit.Foot);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Hand => Create(LengthUnit.Hand);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Inch => Create(LengthUnit.Inch);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> NauticalMile => Create(LengthUnit.NauticalMile);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> LightYear => Create(LengthUnit.LightYear);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> AstronomicalUnit => Create(LengthUnit.AstronomicalUnit);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Meter => Create(LengthUnit.Meter);
+
+            public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Parsec => Create(LengthUnit.Parsec);
         }
     }
 }

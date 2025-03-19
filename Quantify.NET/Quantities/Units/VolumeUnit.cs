@@ -252,7 +252,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents(out unit1, out unit2);
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : ILengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> : ILengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
         {
             /// <inheritdoc />
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);

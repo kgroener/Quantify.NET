@@ -179,7 +179,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>(out unit1, out unit2, out unit3, out unit4);
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : MassUnit.IBaseMassUnits<CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder>, EnergyUnit.IBaseEnergyUnits<CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder>
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> : MassUnit.IBaseMassUnits<CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder>, EnergyUnit.IBaseEnergyUnits<CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder>
 
         {
             /// <inheritdoc />

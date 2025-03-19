@@ -172,7 +172,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<LengthUnit, TimeUnit>(out unit1, out unit2);
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> :
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
             IBaseEnergyUnits<CompositeAbsorbedDoseUnitBuilder>,
             LengthUnit.IBaseLengthUnits<CompositeAbsorbedDoseFromBaseUnitsBuilder>
         {

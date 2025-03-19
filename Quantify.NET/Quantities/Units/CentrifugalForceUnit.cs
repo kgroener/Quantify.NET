@@ -162,7 +162,7 @@ namespace Quantify.NET.Quantities.Units
             throw new NotSupportedException();
         }
 
-        public partial class CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit> : ForceUnit.IBaseForceUnits<CompositeCentrifugalForceUnitBuilder>, MassUnit.IBaseMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> : ForceUnit.IBaseForceUnits<CompositeCentrifugalForceUnitBuilder>, MassUnit.IBaseMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
         {
             /// <inheritdoc/>
             public CompositeCentrifugalForceFromMassUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);

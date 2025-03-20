@@ -138,8 +138,8 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |CentrifugalForce|N.rad| Centrifugal force is a fictitious force that appears to act on an object moving in a circular path.|[link](https://en.wikipedia.org/wiki/Centrifugal_force)
 |ChemicalPotential|J.mol^-1|Chemical potential is a measure of the energy that is stored in a substance due to the arrangement of its atoms or molecules.|[link](https://en.wikipedia.org/wiki/Chemical_potential)
 |Compressibility|Pa^-1|Compressibility is a measure of the relative volume change of a fluid or solid as a response to a pressure (or mean stress) change.|[link](https://en.wikipedia.org/wiki/Compressibility)
-|Crackle|m.s^-5|description|TODO
-|DeltaTemperature|ΔK|The difference in temperature|[link](https://en.wikipedia.org/wiki/Temperature)
+|Crackle|m.s^-5|Crackle is the fifth time derivative of position|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position)
+|DeltaTemperature|K|The difference in temperature|[link](https://en.wikipedia.org/wiki/Temperature)
 |Density|kg.l^-1|description|TODO
 |DynamicViscosity|Pa.s|description|TODO
 |ElectricalConductance|S|description|TODO

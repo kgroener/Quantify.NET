@@ -580,7 +580,14 @@ namespace #{NAMESPACE}#
             where TCompositeUnit : ICompositeUnit<TUnitIn, #{UNIT_NAME}#>
             where TSelf : CompositeUnitBuilderBase<TSelf, TUnitIn, TCompositeUnit>
         {
+            /// <summary>
+            /// The preceding unit of the composite unit.
+            /// </summary>
             protected readonly TUnitIn _precedingUnit;
+
+            /// <summary>
+            /// The prefix of the composite unit.
+            /// </summary>
             protected MetricUnitPrefix _prefix = MetricUnitPrefix.None;
 
             /// <summary>

@@ -249,9 +249,10 @@ namespace Quantify.NET.Tests.Units
         {
 #if DEBUG // Skip in debug mode due to long time for test explorer to discover all test cases
             return 1;
-#endif
+#else
             // Get max 10000 cases for composite units
             return (int)Math.Ceiling(Math.Pow(10, 4d / numberOfCompositeUnits));
+#endif
         }
     }
 }

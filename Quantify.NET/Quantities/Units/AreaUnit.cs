@@ -208,40 +208,58 @@ namespace Quantify.NET.Quantities.Units
                 return new CompositeAreaBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
             }
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Angstrom => Create(LengthUnit.Angstrom);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Mile => Create(LengthUnit.Mile);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Furlong => Create(LengthUnit.Furlong);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Chain => Create(LengthUnit.Chain);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Rod => Create(LengthUnit.Rod);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Pole => Create(LengthUnit.Pole);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Perch => Create(LengthUnit.Perch);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Fathom => Create(LengthUnit.Fathom);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> League => Create(LengthUnit.League);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Yard => Create(LengthUnit.Yard);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Foot => Create(LengthUnit.Foot);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Hand => Create(LengthUnit.Hand);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Inch => Create(LengthUnit.Inch);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> NauticalMile => Create(LengthUnit.NauticalMile);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> LightYear => Create(LengthUnit.LightYear);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> AstronomicalUnit => Create(LengthUnit.AstronomicalUnit);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Meter => Create(LengthUnit.Meter);
 
+            /// <inheritdoc/>
             public SquaredUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Parsec => Create(LengthUnit.Parsec);
         }
     }

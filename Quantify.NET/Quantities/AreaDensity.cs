@@ -11,7 +11,8 @@ namespace Quantify.NET.Quantities
     [GeneratedQuantity]
     public readonly partial struct AreaDensity :
         IQuantity<AreaDensity, double, AreaDensityUnit>,
-        IMultiplyOperators<AreaDensity, Area, Mass>
+        IMultiplyOperators<AreaDensity, Area, Mass>,
+        IDivisionOperators<AreaDensity, Length, Density>
     {
         /// <summary>
         /// Multiplies an area density by an area to get the mass.
@@ -32,6 +33,27 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return Mass.Create(leftBase.Value * rightBase.Value, MassUnit.SIBaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an area density by a length to get a density.
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Density operator /(AreaDensity left, Length right)
+        {
+            if (left.Unit.TryGetComponents(out MassUnit? mass, out LengthUnit? leftLength))
+            {
+                right = right.ConvertTo(leftLength);
+
+                return DensityUnit.CreateFrom(mass, leftLength).WithValue(left.Value / right.Value);
+            }
+
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return DensityUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
         }
     }
 }

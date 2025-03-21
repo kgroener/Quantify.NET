@@ -309,6 +309,106 @@ namespace Quantify.NET.Quantities.Units
             public CubedUnitBuilder<LengthUnit, VolumeUnit> Parsec => LengthUnit.Parsec.GetPrefixedUnit(_prefix);
         }
 
+        /// <summary>
+        /// A builder for creating composite volume units
+        /// </summary>
+        /// <typeparam name="TUnitIn"></typeparam>
+        /// <typeparam name="TCompositeUnit"></typeparam>
+        public sealed class CompositeVolumeBuilder<TUnitIn, TCompositeUnit> :
+            CompositeUnitBuilderBase<CompositeVolumeBuilder<TUnitIn, TCompositeUnit>, TUnitIn, TCompositeUnit>,
+            IBaseLengthUnits<CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit>>,
+            ICompositeUnitBuilder<CompositeVolumeBuilder<TUnitIn, TCompositeUnit>, TUnitIn, VolumeUnit>,
+            IPrefixedUnitBuilder<CompositeVolumeBuilder<TUnitIn, TCompositeUnit>, IPrefixableBaseVolumeUnits<TCompositeUnit>>,
+            IPrefixableBaseVolumeUnits<TCompositeUnit>
+            where TCompositeUnit : ICompositeUnit<TUnitIn, LengthUnit>, ICompositeUnit<TUnitIn, VolumeUnit>
+        {
+            private CompositeVolumeBuilder(TUnitIn precedingUnit) : base(precedingUnit)
+            {
+            }
+
+            private CompositeVolumeBuilder(MetricUnitPrefix prefix) : base(prefix)
+            {
+            }
+
+            private CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Create(LengthUnit unit)
+            {
+                return (CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit>)CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit>.CreateFrom(_precedingUnit, unit.GetPrefixedUnit(_prefix));
+            }
+
+            /// <inheritdoc />
+            public static implicit operator CompositeVolumeBuilder<TUnitIn, TCompositeUnit>(TUnitIn unit)
+            {
+                return new CompositeVolumeBuilder<TUnitIn, TCompositeUnit>(unit);
+            }
+
+            /// <inheritdoc />
+            static IPrefixableBaseVolumeUnits<TCompositeUnit> IPrefixedUnitBuilder<CompositeVolumeBuilder<TUnitIn, TCompositeUnit>, IPrefixableBaseVolumeUnits<TCompositeUnit>>.Create(
+                MetricUnitPrefix prefix)
+            {
+                return new CompositeVolumeBuilder<TUnitIn, TCompositeUnit>(prefix);
+            }
+
+            /// <inheritdoc />
+            public static CompositeVolumeBuilder<TUnitIn, TCompositeUnit> Create(TUnitIn precedingUnit)
+            {
+                return new CompositeVolumeBuilder<TUnitIn, TCompositeUnit>(precedingUnit);
+            }
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Angstrom => Create(LengthUnit.Angstrom);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Mile => Create(LengthUnit.Mile);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Furlong => Create(LengthUnit.Furlong);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Chain => Create(LengthUnit.Chain);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Rod => Create(LengthUnit.Rod);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Pole => Create(LengthUnit.Pole);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Perch => Create(LengthUnit.Perch);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Fathom => Create(LengthUnit.Fathom);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> League => Create(LengthUnit.League);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Yard => Create(LengthUnit.Yard);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Foot => Create(LengthUnit.Foot);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Hand => Create(LengthUnit.Hand);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Inch => Create(LengthUnit.Inch);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> NauticalMile => Create(LengthUnit.NauticalMile);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> LightYear => Create(LengthUnit.LightYear);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> AstronomicalUnit => Create(LengthUnit.AstronomicalUnit);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Meter => Create(LengthUnit.Meter);
+
+            /// <inheritdoc/>
+            public CubedUnitBuilder<TUnitIn, LengthUnit, TCompositeUnit> Parsec => Create(LengthUnit.Parsec);
+        }
+
         public partial interface IPrefixableVolumeUnits<out TCompositeUnit> : IPrefixableLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
         {
         }

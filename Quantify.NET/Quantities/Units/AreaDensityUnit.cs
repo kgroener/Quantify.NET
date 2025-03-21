@@ -3,13 +3,13 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
 using static Quantify.NET.Quantities.Units.MassUnit;
+
 using CompositeAreaDensityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.MassUnit,
-    Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
-        Quantify.NET.Quantities.Units.MassUnit, Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
-            Quantify.NET.Quantities.Units.MassUnit,
-            Quantify.NET.Quantities.Units.LengthUnit,
-            Quantify.NET.Quantities.Units.AreaDensityUnit>>>;
+    Quantify.NET.Quantities.Units.AreaUnit, 
+    Quantify.NET.Quantities.Units.AreaUnit.CompositeAreaBuilder<
+        Quantify.NET.Quantities.Units.MassUnit,
+        Quantify.NET.Quantities.Units.AreaDensityUnit>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -17,9 +17,9 @@ namespace Quantify.NET.Quantities.Units
     /// Area density is the mass per unit area.
     /// </summary>
     [GeneratedUnit]
-    public sealed partial record AreaDensityUnit : 
+    public sealed partial record AreaDensityUnit :
         ICompositeUnit<MassUnit, LengthUnit>,
-        ICompositeUnit<MassUnit, AreaUnit>, 
+        ICompositeUnit<MassUnit, AreaUnit>,
         IStaticMassUnits<CompositeAreaDensityUnitBuilder>
     {
         /// <inheritdoc />
@@ -80,7 +80,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-            /// <inheritdoc />
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
         {
             return TryGetComponents<MassUnit, LengthUnit>(out unit1, out unit2);
@@ -91,7 +91,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-            /// <inheritdoc />
+        /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out AreaUnit? unit2)
         {
             return TryGetComponents<MassUnit, AreaUnit>(out unit1, out unit2);
@@ -105,6 +105,8 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -2);
+
+
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit>
             : IBaseMassUnits<CompositeAreaDensityUnitBuilder>

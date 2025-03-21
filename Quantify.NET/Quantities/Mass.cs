@@ -23,5 +23,16 @@ namespace Quantify.NET.Quantities
         {
             return AreaDensityUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value /  right.Value);
         }
+
+        /// <summary>
+        /// Divides the mass by a volume to get a density.
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Density operator /(Mass left, Volume right)
+        {
+            return DensityUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value / right.Value);
+        }
     }
 }

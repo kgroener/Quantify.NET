@@ -126,7 +126,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new ElectricPotentialDifferenceUnit(
                     abr,
                     $"{mass.Name} {length.Name} squared per {time.Name} cubed {electricCurrent.Name}",
-                    (mass.FactorToBase * length.FactorToBase) / (time.FactorToBase * electricCurrent.FactorToBase),
+                    (mass.FactorToBase * length.FactorToBase * length.FactorToBase) / (time.FactorToBase * time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase),
                     false));
         }
 

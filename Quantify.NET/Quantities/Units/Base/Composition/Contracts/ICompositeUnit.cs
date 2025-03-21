@@ -15,7 +15,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
         /// <param name="unit1"></param>
         /// <param name="unit2"></param>
         /// <returns></returns>
-        public static abstract ICompositeUnit<TUnit1, TUnit2> CreateFrom(TUnit1 unit1, TUnit2 unit2);
+        internal static abstract ICompositeUnit<TUnit1, TUnit2> CreateFrom(TUnit1 unit1, TUnit2 unit2);
 
         /// <summary>
         /// Tries to get the components of the composite unit.
@@ -42,7 +42,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
         /// <param name="unit2"></param>
         /// <param name="unit3"></param>
         /// <returns></returns>
-        public static abstract ICompositeUnit<TUnit1, TUnit2, TUnit3> CreateFrom(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3);
+        internal static abstract ICompositeUnit<TUnit1, TUnit2, TUnit3> CreateFrom(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3);
 
         /// <summary>
         /// Tries to get the components of the composite unit.
@@ -73,7 +73,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition.Contracts
         /// <param name="unit3"></param>
         /// <param name="unit4"></param>
         /// <returns></returns>
-        public static abstract ICompositeUnit<TUnit1, TUnit2, TUnit3, TUnit4> CreateFrom(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3, TUnit4 unit4);
+        internal static abstract ICompositeUnit<TUnit1, TUnit2, TUnit3, TUnit4> CreateFrom(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3, TUnit4 unit4);
 
         /// <summary>
         /// Tries to get the components of the composite unit.

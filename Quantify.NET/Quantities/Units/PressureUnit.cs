@@ -252,43 +252,43 @@ namespace Quantify.NET.Quantities.Units
             MassUnit.IBaseMassUnits<CompositePressureUnitBuilder>
         {
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder Kip => ForceUnit.Kip;
+            public CompositePressureUnitFromForceBuilder Kip => ForceUnit.Kip.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder Poundal => ForceUnit.Poundal;
+            public CompositePressureUnitFromForceBuilder Poundal => ForceUnit.Poundal.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder PoundForce => ForceUnit.PoundForce;
+            public CompositePressureUnitFromForceBuilder PoundForce => ForceUnit.PoundForce.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder Dyne => ForceUnit.Dyne;
+            public CompositePressureUnitFromForceBuilder Dyne => ForceUnit.Dyne.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder GramForce => ForceUnit.GramForce;
+            public CompositePressureUnitFromForceBuilder GramForce => ForceUnit.GramForce.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder Newton => ForceUnit.Newton;
+            public CompositePressureUnitFromForceBuilder Newton => ForceUnit.Newton.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder Pond => ForceUnit.Pond;
+            public CompositePressureUnitFromForceBuilder Pond => ForceUnit.Pond.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder Sthène => ForceUnit.Sthène;
+            public CompositePressureUnitFromForceBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitFromForceBuilder TonForce => ForceUnit.TonForce;
+            public CompositePressureUnitFromForceBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitBuilder Pound => MassUnit.Pound;
+            public CompositePressureUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitBuilder Ounce => MassUnit.Ounce;
+            public CompositePressureUnitBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitBuilder Gram => MassUnit.Gram;
+            public CompositePressureUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
-            public CompositePressureUnitBuilder Ton => MassUnit.Ton;
+            public CompositePressureUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
         }
 
         partial interface IPrefixablePressureUnits<out TCompositeUnit> :

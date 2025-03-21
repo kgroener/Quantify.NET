@@ -127,6 +127,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static DynamicViscosityUnit CreateFrom(PressureUnit pressure, TimeUnit time)
         {
+            if (pressure.TryGetComponents(out ForceUnit? force, out AreaUnit? area))
+            {
+                return CreateFrom(force, time, area);
+            }
+
+            if (pressure.TryGetComponents(out MassUnit? mass, out LengthUnit? length, out _))
+            {
+                return CreateFrom(mass, length, time);
+            }
+
             var abbreviation = $"{pressure.Abbreviation}.{time.Abbreviation}";
             return GetOrAdd(abbreviation, abr => new DynamicViscosityUnit(
                 abr,

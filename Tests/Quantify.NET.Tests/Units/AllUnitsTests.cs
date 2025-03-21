@@ -71,6 +71,8 @@ namespace Quantify.NET.Tests.Units
 
                             Assert.That(unit1, Is.Not.Null, method.ToString);
                             Assert.That(unit1, Is.SameAs(unit2), method.ToString);
+
+                            Assert.That(unit1.FactorToBase, Is.EqualTo(1), $"Factor to base of {unit1} (created by {method}) is not equal to 1");
                         }
                     }
                 });

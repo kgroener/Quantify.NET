@@ -107,6 +107,8 @@ namespace Quantify.NET.Quantities.Units.Base
         internal bool IsMetricPrefixAllowed { get; }
         internal TValue FactorToBase { get; }
 
+        double IUnit.FactorToBase => double.CreateChecked(FactorToBase);
+
         /// <inheritdoc />
         static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.CreateFrom(None unit1, TUnit unit2)
         {
@@ -179,6 +181,7 @@ namespace Quantify.NET.Quantities.Units.Base
         ///     The name of the unit.
         /// </summary>
         public string Name { get; }
+
 
         /// <summary>
         ///     Returns an alias of this unit.

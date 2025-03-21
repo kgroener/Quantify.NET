@@ -59,5 +59,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// The name of the unit.
         /// </summary>
         string Name { get; }
+
+        internal double FactorToBase { get; }
     }
 }

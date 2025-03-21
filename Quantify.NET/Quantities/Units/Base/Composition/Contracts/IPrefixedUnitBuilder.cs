@@ -13,7 +13,7 @@
         /// </summary>
         /// <param name="prefix"></param>
         /// <returns></returns>
-        public static abstract TPrefixableUnits Create(MetricUnitPrefix prefix);
+        internal static abstract TPrefixableUnits Create(MetricUnitPrefix prefix);
     }
 
     /// <summary>

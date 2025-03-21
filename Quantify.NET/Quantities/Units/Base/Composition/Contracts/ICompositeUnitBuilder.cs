@@ -14,7 +14,7 @@
         /// </summary>
         /// <param name="unit1"></param>
         /// <returns></returns>
-        public static abstract TSelf Create(TUnit1 unit1);
+        internal static abstract TSelf Create(TUnit1 unit1);
 
         /// <summary>
         /// Implicitly creates a new instance of the composite unit builder from the given unit.

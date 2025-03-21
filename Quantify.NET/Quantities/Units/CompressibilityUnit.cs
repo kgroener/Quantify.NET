@@ -131,6 +131,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static CompressibilityUnit CreateFrom(PressureUnit pressure)
         {
+            if (pressure.TryGetComponents(out ForceUnit? force, out AreaUnit? area))
+            {
+                return CreateFrom(area, force);
+            }
+
+            if (pressure.TryGetComponents(out MassUnit? mass, out LengthUnit? length, out TimeUnit? time))
+            {
+                return CreateFrom(length, time, mass);
+            }
+
             var abbreviation = $"{pressure.Abbreviation}⁻¹";
 
             return GetOrAdd(abbreviation,

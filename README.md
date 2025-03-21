@@ -130,6 +130,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |AmountOfSubstance|mol|Represents the quantity of amount of substance, the number of particles in a sample.|[link](https://en.wikipedia.org/wiki/Amount_of_substance)
 |Angle|rad|The ratio of circular arc length to radius|[link](https://en.wikipedia.org/wiki/Angle)
 |AngularAcceleration|rad.s^-2|The time rate of change of angular velocity|[link](https://en.wikipedia.org/wiki/Angular_acceleration)
+|AngularFrequency|rad.s^-1|Angular frequency is the change of an angle per unit of time.|[link](https://en.wikipedia.org/wiki/Angular_frequency)
 |AngularMomentum|kg.m^2.s^-1|Angular momentum describes the rotary intertia of an object or system about an axis.|[link](https://en.wikipedia.org/wiki/Angular_momentum)
 |AngularVelocity|rad.s^-1|Angular velocity is the rate of change of angular displacement with respect to time.|[link](https://en.wikipedia.org/wiki/Angular_velocity)
 |Area|m^2|Area is the quantity that expresses the extent of a two-dimensional surface or shape in the plane.|[link](https://en.wikipedia.org/wiki/Area)
@@ -150,7 +151,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ElectricalResistivity|Ω.m|description|TODO
 |ElectricCharge|C|Electric charge is a physical property of matter that causes it to experience a force when placed in an electromagnetic field|[link](https://en.wikipedia.org/wiki/Electric_charge)
 |ElectricChargeDensity|C.m^-3|description|TODO
-|ElectricCurrent|A|description|link
+|ElectricCurrent|A|Electric current is the rate of flow of electric charge past a point or region.|[link](https://en.wikipedia.org/wiki/Electric_current)
 |ElectricCurrentDensity|A.m^-2|description|TODO
 |ElectricDipoleMoment|C.m|description|TODO
 |ElectricDisplacementField|C.m^-2|description|TODO
@@ -161,7 +162,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Entropy|J.K^-1|description|TODO
 |EquivalentDose|Sv|description|TODO
 |Force|N|Force is the push or pull exerted on an object to change its motion.|[link](https://en.wikipedia.org/wiki/Force)
-|Frequency|Hz|description|link
+|Frequency|Hz|Frequency is the number of occurrences of a repeating event per unit of time.|[link](https://en.wikipedia.org/wiki/Frequency)
 |HalfLife|s|description|TODO
 |Heat|J|description|TODO
 |HeatCapacity|J.K^-1|description|TODO

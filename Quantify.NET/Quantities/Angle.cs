@@ -10,14 +10,14 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Angle : IQuantity<Angle, double, AngleUnit>,
-                                           IDivisionOperators<Angle, Time, Frequency>
+                                           IDivisionOperators<Angle, Time, AngularFrequency>
     {
         /// <inheritdoc />
-        public static Frequency operator /(Angle left, Time right)
+        public static AngularFrequency operator /(Angle left, Time right)
         {
-            return new Frequency(
+            return new AngularFrequency(
                 left.Value / right.Value,
-                FrequencyUnit.CreateFrom(left.Unit, right.Unit));
+                AngularFrequencyUnit.CreateFrom(left.Unit, right.Unit));
         }
     }
 }

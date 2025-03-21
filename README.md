@@ -141,7 +141,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Crackle|m.s^-5|Crackle is the fifth time derivative of position|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position)
 |DeltaTemperature|K|The difference in temperature|[link](https://en.wikipedia.org/wiki/Temperature)
 |Density|kg.m^-3|Density is a measure of the amount of mass in a given volume.|[link](https://en.wikipedia.org/wiki/Density)
-|DynamicViscosity|Pa.s|description|TODO
+|DynamicViscosity|Pa.s|Dynamic viscosity is a measure of a fluid's resistance to deformation.|[link](https://en.wikipedia.org/wiki/Viscosity)
 |ElectricalConductance|S|description|TODO
 |ElectricalConductivity|S.m^-1|description|TODO
 |ElectricalFieldStrength|V.m^-1|description|TODO

@@ -169,6 +169,17 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <summary>
+        /// Creates a new compressibility unit from the specified length and force units
+        /// </summary>
+        /// <param name="length"></param>
+        /// <param name="force"></param>
+        /// <returns></returns>
+        public static CompressibilityUnit CreateFrom(LengthUnit length, ForceUnit force)
+        {
+            return CreateFrom(AreaUnit.CreateFrom(length), force);
+        }
+
+        /// <summary>
         /// Creates a new compressibility unit from the specified length, time and mass units
         /// </summary>
         /// <param name="length"></param>

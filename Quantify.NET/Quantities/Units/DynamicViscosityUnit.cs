@@ -179,6 +179,18 @@ namespace Quantify.NET.Quantities.Units
                 false));
         }
 
+        /// <summary>
+        /// Creates a new dynamic viscosity unit from the given force, time and length units.
+        /// </summary>
+        /// <param name="force"></param>
+        /// <param name="time"></param>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public static DynamicViscosityUnit CreateFrom(ForceUnit force, TimeUnit time, LengthUnit length)
+        {
+            return CreateFrom(force, time, AreaUnit.CreateFrom(length));
+        }
+
         static ICompositeUnit<PressureUnit, TimeUnit> ICompositeUnit<PressureUnit, TimeUnit>.CreateFrom(PressureUnit unit1, TimeUnit unit2)
         {
             return CreateFrom(unit1, unit2);

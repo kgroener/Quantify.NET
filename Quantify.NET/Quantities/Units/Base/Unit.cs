@@ -57,11 +57,11 @@ namespace Quantify.NET.Quantities.Units.Base
                         i =>
                         {
                             Type[] types = i.GetGenericArguments();
-                            var createMethod = typeof(TUnit).GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), BindingFlags.Static | BindingFlags.Public, types)!;
+                            var createMethod = typeof(TUnit).GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, types)!;
                             return (
                                 Types: types,
                                 TryParseMethods: types.Select(
-                                        t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public, typeof(string), typeof(IFormatProvider), t.MakeByRefType())!)
+                                        t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, typeof(string), typeof(IFormatProvider), t.MakeByRefType())!)
                                     .ToArray(),
                                 CreateMethod: createMethod
                             );

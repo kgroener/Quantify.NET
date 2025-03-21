@@ -68,7 +68,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<EnergyUnit, FrequencyUnit> ICompositeUnit<EnergyUnit, FrequencyUnit>.CreateFrom(EnergyUnit unit1, FrequencyUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
         /// <inheritdoc />
@@ -79,7 +79,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.CreateFrom(EnergyUnit unit1, TimeUnit unit2)
         {
-            return Create(unit1, unit2);
+            return CreateFrom(unit1, unit2);
         }
 
         /// <inheritdoc />
@@ -130,12 +130,12 @@ namespace Quantify.NET.Quantities.Units
         /// <param name="energy"></param>
         /// <param name="frequency"></param>
         /// <returns></returns>
-        public static ActionUnit Create(EnergyUnit energy, FrequencyUnit frequency)
+        public static ActionUnit CreateFrom(EnergyUnit energy, FrequencyUnit frequency)
         {
             // Avoid units like "Joule per per second"
             if (frequency.TryGetTimeComponent(out var time))
             {
-                return Create(energy, time);
+                return CreateFrom(energy, time);
             }
 
             var abbreviation = $"{energy.Abbreviation}.{frequency.Abbreviation}⁻¹";
@@ -154,7 +154,7 @@ namespace Quantify.NET.Quantities.Units
         /// <param name="energy"></param>
         /// <param name="time"></param>
         /// <returns></returns>
-        public static ActionUnit Create(EnergyUnit energy, TimeUnit time)
+        public static ActionUnit CreateFrom(EnergyUnit energy, TimeUnit time)
         {
             var abbreviation = $"{energy.Abbreviation}.{time.Abbreviation}";
             return GetOrAdd(

@@ -14,7 +14,7 @@ namespace Quantify.NET.Tests.Units
 {
     public class AllUnitsTests
     {
-        private const BindingFlags PublicStatic = BindingFlags.Static | BindingFlags.Public;
+        private const BindingFlags Static = BindingFlags.Static | BindingFlags.Public; //| BindingFlags.NonPublic;
         private const BindingFlags PublicInstance = BindingFlags.Instance | BindingFlags.Public;
 
 
@@ -100,11 +100,11 @@ namespace Quantify.NET.Tests.Units
                     continue;
                 }
 
-                var parseMethod = unitType.GetMethodFromBase("Parse", PublicStatic, typeof(string), typeof(IFormatProvider));
+                var parseMethod = unitType.GetMethodFromBase("Parse", Static, typeof(string), typeof(IFormatProvider));
                 var convertMethod = unitType.GetMethodFromBase("Convert", PublicInstance, typeof(double), unitType);
-                object baseUnit = unitType.GetProperty(nameof(IUnitMetadata<MassUnit>.SIBaseUnit), PublicStatic).GetValue(null);
+                object baseUnit = unitType.GetProperty(nameof(IUnitMetadata<MassUnit>.SIBaseUnit), Static).GetValue(null);
 
-                var units = (IEnumerable)unitType.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                var units = (IEnumerable)unitType.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
                 foreach (var unit in units.Cast<IUnit>())
                 {
                     yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
@@ -127,22 +127,42 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), PublicStatic, unitType1, unitType2);
-                    if (createMethod == null)
+                    if (unitType1 == typeof(None))
                     {
-                        throw new Exception($"Could not find the create method for {unitType1} and {unitType2}");
-                    }
-
-                    int cases = GetMaxNumberOfCompositeCases(2);
-                    var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-
-                    foreach (var unit1 in units1.Cast<IUnit>().Take(cases))
-                    {
-                        foreach (var unit2 in units2.Cast<IUnit>().Take(cases))
+                        var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), Static, unitType2);
+                        if (createMethod == null)
                         {
-                            var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2]);
+                            throw new Exception($"[{unitType}] Could not find the create method for {unitType2}");
+                        }
+
+                        int cases = GetMaxNumberOfCompositeCases(1);
+                        var units1 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
+
+                        foreach (var unit1 in units1.Cast<IUnit>().Take(cases))
+                        {
+                            var unit = (IUnit)createMethod.Invoke(null, [unit1]);
                             yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
+                        }
+                    }
+                    else
+                    {
+                        var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), Static, unitType1, unitType2);
+                        if (createMethod == null)
+                        {
+                            throw new Exception($"[{unitType}] Could not find the create method for {unitType1} and {unitType2}");
+                        }
+
+                        int cases = GetMaxNumberOfCompositeCases(2);
+                        var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
+                        var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
+
+                        foreach (var unit1 in units1.Cast<IUnit>().Take(cases))
+                        {
+                            foreach (var unit2 in units2.Cast<IUnit>().Take(cases))
+                            {
+                                var unit = (IUnit)createMethod.Invoke(null, [unit1, unit2]);
+                                yield return new TestCaseData(unit, baseUnit, parseMethod, convertMethod).SetName(unit.Name);
+                            }
                         }
                     }
                 }
@@ -167,16 +187,16 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None, None>.CreateFrom), PublicStatic, unitType1, unitType2, unitType3);
+                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None, None>.CreateFrom), Static, unitType1, unitType2, unitType3);
 
                     if (createMethod == null)
                     {
-                        throw new Exception($"Could not find the create method for {unitType1} and {unitType2} and {unitType3}");
+                        throw new Exception($"[{unitType}] Could not find the create method for {unitType1} and {unitType2} and {unitType3}");
                     }
 
-                    var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
+                    var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
+                    var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
 
                     int cases = GetMaxNumberOfCompositeCases(3);
 
@@ -215,17 +235,17 @@ namespace Quantify.NET.Tests.Units
                         continue;
                     }
 
-                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None, None, None>.CreateFrom), PublicStatic, unitType1, unitType2, unitType3, unitType4);
+                    var createMethod = unitType.GetMethodFromBase(nameof(ICompositeUnit<None, None, None, None>.CreateFrom), Static, unitType1, unitType2, unitType3, unitType4);
 
                     if (createMethod == null)
                     {
-                        throw new Exception($"Could not find the create method for {unitType1} and {unitType2} and {unitType3}");
+                        throw new Exception($"[{unitType}] Could not find the create method for {unitType1} and {unitType2} and {unitType3}");
                     }
 
-                    var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
-                    var units4 = (IEnumerable)unitType4.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), PublicStatic).GetValue(null);
+                    var units1 = (IEnumerable)unitType1.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
+                    var units2 = (IEnumerable)unitType2.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
+                    var units3 = (IEnumerable)unitType3.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
+                    var units4 = (IEnumerable)unitType4.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
 
                     int cases = GetMaxNumberOfCompositeCases(4);
 

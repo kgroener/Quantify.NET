@@ -91,7 +91,7 @@ namespace Quantify.NET.Quantities.Units
             IntermediateComposedUnit<MassUnit, LengthUnit> unit1,
             TimeUnit unit2)
         {
-            return Create(unit1.Unit1, unit1.Unit2, unit2);
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
         }
 
         /// <inheritdoc />
@@ -110,7 +110,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<MassUnit, AccelerationUnit> ICompositeUnit<MassUnit, AccelerationUnit>.CreateFrom(MassUnit mass, AccelerationUnit acceleration)
         {
-            return Create(mass, acceleration);
+            return CreateFrom(mass, acceleration);
         }
 
         /// <inheritdoc />
@@ -122,7 +122,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
         {
-            return Create(unit1, unit2, unit3);
+            return CreateFrom(unit1, unit2, unit3);
         }
 
         /// <inheritdoc />
@@ -140,9 +140,9 @@ namespace Quantify.NET.Quantities.Units
         /// <param name="length"></param>
         /// <param name="time"></param>
         /// <returns></returns>
-        public static ForceUnit Create(MassUnit mass, LengthUnit length, TimeUnit time)
+        public static ForceUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            return Create(mass, AccelerationUnit.CreateFrom(length, time));
+            return CreateFrom(mass, AccelerationUnit.CreateFrom(length, time));
         }
 
         /// <summary>
@@ -151,7 +151,7 @@ namespace Quantify.NET.Quantities.Units
         /// <param name="mass"></param>
         /// <param name="acceleration"></param>
         /// <returns></returns>
-        public static ForceUnit Create(MassUnit mass, AccelerationUnit acceleration)
+        public static ForceUnit CreateFrom(MassUnit mass, AccelerationUnit acceleration)
         {
             var abbreviation = $"{mass.Abbreviation}.{acceleration.Abbreviation}";
             return GetOrAdd(

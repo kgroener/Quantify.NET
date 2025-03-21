@@ -18,7 +18,7 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void CreateCompositeUnit_CorrectUnit()
         {
-            var unit = ForceUnit.Create(MassUnit.Ton, LengthUnit.Yard, TimeUnit.Hour);
+            var unit = ForceUnit.CreateFrom(MassUnit.Ton, LengthUnit.Yard, TimeUnit.Hour);
 
             Assert.That(unit.Abbreviation, Is.EqualTo("t.yd.h⁻²"));
             Assert.That(unit.Name, Is.EqualTo("ton yard per hour squared"));

@@ -162,6 +162,17 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <summary>
+        /// Creates a new instance of <see cref="PressureUnit"/> from the given force and length units.
+        /// </summary>
+        /// <param name="force"></param>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public static PressureUnit CreateFrom(ForceUnit force, LengthUnit length)
+        {
+            return CreateFrom(force, AreaUnit.CreateFrom(length));
+        }
+
+        /// <summary>
         /// Creates a new instance of <see cref="PressureUnit"/> from the given mass and length units.
         /// </summary>
         /// <param name="mass"></param>

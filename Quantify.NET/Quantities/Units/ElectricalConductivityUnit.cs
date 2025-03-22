@@ -43,7 +43,7 @@ using Quantify.NET.Attributes;
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
-    /// The electrical conductivity of a material is a measure of its ability to conduct an electric current.
+    /// The electrical conductivity of a material is a measure of its ability to conduct an electric current per unit of length.
     /// </summary>
     [GeneratedUnit]
     public sealed partial record ElectricalConductivityUnit :

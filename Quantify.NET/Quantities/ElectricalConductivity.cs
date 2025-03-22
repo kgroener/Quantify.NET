@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Quantify.NET.Quantities
 {
     /// <summary>
-    /// The electrical conductance of an object is a measure of its ability to conduct an electric current.
+    /// The electrical conductance of an object is a measure of its ability to conduct an electric current per unit of length.
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricalConductivity : IQuantity<ElectricalConductivity, double, ElectricalConductivityUnit>,

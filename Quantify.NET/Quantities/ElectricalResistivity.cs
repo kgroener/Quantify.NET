@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Quantify.NET.Quantities
 {
     /// <summary>
-    /// The electrical resistivity of an object is a measure of its opposition to the flow of electric current.
+    /// The electrical resistivity of an object is a measure of its opposition to the flow of electric current per unit of length.
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricalResistivity : IQuantity<ElectricalResistivity, double, ElectricalResistivityUnit>,

@@ -44,7 +44,7 @@ using CompositeElectricResistivityUnitBuilder = Quantify.NET.Quantities.Units.Le
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
-    /// The electrical resistivity of a material is a measure of how strongly it resists the flow of electric current.
+    /// The electrical resistivity of a material is a measure of how strongly it resists the flow of electric current per unit of length.
     /// </summary>
     [GeneratedUnit]
     public sealed partial record ElectricalResistivityUnit :

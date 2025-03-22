@@ -15,7 +15,6 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricalConductance : IQuantity<ElectricalConductance, double, ElectricalConductanceUnit>,
-        IDivisionOperators<ElectricalConductance, ElectricCurrent, ElectricPotentialDifference>,
         IMultiplyOperators<ElectricalConductance, ElectricPotentialDifference, ElectricCurrent>
     {
         /// <summary>
@@ -30,20 +29,6 @@ namespace Quantify.NET.Quantities
             var baseRight = right.ConvertToBaseUnit();
 
             return ElectricCurrentUnit.BaseUnit.WithValue(baseLeft.Value * baseRight.Value);
-        }
-
-        /// <summary>
-        /// Divides the electrical conductance by electric potential difference resulting in electric current
-        /// </summary>
-        /// <param name="left"></param>
-        /// <param name="right"></param>
-        /// <returns></returns>
-        public static ElectricPotentialDifference operator /(ElectricalConductance left, ElectricCurrent right)
-        {
-            var baseLeft = left.ConvertToBaseUnit();
-            var baseRight = right.ConvertToBaseUnit();
-
-            return ElectricPotentialDifferenceUnit.BaseUnit.WithValue(baseLeft.Value / baseRight.Value);
         }
 
         /// <summary>

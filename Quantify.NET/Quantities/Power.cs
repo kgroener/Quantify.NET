@@ -14,8 +14,7 @@ namespace Quantify.NET.Quantities
         IDivisionOperators<Power, ElectricCurrent, ElectricPotentialDifference>,
         IDivisionOperators<Power, Force, Velocity>,
         IDivisionOperators<Power, Velocity, Force>,
-        IMultiplyOperators<Power, Time, Energy>,
-        IDivisionOperators<Power, Energy, Time>
+        IMultiplyOperators<Power, Time, Energy>
     {
         /// <summary>
         /// Multiplies the power by time resulting in energy
@@ -116,26 +115,6 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return ForceUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
-        }
-
-        /// <summary>
-        /// Divides the energy by time resulting in power
-        /// </summary>
-        /// <param name="left"></param>
-        /// <param name="right"></param>
-        /// <returns></returns>
-        public static Time operator /(Power left, Energy right)
-        {
-            if (left.Unit.TryGetComponents(out EnergyUnit? energy, out TimeUnit? time))
-            {
-                right = right.ConvertTo(energy);
-                return time.WithValue(left.Value / right.Value);
-            }
-
-            var leftBase = left.ConvertToBaseUnit();
-            var rightBase = right.ConvertToBaseUnit();
-
-            return TimeUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
         }
     }
 }

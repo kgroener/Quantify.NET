@@ -10,7 +10,6 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Capacitance : IQuantity<Capacitance, double, CapacitanceUnit>,
-        IDivisionOperators<Capacitance, ElectricCharge, ElectricPotential>,
         IMultiplyOperators<Capacitance, ElectricPotential, ElectricCharge>
     {
         /// <summary>
@@ -31,26 +30,6 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return ElectricChargeUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
-        }
-
-        /// <summary>
-        /// Divides the capacitance by an electric charge resulting in an electric potential
-        /// </summary>
-        /// <param name="left"></param>
-        /// <param name="right"></param>
-        /// <returns></returns>
-        public static ElectricPotential operator /(Capacitance left, ElectricCharge right)
-        {
-            if (left.Unit.TryGetComponents(out var electricCharge, out var electricPotential))
-            {
-                right = right.ConvertTo(electricCharge);
-                return electricPotential.WithValue(left.Value / right.Value);
-            }
-
-            var leftBase = left.ConvertToBaseUnit();
-            var rightBase = right.ConvertToBaseUnit();
-
-            return ElectricPotentialUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
         }
     }
 }

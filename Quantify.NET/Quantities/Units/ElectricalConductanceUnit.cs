@@ -89,7 +89,7 @@ namespace Quantify.NET.Quantities.Units
         public static ElectricalConductanceUnit BaseUnit => Siemens;
 
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3, electricCurrent: -2);
+        public static Dimensions Dimensions { get; } = new(mass: -1, length: -2, time: 3, electricCurrent: 2);
 
         /// <summary>
         ///     Creates a new <see cref="ElectricalConductanceUnit" /> from the given mass, length, time and electric current units

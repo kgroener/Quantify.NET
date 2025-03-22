@@ -12,7 +12,8 @@ namespace Quantify.NET.Quantities
     [GeneratedQuantity]
     public readonly partial struct ElectricCurrent : IQuantity<ElectricCurrent, double, ElectricCurrentUnit>,
                                                      IMultiplyOperators<ElectricCurrent, Time, ElectricCharge>,
-        IMultiplyOperators<ElectricCurrent, ElectricPotentialDifference, Power>
+        IMultiplyOperators<ElectricCurrent, ElectricPotentialDifference, Power>,
+        IDivisionOperators<ElectricCurrent, ElectricPotentialDifference, ElectricalConductance>
     {
         /// <summary>
         ///     Multiplies the electric current by time resulting in an electric charge
@@ -34,6 +35,20 @@ namespace Quantify.NET.Quantities
         public static Power operator *(ElectricCurrent left, ElectricPotentialDifference right)
         {
             return PowerUnit.CreateFrom(right.Unit, left.Unit).WithValue(left.Value * right.Value);
+        }
+
+        /// <summary>
+        ///   Divides the electric current by electric potential difference resulting in electrical conductance
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static ElectricalConductance operator /(ElectricCurrent  left, ElectricPotentialDifference right)
+        {
+            var baseLeft = left.ConvertToBaseUnit();
+            var baseRight = right.ConvertToBaseUnit();
+
+            return ElectricalConductanceUnit.BaseUnit.WithValue(baseLeft.Value / baseRight.Value);
         }
     }
 }

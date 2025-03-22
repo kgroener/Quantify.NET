@@ -20,7 +20,8 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricPotentialDifference : IQuantity<ElectricPotentialDifference, double, ElectricPotentialDifferenceUnit>,
-        IMultiplyOperators<ElectricPotentialDifference, ElectricCurrent, Power>
+        IMultiplyOperators<ElectricPotentialDifference, ElectricCurrent, Power>,
+        IDivisionOperators<ElectricPotentialDifference, ElectricCurrent, ElectricalResistance>
     {
         /// <summary>
         ///    Multiplies the electric potential difference by electric current resulting in power
@@ -31,6 +32,20 @@ namespace Quantify.NET.Quantities
         public static Power operator *(ElectricPotentialDifference left, ElectricCurrent right)
         {
             return PowerUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value * right.Value);
+        }
+
+        /// <summary>
+        ///   Divides the electric potential difference by electric current resulting in electrical resistance
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static ElectricalResistance operator /(ElectricPotentialDifference left, ElectricCurrent right)
+        {
+            var baseLeft = left.ConvertToBaseUnit();
+            var baseRight = right.ConvertToBaseUnit();
+
+            return ElectricalResistanceUnit.BaseUnit.WithValue(baseLeft.Value / baseRight.Value);
         }
 
         /// <summary>

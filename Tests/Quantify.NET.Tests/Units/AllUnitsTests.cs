@@ -102,7 +102,7 @@ namespace Quantify.NET.Tests.Units
 
                 var parseMethod = unitType.GetMethodFromBase("Parse", Static, typeof(string), typeof(IFormatProvider));
                 var convertMethod = unitType.GetMethodFromBase("Convert", PublicInstance, typeof(double), unitType);
-                object baseUnit = unitType.GetProperty(nameof(IUnitMetadata<MassUnit>.SIBaseUnit), Static).GetValue(null);
+                object baseUnit = unitType.GetProperty(nameof(IUnitMetadata<MassUnit>.SIBaseUnit), Static)?.GetValue(null) ?? throw new InvalidOperationException($"Failed to retrieve SIBaseUnit of {unitType}"); 
 
                 var units = (IEnumerable)unitType.GetPropertyFromBase(nameof(IUnitMetadata<MassUnit>.Units), Static).GetValue(null);
                 foreach (var unit in units.Cast<IUnit>())

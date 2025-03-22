@@ -143,11 +143,11 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |DeltaTemperature|K|The difference in temperature|[link](https://en.wikipedia.org/wiki/Temperature)
 |Density|kg.m^-3|Density is a measure of the amount of mass in a given volume.|[link](https://en.wikipedia.org/wiki/Density)
 |DynamicViscosity|Pa.s|Dynamic viscosity is a measure of a fluid's resistance to deformation.|[link](https://en.wikipedia.org/wiki/Viscosity)
-|ElectricalConductance|S|description|TODO
+|ElectricalConductance|S|The electrical conductance of an object is a measure of its ability to conduct an electric current.|[link](https://en.wikipedia.org/wiki/Electrical_resistance_and_conductance)
 |ElectricalConductivity|S.m^-1|description|TODO
 |ElectricalFieldStrength|V.m^-1|description|TODO
 |ElectricalInductance|H|description|TODO
-|ElectricalResistance|Ω|description|TODO
+|ElectricalResistance|Ω| The electrical resistance of an object is a measure of its opposition to the flow of electric current.|[link](https://en.wikipedia.org/wiki/Electrical_resistance_and_conductance)
 |ElectricalResistivity|Ω.m|description|TODO
 |ElectricCharge|C|Electric charge is a physical property of matter that causes it to experience a force when placed in an electromagnetic field|[link](https://en.wikipedia.org/wiki/Electric_charge)
 |ElectricChargeDensity|C.m^-3|description|TODO

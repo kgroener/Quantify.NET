@@ -99,6 +99,8 @@ namespace Quantify.NET.Quantities.Units.Base
 
             Conversions.Add((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
             Conversions.Add((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
+            Conversions.TryAdd((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
+            Conversions.TryAdd((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
         /// <inheritdoc />
@@ -195,8 +197,8 @@ namespace Quantify.NET.Quantities.Units.Base
                 abbreviation,
                 abr =>
                 {
-                    if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, Abbreviation), out Func<TValue, TValue>? conversionFromSI) &&
-                        Conversions.TryGetValue((Abbreviation, TUnit.SIBaseUnit.Abbreviation), out Func<TValue, TValue>? conversionToSI))
+                    if (Conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, Abbreviation), out Func<TValue, TValue>? conversionFromSI) &&
+                        Conversions.TryGetValue((Abbreviation, TUnit.BaseUnit.Abbreviation), out Func<TValue, TValue>? conversionToSI))
                     {
                         return Create(abr, name ?? Name, conversionToSI, conversionFromSI);
                     }
@@ -319,11 +321,11 @@ namespace Quantify.NET.Quantities.Units.Base
                 return conversion(value);
             }
 
-            if (Conversions.TryGetValue((Abbreviation, TUnit.SIBaseUnit.Abbreviation), out Func<TValue, TValue>? convertToBase))
+            if (Conversions.TryGetValue((Abbreviation, TUnit.BaseUnit.Abbreviation), out Func<TValue, TValue>? convertToBase))
             {
                 var inBaseUnit = convertToBase(value);
 
-                if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, to.Abbreviation), out Func<TValue, TValue>? convertFromBase))
+                if (Conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, to.Abbreviation), out Func<TValue, TValue>? convertFromBase))
                 {
                     return convertFromBase(inBaseUnit);
                 }
@@ -341,7 +343,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
             }
 
-            if (Conversions.TryGetValue((TUnit.SIBaseUnit.Abbreviation, to.Abbreviation), out Func<TValue, TValue>? convertTo))
+            if (Conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, to.Abbreviation), out Func<TValue, TValue>? convertTo))
             {
                 return convertTo(value * FactorToBase);
             }
@@ -352,15 +354,6 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             return value * (FactorToBase / to.FactorToBase);
-        }
-
-        /// <summary>
-        ///     Explicitly converts a string to a unit using invariant culture.
-        /// </summary>
-        /// <param name="unit"></param>
-        public static explicit operator Unit<TUnit, TValue>(string unit)
-        {
-            return Parse(unit, CultureInfo.InvariantCulture);
         }
 
         /// <summary>

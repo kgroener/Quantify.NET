@@ -43,86 +43,86 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<LengthUnit, TimeUnit, MassUnit>, LengthUnit.IStaticLengthUnits<CompositeCompressibilityUnitBuilder>,
         ICompositeUnit<None, PressureUnit>
     {
-        /// <inheritdoc />
-        public static CompressibilityUnit SIBaseUnit => Meter.Second.Squared.Per.Kilo.Gram;
-        /// <inheritdoc />
-        public static CompressibilityUnit BaseUnit => Per.Pascal;
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: -1, length: 1, time: 2);
-
         /// <summary>
         /// Starts creating a new compressibility unit
         /// </summary>
         public static PressureUnit.CompositeUnitBuilder<None, CompressibilityUnit> Per { get; } = PressureUnit.CompositeUnitBuilder<None, CompressibilityUnit>.Create(None.SIBaseUnit);
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitFromAreaBuilder Are => AreaUnit.Are;
+        public static CompositeCompressibilityUnitFromAreaBuilder Are { get; } = AreaUnit.Are;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitFromAreaBuilder Barn => AreaUnit.Barn;
+        public static CompositeCompressibilityUnitFromAreaBuilder Barn { get; } = AreaUnit.Barn;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitFromAreaBuilder Acre => AreaUnit.Acre;
+        public static CompositeCompressibilityUnitFromAreaBuilder Acre { get; } = AreaUnit.Acre;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitFromAreaBuilder Decare => AreaUnit.Decare;
+        public static CompositeCompressibilityUnitFromAreaBuilder Decare { get; } = AreaUnit.Decare;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitFromAreaBuilder Hectare => AreaUnit.Hectare;
+        public static CompositeCompressibilityUnitFromAreaBuilder Hectare { get; } = AreaUnit.Hectare;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Meter => LengthUnit.Meter;
+        public static CompositeCompressibilityUnitBuilder Meter { get; } = LengthUnit.Meter;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Parsec => LengthUnit.Parsec;
+        public static CompositeCompressibilityUnitBuilder Parsec { get; } = LengthUnit.Parsec;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Angstrom => LengthUnit.Angstrom;
+        public static CompositeCompressibilityUnitBuilder Angstrom { get; } = LengthUnit.Angstrom;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Mile => LengthUnit.Mile;
+        public static CompositeCompressibilityUnitBuilder Mile { get; } = LengthUnit.Mile;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Furlong => LengthUnit.Furlong;
+        public static CompositeCompressibilityUnitBuilder Furlong { get; } = LengthUnit.Furlong;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Chain => LengthUnit.Chain;
+        public static CompositeCompressibilityUnitBuilder Chain { get; } = LengthUnit.Chain;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Rod => LengthUnit.Rod;
+        public static CompositeCompressibilityUnitBuilder Rod { get; } = LengthUnit.Rod;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Pole => LengthUnit.Pole;
+        public static CompositeCompressibilityUnitBuilder Pole { get; } = LengthUnit.Pole;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Perch => LengthUnit.Perch;
+        public static CompositeCompressibilityUnitBuilder Perch { get; } = LengthUnit.Perch;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Fathom => LengthUnit.Fathom;
+        public static CompositeCompressibilityUnitBuilder Fathom { get; } = LengthUnit.Fathom;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder League => LengthUnit.League;
+        public static CompositeCompressibilityUnitBuilder League { get; } = LengthUnit.League;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Yard => LengthUnit.Yard;
+        public static CompositeCompressibilityUnitBuilder Yard { get; } = LengthUnit.Yard;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Foot => LengthUnit.Foot;
+        public static CompositeCompressibilityUnitBuilder Foot { get; } = LengthUnit.Foot;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Hand => LengthUnit.Hand;
+        public static CompositeCompressibilityUnitBuilder Hand { get; } = LengthUnit.Hand;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder Inch => LengthUnit.Inch;
+        public static CompositeCompressibilityUnitBuilder Inch { get; } = LengthUnit.Inch;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder NauticalMile => LengthUnit.NauticalMile;
+        public static CompositeCompressibilityUnitBuilder NauticalMile { get; } = LengthUnit.NauticalMile;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder LightYear => LengthUnit.LightYear;
+        public static CompositeCompressibilityUnitBuilder LightYear { get; } = LengthUnit.LightYear;
 
         /// <inheritdoc />
-        public static CompositeCompressibilityUnitBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit;
+        public static CompositeCompressibilityUnitBuilder AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
+
+        /// <inheritdoc />
+        public static CompressibilityUnit SIBaseUnit { get; } = Meter.Second.Squared.Per.Kilo.Gram;
+        /// <inheritdoc />
+        public static CompressibilityUnit BaseUnit { get; } = Per.Pascal;
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: -1, length: 1, time: 2);
 
         /// <summary>
         /// Creates a new compressibility unit from the specified pressure unit

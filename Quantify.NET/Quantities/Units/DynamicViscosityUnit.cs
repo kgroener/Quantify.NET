@@ -44,76 +44,76 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, MassUnit.IStaticMassUnits<CompositeDynamicViscosityUnitFromBaseUnitsBuilder>
     {
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder Dyne => ForceUnit.Dyne;
+        public static CompositeDynamicViscosityUnitFromForceBuilder Dyne { get; } = ForceUnit.Dyne;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder GramForce => ForceUnit.GramForce;
+        public static CompositeDynamicViscosityUnitFromForceBuilder GramForce { get; } = ForceUnit.GramForce;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder Newton => ForceUnit.Newton;
+        public static CompositeDynamicViscosityUnitFromForceBuilder Newton { get; } = ForceUnit.Newton;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder Pond => ForceUnit.Pond;
+        public static CompositeDynamicViscosityUnitFromForceBuilder Pond { get; } = ForceUnit.Pond;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder Sthène => ForceUnit.Sthène;
+        public static CompositeDynamicViscosityUnitFromForceBuilder Sthène { get; } = ForceUnit.Sthène;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder TonForce => ForceUnit.TonForce;
+        public static CompositeDynamicViscosityUnitFromForceBuilder TonForce { get; } = ForceUnit.TonForce;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder Kip => ForceUnit.Kip;
+        public static CompositeDynamicViscosityUnitFromForceBuilder Kip { get; } = ForceUnit.Kip;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder Poundal => ForceUnit.Poundal;
+        public static CompositeDynamicViscosityUnitFromForceBuilder Poundal { get; } = ForceUnit.Poundal;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromForceBuilder PoundForce => ForceUnit.PoundForce;
+        public static CompositeDynamicViscosityUnitFromForceBuilder PoundForce { get; } = ForceUnit.PoundForce;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder Pascal => PressureUnit.Pascal;
+        public static CompositeDynamicViscosityUnitBuilder Pascal { get; } = PressureUnit.Pascal;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder Bar => PressureUnit.Bar;
+        public static CompositeDynamicViscosityUnitBuilder Bar { get; } = PressureUnit.Bar;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder MeterWater => PressureUnit.MeterWater;
+        public static CompositeDynamicViscosityUnitBuilder MeterWater { get; } = PressureUnit.MeterWater;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder MeterMercury => PressureUnit.MeterMercury;
+        public static CompositeDynamicViscosityUnitBuilder MeterMercury { get; } = PressureUnit.MeterMercury;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder Torr => PressureUnit.Torr;
+        public static CompositeDynamicViscosityUnitBuilder Torr { get; } = PressureUnit.Torr;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder Atmosphere => PressureUnit.Atmosphere;
+        public static CompositeDynamicViscosityUnitBuilder Atmosphere { get; } = PressureUnit.Atmosphere;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder PSI => PressureUnit.PSI;
+        public static CompositeDynamicViscosityUnitBuilder PSI { get; } = PressureUnit.PSI;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder InchWater => PressureUnit.InchWater;
+        public static CompositeDynamicViscosityUnitBuilder InchWater { get; } = PressureUnit.InchWater;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitBuilder InchMercury => PressureUnit.InchMercury;
+        public static CompositeDynamicViscosityUnitBuilder InchMercury { get; } = PressureUnit.InchMercury;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Gram => MassUnit.Gram;
+        public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Ton => MassUnit.Ton;
+        public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Pound => MassUnit.Pound;
+        public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc/>
-        public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Ounce => MassUnit.Ounce;
+        public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc/>
-        public static DynamicViscosityUnit SIBaseUnit => Kilo.Gram.Per.Meter.Second;
+        public static DynamicViscosityUnit SIBaseUnit { get; } = Kilo.Gram.Per.Meter.Second;
 
         /// <inheritdoc/>
-        public static DynamicViscosityUnit BaseUnit => Pascal.Second;
+        public static DynamicViscosityUnit BaseUnit { get; } = Pascal.Second;
 
         /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -1, time: -1);

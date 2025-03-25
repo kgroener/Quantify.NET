@@ -49,46 +49,46 @@ namespace Quantify.NET.Quantities.Units
         MassUnit.IStaticMassUnits<CompositeChemicalPotentialUnitFromBaseUnitsBuilder>
     {
         /// <inheritdoc/>
-        public static ChemicalPotentialUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Squared.Mole;
+        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Btu { get; } = EnergyUnit.Btu;
 
         /// <inheritdoc/>
-        public static ChemicalPotentialUnit BaseUnit => Joule.Per.Mole;
+        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Joule { get; } = EnergyUnit.Joule;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Erg { get; } = EnergyUnit.Erg;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Foe { get; } = EnergyUnit.Foe;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromBaseUnitsBuilder Gram { get; } = MassUnit.Gram;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromBaseUnitsBuilder Ton { get; } = MassUnit.Ton;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromBaseUnitsBuilder Pound { get; } = MassUnit.Pound;
+
+        /// <inheritdoc/>
+        public static CompositeChemicalPotentialUnitFromBaseUnitsBuilder Ounce { get; } = MassUnit.Ounce;
+
+        /// <inheritdoc/>
+        public static ChemicalPotentialUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared.Mole;
+
+        /// <inheritdoc/>
+        public static ChemicalPotentialUnit BaseUnit { get; } = Joule.Per.Mole;
 
         /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -2, amountOfSubstance: -1);
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Btu => EnergyUnit.Btu;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Calorie => EnergyUnit.Calorie;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Joule => EnergyUnit.Joule;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Erg => EnergyUnit.Erg;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder Foe => EnergyUnit.Foe;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromEnergyUnitBuilder FootPound => EnergyUnit.FootPound;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromBaseUnitsBuilder Gram => MassUnit.Gram;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromBaseUnitsBuilder Ton => MassUnit.Ton;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromBaseUnitsBuilder Pound => MassUnit.Pound;
-
-        /// <inheritdoc/>
-        public static CompositeChemicalPotentialUnitFromBaseUnitsBuilder Ounce => MassUnit.Ounce;
 
         /// <summary>
         /// Creates a new instance of <see cref="ChemicalPotentialUnit"/> from the specified <paramref name="energy"/> and <paramref name="amountOfSubstance"/> units.

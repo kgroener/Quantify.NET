@@ -80,9 +80,9 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new Dimensions(other: 1);
 
         /// <inheritdoc />
-        public static AngleUnit SIBaseUnit => Radian;
+        public static AngleUnit SIBaseUnit { get; } = Radian;
 
         /// <inheritdoc />
-        public static AngleUnit BaseUnit => SIBaseUnit;
+        public static AngleUnit BaseUnit { get; } = SIBaseUnit;
     }
 }

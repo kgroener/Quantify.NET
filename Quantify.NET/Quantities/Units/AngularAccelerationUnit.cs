@@ -23,27 +23,27 @@ namespace Quantify.NET.Quantities.Units
         IStaticAngleUnits<CompositeAngularAccelerationUnitBuilder>
     {
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Arcminute => AngleUnit.Arcminute;
+        public static CompositeAngularAccelerationUnitBuilder Arcminute { get; } = AngleUnit.Arcminute;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Arcsecond => AngleUnit.Arcsecond;
+        public static CompositeAngularAccelerationUnitBuilder Arcsecond { get; } = AngleUnit.Arcsecond;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder BinaryDegree => AngleUnit.BinaryDegree;
+        public static CompositeAngularAccelerationUnitBuilder BinaryDegree { get; } = AngleUnit.BinaryDegree;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Degree => AngleUnit.Degree;
+        public static CompositeAngularAccelerationUnitBuilder Degree { get; } = AngleUnit.Degree;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Grad => AngleUnit.Grad;
+        public static CompositeAngularAccelerationUnitBuilder Grad { get; } = AngleUnit.Grad;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder HourAngle => AngleUnit.HourAngle;
+        public static CompositeAngularAccelerationUnitBuilder HourAngle { get; } = AngleUnit.HourAngle;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Point => AngleUnit.Point;
+        public static CompositeAngularAccelerationUnitBuilder Point { get; } = AngleUnit.Point;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Quadrant => AngleUnit.Quadrant;
+        public static CompositeAngularAccelerationUnitBuilder Quadrant { get; } = AngleUnit.Quadrant;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Radian => AngleUnit.Radian;
+        public static CompositeAngularAccelerationUnitBuilder Radian { get; } = AngleUnit.Radian;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Turn => AngleUnit.Turn;
+        public static CompositeAngularAccelerationUnitBuilder Turn { get; } = AngleUnit.Turn;
         /// <inheritdoc />
-        public static CompositeAngularAccelerationUnitBuilder Revolution => AngleUnit.Revolution;
+        public static CompositeAngularAccelerationUnitBuilder Revolution { get; } = AngleUnit.Revolution;
 
         /// <inheritdoc />
         static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.CreateFrom(AngleUnit unit1, TimeUnit unit2)
@@ -58,10 +58,10 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AngularAccelerationUnit SIBaseUnit => Radian.Per.Second.Squared;
+        public static AngularAccelerationUnit SIBaseUnit { get; } = Radian.Per.Second.Squared;
 
         /// <inheritdoc/>
-        public static AngularAccelerationUnit BaseUnit => SIBaseUnit;
+        public static AngularAccelerationUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(other: 1, time: -2);

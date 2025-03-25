@@ -32,16 +32,16 @@ namespace Quantify.NET.Quantities.Units
     {
 
         /// <inheritdoc />
-        public static CompositeAngularMomentumUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeAngularMomentumUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc />
-        public static CompositeAngularMomentumUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeAngularMomentumUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc />
-        public static CompositeAngularMomentumUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeAngularMomentumUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc />
-        public static CompositeAngularMomentumUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeAngularMomentumUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <summary>
         /// Creates a new instance of <see cref="AngularMomentumUnit"/> from the given mass, length and time units.
@@ -63,10 +63,10 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AngularMomentumUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second;
+        public static AngularMomentumUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second;
 
         /// <inheritdoc />
-        public static AngularMomentumUnit BaseUnit => Kilo.Gram.Meter.Squared.Per.Second;
+        public static AngularMomentumUnit BaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -1);

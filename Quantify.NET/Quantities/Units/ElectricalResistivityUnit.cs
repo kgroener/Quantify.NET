@@ -52,25 +52,25 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<ElectricalResistanceUnit, LengthUnit>, ElectricalResistanceUnit.IStaticElectricalResistanceUnits<CompositeElectricResistivityUnitBuilder>
     {
         /// <inheritdoc/>
-        public static CompositeElectricalResistivityUnitFromMassUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeElectricalResistivityUnitFromMassUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc/>
-        public static CompositeElectricalResistivityUnitFromMassUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeElectricalResistivityUnitFromMassUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc/>
-        public static CompositeElectricalResistivityUnitFromMassUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeElectricalResistivityUnitFromMassUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc/>
-        public static CompositeElectricalResistivityUnitFromMassUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeElectricalResistivityUnitFromMassUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc/>
-        public static CompositeElectricResistivityUnitBuilder Ohm => ElectricalResistanceUnit.Ohm;
+        public static CompositeElectricResistivityUnitBuilder Ohm { get; } = ElectricalResistanceUnit.Ohm;
 
         /// <inheritdoc />
-        public static ElectricalResistivityUnit SIBaseUnit => Kilo.Gram.Meter.Cubed.Per.Second.Cubed.Ampere.Squared;
+        public static ElectricalResistivityUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Cubed.Per.Second.Cubed.Ampere.Squared;
 
         /// <inheritdoc />
-        public static ElectricalResistivityUnit BaseUnit => Ohm.Meter;
+        public static ElectricalResistivityUnit BaseUnit { get; } = Ohm.Meter;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 3, time: -3, electricCurrent: -2);

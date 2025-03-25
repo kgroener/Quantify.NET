@@ -315,6 +315,7 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units;
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
 using static #{NAMESPACE}#.#{UNIT_NAME}#;
 
@@ -350,6 +351,15 @@ namespace #{NAMESPACE}#
         {
             return [
                 #{UNITS}#]; 
+        }
+
+        /// <summary>
+        ///     Explicitly converts a string to a unit using invariant culture.
+        /// </summary>
+        /// <param name=""unit""></param>
+        public static explicit operator #{UNIT_NAME}#(string unit)
+        {
+            return Parse(unit, CultureInfo.InvariantCulture);
         }
 
         /// <summary>

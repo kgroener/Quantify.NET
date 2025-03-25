@@ -27,10 +27,10 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(length: 1, time: 7);
 
         /// <inheritdoc />
-        public static AbsopUnit SIBaseUnit => Meter.Second.ToTheSeventhPower;
+        public static AbsopUnit SIBaseUnit { get; } = Meter.Second.ToTheSeventhPower;
 
         /// <inheritdoc/>
-        public static AbsopUnit BaseUnit => SIBaseUnit;
+        public static AbsopUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <inheritdoc />
         public static AbsopUnit CreateFrom(LengthUnit length, TimeUnit time)

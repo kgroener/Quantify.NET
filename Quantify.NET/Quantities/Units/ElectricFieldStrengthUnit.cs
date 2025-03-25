@@ -58,55 +58,55 @@ namespace Quantify.NET.Quantities.Units
     {
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthUnitBuilder Volt => ElectricPotentialDifferenceUnit.Volt;
+        public static CompositeElectricFieldStrengthUnitBuilder Volt { get; } = ElectricPotentialDifferenceUnit.Volt;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthUnitBuilder Statvolt => ElectricPotentialDifferenceUnit.Statvolt;
+        public static CompositeElectricFieldStrengthUnitBuilder Statvolt { get; } = ElectricPotentialDifferenceUnit.Statvolt;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthUnitFromMassUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeElectricFieldStrengthUnitFromMassUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthUnitFromMassUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeElectricFieldStrengthUnitFromMassUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthUnitFromMassUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeElectricFieldStrengthUnitFromMassUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthUnitFromMassUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeElectricFieldStrengthUnitFromMassUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder Dyne => ForceUnit.Dyne;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder Dyne { get; } = ForceUnit.Dyne;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder GramForce => ForceUnit.GramForce;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder GramForce { get; } = ForceUnit.GramForce;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder Newton => ForceUnit.Newton;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder Newton { get; } = ForceUnit.Newton;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder Pond => ForceUnit.Pond;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder Pond { get; } = ForceUnit.Pond;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder Sthène => ForceUnit.Sthène;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder Sthène { get; } = ForceUnit.Sthène;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder TonForce => ForceUnit.TonForce;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder TonForce { get; } = ForceUnit.TonForce;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder Kip => ForceUnit.Kip;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder Kip { get; } = ForceUnit.Kip;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder Poundal => ForceUnit.Poundal;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder Poundal { get; } = ForceUnit.Poundal;
 
         /// <inheritdoc />
-        public static CompositeElectricFieldStrengthFromForceUnitBuilder PoundForce => ForceUnit.PoundForce;
+        public static CompositeElectricFieldStrengthFromForceUnitBuilder PoundForce { get; } = ForceUnit.PoundForce;
 
         /// <inheritdoc />
-        public static ElectricFieldStrengthUnit SIBaseUnit => Kilo.Gram.Meter.Per.Second.Cubed.Ampere;
+        public static ElectricFieldStrengthUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Cubed.Ampere;
 
         /// <inheritdoc />
-        public static ElectricFieldStrengthUnit BaseUnit => Volt.Per.Meter;
+        public static ElectricFieldStrengthUnit BaseUnit { get; } = Volt.Per.Meter;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -3, electricCurrent: -1);

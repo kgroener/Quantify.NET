@@ -51,46 +51,46 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<ElectricalConductanceUnit, LengthUnit>, ElectricalConductanceUnit.IStaticElectricalConductanceUnits<CompositeElectricalConductivityUnitBuilder>
     {
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Second => TimeUnit.Second;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Second { get; } = TimeUnit.Second;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Minute => TimeUnit.Minute;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Minute { get; } = TimeUnit.Minute;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Hour => TimeUnit.Hour;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Hour { get; } = TimeUnit.Hour;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Day => TimeUnit.Day;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Day { get; } = TimeUnit.Day;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Week => TimeUnit.Week;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Week { get; } = TimeUnit.Week;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Month => TimeUnit.Month;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Month { get; } = TimeUnit.Month;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Year => TimeUnit.Year;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Year { get; } = TimeUnit.Year;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Decade => TimeUnit.Decade;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Decade { get; } = TimeUnit.Decade;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Fortnight => TimeUnit.Fortnight;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Fortnight { get; } = TimeUnit.Fortnight;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Century => TimeUnit.Century;
+        public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Century { get; } = TimeUnit.Century;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitBuilder Mho => ElectricalConductanceUnit.Mho;
+        public static CompositeElectricalConductivityUnitBuilder Mho { get; } = ElectricalConductanceUnit.Mho;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductivityUnitBuilder Siemens => ElectricalConductanceUnit.Siemens;
+        public static CompositeElectricalConductivityUnitBuilder Siemens { get; } = ElectricalConductanceUnit.Siemens;
 
         /// <inheritdoc />
-        public static ElectricalConductivityUnit SIBaseUnit => Second.Cubed.Ampere.Squared.Per.Kilo.Gram.Meter.Cubed;
+        public static ElectricalConductivityUnit SIBaseUnit { get; } = Second.Cubed.Ampere.Squared.Per.Kilo.Gram.Meter.Cubed;
 
         /// <inheritdoc />
-        public static ElectricalConductivityUnit BaseUnit => Siemens.Per.Meter;
+        public static ElectricalConductivityUnit BaseUnit { get; } = Siemens.Per.Meter;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: -1, length: -3, time: 3, electricCurrent: 2);

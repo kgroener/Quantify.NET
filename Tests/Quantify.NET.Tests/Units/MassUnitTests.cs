@@ -7,7 +7,7 @@ namespace Quantify.NET.Tests.Units
 {
     public class MassUnitTests
     {
-        public static (MassUnit Unit, string ExpectedString)[] MassUnit_FromBuilder_TestCases =>
+        public static (MassUnit Unit, string ExpectedString)[] MassUnit_FromBuilder_TestCases { get; } =
            [
                 (MassUnit.SIBaseUnit, "kg"),
                 (MassUnit.Gram, "g"),

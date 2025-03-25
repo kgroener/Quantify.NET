@@ -18,22 +18,13 @@ namespace Quantify.NET.Quantities.Units
         IStaticMassUnits<CompositeForceUnitBuilder>
     {
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2);
-
+        public static CompositeForceUnitBuilder Gram { get; } = MassUnit.Gram;
         /// <inheritdoc />
-        public static ForceUnit SIBaseUnit => Kilo.Gram.Meter.Per.Second.Squared;
-
+        public static CompositeForceUnitBuilder Ounce { get; } = MassUnit.Ounce;
         /// <inheritdoc />
-        public static ForceUnit BaseUnit => Newton;
-
+        public static CompositeForceUnitBuilder Pound { get; } = MassUnit.Pound;
         /// <inheritdoc />
-        public static CompositeForceUnitBuilder Gram => MassUnit.Gram;
-        /// <inheritdoc />
-        public static CompositeForceUnitBuilder Ounce => MassUnit.Ounce;
-        /// <inheritdoc />
-        public static CompositeForceUnitBuilder Pound => MassUnit.Pound;
-        /// <inheritdoc />
-        public static CompositeForceUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeForceUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <summary>
         /// The dyne is a unit of force equal to 0.00001 newtons.
@@ -85,6 +76,15 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         [Prefixable]
         public static ForceUnit TonForce { get; } = new("tf", "ton-force", 9806.65, true);
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2);
+
+        /// <inheritdoc />
+        public static ForceUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Per.Second.Squared;
+
+        /// <inheritdoc />
+        public static ForceUnit BaseUnit { get; } = Newton;
 
         /// <inheritdoc />
         static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.CreateFrom(

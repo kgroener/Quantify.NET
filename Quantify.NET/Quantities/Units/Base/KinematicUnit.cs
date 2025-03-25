@@ -3,6 +3,7 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
@@ -45,76 +46,85 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <summary>
         /// Composes a new unit based on Meter
         /// </summary>
-        public static TCompositeBuilder Meter => LengthUnit.Meter;
+        public static TCompositeBuilder Meter { get; } = LengthUnit.Meter;
         /// <summary>
         /// Composes a new unit based on Angstrom
         /// </summary>
-        public static TCompositeBuilder Angstrom => LengthUnit.Angstrom;
+        public static TCompositeBuilder Angstrom { get; } = LengthUnit.Angstrom;
         /// <summary>
         /// Composes a new unit based on Mile
         /// </summary>
-        public static TCompositeBuilder Mile => LengthUnit.Mile;
+        public static TCompositeBuilder Mile { get; } = LengthUnit.Mile;
         /// <summary>
         /// Composes a new unit based on Furlong
         /// </summary>
-        public static TCompositeBuilder Furlong => LengthUnit.Furlong;
+        public static TCompositeBuilder Furlong { get; } = LengthUnit.Furlong;
         /// <summary>
         /// Composes a new unit based on Chain
         /// </summary>
-        public static TCompositeBuilder Chain => LengthUnit.Chain;
+        public static TCompositeBuilder Chain { get; } = LengthUnit.Chain;
         /// <summary>
         /// Composes a new unit based on Rod
         /// </summary>
-        public static TCompositeBuilder Rod => LengthUnit.Rod;
+        public static TCompositeBuilder Rod { get; } = LengthUnit.Rod;
         /// <summary>
         /// Composes a new unit based on Pole
         /// </summary>
-        public static TCompositeBuilder Pole => LengthUnit.Pole;
+        public static TCompositeBuilder Pole { get; } = LengthUnit.Pole;
         /// <summary>
         /// Composes a new unit based on Perch
         /// </summary>
-        public static TCompositeBuilder Perch => LengthUnit.Perch;
+        public static TCompositeBuilder Perch { get; } = LengthUnit.Perch;
         /// <summary>
         /// Composes a new unit based on Fathom
         /// </summary>
-        public static TCompositeBuilder Fathom => LengthUnit.Fathom;
+        public static TCompositeBuilder Fathom { get; } = LengthUnit.Fathom;
         /// <summary>
         /// Composes a new unit based on League
         /// </summary>
-        public static TCompositeBuilder Yard => LengthUnit.Yard;
+        public static TCompositeBuilder Yard { get; } = LengthUnit.Yard;
         /// <summary>
         /// Composes a new unit based on Foot
         /// </summary>
-        public static TCompositeBuilder Foot => LengthUnit.Foot;
+        public static TCompositeBuilder Foot { get; } = LengthUnit.Foot;
         /// <summary>
         /// Composes a new unit based on Hand
         /// </summary>
-        public static TCompositeBuilder Hand => LengthUnit.Hand;
+        public static TCompositeBuilder Hand { get; } = LengthUnit.Hand;
         /// <summary>
         /// Composes a new unit based on Inch
         /// </summary>
-        public static TCompositeBuilder Inch => LengthUnit.Inch;
+        public static TCompositeBuilder Inch { get; } = LengthUnit.Inch;
         /// <summary>
         /// Composes a new unit based on NauticalMile
         /// </summary>
-        public static TCompositeBuilder NauticalMile => LengthUnit.NauticalMile;
+        public static TCompositeBuilder NauticalMile { get; } = LengthUnit.NauticalMile;
         /// <summary>
         /// Composes a new unit based on Parsec
         /// </summary>
-        public static TCompositeBuilder Parsec => LengthUnit.Parsec;
+        public static TCompositeBuilder Parsec { get; } = LengthUnit.Parsec;
         /// <summary>
         /// Composes a new unit based on LightYear
         /// </summary>
-        public static TCompositeBuilder LightYear => LengthUnit.LightYear;
+        public static TCompositeBuilder LightYear { get; } = LengthUnit.LightYear;
         /// <summary>
         /// Composes a new unit based on AstronomicalUnit
         /// </summary>
-        public static TCompositeBuilder Astronomical => LengthUnit.AstronomicalUnit;
+        public static TCompositeBuilder Astronomical { get; } = LengthUnit.AstronomicalUnit;
 
         /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out LengthUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
         {
             return TryGetComponents<LengthUnit, TimeUnit>(out unit1, out unit2);
+        }
+
+        /// <summary>
+        ///     Explicitly converts a string to a unit using invariant culture.
+        /// </summary>
+        /// <param name="unit"></param>
+        public static explicit operator KinematicUnit<TSelf, TCompositeBuilder>(string unit)
+        {
+            return Parse(unit, CultureInfo.InvariantCulture);
         }
 
         /// <summary>

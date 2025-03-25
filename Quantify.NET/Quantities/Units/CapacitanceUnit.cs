@@ -59,30 +59,30 @@ namespace Quantify.NET.Quantities.Units
         public static CapacitanceUnit Farad { get; } = new CapacitanceUnit("F", "farad", 1, true);
 
         /// <inheritdoc/>
-        public static CapacitanceUnit SIBaseUnit => Ampere.Squared.Second.ToTheFourthPower.Per.Kilo.Gram.Meter.Squared;
+        public static CompositeCapacitanceUnitBuilder Coulomb { get; } = ElectricChargeUnit.Coulomb;
+
+        /// <inheritdoc/>
+        public static CompositeCapacitanceUnitBuilder Statcoulomb { get; } = ElectricChargeUnit.Statcoulomb;
+
+        /// <inheritdoc/>
+        public static CompositeCapacitanceUnitBuilder Franklin { get; } = ElectricChargeUnit.Franklin;
+
+        /// <inheritdoc/>
+        public static CompositeCapacitanceUnitBuilder ElementaryCharge { get; } = ElectricChargeUnit.ElementaryCharge;
+
+        /// <inheritdoc/>
+        public static CompositeCapacitanceUnitFromBaseUnitsBuilder Ampere { get; } = ElectricCurrentUnit.Ampere;
+
+        /// <inheritdoc/>
+        public static CapacitanceUnit SIBaseUnit { get; } = Ampere.Squared.Second.ToTheFourthPower.Per.Kilo.Gram.Meter.Squared;
 
         /// <summary>
         /// The base unit of capacitance in the International System of Units is the Farad.
         /// </summary>
-        public static CapacitanceUnit BaseUnit => Farad;
+        public static CapacitanceUnit BaseUnit { get; } = Farad;
 
         /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(electricCurrent: 2, time: 4, mass: -1, length: -2);
-
-        /// <inheritdoc/>
-        public static CompositeCapacitanceUnitBuilder Coulomb => ElectricChargeUnit.Coulomb;
-
-        /// <inheritdoc/>
-        public static CompositeCapacitanceUnitBuilder Statcoulomb => ElectricChargeUnit.Statcoulomb;
-
-        /// <inheritdoc/>
-        public static CompositeCapacitanceUnitBuilder Franklin => ElectricChargeUnit.Franklin;
-
-        /// <inheritdoc/>
-        public static CompositeCapacitanceUnitBuilder ElementaryCharge => ElectricChargeUnit.ElementaryCharge;
-
-        /// <inheritdoc/>
-        public static CompositeCapacitanceUnitFromBaseUnitsBuilder Ampere => ElectricCurrentUnit.Ampere;
 
         /// <summary>
         /// Creates a new instance of <see cref="CapacitanceUnit"/> using the given electric charge and electric potential.

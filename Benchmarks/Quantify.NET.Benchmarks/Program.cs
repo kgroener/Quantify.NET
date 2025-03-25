@@ -9,9 +9,10 @@ namespace Quantify.NET.Benchmarks
     {
         public static void Main(string[] args)
         {
-            //BenchmarkRunner.Run<UnitConversionBenchmarks>();
+            BenchmarkRunner.Run<UnitConversionBenchmarks>();
             BenchmarkRunner.Run<UnitParsingBenchmarks>();
-            //BenchmarkRunner.Run<UnitConversionBenchmarks<Pressure<Gauge>>>();
+            BenchmarkRunner.Run<QuantityCreationBenchmarks>();
+
             Console.ReadKey();
         }
     }

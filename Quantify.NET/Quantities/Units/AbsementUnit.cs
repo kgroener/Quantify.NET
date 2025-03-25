@@ -24,10 +24,10 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(length: 1, time: 1);
 
         /// <inheritdoc />
-        public static AbsementUnit SIBaseUnit => Meter.Second;
+        public static AbsementUnit SIBaseUnit { get; } = Meter.Second;
 
         /// <inheritdoc/>
-        public static AbsementUnit BaseUnit => SIBaseUnit;
+        public static AbsementUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <inheritdoc />
         public static AbsementUnit CreateFrom(LengthUnit length, TimeUnit time)

@@ -16,9 +16,46 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record VolumeUnit : ICompositeUnit<None, LengthUnit>, IStaticLengthUnits<CubedUnitBuilder<LengthUnit, VolumeUnit>>
     {
         /// <inheritdoc />
-        public static VolumeUnit SIBaseUnit => Meter.Cubed;
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Meter { get; } = LengthUnit.Meter;
         /// <inheritdoc />
-        public static VolumeUnit BaseUnit => SIBaseUnit;
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Angstrom { get; } = LengthUnit.Angstrom;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Mile { get; } = LengthUnit.Mile;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Furlong { get; } = LengthUnit.Furlong;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Chain { get; } = LengthUnit.Chain;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Rod { get; } = LengthUnit.Rod;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Pole { get; } = LengthUnit.Pole;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Perch { get; } = LengthUnit.Perch;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Fathom { get; } = LengthUnit.Fathom;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> League { get; } = LengthUnit.League;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Yard { get; } = LengthUnit.Yard;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Foot { get; } = LengthUnit.Foot;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Hand { get; } = LengthUnit.Hand;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Inch { get; } = LengthUnit.Inch;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> NauticalMile { get; } = LengthUnit.NauticalMile;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Parsec { get; } = LengthUnit.Parsec;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> LightYear { get; } = LengthUnit.LightYear;
+        /// <inheritdoc />
+        public static CubedUnitBuilder<LengthUnit, VolumeUnit> AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
+
+        /// <inheritdoc />
+        public static VolumeUnit SIBaseUnit { get; } = Meter.Cubed;
+        /// <inheritdoc />
+        public static VolumeUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new Dimensions(length: 3);
@@ -205,42 +242,7 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static VolumeUnit Hogshead { get; } = new VolumeUnit("hogshead", "hogshead", 0.238480942392, false);
 
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Meter { get; } = LengthUnit.Meter;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Angstrom { get; } = LengthUnit.Angstrom;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Mile { get; } = LengthUnit.Mile;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Furlong { get; } = LengthUnit.Furlong;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Chain { get; } = LengthUnit.Chain;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Rod { get; } = LengthUnit.Rod;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Pole { get; } = LengthUnit.Pole;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Perch { get; } = LengthUnit.Perch;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Fathom { get; } = LengthUnit.Fathom;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> League { get; } = LengthUnit.League;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Yard { get; } = LengthUnit.Yard;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Foot { get; } = LengthUnit.Foot;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Hand { get; } = LengthUnit.Hand;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Inch { get; } = LengthUnit.Inch;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> NauticalMile { get; } = LengthUnit.NauticalMile;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> Parsec { get; } = LengthUnit.Parsec;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> LightYear { get; } = LengthUnit.LightYear;
-        /// <inheritdoc />
-        public static CubedUnitBuilder<LengthUnit, VolumeUnit> AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
+        
         
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None _, LengthUnit unit2)

@@ -45,85 +45,84 @@ namespace Quantify.NET.Quantities.Units
         public static AbsorbedDoseUnit Rad { get; } = new AbsorbedDoseUnit("rad", "rad", 0.01, true);
 
         /// <inheritdoc />
-        public static CompositeAbsorbedDoseUnitBuilder Joule => EnergyUnit.Joule;
+        public static CompositeAbsorbedDoseUnitBuilder Joule { get; } = EnergyUnit.Joule;
         /// <inheritdoc />
-        public static CompositeAbsorbedDoseUnitBuilder Btu => EnergyUnit.Btu;
+        public static CompositeAbsorbedDoseUnitBuilder Btu { get; } = EnergyUnit.Btu;
         /// <inheritdoc />
-        public static CompositeAbsorbedDoseUnitBuilder Calorie => EnergyUnit.Calorie;
+        public static CompositeAbsorbedDoseUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
         /// <inheritdoc />
-        public static CompositeAbsorbedDoseUnitBuilder ElectronVolt =>  EnergyUnit.ElectronVolt;
+        public static CompositeAbsorbedDoseUnitBuilder ElectronVolt { get; } =  EnergyUnit.ElectronVolt;
         /// <inheritdoc />
-        public static CompositeAbsorbedDoseUnitBuilder Erg => EnergyUnit.Erg;
+        public static CompositeAbsorbedDoseUnitBuilder Erg { get; } = EnergyUnit.Erg;
         /// <inheritdoc />
-        public static CompositeAbsorbedDoseUnitBuilder Foe => EnergyUnit.Foe;
+        public static CompositeAbsorbedDoseUnitBuilder Foe { get; } = EnergyUnit.Foe;
         /// <inheritdoc />
-        public static CompositeAbsorbedDoseUnitBuilder FootPound => EnergyUnit.FootPound;
+        public static CompositeAbsorbedDoseUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Meter { get; } = LengthUnit.Meter;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Parsec { get; } = LengthUnit.Parsec;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Angstrom { get; } = LengthUnit.Angstrom;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Mile { get; } = LengthUnit.Mile;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Furlong { get; } = LengthUnit.Furlong;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Chain { get; } = LengthUnit.Chain;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Rod { get; } = LengthUnit.Rod;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Pole { get; } = LengthUnit.Pole;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Perch { get; } = LengthUnit.Perch;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Fathom { get; } = LengthUnit.Fathom;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder League { get; } = LengthUnit.League;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Yard { get; } = LengthUnit.Yard;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Foot { get; } = LengthUnit.Foot;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Hand { get; } = LengthUnit.Hand;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Inch { get; } = LengthUnit.Inch;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder NauticalMile { get; } = LengthUnit.NauticalMile;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder LightYear { get; } = LengthUnit.LightYear;
+
+        /// <inheritdoc/>
+        public static CompositeAbsorbedDoseFromBaseUnitsBuilder AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
 
         /// <inheritdoc />
-        public static AbsorbedDoseUnit SIBaseUnit => Meter.Squared.Per.Second.Squared;
+        public static AbsorbedDoseUnit SIBaseUnit { get; } = Meter.Squared.Per.Second.Squared;
 
         /// <summary>
         ///   The base unit of absorbed dose in the International System of Units is the Gray.
         /// </summary>
-        public static AbsorbedDoseUnit BaseUnit => Gray;
+        public static AbsorbedDoseUnit BaseUnit { get; } = Gray;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 2, time: -2);
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Meter => LengthUnit.Meter;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Parsec => LengthUnit.Parsec;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Angstrom => LengthUnit.Angstrom;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Mile => LengthUnit.Mile;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Furlong => LengthUnit.Furlong;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Chain => LengthUnit.Chain;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Rod => LengthUnit.Rod;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Pole => LengthUnit.Pole;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Perch => LengthUnit.Perch;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Fathom => LengthUnit.Fathom;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder League => LengthUnit.League;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Yard => LengthUnit.Yard;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Foot => LengthUnit.Foot;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Hand => LengthUnit.Hand;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder Inch => LengthUnit.Inch;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder NauticalMile => LengthUnit.NauticalMile;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder LightYear => LengthUnit.LightYear;
-
-        /// <inheritdoc/>
-        public static CompositeAbsorbedDoseFromBaseUnitsBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit;
-
         static ICompositeUnit<EnergyUnit, MassUnit> ICompositeUnit<EnergyUnit, MassUnit>.CreateFrom(EnergyUnit unit1, MassUnit unit2)
         {
             return CreateFrom(unit1, unit2);

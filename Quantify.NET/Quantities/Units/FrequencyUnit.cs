@@ -12,13 +12,6 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record FrequencyUnit : ICompositeUnit<None, TimeUnit>
     {
-        /// <inheritdoc />
-        public static FrequencyUnit SIBaseUnit => Per.Second;
-        /// <inheritdoc />
-        public static FrequencyUnit BaseUnit => Per.Second;
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(-1);
-
         /// <summary>
         /// Starts creating a new frequency unit
         /// </summary>
@@ -39,6 +32,13 @@ namespace Quantify.NET.Quantities.Units
         /// The revolutions per minute unit is a unit of frequency equal to 1/60 hertz.
         /// </summary>
         public static FrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", 1 / 60d, false);
+
+        /// <inheritdoc />
+        public static FrequencyUnit SIBaseUnit { get; } = Per.Second;
+        /// <inheritdoc />
+        public static FrequencyUnit BaseUnit { get; } = Per.Second;
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(-1);
 
         static ICompositeUnit<None, TimeUnit> ICompositeUnit<None, TimeUnit>.CreateFrom(None unit1, TimeUnit unit2)
         {

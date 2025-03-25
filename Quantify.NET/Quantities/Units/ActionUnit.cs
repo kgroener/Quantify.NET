@@ -33,38 +33,38 @@ namespace Quantify.NET.Quantities.Units
                                       ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeActionUnitFromMassBuilder>
     {
         /// <inheritdoc />
-        public static ActionUnit SIBaseUnit => Kilo.Gram.Meter.Cubed.Per.Second;
+        public static CompositeActionUnitBuilder Btu { get; } = EnergyUnit.Btu;
+        /// <inheritdoc />
+        public static CompositeActionUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
+        /// <inheritdoc />
+        public static CompositeActionUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
+        /// <inheritdoc />
+        public static CompositeActionUnitBuilder Joule { get; } = EnergyUnit.Joule;
+        /// <inheritdoc />
+        public static CompositeActionUnitBuilder Erg { get; } = EnergyUnit.Erg;
+        /// <inheritdoc />
+        public static CompositeActionUnitBuilder Foe { get; } = EnergyUnit.Foe;
+        /// <inheritdoc />
+        public static CompositeActionUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
+        /// <inheritdoc />
+        public static CompositeActionUnitFromMassBuilder Gram { get; } = MassUnit.Gram;
+        /// <inheritdoc />
+        public static CompositeActionUnitFromMassBuilder Ounce { get; } = MassUnit.Ounce;
+        /// <inheritdoc />
+        public static CompositeActionUnitFromMassBuilder Pound { get; } = MassUnit.Pound;
+        /// <inheritdoc />
+        public static CompositeActionUnitFromMassBuilder Ton { get; } = MassUnit.Ton;
+
+        /// <inheritdoc />
+        public static ActionUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Cubed.Per.Second;
 
         /// <summary>
         /// The base unit of action in the International System of Units is the Joule per Hertz.
         /// </summary>
-        public static ActionUnit BaseUnit => Joule.Per.Hertz;
+        public static ActionUnit BaseUnit { get; } = Joule.Per.Hertz;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -1);
-
-        /// <inheritdoc />
-        public static CompositeActionUnitBuilder Btu => EnergyUnit.Btu;
-        /// <inheritdoc />
-        public static CompositeActionUnitBuilder Calorie => EnergyUnit.Calorie;
-        /// <inheritdoc />
-        public static CompositeActionUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
-        /// <inheritdoc />
-        public static CompositeActionUnitBuilder Joule => EnergyUnit.Joule;
-        /// <inheritdoc />
-        public static CompositeActionUnitBuilder Erg => EnergyUnit.Erg;
-        /// <inheritdoc />
-        public static CompositeActionUnitBuilder Foe => EnergyUnit.Foe;
-        /// <inheritdoc />
-        public static CompositeActionUnitBuilder FootPound => EnergyUnit.FootPound;
-        /// <inheritdoc />
-        public static CompositeActionUnitFromMassBuilder Gram => MassUnit.Gram;
-        /// <inheritdoc />
-        public static CompositeActionUnitFromMassBuilder Ounce => MassUnit.Ounce;
-        /// <inheritdoc />
-        public static CompositeActionUnitFromMassBuilder Pound => MassUnit.Pound;
-        /// <inheritdoc />
-        public static CompositeActionUnitFromMassBuilder Ton => MassUnit.Ton;
 
         static ICompositeUnit<EnergyUnit, FrequencyUnit> ICompositeUnit<EnergyUnit, FrequencyUnit>.CreateFrom(EnergyUnit unit1, FrequencyUnit unit2)
         {

@@ -17,13 +17,13 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record MassFlowUnit : ICompositeUnit<MassUnit, TimeUnit>, MassUnit.IStaticMassUnits<CompositeMassFlowUnitBuilder>
     {
         /// <inheritdoc />
-        public static CompositeMassFlowUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeMassFlowUnitBuilder Gram { get; } = MassUnit.Gram;
         /// <inheritdoc />
-        public static CompositeMassFlowUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeMassFlowUnitBuilder Ounce { get; } = MassUnit.Ounce;
         /// <inheritdoc />
-        public static CompositeMassFlowUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeMassFlowUnitBuilder Pound { get; } = MassUnit.Pound;
         /// <inheritdoc />
-        public static CompositeMassFlowUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeMassFlowUnitBuilder Ton { get; } = MassUnit.Ton;
 
         static ICompositeUnit<MassUnit, TimeUnit> ICompositeUnit<MassUnit, TimeUnit>.CreateFrom(MassUnit unit1, TimeUnit unit2)
         {
@@ -38,9 +38,9 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static MassFlowUnit SIBaseUnit => Kilo.Gram.Per.Kilo.Second;
+        public static MassFlowUnit SIBaseUnit { get; } = Kilo.Gram.Per.Kilo.Second;
         /// <inheritdoc />
-        public static MassFlowUnit BaseUnit => SIBaseUnit;
+        public static MassFlowUnit BaseUnit { get; } = SIBaseUnit;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, time: -1);
 

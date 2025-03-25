@@ -23,16 +23,16 @@ namespace Quantify.NET.Quantities.Units
         IStaticMassUnits<CompositeAreaDensityUnitBuilder>
     {
         /// <inheritdoc />
-        public static CompositeAreaDensityUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeAreaDensityUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc />
-        public static CompositeAreaDensityUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeAreaDensityUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc />
-        public static CompositeAreaDensityUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeAreaDensityUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc />
-        public static CompositeAreaDensityUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeAreaDensityUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <summary>
         /// Creates a new instance of <see cref="AreaDensityUnit"/> from the given mass and length units.
@@ -98,10 +98,10 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AreaDensityUnit SIBaseUnit => Kilo.Gram.Per.Meter.Squared;
+        public static AreaDensityUnit SIBaseUnit { get; } = Kilo.Gram.Per.Meter.Squared;
 
         /// <inheritdoc />
-        public static AreaDensityUnit BaseUnit => SIBaseUnit;
+        public static AreaDensityUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -2);

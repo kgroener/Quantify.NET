@@ -37,10 +37,10 @@ namespace Quantify.NET.Quantities.Units
         public static MassUnit Ounce { get; } = new("oz", "ounce", 0.02834952, false);
 
         /// <inheritdoc />
-        public static MassUnit SIBaseUnit => Kilo.Gram;
+        public static MassUnit SIBaseUnit { get; } = Kilo.Gram;
 
         /// <inheritdoc />
-        public static MassUnit BaseUnit => SIBaseUnit;
+        public static MassUnit BaseUnit { get; } = SIBaseUnit;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1);
     }

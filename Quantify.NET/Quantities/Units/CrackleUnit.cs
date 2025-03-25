@@ -33,10 +33,10 @@ namespace Quantify.NET.Quantities.Units
         }
         
         /// <inheritdoc />
-        public static CrackleUnit SIBaseUnit => Meter.Per.Second.ToTheFifthPower;
+        public static CrackleUnit SIBaseUnit { get; } = Meter.Per.Second.ToTheFifthPower;
 
         /// <inheritdoc/>
-        public static CrackleUnit BaseUnit => SIBaseUnit;
+        public static CrackleUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 1, time: -5);

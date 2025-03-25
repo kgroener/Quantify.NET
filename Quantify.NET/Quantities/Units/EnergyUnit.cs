@@ -22,20 +22,13 @@ namespace Quantify.NET.Quantities.Units
                                       ICompositeUnit<ForceUnit, LengthUnit>, IStaticForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
     {
         /// <inheritdoc />
-        public static EnergyUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Squared;
+        public static CompositeEnergyUnitBuilder Gram { get; } = MassUnit.Gram;
         /// <inheritdoc />
-        public static EnergyUnit BaseUnit => Joule;
+        public static CompositeEnergyUnitBuilder Ounce { get; } = MassUnit.Ounce;
         /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -2);
-
+        public static CompositeEnergyUnitBuilder Pound { get; } = MassUnit.Pound;
         /// <inheritdoc />
-        public static CompositeEnergyUnitBuilder Gram => MassUnit.Gram;
-        /// <inheritdoc />
-        public static CompositeEnergyUnitBuilder Ounce => MassUnit.Ounce;
-        /// <inheritdoc />
-        public static CompositeEnergyUnitBuilder Pound => MassUnit.Pound;
-        /// <inheritdoc />
-        public static CompositeEnergyUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeEnergyUnitBuilder Ton { get; } = MassUnit.Ton;
         /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder Dyne { get; } = ForceUnit.Dyne;
         /// <inheritdoc />
@@ -96,6 +89,13 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         [Prefixable]
         public static EnergyUnit Joule { get; } = new("J", "joule", 1, true);
+
+        /// <inheritdoc />
+        public static EnergyUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared;
+        /// <inheritdoc />
+        public static EnergyUnit BaseUnit { get; } = Joule;
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -2);
 
         static ICompositeUnit<ForceUnit, LengthUnit> ICompositeUnit<ForceUnit, LengthUnit>.CreateFrom(ForceUnit unit1, LengthUnit unit2)
         {

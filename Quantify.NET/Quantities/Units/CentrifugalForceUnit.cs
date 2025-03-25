@@ -42,43 +42,43 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<MassUnit, LengthUnit, AngleUnit, TimeUnit>, ForceUnit.IStaticForceUnits<CompositeCentrifugalForceUnitBuilder>, MassUnit.IStaticMassUnits<CompositeCentrifugalForceFromMassUnitBuilder>
     {
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder Dyne => ForceUnit.Dyne;
+        public static CompositeCentrifugalForceUnitBuilder Dyne { get; } = ForceUnit.Dyne;
 
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder GramForce => ForceUnit.GramForce;
+        public static CompositeCentrifugalForceUnitBuilder GramForce { get; } = ForceUnit.GramForce;
 
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder Newton => ForceUnit.Newton;
+        public static CompositeCentrifugalForceUnitBuilder Newton { get; } = ForceUnit.Newton;
 
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder Pond => ForceUnit.Pond;
+        public static CompositeCentrifugalForceUnitBuilder Pond { get; } = ForceUnit.Pond;
 
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder Sthène => ForceUnit.Sthène;
+        public static CompositeCentrifugalForceUnitBuilder Sthène { get; } = ForceUnit.Sthène;
 
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder TonForce => ForceUnit.TonForce;
+        public static CompositeCentrifugalForceUnitBuilder TonForce { get; } = ForceUnit.TonForce;
 
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder Kip => ForceUnit.Kip;
+        public static CompositeCentrifugalForceUnitBuilder Kip { get; } = ForceUnit.Kip;
 
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder Poundal => ForceUnit.Poundal;
+        public static CompositeCentrifugalForceUnitBuilder Poundal { get; } = ForceUnit.Poundal;
 
         /// <inheritdoc />
-        public static CompositeCentrifugalForceUnitBuilder PoundForce => ForceUnit.PoundForce;
+        public static CompositeCentrifugalForceUnitBuilder PoundForce { get; } = ForceUnit.PoundForce;
 
         /// <inheritdoc/>
-        public static CompositeCentrifugalForceFromMassUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeCentrifugalForceFromMassUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc/>
-        public static CompositeCentrifugalForceFromMassUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeCentrifugalForceFromMassUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc/>
-        public static CompositeCentrifugalForceFromMassUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeCentrifugalForceFromMassUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc/>
-        public static CompositeCentrifugalForceFromMassUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeCentrifugalForceFromMassUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <summary>
         /// Creates a new instance of <see cref="CentrifugalForceUnit"/> from the given force and angle units.
@@ -123,10 +123,10 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2, other: 1);
 
         /// <inheritdoc />
-        public static CentrifugalForceUnit SIBaseUnit => Gram.Meter.Radian.Per.Second.Squared;
+        public static CentrifugalForceUnit SIBaseUnit { get; } = Gram.Meter.Radian.Per.Second.Squared;
 
         /// <inheritdoc />
-        public static CentrifugalForceUnit BaseUnit => SIBaseUnit;
+        public static CentrifugalForceUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <inheritdoc/>
         static ICompositeUnit<ForceUnit, AngleUnit> ICompositeUnit<ForceUnit, AngleUnit>.CreateFrom(ForceUnit unit1, AngleUnit unit2)

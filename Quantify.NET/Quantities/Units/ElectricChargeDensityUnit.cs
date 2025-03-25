@@ -44,52 +44,52 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<TimeUnit, ElectricCurrentUnit, LengthUnit>, TimeUnit.IStaticTimeUnits<CompositeElectricChargeDensityUnitFromTimeBuilder>
     {
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitBuilder Coulomb => ElectricChargeUnit.Coulomb;
+        public static CompositeElectricChargeDensityUnitBuilder Coulomb { get; } = ElectricChargeUnit.Coulomb;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitBuilder Statcoulomb => ElectricChargeUnit.Statcoulomb;
+        public static CompositeElectricChargeDensityUnitBuilder Statcoulomb { get; } = ElectricChargeUnit.Statcoulomb;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitBuilder Franklin => ElectricChargeUnit.Franklin;
+        public static CompositeElectricChargeDensityUnitBuilder Franklin { get; } = ElectricChargeUnit.Franklin;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitBuilder ElementaryCharge => ElectricChargeUnit.ElementaryCharge;
+        public static CompositeElectricChargeDensityUnitBuilder ElementaryCharge { get; } = ElectricChargeUnit.ElementaryCharge;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Second => TimeUnit.Second;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Second { get; } = TimeUnit.Second;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Minute => TimeUnit.Minute;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Minute { get; } = TimeUnit.Minute;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Hour => TimeUnit.Hour;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Hour { get; } = TimeUnit.Hour;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Day => TimeUnit.Day;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Day { get; } = TimeUnit.Day;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Week => TimeUnit.Week;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Week { get; } = TimeUnit.Week;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Month => TimeUnit.Month;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Month { get; } = TimeUnit.Month;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Year => TimeUnit.Year;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Year { get; } = TimeUnit.Year;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Decade => TimeUnit.Decade;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Decade { get; } = TimeUnit.Decade;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Fortnight => TimeUnit.Fortnight;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Fortnight { get; } = TimeUnit.Fortnight;
 
         /// <inheritdoc />
-        public static CompositeElectricChargeDensityUnitFromTimeBuilder Century => TimeUnit.Century;
+        public static CompositeElectricChargeDensityUnitFromTimeBuilder Century { get; } = TimeUnit.Century;
 
         /// <inheritdoc />
-        public static ElectricChargeDensityUnit SIBaseUnit => Second.Ampere.Per.Meter.Cubed;
+        public static ElectricChargeDensityUnit SIBaseUnit { get; } = Second.Ampere.Per.Meter.Cubed;
 
         /// <inheritdoc />
-        public static ElectricChargeDensityUnit BaseUnit => Coulomb.Per.Meter.Cubed;
+        public static ElectricChargeDensityUnit BaseUnit { get; } = Coulomb.Per.Meter.Cubed;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: -3, time: 1, electricCurrent: 1);

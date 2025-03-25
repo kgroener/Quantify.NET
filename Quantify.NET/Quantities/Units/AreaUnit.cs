@@ -45,41 +45,41 @@ namespace Quantify.NET.Quantities.Units
         public static AreaUnit Hectare { get; } = new("ha", "hectare", 10000, false);
 
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Angstrom => LengthUnit.Angstrom;
+        public static CompositeAreaUnitBuilder Angstrom { get; } = LengthUnit.Angstrom;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit;
+        public static CompositeAreaUnitBuilder AstronomicalUnit { get; } = LengthUnit.AstronomicalUnit;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Chain => LengthUnit.Chain;
+        public static CompositeAreaUnitBuilder Chain { get; } = LengthUnit.Chain;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Fathom => LengthUnit.Fathom;
+        public static CompositeAreaUnitBuilder Fathom { get; } = LengthUnit.Fathom;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Foot => LengthUnit.Foot;
+        public static CompositeAreaUnitBuilder Foot { get; } = LengthUnit.Foot;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Furlong => LengthUnit.Furlong;
+        public static CompositeAreaUnitBuilder Furlong { get; } = LengthUnit.Furlong;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Hand => LengthUnit.Hand;
+        public static CompositeAreaUnitBuilder Hand { get; } = LengthUnit.Hand;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Inch => LengthUnit.Inch;
+        public static CompositeAreaUnitBuilder Inch { get; } = LengthUnit.Inch;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder League => LengthUnit.League;
+        public static CompositeAreaUnitBuilder League { get; } = LengthUnit.League;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder LightYear => LengthUnit.LightYear;
+        public static CompositeAreaUnitBuilder LightYear { get; } = LengthUnit.LightYear;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Meter => LengthUnit.Meter;
+        public static CompositeAreaUnitBuilder Meter { get; } = LengthUnit.Meter;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Mile => LengthUnit.Mile;
+        public static CompositeAreaUnitBuilder Mile { get; } = LengthUnit.Mile;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder NauticalMile => LengthUnit.NauticalMile;
+        public static CompositeAreaUnitBuilder NauticalMile { get; } = LengthUnit.NauticalMile;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Parsec => LengthUnit.Parsec;
+        public static CompositeAreaUnitBuilder Parsec { get; } = LengthUnit.Parsec;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Perch => LengthUnit.Perch;
+        public static CompositeAreaUnitBuilder Perch { get; } = LengthUnit.Perch;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Pole => LengthUnit.Pole;
+        public static CompositeAreaUnitBuilder Pole { get; } = LengthUnit.Pole;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Rod => LengthUnit.Rod;
+        public static CompositeAreaUnitBuilder Rod { get; } = LengthUnit.Rod;
         /// <inheritdoc />
-        public static CompositeAreaUnitBuilder Yard => LengthUnit.Yard;
+        public static CompositeAreaUnitBuilder Yard { get; } = LengthUnit.Yard;
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None unit1, LengthUnit unit2)
         {
@@ -102,10 +102,10 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AreaUnit SIBaseUnit => Meter.Squared;
+        public static AreaUnit SIBaseUnit { get; } = Meter.Squared;
 
         /// <inheritdoc />
-        public static AreaUnit BaseUnit => SIBaseUnit;
+        public static AreaUnit BaseUnit { get; } = SIBaseUnit;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 2);
 

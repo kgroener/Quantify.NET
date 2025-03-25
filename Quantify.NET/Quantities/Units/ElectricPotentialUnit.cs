@@ -38,14 +38,6 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<PowerUnit, ElectricCurrentUnit>,
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>, MassUnit.IStaticMassUnits<CompositeElectricPotentialUnitFromMassUnitBuilder>, PowerUnit.IStaticPowerUnits<CompositeElectricPotentialUnitFromPowerUnitBuilder>
     {
-        /// <inheritdoc />
-        public static ElectricPotentialUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere;
-        /// <inheritdoc />
-        public static ElectricPotentialUnit BaseUnit => Volt;
-
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3, electricCurrent: -1);
-
         /// <summary>
         ///     One volt is defined as the electric potential between two points of conducting wire when an electric current of one
         ///     ampere dissipates one watt of power between those points.
@@ -53,31 +45,39 @@ namespace Quantify.NET.Quantities.Units
         public static ElectricPotentialUnit Volt { get; } = new("V", "volt", 1, true);
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromMassUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeElectricPotentialUnitFromMassUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromMassUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeElectricPotentialUnitFromMassUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromMassUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeElectricPotentialUnitFromMassUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromMassUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeElectricPotentialUnitFromMassUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromPowerUnitBuilder Watt => PowerUnit.Watt;
+        public static CompositeElectricPotentialUnitFromPowerUnitBuilder Watt { get; } = PowerUnit.Watt;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromPowerUnitBuilder ElectricHorsepower => PowerUnit.ElectricHorsepower;
+        public static CompositeElectricPotentialUnitFromPowerUnitBuilder ElectricHorsepower { get; } = PowerUnit.ElectricHorsepower;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromPowerUnitBuilder Horsepower => PowerUnit.Horsepower;
+        public static CompositeElectricPotentialUnitFromPowerUnitBuilder Horsepower { get; } = PowerUnit.Horsepower;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromPowerUnitBuilder MetricHorsepower => PowerUnit.MetricHorsepower;
+        public static CompositeElectricPotentialUnitFromPowerUnitBuilder MetricHorsepower { get; } = PowerUnit.MetricHorsepower;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialUnitFromPowerUnitBuilder DecibelMilliwatt => PowerUnit.DecibelMilliwatt;
+        public static CompositeElectricPotentialUnitFromPowerUnitBuilder DecibelMilliwatt { get; } = PowerUnit.DecibelMilliwatt;
+
+        /// <inheritdoc />
+        public static ElectricPotentialUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere;
+        /// <inheritdoc />
+        public static ElectricPotentialUnit BaseUnit { get; } = Volt;
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3, electricCurrent: -1);
 
         /// <summary>
         ///     Creates a new <see cref="ElectricPotentialUnit" /> from the given energy and electric charge units

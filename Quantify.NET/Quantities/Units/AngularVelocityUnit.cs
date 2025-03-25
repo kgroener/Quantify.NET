@@ -21,27 +21,27 @@ namespace Quantify.NET.Quantities.Units
     {
 
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Arcminute => AngleUnit.Arcminute;
+        public static CompositeAngularVelocityUnitBuilder Arcminute { get; } = AngleUnit.Arcminute;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Arcsecond => AngleUnit.Arcsecond;
+        public static CompositeAngularVelocityUnitBuilder Arcsecond { get; } = AngleUnit.Arcsecond;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder BinaryDegree => AngleUnit.BinaryDegree;
+        public static CompositeAngularVelocityUnitBuilder BinaryDegree { get; } = AngleUnit.BinaryDegree;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Degree => AngleUnit.Degree;
+        public static CompositeAngularVelocityUnitBuilder Degree { get; } = AngleUnit.Degree;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Grad => AngleUnit.Grad;
+        public static CompositeAngularVelocityUnitBuilder Grad { get; } = AngleUnit.Grad;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder HourAngle => AngleUnit.HourAngle;
+        public static CompositeAngularVelocityUnitBuilder HourAngle { get; } = AngleUnit.HourAngle;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Point => AngleUnit.Point;
+        public static CompositeAngularVelocityUnitBuilder Point { get; } = AngleUnit.Point;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Quadrant => AngleUnit.Quadrant;
+        public static CompositeAngularVelocityUnitBuilder Quadrant { get; } = AngleUnit.Quadrant;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Radian => AngleUnit.Radian;
+        public static CompositeAngularVelocityUnitBuilder Radian { get; } = AngleUnit.Radian;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Turn => AngleUnit.Turn;
+        public static CompositeAngularVelocityUnitBuilder Turn { get; } = AngleUnit.Turn;
         /// <inheritdoc />
-        public static CompositeAngularVelocityUnitBuilder Revolution => AngleUnit.Revolution;
+        public static CompositeAngularVelocityUnitBuilder Revolution { get; } = AngleUnit.Revolution;
 
         /// <inheritdoc />
         static ICompositeUnit<AngleUnit, TimeUnit> ICompositeUnit<AngleUnit, TimeUnit>.CreateFrom(AngleUnit unit1, TimeUnit unit2)
@@ -56,9 +56,9 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static AngularVelocityUnit SIBaseUnit => Radian.Per.Second;
+        public static AngularVelocityUnit SIBaseUnit { get; } = Radian.Per.Second;
         /// <inheritdoc />
-        public static AngularVelocityUnit BaseUnit => Radian.Per.Second;
+        public static AngularVelocityUnit BaseUnit { get; } = Radian.Per.Second;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(other: 1, time: -1);

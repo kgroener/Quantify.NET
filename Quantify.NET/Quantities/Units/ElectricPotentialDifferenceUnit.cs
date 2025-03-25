@@ -39,14 +39,6 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<EnergyUnit, ElectricChargeUnit>,
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>, MassUnit.IStaticMassUnits<CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder>, EnergyUnit.IStaticEnergyUnits<CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder>
     {
-        /// <inheritdoc />
-        public static ElectricPotentialDifferenceUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere;
-        /// <inheritdoc />
-        public static ElectricPotentialDifferenceUnit BaseUnit => Volt;
-
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3, electricCurrent: -1);
-
         /// <summary>
         ///     One volt is defined as the electric potential difference between two points that will impart one joule of energy
         ///     per coulomb of charge that passes through it.
@@ -59,37 +51,45 @@ namespace Quantify.NET.Quantities.Units
         public static ElectricPotentialDifferenceUnit Statvolt { get; } = new("statV", "statvolt", 299.792458, true);
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Btu => EnergyUnit.Btu;
+        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Btu { get; } = EnergyUnit.Btu;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Calorie => EnergyUnit.Calorie;
+        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
+        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Joule => EnergyUnit.Joule;
+        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Joule { get; } = EnergyUnit.Joule;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Erg => EnergyUnit.Erg;
+        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Erg { get; } = EnergyUnit.Erg;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Foe => EnergyUnit.Foe;
+        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Foe { get; } = EnergyUnit.Foe;
 
         /// <inheritdoc />
-        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder FootPound => EnergyUnit.FootPound;
+        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
+
+        /// <inheritdoc />
+        public static ElectricPotentialDifferenceUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere;
+        /// <inheritdoc />
+        public static ElectricPotentialDifferenceUnit BaseUnit { get; } = Volt;
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3, electricCurrent: -1);
 
         /// <summary>
         ///     Creates a new <see cref="ElectricPotentialDifferenceUnit" /> from the given energy and electric charge units

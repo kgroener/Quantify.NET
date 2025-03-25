@@ -43,50 +43,52 @@ namespace Quantify.NET.Quantities.Units
        ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>, TimeUnit.IStaticTimeUnits<CompositeElectricalConductanceUnitFromTimeUnitBuilder>
     {
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Second => TimeUnit.Second;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Second { get; } = TimeUnit.Second;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Minute => TimeUnit.Minute;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Minute { get; } = TimeUnit.Minute;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Hour => TimeUnit.Hour;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Hour { get; } = TimeUnit.Hour;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Day => TimeUnit.Day;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Day { get; } = TimeUnit.Day;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Week => TimeUnit.Week;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Week { get; } = TimeUnit.Week;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Month => TimeUnit.Month;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Month { get; } = TimeUnit.Month;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Year => TimeUnit.Year;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Year { get; } = TimeUnit.Year;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Decade => TimeUnit.Decade;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Decade { get; } = TimeUnit.Decade;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Fortnight => TimeUnit.Fortnight;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Fortnight { get; } = TimeUnit.Fortnight;
 
         /// <inheritdoc/>
-        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Century => TimeUnit.Century;
+        public static CompositeElectricalConductanceUnitFromTimeUnitBuilder Century { get; } = TimeUnit.Century;
 
         /// <summary>
         /// Mho is the reciprocal form of Ohm
         /// </summary>
+        [Prefixable]
         public static ElectricalConductanceUnit Mho { get; } = new("℧", "mho", 1, true);
 
         /// <summary>
         /// Siemens is the SI derived unit of electrical conductance
         /// </summary>
+        [Prefixable]
         public static ElectricalConductanceUnit Siemens { get; } = new("S", "siemens", 1, true);
 
         /// <inheritdoc />
-        public static ElectricalConductanceUnit SIBaseUnit => Second.Cubed.Ampere.Squared.Per.Kilo.Gram.Meter.Squared;
+        public static ElectricalConductanceUnit SIBaseUnit { get; } = Second.Cubed.Ampere.Squared.Per.Kilo.Gram.Meter.Squared;
 
         /// <inheritdoc />
-        public static ElectricalConductanceUnit BaseUnit => Siemens;
+        public static ElectricalConductanceUnit BaseUnit { get; } = Siemens;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: -1, length: -2, time: 3, electricCurrent: 2);

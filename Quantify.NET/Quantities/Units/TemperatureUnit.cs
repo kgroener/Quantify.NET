@@ -14,20 +14,17 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record TemperatureUnit 
     {
-        /// <inheritdoc />
-        public static TemperatureUnit SIBaseUnit => Kelvin;
-
-        /// <inheritdoc />
-        public static TemperatureUnit BaseUnit => SIBaseUnit;
-
-        /// <inheritdoc />
-        public static Dimensions Dimensions { get; } = new(temperature: 1);
-
         /// <summary>
         /// The Kelvin (K) is the base unit of temperature in the International System of Units (SI). A zero on the Kelvin scale is equal to absolute zero. A temperature difference of one in the Kelvin scale is equal to a temperature difference of one in the Celsius scale.
         /// </summary>
         [Prefixable]
         public static TemperatureUnit Kelvin { get; } = new TemperatureUnit("K", "Kelvin", 1, true);
+
+        /// <inheritdoc />
+        public static TemperatureUnit SIBaseUnit { get; } = Kelvin;
+
+        /// <inheritdoc />
+        public static TemperatureUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <summary>
         ///     The degree Celsius (°C) is a temperature scale on which the freezing point of water is at 0°, and the boiling point
@@ -73,5 +70,8 @@ namespace Quantify.NET.Quantities.Units
         ///     is at 33°.
         /// </summary>
         public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", n => (n * 100 / 33d) + 273.15, k => (k - 273.15) * 33d / 100d);
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(temperature: 1);
     }
 }

@@ -97,49 +97,49 @@ namespace Quantify.NET.Quantities.Units
         public static PressureUnit InchMercury { get; } = new("\"Hg", "inch of mercury", 3386.3886666666667, false);
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder Dyne => ForceUnit.Dyne;
+        public static CompositePressureUnitFromForceBuilder Dyne { get; } = ForceUnit.Dyne;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder GramForce => ForceUnit.GramForce;
+        public static CompositePressureUnitFromForceBuilder GramForce { get; } = ForceUnit.GramForce;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder Newton => ForceUnit.Newton;
+        public static CompositePressureUnitFromForceBuilder Newton { get; } = ForceUnit.Newton;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder Pond => ForceUnit.Pond;
+        public static CompositePressureUnitFromForceBuilder Pond { get; } = ForceUnit.Pond;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder Sthène => ForceUnit.Sthène;
+        public static CompositePressureUnitFromForceBuilder Sthène { get; } = ForceUnit.Sthène;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder TonForce => ForceUnit.TonForce;
+        public static CompositePressureUnitFromForceBuilder TonForce { get; } = ForceUnit.TonForce;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder Kip => ForceUnit.Kip;
+        public static CompositePressureUnitFromForceBuilder Kip { get; } = ForceUnit.Kip;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder Poundal => ForceUnit.Poundal;
+        public static CompositePressureUnitFromForceBuilder Poundal { get; } = ForceUnit.Poundal;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitFromForceBuilder PoundForce => ForceUnit.PoundForce;
+        public static CompositePressureUnitFromForceBuilder PoundForce { get; } = ForceUnit.PoundForce;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitBuilder Gram => MassUnit.Gram;
+        public static CompositePressureUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitBuilder Ton => MassUnit.Ton;
+        public static CompositePressureUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitBuilder Pound => MassUnit.Pound;
+        public static CompositePressureUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc/>
-        public static CompositePressureUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositePressureUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc/>
-        public static PressureUnit SIBaseUnit => Kilo.Gram.Per.Meter.Second.Squared;
+        public static PressureUnit SIBaseUnit { get; } = Kilo.Gram.Per.Meter.Second.Squared;
 
         /// <inheritdoc/>
-        public static PressureUnit BaseUnit => Pascal;
+        public static PressureUnit BaseUnit { get; } = Pascal;
 
         /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -1, time: -2);
@@ -326,7 +326,7 @@ namespace Quantify.NET.Quantities.Units
     public struct Absolute : IPressureOffset
     {
         /// <inheritdoc/>
-        public static string PostFix => "(a)";
+        public static string PostFix { get; } = "(a)";
     }
 
     /// <summary>
@@ -335,7 +335,7 @@ namespace Quantify.NET.Quantities.Units
     public struct Gauge : IPressureOffset
     {
         /// <inheritdoc/>
-        public static string PostFix => "(g)";
+        public static string PostFix { get; } = "(g)";
     }
 
     /// <summary>
@@ -345,7 +345,7 @@ namespace Quantify.NET.Quantities.Units
     {
 
         /// <inheritdoc/>
-        public static string PostFix => "(d)";
+        public static string PostFix { get; } = "(d)";
     }
 
     /// <summary>

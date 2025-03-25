@@ -24,9 +24,42 @@ namespace Quantify.NET.Quantities.Units
         public static AngularFrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", Math.PI / 30d, false);
 
         /// <inheritdoc />
-        public static AngularFrequencyUnit SIBaseUnit => Radian.Per.Second;
+        public static CompositeAngularFrequencyUnitBuilder Radian { get; } = AngleUnit.Radian;
+
         /// <inheritdoc />
-        public static AngularFrequencyUnit BaseUnit => Radian.Per.Second;
+        public static CompositeAngularFrequencyUnitBuilder Degree { get; } = AngleUnit.Degree;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder Arcminute { get; } = AngleUnit.Arcminute;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder Arcsecond { get; } = AngleUnit.Arcsecond;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder Grad { get; } = AngleUnit.Grad;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder Turn { get; } = AngleUnit.Turn;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder Revolution { get; } = AngleUnit.Revolution;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder HourAngle { get; } = AngleUnit.HourAngle;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder Point { get; } = AngleUnit.Point;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder BinaryDegree { get; } = AngleUnit.BinaryDegree;
+
+        /// <inheritdoc />
+        public static CompositeAngularFrequencyUnitBuilder Quadrant { get; } = AngleUnit.Quadrant;
+
+        /// <inheritdoc />
+        public static AngularFrequencyUnit SIBaseUnit { get; } = Radian.Per.Second;
+        /// <inheritdoc />
+        public static AngularFrequencyUnit BaseUnit { get; } = Radian.Per.Second;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(-1);
 
@@ -41,41 +74,6 @@ namespace Quantify.NET.Quantities.Units
         {
             return TryGetComponents<AngleUnit, TimeUnit>(out unit1, out unit2);
         }
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Radian => AngleUnit.Radian;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Degree => AngleUnit.Degree;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Arcminute => AngleUnit.Arcminute;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Arcsecond => AngleUnit.Arcsecond;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Grad => AngleUnit.Grad;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Turn => AngleUnit.Turn;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Revolution => AngleUnit.Revolution;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder HourAngle => AngleUnit.HourAngle;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Point => AngleUnit.Point;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder BinaryDegree => AngleUnit.BinaryDegree;
-
-        /// <inheritdoc />
-        public static CompositeAngularFrequencyUnitBuilder Quadrant => AngleUnit.Quadrant;
-
-        
 
         /// <inheritdoc />
         public bool TryGetTimeComponent([NotNullWhen(true)] out TimeUnit? time)

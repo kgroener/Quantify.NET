@@ -66,7 +66,7 @@ namespace Quantify.NET.Tests.Quantities
             string expectedResultUnit)
         {
             var a = new Temperature(valueA, (TemperatureUnit)unitA);
-            var b = new DeltaTemperature(valueB, (DeltaTemperatureUnit)unitB);
+            var b = new DeltaTemperature(valueB, (TemperatureDifferenceUnit)unitB);
 
             Temperature result;
             switch (@operator)

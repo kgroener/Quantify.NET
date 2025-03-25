@@ -49,27 +49,28 @@ namespace Quantify.NET.Quantities.Units
 
 
         /// <inheritdoc/>
-        public static CompositeElectricalResistanceUnitFromMassUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeElectricalResistanceUnitFromMassUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc/>
-        public static CompositeElectricalResistanceUnitFromMassUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeElectricalResistanceUnitFromMassUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc/>
-        public static CompositeElectricalResistanceUnitFromMassUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeElectricalResistanceUnitFromMassUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc/>
-        public static CompositeElectricalResistanceUnitFromMassUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeElectricalResistanceUnitFromMassUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <summary>
         /// Ohm is the SI derived unit of electrical resistance
         /// </summary>
+        [Prefixable]
         public static ElectricalResistanceUnit Ohm { get; } = new("Ω", "ohm", 1, true);
 
         /// <inheritdoc />
-        public static ElectricalResistanceUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere.Squared;
+        public static ElectricalResistanceUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere.Squared;
 
         /// <inheritdoc />
-        public static ElectricalResistanceUnit BaseUnit => Ohm;
+        public static ElectricalResistanceUnit BaseUnit { get; } = Ohm;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3, electricCurrent: -2);

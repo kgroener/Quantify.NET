@@ -36,55 +36,55 @@ namespace Quantify.NET.Quantities.Units
     //TODO: ICompositeUnit<TorqueUnit, AngularVelocityUnit>
     {
         /// <inheritdoc />
-        public static CompositePowerUnitBuilder Gram => MassUnit.Gram;
+        public static CompositePowerUnitBuilder Gram { get; } = MassUnit.Gram;
         /// <inheritdoc />
-        public static CompositePowerUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositePowerUnitBuilder Ounce { get; } = MassUnit.Ounce;
         /// <inheritdoc />
-        public static CompositePowerUnitBuilder Pound => MassUnit.Pound;
+        public static CompositePowerUnitBuilder Pound { get; } = MassUnit.Pound;
         /// <inheritdoc />
-        public static CompositePowerUnitBuilder Ton => MassUnit.Ton;
+        public static CompositePowerUnitBuilder Ton { get; } = MassUnit.Ton;
         /// <inheritdoc />
-        public static CompositePowerUnitFromEnergyUnitBuilder Btu => EnergyUnit.Btu;
+        public static CompositePowerUnitFromEnergyUnitBuilder Btu { get; } = EnergyUnit.Btu;
         /// <inheritdoc />
-        public static CompositePowerUnitFromEnergyUnitBuilder Calorie => EnergyUnit.Calorie;
+        public static CompositePowerUnitFromEnergyUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
         /// <inheritdoc />
-        public static CompositePowerUnitFromEnergyUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
+        public static CompositePowerUnitFromEnergyUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
         /// <inheritdoc />
-        public static CompositePowerUnitFromEnergyUnitBuilder Erg => EnergyUnit.Erg;
+        public static CompositePowerUnitFromEnergyUnitBuilder Erg { get; } = EnergyUnit.Erg;
         /// <inheritdoc />
-        public static CompositePowerUnitFromEnergyUnitBuilder Foe => EnergyUnit.Foe;
+        public static CompositePowerUnitFromEnergyUnitBuilder Foe { get; } = EnergyUnit.Foe;
         /// <inheritdoc />
-        public static CompositePowerUnitFromEnergyUnitBuilder FootPound => EnergyUnit.FootPound;
+        public static CompositePowerUnitFromEnergyUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
         /// <inheritdoc />
-        public static CompositePowerUnitFromEnergyUnitBuilder Joule => EnergyUnit.Joule;
+        public static CompositePowerUnitFromEnergyUnitBuilder Joule { get; } = EnergyUnit.Joule;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder Dyne => ForceUnit.Dyne;
+        public static CompositePowerUnitFromForceUnitBuilder Dyne { get; } = ForceUnit.Dyne;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder GramForce => ForceUnit.GramForce;
+        public static CompositePowerUnitFromForceUnitBuilder GramForce { get; } = ForceUnit.GramForce;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder Newton => ForceUnit.Newton;
+        public static CompositePowerUnitFromForceUnitBuilder Newton { get; } = ForceUnit.Newton;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder Pond => ForceUnit.Pond;
+        public static CompositePowerUnitFromForceUnitBuilder Pond { get; } = ForceUnit.Pond;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène;
+        public static CompositePowerUnitFromForceUnitBuilder Sthène { get; } = ForceUnit.Sthène;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce;
+        public static CompositePowerUnitFromForceUnitBuilder TonForce { get; } = ForceUnit.TonForce;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder Kip => ForceUnit.Kip;
+        public static CompositePowerUnitFromForceUnitBuilder Kip { get; } = ForceUnit.Kip;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder Poundal => ForceUnit.Poundal;
+        public static CompositePowerUnitFromForceUnitBuilder Poundal { get; } = ForceUnit.Poundal;
         /// <inheritdoc />
-        public static CompositePowerUnitFromForceUnitBuilder PoundForce => ForceUnit.PoundForce;
+        public static CompositePowerUnitFromForceUnitBuilder PoundForce { get; } = ForceUnit.PoundForce;
         /// <inheritdoc />
-        public static CompositePowerUnitFromElectricUnitBuilder Volt => ElectricPotentialDifferenceUnit.Volt;
+        public static CompositePowerUnitFromElectricUnitBuilder Volt { get; } = ElectricPotentialDifferenceUnit.Volt;
         /// <inheritdoc />
-        public static CompositePowerUnitFromElectricUnitBuilder Statvolt => ElectricPotentialDifferenceUnit.Statvolt;
+        public static CompositePowerUnitFromElectricUnitBuilder Statvolt { get; } = ElectricPotentialDifferenceUnit.Statvolt;
 
         /// <inheritdoc />
-        public static PowerUnit SIBaseUnit => Kilo.Gram.Meter.Squared.Per.Second.Cubed;
+        public static PowerUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Cubed;
 
         /// <inheritdoc />
-        public static PowerUnit BaseUnit => Joule.Per.Second;
+        public static PowerUnit BaseUnit { get; } = Joule.Per.Second;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 2, time: -3);
 

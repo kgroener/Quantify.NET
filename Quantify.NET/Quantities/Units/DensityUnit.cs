@@ -22,22 +22,22 @@ namespace Quantify.NET.Quantities.Units
         IStaticMassUnits<CompositeDensityUnitBuilder>
     {
         /// <inheritdoc/>
-        public static CompositeDensityUnitBuilder Gram => MassUnit.Gram;
+        public static CompositeDensityUnitBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc/>
-        public static CompositeDensityUnitBuilder Ton => MassUnit.Ton;
+        public static CompositeDensityUnitBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc/>
-        public static CompositeDensityUnitBuilder Pound => MassUnit.Pound;
+        public static CompositeDensityUnitBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc/>
-        public static CompositeDensityUnitBuilder Ounce => MassUnit.Ounce;
+        public static CompositeDensityUnitBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc/>
-        public static DensityUnit SIBaseUnit => Kilo.Gram.Per.Meter.Cubed;
+        public static DensityUnit SIBaseUnit { get; } = Kilo.Gram.Per.Meter.Cubed;
 
         /// <inheritdoc/>
-        public static DensityUnit BaseUnit => SIBaseUnit;
+        public static DensityUnit BaseUnit { get; } = SIBaseUnit;
 
         /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -3);

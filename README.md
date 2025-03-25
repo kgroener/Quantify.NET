@@ -145,11 +145,10 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |DynamicViscosity|Pa.s|Dynamic viscosity is a measure of a fluid's resistance to deformation.|[link](https://en.wikipedia.org/wiki/Viscosity)
 |ElectricalConductance|S|The electrical conductance of an object is a measure of its ability to conduct an electric current.|[link](https://en.wikipedia.org/wiki/Electrical_resistance_and_conductance)
 |ElectricalConductivity|S.m^-1|The electrical conductance of an object is a measure of its ability to conduct an electric current per unit of length.|[link](https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity)
-|ElectricalInductance|H|description|TODO
 |ElectricalResistance|Ω| The electrical resistance of an object is a measure of its opposition to the flow of electric current.|[link](https://en.wikipedia.org/wiki/Electrical_resistance_and_conductance)
 |ElectricalResistivity|Ω.m|The electrical resistivity of an object is a measure of its opposition to the flow of electric current per unit of length.|[link](https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity)
 |ElectricCharge|C|Electric charge is a physical property of matter that causes it to experience a force when placed in an electromagnetic field|[link](https://en.wikipedia.org/wiki/Electric_charge)
-|ElectricChargeDensity|C.m^-3|description|TODO
+|ElectricChargeDensity|C.m^-3|The electric charge density is a measure of the electric charge per unit volume.|[link](https://en.wikipedia.org/wiki/Charge_density)
 |ElectricCurrent|A|Electric current is the rate of flow of electric charge past a point or region.|[link](https://en.wikipedia.org/wiki/Electric_current)
 |ElectricCurrentDensity|A.m^-2|description|TODO
 |ElectricDipoleMoment|C.m|description|TODO
@@ -170,6 +169,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Illuminance|lx|description|TODO
 |Impedance|Ω|description|TODO
 |Impulse|N.s|description|TODO
+|Inductance|H|description|TODO
 |Intensity|W.m^-2|description|TODO
 |Irradiance|W.m^-2|description|TODO
 |Jerk|m.s^-3|description|TODO

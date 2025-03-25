@@ -4,6 +4,7 @@ using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -245,6 +246,16 @@ namespace Quantify.NET.Quantities.Units
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None _, LengthUnit unit2)
         {
             return CreateFrom(unit2);
+        }
+
+        /// <summary>
+        /// Tries to get the length component of the volume unit
+        /// </summary>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public bool TryGetLengthComponent([NotNullWhen(true)] out LengthUnit? length)
+        {
+            return TryGetComponents(out None? _, out length);
         }
 
         bool ICompositeUnit<None, LengthUnit>.TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out LengthUnit? unit2)

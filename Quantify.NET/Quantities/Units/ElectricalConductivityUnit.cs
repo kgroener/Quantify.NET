@@ -3,6 +3,7 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base;
 using System;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
 
 using CompositeElectricalConductivityUnitFromTimeUnitBuilder =
     Quantify.NET.Quantities.Units.Base.Composition.CubedUnitBuilder<
@@ -38,7 +39,6 @@ using CompositeElectricalConductivityUnitBuilder = Quantify.NET.Quantities.Units
         Quantify.NET.Quantities.Units.ElectricalConductanceUnit,
         Quantify.NET.Quantities.Units.ElectricalConductivityUnit>>;
 
-using Quantify.NET.Attributes;
 
 namespace Quantify.NET.Quantities.Units
 {

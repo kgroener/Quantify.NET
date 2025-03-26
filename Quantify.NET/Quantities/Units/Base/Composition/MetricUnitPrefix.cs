@@ -9,6 +9,14 @@
     public readonly record struct MetricUnitPrefix(string SymbolPrefix, string NamePrefix, double Factor)
     {
         /// <summary>
+        /// Quetta (Q) 1E+30
+        /// </summary>
+        public static MetricUnitPrefix Quetta { get; } = new("Q", "quetta", 1E+30);
+        /// <summary>
+        /// Ronna (R) 1E+27
+        /// </summary>
+        public static MetricUnitPrefix Ronna { get; } = new("R", "ronna", 1E+27);
+        /// <summary>
         /// Yotta (Y) 1E+24
         /// </summary>
         public static MetricUnitPrefix Yotta { get; } = new("Y", "yotta", 1E+24);
@@ -88,6 +96,15 @@
         /// Yocto (y) 1E-24
         /// </summary>
         public static MetricUnitPrefix Yocto { get; } = new("y", "yocto", 1E-24);
+        /// <summary>
+        /// Ronto (r) 1E-27
+        /// </summary>
+        public static MetricUnitPrefix Ronto { get; } = new("r", "ronto", 1E-27);
+        /// <summary>
+        /// Quecto (q) 1E-30
+        /// </summary>
+        public static MetricUnitPrefix Quecto { get; } = new("q", "quecto", 1E-30);
+
         /// <summary>
         /// None
         /// </summary>

@@ -40,6 +40,12 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         }
 
         /// <inheritdoc />
+        public static TPrefixableUnits Quetta { get; } = TPrefixBuilder.Create(MetricUnitPrefix.Quetta);
+
+        /// <inheritdoc />
+        public static TPrefixableUnits Ronna { get; } = TPrefixBuilder.Create(MetricUnitPrefix.Ronna);
+
+        /// <inheritdoc />
         public static TPrefixableUnits Yotta { get; } = TPrefixBuilder.Create(MetricUnitPrefix.Yotta);
 
         /// <inheritdoc />
@@ -98,5 +104,11 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
 
         /// <inheritdoc />
         public static TPrefixableUnits Yocto { get; } = TPrefixBuilder.Create(MetricUnitPrefix.Yocto);
+
+        /// <inheritdoc />
+        public static TPrefixableUnits Ronto { get; } = TPrefixBuilder.Create(MetricUnitPrefix.Ronto);
+
+        /// <inheritdoc />
+        public static TPrefixableUnits Quecto { get; } = TPrefixBuilder.Create(MetricUnitPrefix.Quecto);
     }
 }

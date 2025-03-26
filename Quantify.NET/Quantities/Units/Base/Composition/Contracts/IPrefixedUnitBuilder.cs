@@ -25,6 +25,14 @@
         where TBuilder : IPrefixedUnitBuilder<TBuilder, TPrefixableUnits>, TPrefixableUnits
     {
         /// <summary>
+        /// The Quetta prefix. Equal to 10^30.
+        /// </summary>
+        public static abstract TPrefixableUnits Quetta { get; }
+        /// <summary>
+        /// The Ronna prefix. Equal to 10^27.
+        /// </summary>
+        public static abstract TPrefixableUnits Ronna { get; }
+        /// <summary>
         /// The Yotta prefix. Equal to 10^24.
         /// </summary>
         public static abstract TPrefixableUnits Yotta { get; }
@@ -104,6 +112,14 @@
         /// The Yocto prefix. Equal to 10^-24.
         /// </summary>
         public static abstract TPrefixableUnits Yocto { get; }
+        /// <summary>
+        /// The Ronto prefix. Equal to 10^-27.
+        /// </summary>
+        public static abstract TPrefixableUnits Ronto { get; }
+        /// <summary>
+        /// The Quecto prefix. Equal to 10^-30.
+        /// </summary>
+        public static abstract TPrefixableUnits Quecto { get; }
     }
 
     

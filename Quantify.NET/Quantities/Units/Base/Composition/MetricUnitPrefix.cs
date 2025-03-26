@@ -115,6 +115,8 @@
         /// </summary>
         public static MetricUnitPrefix[] Prefixes { get; } =
         [
+            Quetta,
+            Ronna,
             Yotta,
             Zetta,
             Exa,
@@ -135,6 +137,8 @@
             Atto,
             Zepto,
             Yocto,
+            Ronto,
+            Quecto
         ];
     }
 }

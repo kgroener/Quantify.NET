@@ -150,7 +150,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ElectricCharge|C|Electric charge is a physical property of matter that causes it to experience a force when placed in an electromagnetic field|[link](https://en.wikipedia.org/wiki/Electric_charge)
 |ElectricChargeDensity|C.m^-3|The electric charge density is a measure of the electric charge per unit volume.|[link](https://en.wikipedia.org/wiki/Charge_density)
 |ElectricCurrent|A|Electric current is the rate of flow of electric charge past a point or region.|[link](https://en.wikipedia.org/wiki/Electric_current)
-|ElectricCurrentDensity|A.m^-2|description|TODO
+|ElectricCurrentDensity|A.m^-2|Electric current density is the electric current per unit area.|[link](https://en.wikipedia.org/wiki/Current_density)
 |ElectricDipoleMoment|C.m|description|TODO
 |ElectricDisplacementField|C.m^-2|description|TODO
 |ElectricPotential|V|Electric potential is defined as the amount of work/energy needed per unit of electric charge to move the charge from a reference point to a specific point in an electric field.|[link](https://en.wikipedia.org/wiki/Electric_potential)

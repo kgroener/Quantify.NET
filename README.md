@@ -157,7 +157,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ElectricPotentialDifference (Voltage)|V|Electric potential difference is the difference in electric potential between two points|[link](https://en.wikipedia.org/wiki/Voltage)
 |ElectricFieldStrength|V.m^-1|The electric field strength is a measure of the electric force per unit charge.|[link](https://en.wikipedia.org/wiki/Electric_field)
 |Energy|J| Energy is the capacity to do work, where work is the action of a force through a distance.|[link](https://en.wikipedia.org/wiki/Energy)
-|EnergyDensity|J.m^-3|description|TODO
+|EnergyDensity|J.m^-3|Energy density is the amount of energy stored in a given system or region of space per unit volume.|[link](https://en.wikipedia.org/wiki/Energy_density)
 |Entropy|J.K^-1|description|TODO
 |EquivalentDose|Sv|description|TODO
 |Force|N|Force is the push or pull exerted on an object to change its motion.|[link](https://en.wikipedia.org/wiki/Force)

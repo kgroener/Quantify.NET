@@ -32,7 +32,7 @@ namespace Quantify.NET.Quantities
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return Mass.Create(leftBase.Value * rightBase.Value, MassUnit.SIBaseUnit);
+            return Mass.Of(leftBase.Value * rightBase.Value, MassUnit.SIBaseUnit);
         }
 
         /// <summary>

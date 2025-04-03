@@ -7,8 +7,10 @@ A library to make usages of quantities easier and safer.
 ## Key Features
 
 - **Strongly typed quantities and units**: Quantify.NET uses a strongly typed approach to quantities and units. This means, for example, that you can't pass a length to a mass parameter. Reducing the risk of errors in your code.
-- **Unit conversion**: Quantify.NET can convert quantities to other units. This is done by using the `ConvertTo` method.
+- **Extensive quantity support**: Quantify.NET supports more than 100 quantities out-of-the-box. This includes common quantities like length, mass, time, temperature, and many more. See the [supported quantities](#supported-quantities) section for a complete list.
+- **Extensive unit support**: Quantify.NET supports almost all imaginable units for each supported quantity. This includes common units like meter, kilogram, second, and many more. Using the unit builders, almost all units can dynamically be build. Still missing a unit? Just create a new unit by calling for example `LengthUnit.CreateCustomUnit` and pass the unit name and the conversion factor to the base unit. Or alternatively create an issue to add the unit to the library.
 - **Complex unit builders**: Quantify.NET supports building complex units. For example, the SI unit of Power can be described as kg * m^2 / s\^-3 and can be build using Quantify.NET using `PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed`.
+- **Unit conversion**: Quantify.NET can convert quantities to other units. This is done by using the `ConvertTo` method.
 - **Parsing**: Quantify.NET supports parsing of quantities and units. This can be done using the `Parse` or `TryParse` methods.
 - **Arithmetic operations**: Quantities support arithmetic operations on quantities. This includes addition, subtraction, multiplication and division. 
 - **Comparison**: Quantities can be compared with each other with respect to units. (e.g. 5 cm == 0.05 m)
@@ -28,13 +30,14 @@ using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Create a new quantity
-Length meters = new Length(5, LengthUnit.Meter);
+Length meters = Length.Of(5, LengthUnit.Meter);
 
-// Or using the factory method
+// Or using the unit builder
 Length kilometers = LengthUnit.Kilo.Meter.WithValue(5);
 
 // Convert the quantity to another unit
 Length lengthInFeet = meters.ConvertTo(LengthUnit.Foot);
+
 ```
 
 ### More complex units
@@ -44,13 +47,14 @@ using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Create more complex units (1 Watt == 1 kg * m^2 / s^3))
-Power power = new Power(5, PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed);
+Power power = Power.Of(5, PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed);
 
 // Convert the quantity to another unit (in logarithmic scale for example)
 Power powerInDecibelMilliwatts = power.ConvertTo(PowerUnit.DecibelMilliwatt);
 
 ```
 ### Parsing
+
 ```csharp
 using Quantify.Quantities;
 using Quantify.Quantities.Units;
@@ -71,8 +75,8 @@ using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Create a new quantity
-Length length1 = new Length(500, LengthUnit.Mile);
-Length length2 = new Length(10, LengthUnit.Meter);
+Length length1 = Length.Of(500, LengthUnit.Mile);
+Length length2 = Length.Of(10, LengthUnit.Meter);
 
 // Add two quantities
 Length length3 = length1 + length2;
@@ -81,7 +85,7 @@ Length length3 = length1 + length2;
 Length length4 = length1 - length2;
 
 // Substract or add non-absolute quantities
-Temperature t = Temperature.Celsius.WithValue(10) + TemperatureDelta.Fahrenheit.WithValue(32);
+Temperature t = TemperatureUnit.Celsius.WithValue(10) + TemperatureDifferenceUnit.Fahrenheit.WithValue(32);
 
 // Multiply a quantity with a scalar
 Length length5 = length1 * 5;
@@ -91,7 +95,7 @@ Length length6 = length1 / 5;
 
 // Arithmetics between two quantities can result in a new quantity type
 Area area = length1 * length2;
-Velocity velocity = length1 / Time.Minute.WithValue(10);
+Velocity velocity = length1 / TimeUnit.Minute.WithValue(10);
 
 ```
 
@@ -102,8 +106,8 @@ using Quantify.Quantities;
 using Quantify.Quantities.Units;
 
 // Create quantities
-var length1 = new Length(5, LengthUnit.Meter);
-var length2 = new Length(5, LengthUnit.Centi.Meter);
+var length1 = Length.Of(5, LengthUnit.Meter);
+var length2 = Length.Of(5, LengthUnit.Centi.Meter);
 
 // Compare two quantities with respect of the unit
 var isLength1GreaterThanLength2 = length1 > length2; // true
@@ -225,7 +229,9 @@ var isLength1EqualToLength2 = length1 == length2; // false
 ### Roadmap
 
 - Add all quantities from https://en.wikipedia.org/wiki/List_of_physical_quantities
-
+- Add more unit tests
+- Add more parsing and serialization features
+- Add multi-language support
 
 ## License
 

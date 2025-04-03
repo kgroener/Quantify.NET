@@ -24,7 +24,7 @@ namespace Quantify.NET.Quantities
             var unit = left.Unit;
             var convertedRight = right.ConvertTo(unit);
 
-            return Area.Create(left.Value * convertedRight.Value, AreaUnit.CreateFrom(unit));
+            return Area.Of(left.Value * convertedRight.Value, AreaUnit.CreateFrom(unit));
         }
 
         /// <summary>
@@ -35,7 +35,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Velocity operator /(Length left, Time right)
         {
-            return Velocity.Create(left.Value / right.Value, VelocityUnit.CreateFrom(left.Unit, right.Unit));
+            return Velocity.Of(left.Value / right.Value, VelocityUnit.CreateFrom(left.Unit, right.Unit));
         }
     }
 }

@@ -62,5 +62,19 @@ namespace Quantify.NET.Tests.Units
             Assert.That(gramUnit.Abbreviation, Is.EqualTo("g"));
             Assert.That(tonUnit.Abbreviation, Is.EqualTo("t"));
         }
+
+        [Test]
+        public void CreateCustomUnit_CreatesCustomUnit()
+        {
+            var customUnit = MassUnit.CreateCustomUnit("cu", "custom", 1.337);
+
+            Assert.That(customUnit.Abbreviation, Is.EqualTo("cu"));
+            Assert.That(customUnit.Name, Is.EqualTo("custom"));
+            Assert.That(customUnit.FactorToBase, Is.EqualTo(1.337));
+            Assert.That(customUnit.IsMetricPrefixAllowed, Is.False);
+
+            var value  = customUnit.Convert(1000, MassUnit.BaseUnit);
+            Assert.That(value, Is.EqualTo(1337));
+        }
     }
 }

@@ -30,7 +30,7 @@ namespace Quantify.NET.Quantities
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return AbsorbedDose.Create(leftBase.Value * rightBase.Value, AbsorbedDoseUnit.SIBaseUnit);
+            return AbsorbedDose.Of(leftBase.Value * rightBase.Value, AbsorbedDoseUnit.SIBaseUnit);
         }
     }
 }

@@ -51,7 +51,7 @@ namespace #{NAMESPACE}#
         string IQuantity<#{QUANTITY_VALUE}#>.Unit => Unit.Abbreviation;
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# Create(#{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit)
+        public static #{QUANTITY_NAME}# Of(#{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit)
         {
             return new #{QUANTITY_NAME}#(value, unit);
         }
@@ -59,19 +59,19 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public #{QUANTITY_NAME}# ConvertTo(#{QUANTITY_UNIT}# unit)
         {
-            return Create(Unit.Convert(Value, unit), unit);
+            return Of(Unit.Convert(Value, unit), unit);
         }
 
         /// <inheritdoc />
         public #{QUANTITY_NAME}# ConvertToBaseUnit()
         {
-            return Create(Unit.Convert(Value, #{QUANTITY_UNIT}#.BaseUnit), #{QUANTITY_UNIT}#.BaseUnit);
+            return Of(Unit.Convert(Value, #{QUANTITY_UNIT}#.BaseUnit), #{QUANTITY_UNIT}#.BaseUnit);
         }
 
         /// <inheritdoc />
         public #{QUANTITY_NAME}# ConvertToSIUnit()
         {
-            return Create(Unit.Convert(Value, #{QUANTITY_UNIT}#.SIBaseUnit), #{QUANTITY_UNIT}#.SIBaseUnit);
+            return Of(Unit.Convert(Value, #{QUANTITY_UNIT}#.SIBaseUnit), #{QUANTITY_UNIT}#.SIBaseUnit);
         }
 
         /// <inheritdoc />

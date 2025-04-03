@@ -30,6 +30,8 @@ namespace Quantify.NET.Quantities.Units.Base
     {
         private static readonly Lazy<TUnit[]> BaseUnits;
 
+        private static readonly HashSet<TUnit> CustomUnits = new();
+
         // ReSharper disable once StaticMemberInGenericType
         private static readonly Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]> Compositions;
 
@@ -104,7 +106,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <inheritdoc />
-        public static TUnit[] Units => BaseUnits.Value;
+        public static TUnit[] Units => BaseUnits.Value.Concat(CustomUnits).ToArray();
 
         internal bool IsMetricPrefixAllowed { get; }
         internal TValue FactorToBase { get; }
@@ -365,6 +367,30 @@ namespace Quantify.NET.Quantities.Units.Base
         public static void RegisterExplicitConversion(TUnit from, TUnit to, Func<TValue, TValue> conversion)
         {
             Conversions.Add((from.Abbreviation, to.Abbreviation), conversion);
+        }
+
+        /// <summary>
+        ///     Creates a custom unit with the specified abbreviation, name, and factor to base unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="factorToBase"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+        public static TUnit CreateCustomUnit(string abbreviation, string name, TValue factorToBase)
+        {
+            var unit = TUnit.BaseUnit.Create(abbreviation, name, factorToBase, false);
+            if (!UnitCache.TryAdd(abbreviation, unit))
+            {
+                throw new ArgumentException($"Unit with abbreviation {abbreviation} already exists.");
+            }
+
+            if (!CustomUnits.Add(unit))
+            {
+                throw new ArgumentException($"Custom unit already exists.");
+            }
+
+            return unit;
         }
 
         /// <summary>
@@ -694,7 +720,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             if (formatProvider is null)
             {
-                if(UnitCache.TryGetValue(s, out unit))
+                if (UnitCache.TryGetValue(s, out unit))
                 {
                     return true;
                 }
@@ -733,7 +759,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             var units = TUnit.GetUnits();
 
-            foreach(var unit in units)
+            foreach (var unit in units)
             {
                 UnitCache.TryAdd(unit.Abbreviation, unit);
             }

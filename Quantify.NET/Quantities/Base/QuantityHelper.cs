@@ -127,7 +127,7 @@ namespace Quantify.NET.Quantities.Base
                 return false;
             }
 
-            result = TQuantity.Create(value, unit);
+            result = TQuantity.Of(value, unit);
             return true;
         }
     }

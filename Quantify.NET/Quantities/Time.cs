@@ -1,6 +1,8 @@
 ﻿using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Quantities
 {
@@ -10,6 +12,6 @@ namespace Quantify.NET.Quantities
     [GeneratedQuantity]
     public readonly partial struct Time : IQuantity<Time, double, TimeUnit>
     {
-        
+
     }
 }

@@ -44,7 +44,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
         /// <param name="value"></param>
         /// <param name="unit"></param>
         /// <returns></returns>
-        public static abstract TSelf Create(TValue value, TUnit unit);
+        public static abstract TSelf Of(TValue value, TUnit unit);
 
         /// <summary>
         ///     Explicitly converts this quantity to the value type

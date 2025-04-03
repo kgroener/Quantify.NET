@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static AbsorbedDoseRate operator /(AbsorbedDose left, Time right)
         {
-            return AbsorbedDoseRate.Create(left.Value / right.Value, AbsorbedDoseRateUnit.CreateFrom(left.Unit, right.Unit));
+            return AbsorbedDoseRate.Of(left.Value / right.Value, AbsorbedDoseRateUnit.CreateFrom(left.Unit, right.Unit));
         }
     }
 }

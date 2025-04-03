@@ -20,6 +20,10 @@ namespace Quantify.NET.Quantities.Units
         {
         }
 
+        private AbsackleUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        {
+        }
+
         /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(length: 1, time: 6);
 
@@ -62,13 +66,13 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc/>
         protected override AbsackleUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return Create(abbreviation, name, factor, isPrefixAllowed);
+            return new(abbreviation, name, factor, isPrefixAllowed);
         }
 
         /// <inheritdoc/>
         protected override AbsackleUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
         {
-            return Create(abbreviation, name, conversionToSI, conversionFromSI);
+            return new(abbreviation, name, conversionToSI, conversionFromSI);
         }
     }
 }

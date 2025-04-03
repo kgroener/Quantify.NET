@@ -37,46 +37,46 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, MassUnit.IStaticMassUnits<CompositeEnergyDensityUnitFromMassBuilder>
     {
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitBuilder Btu => EnergyUnit.Btu;
+        public static CompositeEnergyDensityUnitBuilder Btu { get; } = EnergyUnit.Btu;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitBuilder Calorie => EnergyUnit.Calorie;
+        public static CompositeEnergyDensityUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt;
+        public static CompositeEnergyDensityUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitBuilder Joule => EnergyUnit.Joule;
+        public static CompositeEnergyDensityUnitBuilder Joule { get; } = EnergyUnit.Joule;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitBuilder Erg => EnergyUnit.Erg;
+        public static CompositeEnergyDensityUnitBuilder Erg { get; } = EnergyUnit.Erg;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitBuilder Foe => EnergyUnit.Foe;
+        public static CompositeEnergyDensityUnitBuilder Foe { get; } = EnergyUnit.Foe;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitBuilder FootPound => EnergyUnit.FootPound;
+        public static CompositeEnergyDensityUnitBuilder FootPound { get; } = EnergyUnit.FootPound;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitFromMassBuilder Gram => MassUnit.Gram;
+        public static CompositeEnergyDensityUnitFromMassBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitFromMassBuilder Ton => MassUnit.Ton;
+        public static CompositeEnergyDensityUnitFromMassBuilder Ton { get; } = MassUnit.Ton;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitFromMassBuilder Pound => MassUnit.Pound;
+        public static CompositeEnergyDensityUnitFromMassBuilder Pound { get; } = MassUnit.Pound;
 
         /// <inheritdoc/>
-        public static CompositeEnergyDensityUnitFromMassBuilder Ounce => MassUnit.Ounce;
+        public static CompositeEnergyDensityUnitFromMassBuilder Ounce { get; } = MassUnit.Ounce;
 
         /// <inheritdoc/>
-        public static EnergyDensityUnit SIBaseUnit => Joule.Per.Meter.Cubed;
+        public static EnergyDensityUnit SIBaseUnit { get; } = Kilo.Gram.Per.Meter.Second.Squared;
 
         /// <inheritdoc/>
-        public static EnergyDensityUnit BaseUnit => SIBaseUnit;
+        public static EnergyDensityUnit BaseUnit { get; } = Joule.Per.Meter.Cubed;
 
         /// <inheritdoc/>
-        public static Dimensions Dimensions => new Dimensions(mass: 1, length: -1, time: -2);
+        public static Dimensions Dimensions { get; } = new Dimensions(mass: 1, length: -1, time: -2);
 
         /// <summary>
         /// Creates a new instance of <see cref="EnergyDensityUnit"/> from the given energy and length units.

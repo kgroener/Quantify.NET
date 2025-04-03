@@ -10,6 +10,20 @@ namespace Quantify.NET.Quantities
     [GeneratedQuantity]
     public readonly partial struct Energy : IQuantity<Energy, double, EnergyUnit>
     {
-        
+        /// <summary>
+        /// Explicitly converts <see cref="Energy"/> to <see cref="Heat"/>.
+        /// </summary>
+        /// <param name="energy"></param>
+        public static explicit operator Heat(Energy energy)
+        {
+            if (HeatUnit.TryParse(energy.Unit, null, out var heatUnit))
+            {
+                return new Heat(energy.Value, heatUnit);
+            }
+
+            var baseEnergy = energy.ConvertToBaseUnit();
+
+            return new Heat(baseEnergy.Value, HeatUnit.BaseUnit);
+        }
     }
 }

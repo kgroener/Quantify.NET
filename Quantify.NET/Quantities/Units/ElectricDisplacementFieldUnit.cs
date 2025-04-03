@@ -38,19 +38,19 @@ namespace Quantify.NET.Quantities.Units
 
     {
         /// <inheritdoc/>
-        public static CompositeElectricDisplacementFieldUnitFromElectricCurrentBuilder Ampere => ElectricCurrentUnit.Ampere;
+        public static CompositeElectricDisplacementFieldUnitFromElectricCurrentBuilder Ampere { get; } = ElectricCurrentUnit.Ampere;
 
         /// <inheritdoc/>
-        public static CompositeElectricDisplacementFieldUnitBuilder Coulomb => ElectricChargeUnit.Coulomb;
+        public static CompositeElectricDisplacementFieldUnitBuilder Coulomb { get; } = ElectricChargeUnit.Coulomb;
 
         /// <inheritdoc/>
-        public static CompositeElectricDisplacementFieldUnitBuilder Statcoulomb => ElectricChargeUnit.Statcoulomb;
+        public static CompositeElectricDisplacementFieldUnitBuilder Statcoulomb { get; } = ElectricChargeUnit.Statcoulomb;
 
         /// <inheritdoc/>
-        public static CompositeElectricDisplacementFieldUnitBuilder Franklin => ElectricChargeUnit.Franklin;
+        public static CompositeElectricDisplacementFieldUnitBuilder Franklin { get; } = ElectricChargeUnit.Franklin;
 
         /// <inheritdoc/>
-        public static CompositeElectricDisplacementFieldUnitBuilder ElementaryCharge => ElectricChargeUnit.ElementaryCharge;
+        public static CompositeElectricDisplacementFieldUnitBuilder ElementaryCharge { get; } = ElectricChargeUnit.ElementaryCharge;
 
         /// <inheritdoc />
         public static ElectricDisplacementFieldUnit SIBaseUnit { get; } = Ampere.Second.Per.Meter.Squared;

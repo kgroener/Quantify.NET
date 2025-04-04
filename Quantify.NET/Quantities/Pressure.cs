@@ -23,13 +23,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ForceUnit? force, out AreaUnit? area))
             {
                 right = right.ConvertTo(area);
-                return force.WithValue(left.Value / right.Value);
+                return Force.Of(left.Value / right.Value, force);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ForceUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return Force.Of(leftBase.Value / rightBase.Value, ForceUnit.BaseUnit);
         }
     }
 

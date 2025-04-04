@@ -28,7 +28,7 @@ namespace Quantify.NET.Quantities
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricPotentialDifferenceUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
+            return ElectricPotentialDifference.Of(leftBase.Value * rightBase.Value, ElectricPotentialDifferenceUnit.BaseUnit);
         }
 
         /// <summary>
@@ -40,7 +40,7 @@ namespace Quantify.NET.Quantities
         public static ElectricalConductance operator /(double left, ElectricalResistance right)
         {
             var baseRight = right.ConvertToBaseUnit(); 
-            return ElectricalConductanceUnit.BaseUnit.WithValue(left / baseRight.Value);
+            return ElectricalConductance.Of(left / baseRight.Value, ElectricalConductanceUnit.BaseUnit);
         }
     }
 }

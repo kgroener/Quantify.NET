@@ -32,9 +32,6 @@ using Quantify.Quantities.Units;
 // Create a new quantity
 Length meters = Length.Of(5, LengthUnit.Meter);
 
-// Or using the unit builder
-Length kilometers = LengthUnit.Kilo.Meter.WithValue(5);
-
 // Convert the quantity to another unit
 Length lengthInFeet = meters.ConvertTo(LengthUnit.Foot);
 
@@ -85,7 +82,7 @@ Length length3 = length1 + length2;
 Length length4 = length1 - length2;
 
 // Substract or add non-absolute quantities
-Temperature t = TemperatureUnit.Celsius.WithValue(10) + TemperatureDifferenceUnit.Fahrenheit.WithValue(32);
+Temperature t = Temperature.Of(10, TemperatureUnit.Celsius) + TemperatureDifference.Of(32, TemperatureDifferenceUnit.Fahrenheit);
 
 // Multiply a quantity with a scalar
 Length length5 = length1 * 5;
@@ -95,7 +92,7 @@ Length length6 = length1 / 5;
 
 // Arithmetics between two quantities can result in a new quantity type
 Area area = length1 * length2;
-Velocity velocity = length1 / TimeUnit.Minute.WithValue(10);
+Velocity velocity = length1 / Time.Of(10, TimeUnit.Minute);
 
 ```
 

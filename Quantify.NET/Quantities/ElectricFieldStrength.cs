@@ -29,13 +29,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ForceUnit? force, out ElectricChargeUnit? electricCharge))
             {
                 right = right.ConvertTo(electricCharge);
-                return force.WithValue(left.Value * right.Value);
+                return Force.Of(left.Value * right.Value, force);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ForceUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
+            return Force.Of(leftBase.Value * rightBase.Value, ForceUnit.BaseUnit);
         }
 
         /// <summary>
@@ -49,13 +49,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ElectricPotentialDifferenceUnit? electricPotentialDifference, out LengthUnit? length))
             {
                 right = right.ConvertTo(length);
-                return electricPotentialDifference.WithValue(left.Value * right.Value);
+                return ElectricPotentialDifference.Of(left.Value * right.Value, electricPotentialDifference);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricPotentialDifferenceUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
+            return ElectricPotentialDifference.Of(leftBase.Value * rightBase.Value, ElectricPotentialDifferenceUnit.BaseUnit);
         }
     }
 }

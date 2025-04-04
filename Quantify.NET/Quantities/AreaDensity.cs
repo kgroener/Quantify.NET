@@ -26,7 +26,7 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(leftArea);
 
-                return mass.WithValue(left.Value * right.Value);
+                return Mass.Of(left.Value * right.Value, mass);
             }
 
             var leftBase = left.ConvertToBaseUnit();
@@ -47,13 +47,13 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(leftLength);
 
-                return DensityUnit.CreateFrom(mass, leftLength).WithValue(left.Value / right.Value);
+                return Density.Of(left.Value / right.Value, DensityUnit.CreateFrom(mass, leftLength));
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return DensityUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return Density.Of(leftBase.Value / rightBase.Value, DensityUnit.BaseUnit);
         }
     }
 }

@@ -29,13 +29,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ElectricalResistanceUnit? electricalResistance, out LengthUnit? length))
             {
                 right = right.ConvertTo(electricalResistance);
-                return length.WithValue(left.Value / right.Value);
+                return Length.Of(left.Value / right.Value, length);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return LengthUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return Length.Of(leftBase.Value / rightBase.Value, LengthUnit.BaseUnit);
         }
 
         /// <summary>
@@ -49,13 +49,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ElectricalResistanceUnit? electricalResistance, out LengthUnit? length))
             {
                 right = right.ConvertTo(length);
-                return electricalResistance.WithValue(left.Value / right.Value);
+                return ElectricalResistance.Of(left.Value / right.Value, electricalResistance);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricalResistanceUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return ElectricalResistance.Of(leftBase.Value / rightBase.Value, ElectricalResistanceUnit.BaseUnit);
         }
     }
 }

@@ -26,13 +26,13 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(time);
 
-                return electricCurrent.WithValue(left.Value / right.Value);
+                return ElectricCurrent.Of(left.Value / right.Value, electricCurrent);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricCurrentUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return ElectricCurrent.Of(leftBase.Value / rightBase.Value, ElectricCurrentUnit.BaseUnit);
         }
 
         /// <summary>
@@ -47,13 +47,13 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(electricCurrent);
 
-                return time.WithValue(left.Value / right.Value);
+                return Time.Of(left.Value / right.Value, time);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return TimeUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return Time.Of(leftBase.Value / rightBase.Value, TimeUnit.BaseUnit);
         }
     }
 }

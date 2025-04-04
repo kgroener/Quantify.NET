@@ -29,13 +29,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out PressureUnit? pressure, out TimeUnit? time))
             {
                 right = right.ConvertTo(pressure);
-                return time.WithValue(left.Value / right.Value);
+                return Time.Of(left.Value / right.Value, time);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return TimeUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return Time.Of(leftBase.Value / rightBase.Value, TimeUnit.BaseUnit);
         }
 
         /// <summary>
@@ -49,13 +49,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out PressureUnit? pressure, out TimeUnit? time))
             {
                 right = right.ConvertTo(time);
-                return pressure.WithValue(left.Value / right.Value);
+                return Pressure.Of(left.Value / right.Value, pressure);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return PressureUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return Pressure.Of(leftBase.Value / rightBase.Value, PressureUnit.BaseUnit);
         }
     }
 }

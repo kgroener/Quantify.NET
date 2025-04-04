@@ -30,13 +30,13 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(volumeUnit);
 
-                return massUnit.WithValue(left.Value * right.Value);
+                return Mass.Of(left.Value * right.Value, massUnit);
             }
 
             var baseLeft = left.ConvertToBaseUnit();
             var baseRight = right.ConvertToBaseUnit();
 
-            return MassUnit.BaseUnit.WithValue(baseLeft.Value * baseRight.Value);
+            return Mass.Of(baseLeft.Value * baseRight.Value, MassUnit.BaseUnit);
         }
 
         /// <summary>
@@ -51,13 +51,13 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(lengthUnit);
 
-                return AreaDensityUnit.CreateFrom(massUnit, lengthUnit).WithValue(left.Value * right.Value);
+                return AreaDensity.Of(left.Value * right.Value, AreaDensityUnit.CreateFrom(massUnit, lengthUnit));
             }
 
             var baseLeft = left.ConvertToBaseUnit();
             var baseRight = right.ConvertToBaseUnit();
 
-            return AreaDensityUnit.BaseUnit.WithValue(baseLeft.Value * baseRight.Value);
+            return AreaDensity.Of(baseLeft.Value * baseRight.Value, AreaDensityUnit.BaseUnit);
         }
     }
 }

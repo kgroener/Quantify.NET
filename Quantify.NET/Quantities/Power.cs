@@ -27,13 +27,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out EnergyUnit? energy, out TimeUnit? time))
             {
                 right = right.ConvertTo(time);
-                return energy.WithValue(left.Value * right.Value);
+                return Energy.Of(left.Value * right.Value, energy);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return EnergyUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
+            return Energy.Of(leftBase.Value * rightBase.Value, EnergyUnit.BaseUnit);
         }
 
         /// <summary>
@@ -48,13 +48,13 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(electricPotential);
 
-                return electricCurrent.WithValue(left.Value / right.Value);
+                return ElectricCurrent.Of(left.Value / right.Value, electricCurrent);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricCurrentUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return ElectricCurrent.Of(leftBase.Value / rightBase.Value, ElectricCurrentUnit.BaseUnit);
         }
 
         /// <summary>
@@ -68,13 +68,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ElectricPotentialDifferenceUnit? electricPotential, out ElectricCurrentUnit? electricCurrent))
             {
                 right = right.ConvertTo(electricCurrent);
-                return electricPotential.WithValue(left.Value / right.Value);
+                return ElectricPotentialDifference.Of(left.Value / right.Value, electricPotential);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricPotentialDifferenceUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return ElectricPotentialDifference.Of(leftBase.Value / rightBase.Value, ElectricPotentialDifferenceUnit.BaseUnit);
         }
 
         /// <summary>
@@ -88,13 +88,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ForceUnit? force, out VelocityUnit? velocity))
             {
                 right = right.ConvertTo(force);
-                return velocity.WithValue(left.Value / right.Value);
+                return Velocity.Of(left.Value / right.Value, velocity);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return VelocityUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return Velocity.Of(leftBase.Value / rightBase.Value, VelocityUnit.BaseUnit);
         }
 
         /// <summary>
@@ -108,13 +108,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ForceUnit? force, out VelocityUnit? velocity))
             {
                 right = right.ConvertTo(velocity);
-                return force.WithValue(left.Value / right.Value);
+                return Force.Of(left.Value / right.Value, force);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ForceUnit.BaseUnit.WithValue(leftBase.Value / rightBase.Value);
+            return Force.Of(leftBase.Value / rightBase.Value, ForceUnit.BaseUnit);
         }
     }
 }

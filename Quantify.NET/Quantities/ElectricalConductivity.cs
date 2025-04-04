@@ -28,13 +28,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out ElectricalConductanceUnit? electricalConductance, out LengthUnit? length))
             {
                 right = right.ConvertTo(length);
-                return electricalConductance.WithValue(left.Value * right.Value);
+                return ElectricalConductance.Of(left.Value * right.Value, electricalConductance);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricalConductanceUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
+            return ElectricalConductance.Of(leftBase.Value * rightBase.Value, ElectricalConductanceUnit.BaseUnit);
         }
     }
 }

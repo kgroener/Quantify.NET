@@ -31,7 +31,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Power operator *(ElectricPotentialDifference left, ElectricCurrent right)
         {
-            return PowerUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value * right.Value);
+            return Power.Of(left.Value * right.Value, PowerUnit.CreateFrom(left.Unit, right.Unit));
         }
 
         /// <summary>
@@ -45,7 +45,7 @@ namespace Quantify.NET.Quantities
             var baseLeft = left.ConvertToBaseUnit();
             var baseRight = right.ConvertToBaseUnit();
 
-            return ElectricalResistanceUnit.BaseUnit.WithValue(baseLeft.Value / baseRight.Value);
+            return ElectricalResistance.Of(baseLeft.Value / baseRight.Value, ElectricalResistanceUnit.BaseUnit);
         }
 
         /// <summary>

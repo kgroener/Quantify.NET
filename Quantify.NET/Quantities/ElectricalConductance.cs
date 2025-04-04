@@ -28,7 +28,7 @@ namespace Quantify.NET.Quantities
             var baseLeft = left.ConvertToBaseUnit();
             var baseRight = right.ConvertToBaseUnit();
 
-            return ElectricCurrentUnit.BaseUnit.WithValue(baseLeft.Value * baseRight.Value);
+            return ElectricCurrent.Of(baseLeft.Value * baseRight.Value, ElectricCurrentUnit.BaseUnit);
         }
 
         /// <summary>
@@ -42,7 +42,7 @@ namespace Quantify.NET.Quantities
         {
             var baseRight = right.ConvertToBaseUnit();
 
-            return ElectricalResistanceUnit.BaseUnit.WithValue(left / baseRight.Value);
+            return ElectricalResistance.Of(left / baseRight.Value, ElectricalResistanceUnit.BaseUnit);
         }
     }
 }

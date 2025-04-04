@@ -23,13 +23,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out var electricCharge, out var electricPotential))
             {
                 right = right.ConvertTo(electricPotential);
-                return electricCharge.WithValue(left.Value * right.Value);
+                return ElectricCharge.Of(left.Value * right.Value, electricCharge);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return ElectricChargeUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
+            return ElectricCharge.Of(leftBase.Value * rightBase.Value, ElectricChargeUnit.BaseUnit);
         }
     }
 }

@@ -24,12 +24,12 @@ namespace Quantify.NET.Quantities
         {
             if (Unit.TryGetComponents(out AngleUnit? angle, out TimeUnit? time))
             {
-                return FrequencyUnit.CreateFrom(time).WithValue(Value / angle.FactorToBase);
+                return Frequency.Of(Value / angle.FactorToBase, FrequencyUnit.CreateFrom(time));
             }
 
             if (FrequencyUnit.TryParse(Unit.Abbreviation, null, out var frequencyUnit))
             {
-                return frequencyUnit.WithValue(Value * frequencyUnit.FactorToBase / Unit.FactorToBase);
+                return Frequency.Of(Value * frequencyUnit.FactorToBase / Unit.FactorToBase, frequencyUnit);
             }
 
             throw new InvalidOperationException($"Cannot convert {Unit} to Frequency");

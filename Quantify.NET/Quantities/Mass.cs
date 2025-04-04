@@ -21,7 +21,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static AreaDensity operator /(Mass left, Area right)
         {
-            return AreaDensityUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value /  right.Value);
+            return AreaDensity.Of(left.Value /  right.Value, AreaDensityUnit.CreateFrom(left.Unit, right.Unit));
         }
 
         /// <summary>
@@ -32,7 +32,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Density operator /(Mass left, Volume right)
         {
-            return DensityUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value / right.Value);
+            return Density.Of(left.Value / right.Value, DensityUnit.CreateFrom(left.Unit, right.Unit));
         }
     }
 }

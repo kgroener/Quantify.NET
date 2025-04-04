@@ -269,42 +269,6 @@ namespace #{NAMESPACE}#
 }
 ";
 
-        private const string QuantityFromUnitSource = @"
-using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using #{NAMESPACE}#;
-
-namespace #{UNIT_NAMESPACE}#
-{
-
-    public partial record #{UNIT_NAME}# : ICreateQuantityFromUnit<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#> 
-    {
-        /// <inheritdoc />
-        public #{QUANTITY_TYPE}# WithValue(#{QUANTITY_VALUE}# value)
-        {
-            return new #{QUANTITY_TYPE}#(value, this);
-        }
-    }
-}
-";
-
-        private const string ExplicitQuantityFromUnitSource = @"
-using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using #{NAMESPACE}#;
-
-namespace #{UNIT_NAMESPACE}#
-{
-
-    public partial record #{UNIT_NAME}# : ICreateQuantityFromUnit<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#> 
-    {
-        /// <inheritdoc />
-        #{QUANTITY_TYPE}# ICreateQuantityFromUnit<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#>.WithValue(#{QUANTITY_VALUE}# value)
-        {
-            return new #{QUANTITY_TYPE}#(value, this);
-        }
-    }
-}
-";
-
         private const string UnitSource = @"
 #nullable enable
 
@@ -847,21 +811,6 @@ namespace Quantify.NET.Attributes
                 .Replace("#{COMPOSITE_UNIT_INTERFACES}#", compositeUnitInterfaces.ToString())
                 .Replace("#{PREFIXABLE_UNIT_IMPLEMENTATIONS}#", prefixableUnitImplementations.ToString())
                 .Replace("#{UNITS}#", unitsStringBuilder.ToString())
-                .ToString();
-
-            return source;
-        }
-
-        internal static string GetQuantityFromUnitSource(QuantityToGenerate quantity, bool isFirst)
-        {
-            var builder = isFirst ? new StringBuilder(QuantityFromUnitSource) : new StringBuilder(ExplicitQuantityFromUnitSource);
-
-            var source = builder
-                .Replace("#{NAMESPACE}#", quantity.Namespace!)
-                .Replace("#{UNIT_NAMESPACE}#", quantity.UnitNamespace!)
-                .Replace("#{UNIT_NAME}#", quantity.UnitName!)
-                .Replace("#{QUANTITY_TYPE}#", quantity.TSelf!)
-                .Replace("#{QUANTITY_VALUE}#", quantity.TValue!)
                 .ToString();
 
             return source;

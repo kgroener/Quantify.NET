@@ -24,7 +24,7 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(leftTime);
 
-                return dose.WithValue(left.Value * right.Value);
+                return AbsorbedDose.Of(left.Value * right.Value, dose);
             }
 
             var leftBase = left.ConvertToBaseUnit();

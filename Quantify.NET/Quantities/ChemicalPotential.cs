@@ -24,13 +24,13 @@ namespace Quantify.NET.Quantities
             if (left.Unit.TryGetComponents(out EnergyUnit? energy, out AmountOfSubstanceUnit? amountOfSubstance))
             {
                 right.ConvertTo(amountOfSubstance);
-                return energy.WithValue(left.Value * right.Value);
+                return Energy.Of(left.Value * right.Value, energy);
             }
 
             var leftBase = left.ConvertToBaseUnit();
             var rightBase = right.ConvertToBaseUnit();
 
-            return EnergyUnit.BaseUnit.WithValue(leftBase.Value * rightBase.Value);
+            return Energy.Of(leftBase.Value * rightBase.Value, EnergyUnit.BaseUnit);
         }
     }
 }

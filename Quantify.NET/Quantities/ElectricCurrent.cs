@@ -23,7 +23,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static ElectricCharge operator *(ElectricCurrent left, Time right)
         {
-            return ElectricChargeUnit.CreateFrom(left.Unit, right.Unit).WithValue(left.Value * right.Value);
+            return ElectricCharge.Of(left.Value * right.Value, ElectricChargeUnit.CreateFrom(left.Unit, right.Unit));
         }
 
         /// <summary>
@@ -34,7 +34,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Power operator *(ElectricCurrent left, ElectricPotentialDifference right)
         {
-            return PowerUnit.CreateFrom(right.Unit, left.Unit).WithValue(left.Value * right.Value);
+            return Power.Of(left.Value * right.Value, PowerUnit.CreateFrom(right.Unit, left.Unit));
         }
 
         /// <summary>
@@ -48,7 +48,7 @@ namespace Quantify.NET.Quantities
             var baseLeft = left.ConvertToBaseUnit();
             var baseRight = right.ConvertToBaseUnit();
 
-            return ElectricalConductanceUnit.BaseUnit.WithValue(baseLeft.Value / baseRight.Value);
+            return ElectricalConductance.Of(baseLeft.Value / baseRight.Value, ElectricalConductanceUnit.BaseUnit);
         }
     }
 }

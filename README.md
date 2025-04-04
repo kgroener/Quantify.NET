@@ -163,7 +163,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Energy|J| Energy is the capacity to do work, where work is the action of a force through a distance.|[link](https://en.wikipedia.org/wiki/Energy)
 |EnergyDensity|J.m^-3|Energy density is the amount of energy stored in a given system or region of space per unit volume.|[link](https://en.wikipedia.org/wiki/Energy_density)
 |Entropy|J.K^-1|Entropy is a scientific concept, most commonly associated with states of disorder, randomness, or uncertainty. It is a measure of the amount of energy in a physical system that is not available to do work.|[link](https://en.wikipedia.org/wiki/Entropy)
-|EquivalentDose|Sv|description|TODO
+|EquivalentDose|Sv|Equivalent dose is a measure of the biological effect of ionizing radiation.|[link](https://en.wikipedia.org/wiki/Equivalent_dose)
 |Force|N|Force is the push or pull exerted on an object to change its motion.|[link](https://en.wikipedia.org/wiki/Force)
 |Frequency|Hz|Frequency is the number of occurrences of a repeating event per unit of time.|[link](https://en.wikipedia.org/wiki/Frequency)
 |HalfLife|s|description|TODO

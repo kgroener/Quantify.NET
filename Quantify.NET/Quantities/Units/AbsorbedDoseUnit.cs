@@ -123,12 +123,18 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 2, time: -2);
+
         static ICompositeUnit<EnergyUnit, MassUnit> ICompositeUnit<EnergyUnit, MassUnit>.CreateFrom(EnergyUnit unit1, MassUnit unit2)
         {
             return CreateFrom(unit1, unit2);
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        ///       Creates a new instance of <see cref="AbsorbedDoseUnit"/> from the given energy and mass units.
+        /// </summary>
+        /// <param name="energy"></param>
+        /// <param name="mass"></param>
+        /// <returns></returns>
         public static AbsorbedDoseUnit CreateFrom(EnergyUnit energy, MassUnit mass)
         {
             var abbreviation = $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹";
@@ -141,7 +147,12 @@ namespace Quantify.NET.Quantities.Units
                     false));
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        ///       Creates a new instance of <see cref="AbsorbedDoseUnit"/> from the given length and time units.
+        /// </summary>
+        /// <param name="length"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
         public static AbsorbedDoseUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
             var abbreviation = $"{length.Abbreviation}².{time.Abbreviation}⁻²";

@@ -9,6 +9,9 @@ using System.Threading.Tasks;
 
 namespace Quantify.NET.Quantities
 {
+    /// <summary>
+    /// Half-life is the time required for a quantity to reduce to half its initial value.
+    /// </summary>
     [GeneratedQuantity]
     public readonly partial struct HalfLife : IQuantity<HalfLife, double, TimeUnit>
     {

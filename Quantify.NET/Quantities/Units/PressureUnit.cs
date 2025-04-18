@@ -1,0 +1,376 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+
+using CompositePressureUnitFromForceBuilder =
+    Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.ForceUnit,
+    Quantify.NET.Quantities.Units.AreaUnit,
+    Quantify.NET.Quantities.Units.AreaUnit.CompositeAreaBuilder<
+        Quantify.NET.Quantities.Units.ForceUnit,
+        Quantify.NET.Quantities.Units.PressureUnit>>;
+
+using CompositePressureUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.MassUnit,
+    Quantify.NET.Quantities.Units.LengthUnit,
+    Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.MassUnit,
+        Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+           Quantify.NET.Quantities.Units.MassUnit,
+           Quantify.NET.Quantities.Units.LengthUnit,
+           Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+               Quantify.NET.Quantities.Units.MassUnit,
+               Quantify.NET.Quantities.Units.LengthUnit,
+               Quantify.NET.Quantities.Units.TimeUnit,
+               Quantify.NET.Quantities.Units.PressureUnit>>>>;
+
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+
+namespace Quantify.NET.Quantities.Units
+{
+    
+
+    /// <summary>
+    /// Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.
+    /// </summary>
+    [GeneratedUnit]
+    public partial record PressureUnit :
+        ICompositeUnit<ForceUnit, AreaUnit>, ICompositeUnit<ForceUnit, LengthUnit>, ForceUnit.IStaticForceUnits<CompositePressureUnitFromForceBuilder>,
+        ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, MassUnit.IStaticMassUnits<CompositePressureUnitBuilder>
+    {
+        /// <summary>
+        /// The pascal is the SI unit of pressure, where 1 pascal is equal to 1 newton per square meter.
+        /// </summary>
+        [Prefixable]
+        public static PressureUnit Pascal { get; } = new("Pa", "pascal", 1, true);
+
+        /// <summary>
+        /// The torr is a unit of pressure equal to 133.32236842105263 pascals.
+        /// </summary>
+        public static PressureUnit Torr { get; } = new("torr", "torr", 133.32236842105263, false);
+
+        /// <summary>
+        /// The atmosphere is a unit of pressure equal to 101,325 pascals. It is the average atmospheric pressure at sea level.
+        /// </summary>
+        public static PressureUnit Atmosphere { get; } = new("atm", "atmosphere", 101325, false);
+
+        /// <summary>
+        /// The bar is a unit of pressure equal to 100,000 pascals.
+        /// </summary>
+        [Prefixable]
+        public static PressureUnit Bar { get; } = new("bar", "bar", 100000, true);
+
+        /// <summary>
+        /// The pound-force per square inch is a unit of pressure equal to 6894.757293168361 pascals.
+        /// </summary>
+        public static PressureUnit PSI { get; } = new("psi", "pound-force per square inch", 6894.757293168361, false);
+
+        /// <summary>
+        /// The meter of water is a unit of pressure equal to 9,806.65 pascals.
+        /// </summary>
+        [Prefixable]
+        public static PressureUnit MeterWater { get; } = new("mH₂O", "meter of water", 9806.65, true);
+
+        /// <summary>
+        /// The meter of mercury is a unit of pressure equal to 133,322.387415 pascals.
+        /// </summary>
+        [Prefixable]
+        public static PressureUnit MeterMercury { get; } = new("mHg", "meter of mercury", 133322.387415, true);
+
+        /// <summary>
+        /// The inch of water is a unit of pressure equal to 249.08890833333334 pascals.
+        /// </summary>
+        [UnitAlias("inH₂O")]
+        public static PressureUnit InchWater { get; } = new("\"H₂O", "inch of water", 249.08890833333334, false);
+
+        /// <summary>
+        /// The inch of mercury is a unit of pressure equal to 3,386.3886666666667 pascals.
+        /// </summary>
+        [UnitAlias("inHg")]
+        public static PressureUnit InchMercury { get; } = new("\"Hg", "inch of mercury", 3386.3886666666667, false);
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder Dyne { get; } = ForceUnit.Dyne;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder GramForce { get; } = ForceUnit.GramForce;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder Newton { get; } = ForceUnit.Newton;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder Pond { get; } = ForceUnit.Pond;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder Sthène { get; } = ForceUnit.Sthène;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder TonForce { get; } = ForceUnit.TonForce;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder Kip { get; } = ForceUnit.Kip;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder Poundal { get; } = ForceUnit.Poundal;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitFromForceBuilder PoundForce { get; } = ForceUnit.PoundForce;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitBuilder Gram { get; } = MassUnit.Gram;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitBuilder Ton { get; } = MassUnit.Ton;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitBuilder Pound { get; } = MassUnit.Pound;
+
+        /// <inheritdoc/>
+        public static CompositePressureUnitBuilder Ounce { get; } = MassUnit.Ounce;
+
+        /// <inheritdoc/>
+        public static PressureUnit SIBaseUnit { get; } = Kilo.Gram.Per.Meter.Second.Squared;
+
+        /// <inheritdoc/>
+        public static PressureUnit BaseUnit { get; } = Pascal;
+
+        /// <inheritdoc/>
+        public static Dimensions Dimensions { get; } = new(mass: 1, length: -1, time: -2);
+
+        /// <summary>
+        /// Creates a new instance of <see cref="PressureUnit"/> from the given force and area units.
+        /// </summary>
+        /// <param name="force"></param>
+        /// <param name="area"></param>
+        /// <returns></returns>
+        public static PressureUnit CreateFrom(ForceUnit force, AreaUnit area)
+        {
+            var abbreviation = $"{force.Abbreviation}.{area.Abbreviation}⁻¹";
+            return GetOrAdd(abbreviation,
+                    abr => new PressureUnit(
+                    abr,
+                    $"{force.Name} per {area.Name}",
+                    force.FactorToBase / area.FactorToBase,
+                    false));
+        }
+
+        /// <summary>
+        /// Creates a new instance of <see cref="PressureUnit"/> from the given force and length units.
+        /// </summary>
+        /// <param name="force"></param>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public static PressureUnit CreateFrom(ForceUnit force, LengthUnit length)
+        {
+            return CreateFrom(force, AreaUnit.CreateFrom(length));
+        }
+
+        /// <summary>
+        /// Creates a new instance of <see cref="PressureUnit"/> from the given mass and length units.
+        /// </summary>
+        /// <param name="mass"></param>
+        /// <param name="length"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
+        public static PressureUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
+        {
+            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}⁻¹.{time.Abbreviation}⁻²";
+            return GetOrAdd(abbreviation,
+                    abr => new PressureUnit(
+                    abr,
+                    $"{mass.Name} per {length.Name} {time.Name} squared",
+                    mass.FactorToBase / (length.FactorToBase * time.FactorToBase * time.FactorToBase),
+                    false));
+        }
+
+        static ICompositeUnit<ForceUnit, AreaUnit> ICompositeUnit<ForceUnit, AreaUnit>.CreateFrom(ForceUnit unit1, AreaUnit unit2)
+        {
+            return CreateFrom(unit1, unit2);
+        }
+
+        static ICompositeUnit<MassUnit, LengthUnit, TimeUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3)
+        {
+            return CreateFrom(unit1, unit2, unit3);
+        }
+
+        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.CreateFrom(IntermediateComposedUnit<MassUnit, LengthUnit> unit1, TimeUnit unit2)
+        {
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
+        }
+
+        static ICompositeUnit<ForceUnit, LengthUnit> ICompositeUnit<ForceUnit, LengthUnit>.CreateFrom(ForceUnit unit1, LengthUnit unit2)
+        {
+            return CreateFrom(unit1, AreaUnit.CreateFrom(unit2));
+        }
+
+        /// <inheritdoc/>
+        public bool TryGetComponents([NotNullWhen(true)] out ForceUnit? unit1, [NotNullWhen(true)] out AreaUnit? unit2)
+        {
+            return TryGetComponents<ForceUnit, AreaUnit>(out unit1, out unit2);
+        }
+
+        /// <inheritdoc/>
+        public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2, [NotNullWhen(true)] out TimeUnit? unit3)
+        {
+            return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
+        }
+
+        /// <inheritdoc/>
+        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit>? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            if (TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out var mass, out var length, out var time))
+            {
+                unit1 = new IntermediateComposedUnit<MassUnit, LengthUnit>(mass, length);
+                unit2 = time;
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
+        }
+
+        /// <inheritdoc/>
+        public bool TryGetComponents([NotNullWhen(true)] out ForceUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
+        {
+            return TryGetComponents<ForceUnit, LengthUnit>(out unit1, out unit2);
+        }
+
+        /// <summary>
+        /// Returns the pressure unit as an absolute offset.
+        /// </summary>
+        public PressureUnit<Absolute> Absolute => new PressureUnit<Absolute>(this);
+
+        /// <summary>
+        /// Returns the pressure unit as a gauge offset.
+        /// </summary>
+        public PressureUnit<Gauge> Gauge => new PressureUnit<Gauge>(this);
+
+        /// <summary>
+        /// Returns the pressure unit as a differential offset.
+        /// </summary>
+        public PressureUnit<Differential> Differential => new PressureUnit<Differential>(this);
+
+        partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            ForceUnit.IBaseForceUnits<CompositePressureUnitFromForceBuilder>,
+            MassUnit.IBaseMassUnits<CompositePressureUnitBuilder>
+        {
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder Kip => ForceUnit.Kip.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder Poundal => ForceUnit.Poundal.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder PoundForce => ForceUnit.PoundForce.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder Dyne => ForceUnit.Dyne.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder GramForce => ForceUnit.GramForce.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder Newton => ForceUnit.Newton.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder Pond => ForceUnit.Pond.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitFromForceBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitBuilder Ounce => MassUnit.Ounce.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureUnitBuilder Ton => MassUnit.Ton.GetPrefixedUnit(_prefix);
+        }
+
+        partial interface IPrefixablePressureUnits<out TCompositeUnit> :
+            ForceUnit.IPrefixableBaseForceUnits<CompositePressureUnitFromForceBuilder>,
+            MassUnit.IPrefixableBaseMassUnits<CompositePressureUnitBuilder>
+        {
+        }
+    }
+
+    /// <summary>
+    /// A pressure offset
+    /// </summary>
+    public interface IPressureOffset
+    {
+        /// <summary>
+        /// The postfix for the pressure unit
+        /// </summary>
+        static abstract string PostFix { get; }
+    }
+
+    /// <summary>
+    /// An absolute pressure offset
+    /// </summary>
+    public struct Absolute : IPressureOffset
+    {
+        /// <inheritdoc/>
+        public static string PostFix { get; } = "(a)";
+    }
+
+    /// <summary>
+    /// A gauge pressure offset
+    /// </summary>
+    public struct Gauge : IPressureOffset
+    {
+        /// <inheritdoc/>
+        public static string PostFix { get; } = "(g)";
+    }
+
+    /// <summary>
+    /// A differential pressure offset
+    /// </summary>
+    public struct Differential : IPressureOffset
+    {
+
+        /// <inheritdoc/>
+        public static string PostFix { get; } = "(d)";
+    }
+
+    /// <summary>
+    /// Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.
+    /// </summary>
+    /// <typeparam name="TOffset"></typeparam>
+    public record PressureUnit<TOffset> : PressureUnit
+        where TOffset : IPressureOffset
+    {
+        /// <summary>
+        /// Creates a new instance of <see cref="PressureUnit"/>
+        /// </summary>
+        /// <param name="original"></param>
+        public PressureUnit(PressureUnit original) : base(original)
+        {
+        }
+
+        /// <summary>
+        /// The abbreviation for the pressure unit
+        /// </summary>
+        public new string Abbreviation => $"{base.Abbreviation} {TOffset.PostFix}";
+
+        /// <summary>
+        /// The name of the pressure unit
+        /// </summary>
+        public new string Name => $"{base.Name} {TOffset.PostFix}";
+    }
+}

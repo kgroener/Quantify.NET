@@ -1,0 +1,120 @@
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Units;
+using System.Numerics;
+
+namespace Quantify.NET.Quantities
+{
+    /// <summary>
+    /// Power is the rate at which work is done or energy is transferred.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Power : IQuantity<Power, double, PowerUnit>,
+        IDivisionOperators<Power, ElectricPotentialDifference, ElectricCurrent>,
+        IDivisionOperators<Power, ElectricCurrent, ElectricPotentialDifference>,
+        IDivisionOperators<Power, Force, Velocity>,
+        IDivisionOperators<Power, Velocity, Force>,
+        IMultiplyOperators<Power, Time, Energy>
+    {
+        /// <summary>
+        /// Multiplies the power by time resulting in energy
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Energy operator *(Power left, Time right)
+        {
+            if (left.Unit.TryGetComponents(out EnergyUnit? energy, out TimeUnit? time))
+            {
+                right = right.ConvertTo(time);
+                return Energy.Of(left.Value * right.Value, energy);
+            }
+
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return Energy.Of(leftBase.Value * rightBase.Value, EnergyUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides the power by electric potential difference resulting in electric current
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static ElectricCurrent operator /(Power left, ElectricPotentialDifference right)
+        {
+            if (left.Unit.TryGetComponents(out ElectricPotentialDifferenceUnit? electricPotential, out ElectricCurrentUnit? electricCurrent))
+            {
+                right = right.ConvertTo(electricPotential);
+
+                return ElectricCurrent.Of(left.Value / right.Value, electricCurrent);
+            }
+
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return ElectricCurrent.Of(leftBase.Value / rightBase.Value, ElectricCurrentUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides the power by electric current resulting in electric potential difference
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static ElectricPotentialDifference operator /(Power left, ElectricCurrent right)
+        {
+            if (left.Unit.TryGetComponents(out ElectricPotentialDifferenceUnit? electricPotential, out ElectricCurrentUnit? electricCurrent))
+            {
+                right = right.ConvertTo(electricCurrent);
+                return ElectricPotentialDifference.Of(left.Value / right.Value, electricPotential);
+            }
+
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return ElectricPotentialDifference.Of(leftBase.Value / rightBase.Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides the power by force resulting in velocity
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Velocity operator /(Power left, Force right)
+        {
+            if (left.Unit.TryGetComponents(out ForceUnit? force, out VelocityUnit? velocity))
+            {
+                right = right.ConvertTo(force);
+                return Velocity.Of(left.Value / right.Value, velocity);
+            }
+
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return Velocity.Of(leftBase.Value / rightBase.Value, VelocityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides the power by velocity resulting in force
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Force operator /(Power left, Velocity right)
+        {
+            if (left.Unit.TryGetComponents(out ForceUnit? force, out VelocityUnit? velocity))
+            {
+                right = right.ConvertTo(velocity);
+                return Force.Of(left.Value / right.Value, force);
+            }
+
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return Force.Of(leftBase.Value / rightBase.Value, ForceUnit.BaseUnit);
+        }
+    }
+}

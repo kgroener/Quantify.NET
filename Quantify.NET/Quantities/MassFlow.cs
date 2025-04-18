@@ -1,35 +1,15 @@
-﻿using Quantify.NET.Quantities.FluidMechanics;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
-
 
 namespace Quantify.NET.Quantities
 {
-    public partial struct MassFlow<TFluid>
+    /// <summary>
+    /// Represents the quantity of mass flow, a measure of the mass of a substance passing per unit of time. The SI unit is the kilogram per second (kg/s).
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct MassFlow : IQuantity<MassFlow, double, MassFlowUnit>
     {
-        static MassFlow()
-        {
-            Fluid = new TFluid();
-        }
-
-        public static TFluid Fluid { get; }
-
-        public static implicit operator MassFlow(MassFlow<TFluid> massFlow)
-        {
-            return new MassFlow(massFlow.Value, (MassFlowUnit)massFlow.Unit.Abbreviation);
-        }
-
-        public VolumeFlow<TFluid, TFluidConditions> AsVolumeFlow<TFluidConditions>()
-                    where TFluidConditions : FluidConditions, new()
-        {
-            return new VolumeFlow<TFluid, TFluidConditions>(AsSI() / Fluid.AtConditions<TFluidConditions>().Density.AsSI(), VolumeFlow<TFluid, TFluidConditions>.Metadata.SI);
-        }
-    }
-
-    public partial struct MassFlow
-    {
-        public static VolumeFlow operator /(MassFlow v, Density d)
-        {
-            return new VolumeFlow(v.AsSI().Value / d.AsSI().Value, VolumeFlow.Metadata.SI);
-        }
+        
     }
 }

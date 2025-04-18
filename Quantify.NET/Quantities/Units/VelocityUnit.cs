@@ -1,0 +1,78 @@
+﻿using System;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using CompositeVelocityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.LengthUnit,
+    Quantify.NET.Quantities.Units.TimeUnit, 
+    Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.LengthUnit,
+        Quantify.NET.Quantities.Units.VelocityUnit>>;
+
+namespace Quantify.NET.Quantities.Units
+{
+    /// <summary>
+    /// Velocity is the rate of change of the position of an object with respect to a frame of reference.
+    /// </summary>
+    public sealed partial record VelocityUnit : KinematicUnit<VelocityUnit, CompositeVelocityUnitBuilder>,
+        IUnitMetadata<VelocityUnit>,
+        ICompositeUnit<LengthUnit, TimeUnit>
+    {
+        private VelocityUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        {
+        }
+
+        /// <inheritdoc />
+        public static VelocityUnit SIBaseUnit { get; } = Meter.Per.Second;
+        /// <inheritdoc />
+        public static VelocityUnit BaseUnit { get; } = SIBaseUnit;
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new Dimensions(length: 1, time: -1);
+
+        /// <summary>
+        /// Miles per hour is a unit of speed, expressing the number of international miles covered per hour.
+        /// </summary>
+        public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", 0.44704, false);
+
+        /// <summary>
+        /// Creates a new instance of <see cref="VelocityUnit"/> using the given length and time.
+        /// </summary>
+        /// <param name="length"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
+        public static VelocityUnit CreateFrom(LengthUnit length, TimeUnit time)
+        {
+            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻¹";
+            return GetOrAdd(
+                abbreviation,
+                abr => new VelocityUnit(
+                    abr,
+                    $"{length.Name} per {time.Name}",
+                    length.FactorToBase / time.FactorToBase,
+                    false));
+        }
+
+        static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
+        {
+            return CreateFrom(unit1, unit2);
+        }
+
+        static VelocityUnit[] IUnitMetadata<VelocityUnit>.GetUnits()
+        {
+            return [MilesPerHour];
+        }
+
+        /// <inheritdoc />
+        protected override VelocityUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        {
+            return Create(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        /// <inheritdoc />
+        protected override VelocityUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        {
+            return Create(abbreviation, name, conversionToSI, conversionFromSI);
+        }
+    }
+}

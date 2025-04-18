@@ -1,0 +1,35 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Quantify.NET.Quantities.Units.Base.Contracts
+{
+    /// <summary>
+    /// Indicates metadata about a unit of measure.
+    /// </summary>
+    /// <typeparam name="TUnit"></typeparam>
+    public interface IUnitMetadata<TUnit> : IParsable<TUnit>, IUnit
+        where TUnit : IUnitMetadata<TUnit>
+    {
+        /// <summary>
+        /// The base unit of the quantity where all (composite) units are in SI unit.
+        /// </summary>
+        public static abstract TUnit SIBaseUnit { get; }
+
+        /// <summary>
+        /// The base unit of the quantity.
+        /// </summary>
+        public static abstract TUnit BaseUnit { get; }
+
+        /// <summary>
+        /// The base (non-composite) units of the quantity.
+        /// </summary>
+        public static abstract TUnit[] Units { get; }
+
+        /// <summary>
+        /// The dimensions or powers, based on the SI base units, of the quantity.
+        /// </summary>
+        public static abstract Dimensions Dimensions { get; }
+
+        internal static abstract TUnit[] GetUnits();
+    }
+}

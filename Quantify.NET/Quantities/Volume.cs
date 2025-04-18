@@ -1,30 +1,15 @@
-﻿using Quantify.NET.Quantities.FluidMechanics;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
-    public partial struct Volume<TFluid, TFluidConditions>
+    /// <summary>
+    /// Volume is the quantity that expresses the three-dimensional space occupied by a substance or enclosed by a surface.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Volume : IQuantity<Volume, double, VolumeUnit>
     {
-        static Volume()
-        {
-            Fluid = new TFluid();
-        }
-
-        public static TFluid Fluid { get; }
-
-        public static implicit operator Volume(Volume<TFluid, TFluidConditions> volume)
-        {
-            return new Volume(volume.Value, (VolumeUnit)volume.Unit.Abbreviation);
-        }
-    }
-
-    public partial struct Volume
-    {
-        public Volume<TFluid, TFluidConditions> OfFluid<TFluid, TFluidConditions>() 
-            where TFluid : IFluid, new()
-            where TFluidConditions : FluidConditions, new()
-        {
-            return new Volume<TFluid, TFluidConditions>(Value, (VolumeUnit<TFluid, TFluidConditions>)Unit.Abbreviation);
-        }
+        
     }
 }

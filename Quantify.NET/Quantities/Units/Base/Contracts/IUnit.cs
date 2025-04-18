@@ -1,0 +1,65 @@
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+
+namespace Quantify.NET.Quantities.Units.Base.Contracts
+{
+    /// <summary>
+    ///    Represents a unit of measure.
+    /// </summary>
+    /// <typeparam name="TSelf"></typeparam>
+    public interface IUnit<TSelf> : IUnit, IFormattable, IParsable<TSelf>
+        where TSelf : IUnit<TSelf>,
+                      IUnitMetadata<TSelf>
+    {
+        /// <summary>
+        /// Returns an alias of this unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <returns></returns>
+        TSelf GetAlias(string abbreviation, string? name = null);
+
+        /// <summary>
+        /// Returns a prefixed unit of this unit.
+        /// </summary>
+        /// <param name="prefix"></param>
+        /// <returns></returns>
+        TSelf GetPrefixedUnit(MetricUnitPrefix prefix);
+
+        /// <summary>
+        ///     Tries to get a prefixed unit of this unit.
+        /// </summary>
+        /// <param name="prefix">the prefix to use</param>
+        /// <param name="prefixedUnit">the prefixed unit if successful</param>
+        /// <returns>true if succeeded and false if the prefix is not supported for this unit.</returns>
+        bool TryGetPrefixedUnit(MetricUnitPrefix prefix, [NotNullWhen(true)] out TSelf? prefixedUnit);
+
+        /// <summary>
+        ///     Returns the delta unit variant of this unit
+        /// </summary>
+        /// <typeparam name="TDelta"></typeparam>
+        /// <returns></returns>
+        TDelta AsDelta<TDelta>()
+            where TDelta : IDeltaUnit<TDelta, TSelf>, IUnit<TDelta>, IUnitMetadata<TDelta>;
+    }
+
+    /// <summary>
+    ///    Represents a unit of measure.
+    /// </summary>
+    public interface IUnit
+    {
+        /// <summary>
+        /// The abbreviation or symbol of the unit.
+        /// </summary>
+        string Abbreviation { get; }
+
+        /// <summary>
+        /// The name of the unit.
+        /// </summary>
+        string Name { get; }
+
+        internal double FactorToBase { get; }
+    }
+}

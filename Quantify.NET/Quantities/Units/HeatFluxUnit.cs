@@ -75,11 +75,22 @@ namespace Quantify.NET.Quantities.Units
             var abbreviation = $"{power.Abbreviation}.{length.Abbreviation}⁻²";
             return GetOrAdd(abbreviation,
                 (abr) =>
-                new HeatFluxUnit(
-                    abr,
-                    $"{power.Name} per {length.Name} squared",
-                    power.FactorToBase / (length.FactorToBase * length.FactorToBase),
-                    false));
+                {
+                    if (power.FactorToBase == 0)
+                    {
+                        return new HeatFluxUnit(
+                        abr,
+                        $"{power.Name} per {length.Name}",
+                        v => power.Convert((v * (length.FactorToBase * length.FactorToBase)), PowerUnit.SIBaseUnit),
+                        v => PowerUnit.SIBaseUnit.Convert(v, power) / (length.FactorToBase * length.FactorToBase));
+                    }
+
+                    return new HeatFluxUnit(
+                        abr,
+                        $"{power.Name} per {length.Name} squared",
+                        power.FactorToBase / (length.FactorToBase * length.FactorToBase),
+                        false);
+                });
         }
 
         /// <summary>
@@ -96,13 +107,24 @@ namespace Quantify.NET.Quantities.Units
             }
 
             var abbreviation = $"{power.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, 
-                (abr) => 
-                new HeatFluxUnit(
-                    abr, 
-                    $"{power.Name} per {area.Name}", 
-                    power.FactorToBase / area.FactorToBase, 
-                    false));
+            return GetOrAdd(abbreviation,
+                (abr) =>
+                {
+                    if (power.FactorToBase == 0)
+                    {
+                        return new HeatFluxUnit(
+                        abr,
+                        $"{power.Name} per {area.Name}",
+                        v => power.Convert((v * area.FactorToBase), PowerUnit.SIBaseUnit),
+                        v => PowerUnit.SIBaseUnit.Convert(v, power) / area.FactorToBase);
+                    }
+
+                    return new HeatFluxUnit(
+                    abr,
+                    $"{power.Name} per {area.Name}",
+                    power.FactorToBase / area.FactorToBase,
+                    false);
+                });
         }
 
         /// <summary>

@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -56,6 +57,9 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc />
         public static IlluminanceUnit BaseUnit { get; } = Lux;
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new Dimensions(luminousIntensity: 1, other: 1, length: -2);
 
         /// <summary>
         /// Creates a new Illuminance unit based on the given luminous intensity, solid angle and length units.

@@ -206,7 +206,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Radioactivity|Bq|description|TODO
 |ReactionRate|mol.m^-3.s^-1|description|TODO
 |Snap|m.s^-4|description|TODO
-|SolidAngle|sr|description|TODO
+|SolidAngle|sr|In geometry, a solid angle is a measure of the amount of the field of view from some particular point that a given object covers. That is, it is a measure of how large the object appears to an observer looking from that point.|[link](https://en.wikipedia.org/wiki/Solid_angle)
 |SpecificHeatCapacity|J.K^-1.kg^-1|description|TODO
 |Temperature|K| Temperature is a physical quantity that quantitatively expresses the attribute of hotness or coldness. It reflects the average kinetic energy of the vibrating and colliding atoms making up a substance.|[link](https://en.wikipedia.org/wiki/Temperature)
 |TemperatureGradient|K.m^-1|description|TODO

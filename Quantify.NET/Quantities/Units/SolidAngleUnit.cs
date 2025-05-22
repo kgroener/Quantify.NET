@@ -60,7 +60,7 @@ namespace Quantify.NET.Quantities.Units
         public static SolidAngleUnit Spat { get; } = new SolidAngleUnit("sp", "spat", 4 * Math.PI, true);
 
         /// <inheritdoc />
-        public static SolidAngleUnit SIBaseUnit { get; } = Steradian;
+        public static SolidAngleUnit SIBaseUnit { get; } = Radian.Squared;
         /// <inheritdoc />
         public static SolidAngleUnit BaseUnit { get; } = Steradian;
         /// <inheritdoc />

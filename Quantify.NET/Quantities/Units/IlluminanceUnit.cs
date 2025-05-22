@@ -18,7 +18,7 @@ using CompositeIlluminanceUnitBuilder = Quantify.NET.Quantities.Units.SolidAngle
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
-    /// illuminance is the total luminous flux incident on a surface, per unit area
+    /// Illuminance is the total luminous flux incident on a surface, per unit area
     /// </summary>
     [GeneratedUnit]
     public sealed partial record IlluminanceUnit :
@@ -34,11 +34,28 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static CompositeIlluminanceUnitBuilder Hefnerkerze => LuminousIntensityUnit.Hefnerkerze;
 
+        /// <summary>
+        /// Lux is the SI unit of illuminance
+        /// </summary>
+        [Prefixable]
+        public static IlluminanceUnit Lux { get; } = new IlluminanceUnit("lx", "lux", 1, true);
+
+        /// <summary>
+        /// A phot (ph) is a photometric unit of illuminance, or luminous flux through an area. It is equal to 10000 lux.
+        /// </summary>
+        [Prefixable]
+        public static IlluminanceUnit Phot { get; } = new IlluminanceUnit("ph", "phot", 10000, true);
+
+        /// <summary>
+        /// The foot-candle is defined as one lumen per square foot
+        /// </summary>
+        public static IlluminanceUnit FootCandle { get; } = new IlluminanceUnit("fc", "foot-candle", 10.764, false);
+
         /// <inheritdoc />
         public static IlluminanceUnit SIBaseUnit { get; } = Candela.Steradian.Per.Meter.Squared;
 
         /// <inheritdoc />
-        public static IlluminanceUnit BaseUnit { get; } = SIBaseUnit;
+        public static IlluminanceUnit BaseUnit { get; } = Lux;
 
         /// <summary>
         /// Creates a new Illuminance unit based on the given luminous intensity, solid angle and length units.

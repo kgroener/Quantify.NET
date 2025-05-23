@@ -167,7 +167,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Heat|J|Heat is a form of energy that is transferred between systems or objects with different temperatures (or energy states) and is often referred to as thermal energy.|[link](https://en.wikipedia.org/wiki/Heat)
 |HeatCapacity|J.K^-1|Heat capacity is the amount of heat energy required to raise the temperature of a substance by a certain amount.|[link](https://en.wikipedia.org/wiki/Heat_capacity)
 |HeatFlux|W.m^-2|The heat flux is the rate of heat energy transfer through a surface per unit area.|[link](https://en.wikipedia.org/wiki/Heat_flux)
-|Illuminance|lx|description|TODO
+|Illuminance|lx|Illuminance is the total luminous flux incident on a surface, per unit area|[link](https://en.wikipedia.org/wiki/Illuminance)
 |Impedance|Ω|description|TODO
 |Impulse|N.s|description|TODO
 |Inductance|H|description|TODO
@@ -206,7 +206,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Radioactivity|Bq|description|TODO
 |ReactionRate|mol.m^-3.s^-1|description|TODO
 |Snap|m.s^-4|description|TODO
-|SolidAngle|sr|description|TODO
+|SolidAngle|sr|In geometry, a solid angle is a measure of the amount of the field of view from some particular point that a given object covers. That is, it is a measure of how large the object appears to an observer looking from that point.|[link](https://en.wikipedia.org/wiki/Solid_angle)
 |SpecificHeatCapacity|J.K^-1.kg^-1|description|TODO
 |Temperature|K| Temperature is a physical quantity that quantitatively expresses the attribute of hotness or coldness. It reflects the average kinetic energy of the vibrating and colliding atoms making up a substance.|[link](https://en.wikipedia.org/wiki/Temperature)
 |TemperatureGradient|K.m^-1|description|TODO

@@ -38,6 +38,9 @@ using Quantify.NET.Attributes;
 
 namespace Quantify.NET.Quantities.Units
 {
+    /// <summary>
+    /// The electrical conductance of an object is a measure of its ability to conduct an electric current.
+    /// </summary>
     [GeneratedUnit]
     public sealed partial record ElectricalConductanceUnit :
        ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>, TimeUnit.IStaticTimeUnits<CompositeElectricalConductanceUnitFromTimeUnitBuilder>

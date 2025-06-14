@@ -169,7 +169,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |HeatFlux|W.m^-2|The heat flux is the rate of heat energy transfer through a surface per unit area.|[link](https://en.wikipedia.org/wiki/Heat_flux)
 |Illuminance|lx|Illuminance is the total luminous flux incident on a surface, per unit area|[link](https://en.wikipedia.org/wiki/Illuminance)
 |Impedance|Ω|impedance is the opposition to alternating current presented by the combined effect of resistance and reactance in a circuit|[link](https://en.wikipedia.org/wiki/Electrical_impedance)
-|Impulse|N.s|description|TODO
+|Impulse|N.s|Impulse is the integral of force with respect to time, representing the change in momentum of an object.|[link](https://en.wikipedia.org/wiki/Impulse_(physics))
 |Inductance|H|description|TODO
 |Intensity|W.m^-2|description|TODO
 |Irradiance|W.m^-2|description|TODO

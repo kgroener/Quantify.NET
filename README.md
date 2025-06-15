@@ -170,9 +170,9 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Illuminance|lx|Illuminance is the total luminous flux incident on a surface, per unit area|[link](https://en.wikipedia.org/wiki/Illuminance)
 |Impedance|Ω|impedance is the opposition to alternating current presented by the combined effect of resistance and reactance in a circuit|[link](https://en.wikipedia.org/wiki/Electrical_impedance)
 |Impulse|N.s|Impulse is the integral of force with respect to time, representing the change in momentum of an object.|[link](https://en.wikipedia.org/wiki/Impulse_(physics))
-|Inductance|H|description|TODO
-|Intensity|W.m^-2|description|TODO
-|Irradiance|W.m^-2|description|TODO
+|Inductance|H|Inductance is the tendency of an electrical conductor to oppose a change in the electric current flowing through it.|[link](https://en.wikipedia.org/wiki/Inductance)
+|Intensity|W.m^-2|In physics and many other areas of science and engineering the intensity or flux of radiant energy is the power transferred per unit area, where the area is measured on the plane perpendicular to the direction of propagation of the energy.|[link](https://en.wikipedia.org/wiki/Intensity_(physics))
+|Irradiance|W.m^-2|In radiometry, irradiance is the radiant flux received by a surface per unit area.|[link](https://en.wikipedia.org/wiki/Irradiance)]
 |Jerk|m.s^-3|description|TODO
 |KinematicViscosity|m^2.s^-1|description|TODO
 |Length|m|Length is a measure of distance between two points.|[link](https://en.wikipedia.org/wiki/Length)

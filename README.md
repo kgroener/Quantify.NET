@@ -127,7 +127,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |AbsorbedDose|Gy|Absorbed dose represents the energy per unit of mass deposited by ionizing radiation in living matter|[link](https://en.wikipedia.org/wiki/Absorbed_dose)
 |AbsorbedDoseRate|Gy.s^-1|Absorbed dose rate is the absorbed dose per unit of time|[link](https://en.wikipedia.org/wiki/Absorbed_dose)
 |Acceleration|m.s^-2|Acceleration is the rate of change of the velocity of an object with respect to time.|[link](https://en.wikipedia.org/wiki/Acceleration)
-|Action|J/Hz|Action is a quantity that describes how the balance of kinetic versus potential energy of a physical system changes with trajectory. | [link](https://en.wikipedia.org/wiki/Action_(physics)) 
+|Action|J/Hz|Action is a quantity that describes how the balance of kinetic versus potential energy of a physical system changes with trajectory. | [link](https://en.wikipedia.org/wiki/Action_%28physics%29) 
 |AmountOfSubstance|mol|Represents the quantity of amount of substance, the number of particles in a sample.|[link](https://en.wikipedia.org/wiki/Amount_of_substance)
 |Angle|rad|The ratio of circular arc length to radius|[link](https://en.wikipedia.org/wiki/Angle)
 |AngularAcceleration|rad.s^-2|The time rate of change of angular velocity|[link](https://en.wikipedia.org/wiki/Angular_acceleration)
@@ -169,11 +169,11 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |HeatFlux|W.m^-2|The heat flux is the rate of heat energy transfer through a surface per unit area.|[link](https://en.wikipedia.org/wiki/Heat_flux)
 |Illuminance|lx|Illuminance is the total luminous flux incident on a surface, per unit area|[link](https://en.wikipedia.org/wiki/Illuminance)
 |Impedance|Ω|impedance is the opposition to alternating current presented by the combined effect of resistance and reactance in a circuit|[link](https://en.wikipedia.org/wiki/Electrical_impedance)
-|Impulse|N.s|Impulse is the integral of force with respect to time, representing the change in momentum of an object.|[link](https://en.wikipedia.org/wiki/Impulse_(physics))
+|Impulse|N.s|Impulse is the integral of force with respect to time, representing the change in momentum of an object.|[link](https://en.wikipedia.org/wiki/Impulse_%28physics%29)
 |Inductance|H|Inductance is the tendency of an electrical conductor to oppose a change in the electric current flowing through it.|[link](https://en.wikipedia.org/wiki/Inductance)
-|Intensity|W.m^-2|In physics and many other areas of science and engineering the intensity or flux of radiant energy is the power transferred per unit area, where the area is measured on the plane perpendicular to the direction of propagation of the energy.|[link](https://en.wikipedia.org/wiki/Intensity_(physics))
-|Irradiance|W.m^-2|In radiometry, irradiance is the radiant flux received by a surface per unit area.|[link](https://en.wikipedia.org/wiki/Irradiance)]
-|Jerk|m.s^-3|description|TODO
+|Intensity|W.m^-2|In physics and many other areas of science and engineering the intensity or flux of radiant energy is the power transferred per unit area, where the area is measured on the plane perpendicular to the direction of propagation of the energy.|[link](https://en.wikipedia.org/wiki/Intensity_%28physics%29)
+|Irradiance|W.m^-2|In radiometry, irradiance is the radiant flux received by a surface per unit area.|[link](https://en.wikipedia.org/wiki/Irradiance)
+|Jerk|m.s^-3|The rate of change of acceleration over time.|[link](https://en.wikipedia.org/wiki/Jerk_%28physics%29)
 |KinematicViscosity|m^2.s^-1|description|TODO
 |Length|m|Length is a measure of distance between two points.|[link](https://en.wikipedia.org/wiki/Length)
 |LinearDensity|kg.m^-1|description|TODO

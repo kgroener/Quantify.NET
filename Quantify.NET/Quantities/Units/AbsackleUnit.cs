@@ -2,7 +2,7 @@
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+using CompositeAbsackleUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
     Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.SixthPowerUnitBuilder<
         Quantify.NET.Quantities.Units.LengthUnit,
         Quantify.NET.Quantities.Units.TimeUnit,
@@ -14,7 +14,7 @@ namespace Quantify.NET.Quantities.Units
     /// Absackle is the sixth time-integral of displacement
     /// </summary>
     public sealed partial record AbsackleUnit : 
-        KinematicUnit<AbsackleUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsackleUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+        KinematicUnit<AbsackleUnit, CompositeAbsackleUnitBuilder>, IUnitMetadata<AbsackleUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
         private AbsackleUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {

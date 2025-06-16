@@ -16,7 +16,8 @@ namespace Quantify.NET.Quantities
     [GeneratedQuantity]
     public readonly partial struct DynamicViscosity : IQuantity<DynamicViscosity, double, DynamicViscosityUnit>,
         IDivisionOperators<DynamicViscosity, Pressure, Time>,
-        IDivisionOperators<DynamicViscosity, Time, Pressure>
+        IDivisionOperators<DynamicViscosity, Time, Pressure>,
+        IDivisionOperators<DynamicViscosity, Density, KinematicViscosity>
     {
         /// <summary>
         /// Divides the dynamic viscosity by pressure resulting in time
@@ -56,6 +57,26 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return Pressure.Of(leftBase.Value / rightBase.Value, PressureUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides the dynamic viscosity by density resulting in kinematic viscosity
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static KinematicViscosity operator /(DynamicViscosity left, Density right)
+        {
+            if (left.Unit.TryGetComponents(out MassUnit? mass, out LengthUnit? length, out TimeUnit? time))
+            {
+                right = right.ConvertTo(DensityUnit.CreateFrom(mass, length));
+                return KinematicViscosity.Of(left.Value / right.Value, KinematicViscosityUnit.CreateFrom(length, time));
+            }
+
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return KinematicViscosity.Of(leftBase.Value / rightBase.Value, KinematicViscosityUnit.BaseUnit);
         }
     }
 }

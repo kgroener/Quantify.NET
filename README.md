@@ -174,7 +174,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Intensity|W.m^-2|In physics and many other areas of science and engineering the intensity or flux of radiant energy is the power transferred per unit area, where the area is measured on the plane perpendicular to the direction of propagation of the energy.|[link](https://en.wikipedia.org/wiki/Intensity_%28physics%29)
 |Irradiance|W.m^-2|In radiometry, irradiance is the radiant flux received by a surface per unit area.|[link](https://en.wikipedia.org/wiki/Irradiance)
 |Jerk|m.s^-3|The rate of change of acceleration over time.|[link](https://en.wikipedia.org/wiki/Jerk_%28physics%29)
-|KinematicViscosity|m^2.s^-1|description|TODO
+|KinematicViscosity|m\^2.s^-1|Kinematic viscosity is defined as the ratio of dynamic viscosity to density.|[link](https://en.wikipedia.org/wiki/Kinematic_viscosity)
 |Length|m|Length is a measure of distance between two points.|[link](https://en.wikipedia.org/wiki/Length)
 |LinearDensity|kg.m^-1|description|TODO
 |LuminousFlux|lm|description|TODO

@@ -1,0 +1,39 @@
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Units;
+using System.Numerics;
+
+namespace Quantify.NET.Quantities
+{
+
+    /// <summary>
+    /// Kinematic viscosity is defined as the ratio of dynamic viscosity to density.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct KinematicViscosity : IQuantity<KinematicViscosity, double, KinematicViscosityUnit>,
+        IMultiplyOperators<KinematicViscosity, Density, DynamicViscosity>
+    {
+        /// <summary>
+        /// Multiplies the kinematic viscosity by density to get dynamic viscosity.
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static DynamicViscosity operator *(KinematicViscosity left, Density right)
+        {
+            if (left.Unit.TryGetComponents(out LengthUnit? length, out TimeUnit? time))
+            {
+                if (right.Unit.TryGetComponents(out MassUnit? mass, out LengthUnit? _))
+                {
+                    right = right.ConvertTo(DensityUnit.CreateFrom(mass, length));
+                    return DynamicViscosity.Of(left.Value * right.Value, DynamicViscosityUnit.CreateFrom(mass, length, time));
+                }
+            }
+
+            var baseLeft = left.ConvertToBaseUnit();
+            var baseRight = right.ConvertToBaseUnit();
+
+            return DynamicViscosity.Of(baseLeft.Value * baseRight.Value, DynamicViscosityUnit.BaseUnit);
+        }
+    }
+}

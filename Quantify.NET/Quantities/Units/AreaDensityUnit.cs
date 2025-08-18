@@ -65,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
                 return CreateFrom(mass, length);
             }
 
-            var abbreviation = $"{mass.Abbreviation}.{area.Abbreviation}";
+            var abbreviation = $"{mass.Abbreviation}.{area.Abbreviation}⁻¹";
             return GetOrAdd(
                 abbreviation,
                 abr => new AreaDensityUnit(

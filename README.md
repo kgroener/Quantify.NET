@@ -176,7 +176,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Jerk|m.s^-3|The rate of change of acceleration over time.|[link](https://en.wikipedia.org/wiki/Jerk_%28physics%29)
 |KinematicViscosity|m\^2.s^-1|Kinematic viscosity is defined as the ratio of dynamic viscosity to density.|[link](https://en.wikipedia.org/wiki/Kinematic_viscosity)
 |Length|m|Length is a measure of distance between two points.|[link](https://en.wikipedia.org/wiki/Length)
-|LinearDensity|kg.m^-1|description|TODO
+|LinearDensity|kg.m^-1|lineair density is a measure of mass per unit of length|[link](https://en.wikipedia.org/wiki/Linear_density)
 |LuminousFlux|lm|description|TODO
 |LuminousIntensity|cd|Luminous intensity is a measure of the wavelength-weighted power emitted by a light source in a particular direction per unit solid angle, based on the luminosity function, a standardized model of the sensitivity of the human eye.|[link](https://en.wikipedia.org/wiki/Luminous_intensity)
 |MagneticFieldStrength|A.m^-1|description|TODO

@@ -51,7 +51,16 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -1);
 
-        static ICompositeUnit<MassUnit, LengthUnit> ICompositeUnit<MassUnit, LengthUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2)
+        /// <summary>
+        /// Creates a new <see cref="LineairDensityUnit"/> instance based on the specified mass and length units.
+        /// </summary>
+        /// <remarks>The resulting unit is represented as the mass unit divided by the length unit, with
+        /// the abbreviation formatted as  "<paramref name="unit1"/>.<paramref name="unit2"/>⁻¹".</remarks>
+        /// <param name="unit1">The mass unit to be used in the linear density calculation.</param>
+        /// <param name="unit2">The length unit to be used in the linear density calculation.</param>
+        /// <returns>A <see cref="LineairDensityUnit"/> representing the linear density as the ratio of the specified mass and
+        /// length units.</returns>
+        public static LineairDensityUnit CreateFrom(MassUnit unit1, LengthUnit unit2)
         {
             var abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹";
             return GetOrAdd(
@@ -61,6 +70,11 @@ namespace Quantify.NET.Quantities.Units
                     $"{unit1.Name} per {unit2.Name}",
                     unit1.FactorToBase / unit2.FactorToBase,
                     false));
+        }
+
+        static ICompositeUnit<MassUnit, LengthUnit> ICompositeUnit<MassUnit, LengthUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2)
+        {
+            return CreateFrom(unit1, unit2);
         }
 
         /// <inheritdoc/>

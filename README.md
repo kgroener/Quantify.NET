@@ -141,6 +141,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ChemicalPotential|J.mol^-1|Chemical potential is a measure of the energy that is stored in a substance due to the arrangement of its atoms or molecules.|[link](https://en.wikipedia.org/wiki/Chemical_potential)
 |Compressibility|Pa^-1|Compressibility is a measure of the relative volume change of a fluid or solid as a response to a pressure (or mean stress) change.|[link](https://en.wikipedia.org/wiki/Compressibility)
 |Crackle|m.s^-5|Crackle is the fifth time derivative of position|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position)
+|Curvature|m^-1|Curvature is a measure of how quickly a curve changes direction at a given point.|[link](https://en.wikipedia.org/wiki/Curvature)
 |DeltaTemperature|K|The difference in temperature|[link](https://en.wikipedia.org/wiki/Temperature)
 |Density|kg.m^-3|Density is a measure of the amount of mass in a given volume.|[link](https://en.wikipedia.org/wiki/Density)
 |DynamicViscosity|Pa.s|Dynamic viscosity is a measure of a fluid's resistance to deformation.|[link](https://en.wikipedia.org/wiki/Viscosity)

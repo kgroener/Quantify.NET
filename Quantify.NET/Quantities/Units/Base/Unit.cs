@@ -228,11 +228,14 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             var abbreviation = $"{prefix.SymbolPrefix}{Abbreviation}";
-            var existingUnit = TUnit.GetUnits().SingleOrDefault(u => u.Abbreviation == abbreviation);
-
-            if (existingUnit != null)
+            if (!UnitCache.ContainsKey(abbreviation))
             {
-                return existingUnit;
+                var existingUnit = TUnit.GetUnits().SingleOrDefault(u => u.Abbreviation == abbreviation);
+
+                if (existingUnit != null)
+                {
+                    UnitCache.TryAdd(abbreviation, existingUnit);
+                }
             }
 
             if (FactorToBase == TValue.Zero)

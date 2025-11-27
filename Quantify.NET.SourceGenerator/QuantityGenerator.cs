@@ -19,10 +19,6 @@ namespace Quantify.NET.SourceGenerator
                 System.Diagnostics.Debugger.Launch();
             }
 #endif
-            context.RegisterPostInitializationOutput(
-                ctx => ctx.AddSource(
-                    "QuantityAttribute.g.cs",
-                    SourceText.From(Sources.GetQuantityAttributeSource(), Encoding.UTF8)));
 
             IncrementalValuesProvider<QuantityToGenerate?> quantitiesToGenerate = context.SyntaxProvider.ForAttributeWithMetadataName(
                     "Quantify.NET.Attributes.GeneratedQuantityAttribute",

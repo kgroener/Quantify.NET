@@ -639,105 +639,6 @@ namespace #{NAMESPACE}#
 }
 ";
 
-        private const string QuantityMarkerAttribute = @"
-#nullable enable
-
-namespace Quantify.NET.Attributes
-{
-    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct)]
-    internal class GeneratedQuantityAttribute : System.Attribute
-    {
-    }
-}
-";
-
-        private const string UnitMarkerAttribute = @"
-#nullable enable
-
-namespace Quantify.NET.Attributes
-{
-    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct)]
-    internal class GeneratedUnitAttribute : System.Attribute
-    {
-        public GeneratedUnitAttribute()
-        {
-            ValueType = typeof(double);
-        }
-
-        public System.Type ValueType { get; set; }
-    }
-}
-";
-
-        private const string PrefixableMarkerAttribute = @"
-#nullable enable
-
-namespace Quantify.NET.Attributes
-{
-    [System.AttributeUsage(System.AttributeTargets.Property)]
-    internal class PrefixableAttribute : System.Attribute
-    {
-    }
-}
-";
-
-        private const string NonCompositeUnitMarkerAttribute = @"
-#nullable enable
-
-namespace Quantify.NET.Attributes
-{
-    [System.AttributeUsage(System.AttributeTargets.Property)]
-    internal class NonCompositeUnitAttribute : System.Attribute
-    {
-    }
-}
-";
-
-        private const string UnitAliasAttribute = @"
-#nullable enable
-
-namespace Quantify.NET.Attributes
-{
-    [System.AttributeUsage(System.AttributeTargets.Property, AllowMultiple = true)]
-    internal class UnitAliasAttribute : System.Attribute
-    {
-        public UnitAliasAttribute(string abbreviation, string? name = null)
-        {
-            Abbreviation = abbreviation;
-            Name = name;
-        }
-
-        public string Abbreviation { get; }
-        public string? Name { get; }
-    }
-}
-";
-
-        public static string GetQuantityAttributeSource()
-        {
-            return QuantityMarkerAttribute;
-        }
-
-        public static string GetUnitAttributeSource()
-        {
-            return UnitMarkerAttribute;
-        }
-
-        public static string GetPrefixableAttributeSource()
-        {
-            return PrefixableMarkerAttribute;
-        }
-
-        public static string GetUnitAliasAttributeSource()
-        {
-            return UnitAliasAttribute;
-        }
-
-        public static string GetNonCompositeUnitAttributeSource()
-        {
-            return NonCompositeUnitMarkerAttribute;
-        }
-
         public static string GetQuantitySource(QuantityToGenerate quantity)
         {
             var builder = new StringBuilder(QuantitySource);
@@ -758,7 +659,7 @@ namespace Quantify.NET.Attributes
             var builder = new StringBuilder(UnitSource);
 
             var nonPrefixableUnitProperties = new StringBuilder();
-            foreach (string u in unit.NonPrefixableUnits)
+            foreach (string u in unit.NonPrefixableUnits.Where(u => !u.Contains('.')))
             {
                 nonPrefixableUnitProperties.AppendLine("/// <summary>").Append("            ");
                 nonPrefixableUnitProperties.AppendLine($"/// Continues composing a new unit using {u}").Append("            ");
@@ -767,7 +668,7 @@ namespace Quantify.NET.Attributes
             }
 
             var prefixableUnitProperties = new StringBuilder();
-            foreach (var u in unit.PrefixableUnits)
+            foreach (var u in unit.PrefixableUnits.Where(u => !u.Contains('.')))
             {
                 prefixableUnitProperties.AppendLine("/// <summary>").Append("            ");
                 prefixableUnitProperties.AppendLine($"/// Continues composing a new unit using {u}").Append("            ");
@@ -777,7 +678,7 @@ namespace Quantify.NET.Attributes
 
             var prefixableUnitImplementations = new StringBuilder();
             var compositeUnitInterfaces = new StringBuilder();
-            foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits))
+            foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Where(u => !u.Contains('.')))
             {
                 compositeUnitInterfaces.AppendLine("/// <summary>").Append("            ");
                 compositeUnitInterfaces.AppendLine($"/// Starts composing a new unit using {u}").Append("            ");

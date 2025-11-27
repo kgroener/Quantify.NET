@@ -19,26 +19,6 @@ namespace Quantify.NET.SourceGenerator
                 System.Diagnostics.Debugger.Launch();
             }
 #endif
-            context.RegisterPostInitializationOutput(
-                ctx => ctx.AddSource(
-                    "GeneratedUnitAttribute.g.cs",
-                    SourceText.From(Sources.GetUnitAttributeSource(), Encoding.UTF8)));
-
-            context.RegisterPostInitializationOutput(
-                ctx => ctx.AddSource(
-                    "PrefixableAttribute.g.cs",
-                    SourceText.From(Sources.GetPrefixableAttributeSource(), Encoding.UTF8)));
-
-            context.RegisterPostInitializationOutput(
-                ctx => ctx.AddSource(
-                    "NonCompositeUnitAttribute.g.cs",
-                    SourceText.From(Sources.GetNonCompositeUnitAttributeSource(), Encoding.UTF8)));
-
-            context.RegisterPostInitializationOutput(
-                ctx => ctx.AddSource(
-                    "UnitAliasAttribute.g.cs",
-                    SourceText.From(Sources.GetUnitAliasAttributeSource(), Encoding.UTF8)));
-
             IncrementalValuesProvider<UnitToGenerate?> unitsToGenerate = context.SyntaxProvider.ForAttributeWithMetadataName(
                     "Quantify.NET.Attributes.GeneratedUnitAttribute",
                     static (_, _) => true,
@@ -81,6 +61,56 @@ namespace Quantify.NET.SourceGenerator
 
                 if (!propertySymbol.Type.HasOrInheritsFromType(propertySymbol.ContainingType) || propertySymbol.Name.EndsWith("BaseUnit"))
                 {
+                    bool isUnitContainer = propertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.UnitContainerAttribute");
+                    if (isUnitContainer)
+                    {
+                        var members = propertySymbol.Type.GetMembers();
+                        foreach (var nestedMember in members)
+                        {
+                            if (nestedMember is IPropertySymbol { IsStatic: false } nestedPropertySymbol)
+                            {
+                                if (!nestedPropertySymbol.Type.HasOrInheritsFromType(propertySymbol.ContainingType))
+                                {
+                                    continue;
+                                }
+
+                                // Process nested properties
+                                bool isNestedNonCompositeUnit = nestedPropertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.NonCompositeUnitAttribute");
+                                if (isNestedNonCompositeUnit)
+                                {
+                                    nonCompositeUnits.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}");
+                                }
+                                else
+                                {
+                                    bool isPrefixable = nestedPropertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.PrefixableAttribute");
+                                    if (isPrefixable)
+                                    {
+                                        prefixableUnits.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}");
+                                    }
+                                    else
+                                    {
+                                        nonPrefixableUnits.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}");
+                                    }
+                                }
+
+                                List<(string, string?)> nestedAliases = new();
+                                aliasUnits.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}", nestedAliases);
+                                foreach (var attribute in nestedPropertySymbol.GetAttributes())
+                                {
+                                    if (attribute.AttributeClass?.HasOrInheritsFromFullyQualifiedMetadataName("Quantify.NET.Attributes.UnitAliasAttribute") == false)
+                                    {
+                                        continue;
+                                    }
+
+                                    var aliasAbbreviation = attribute.ConstructorArguments[0].Value as string ?? string.Empty;
+                                    var aliasName = attribute.ConstructorArguments[1].Value as string;
+
+                                    nestedAliases.Add((aliasAbbreviation, aliasName));
+                                }
+                            }
+                        }
+                    }
+
                     continue;
                 }
 

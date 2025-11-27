@@ -33,10 +33,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="System.Collections.Concurrent" Version="4.3.0" />
-	</ItemGroup>
-
-	<ItemGroup>
 	  <ProjectReference Include="..\Quantify.NET.SourceGenerator\Quantify.NET.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 

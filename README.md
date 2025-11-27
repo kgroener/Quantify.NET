@@ -222,7 +222,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |VolumeConcentration|m\^3/m^3|description|TODO
 |VolumeFlow|m^3^.s^-1^|description|TODO
 |Weight|N|description|TODO
-|Work|J|description|TODO
+|Work|J|Work is a measure of energy transfer that occurs when an object is moved over a distance by an external force.|[link](https://en.wikipedia.org/wiki/Work_(physics))
 
 ### Roadmap
 

@@ -83,13 +83,13 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out ElectricCurrentUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
         {
-            return TryGetComponents(out unit1, out unit2);
+            return TryGetComponents<ElectricCurrentUnit, LengthUnit>(out unit1, out unit2);
         }
 
         /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out ElectricCurrentUnit? unit1, [NotNullWhen(true)] out AreaUnit? unit2)
         {
-            return TryGetComponents(out unit1, out unit2);
+            return TryGetComponents<ElectricCurrentUnit, AreaUnit>(out unit1, out unit2);
         }
 
         partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

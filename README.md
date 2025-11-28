@@ -219,7 +219,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Torque|N.m|Torque is a measure of the force that can cause an object to rotate about an axis.|[link](https://en.wikipedia.org/wiki/Torque)
 |Velocity|m.s^-1|Velocity is the rate of change of the position of an object with respect to a frame of reference.|[link](https://en.wikipedia.org/wiki/Velocity)
 |Volume|m^3|Volume is the quantity that expresses the three-dimensional space occupied by a substance or enclosed by a surface.|[link](https://en.wikipedia.org/wiki/Volume)
-|VolumeConcentration|m\^3/m^3|description|TODO
+|VolumeConcentration|m\^3/m^3|Volume concentration is a measure of the volume of a constituent (solute) divided by the total volume of the mixture (solution).|[link](https://en.wikipedia.org/wiki/Concentration#Volume_concentration)
 |VolumeFlow|m^3^.s^-1^|Volume flow is the movement of a volume per unit of time.|[link](https://en.wikipedia.org/wiki/Volumetric_flow_rate)
 |Weight|N|Weight is the force exerted on an object due to gravity. Not to be confused with mass, which is the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Weight)
 |Work|J|Work is a measure of energy transfer that occurs when an object is moved over a distance by an external force.|[link](https://en.wikipedia.org/wiki/Work_(physics))

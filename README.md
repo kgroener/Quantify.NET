@@ -216,7 +216,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |ThermalResistance|K.W^-1|description|TODO
 |ThermalResistivity|K.m.W^-1|description|TODO
 |Time|s|Time is the indefinite continued progress of existence and events that occur in an apparently irreversible succession from the past, through the present, into the future.|[link](https://en.wikipedia.org/wiki/Time)
-|Torque|N.m|description|TODO
+|Torque|N.m|Torque is a measure of the force that can cause an object to rotate about an axis.|[link](https://en.wikipedia.org/wiki/Torque)
 |Velocity|m.s^-1|Velocity is the rate of change of the position of an object with respect to a frame of reference.|[link](https://en.wikipedia.org/wiki/Velocity)
 |Volume|m^3|Volume is the quantity that expresses the three-dimensional space occupied by a substance or enclosed by a surface.|[link](https://en.wikipedia.org/wiki/Volume)
 |VolumeConcentration|m\^3/m^3|description|TODO

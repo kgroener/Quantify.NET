@@ -13,10 +13,10 @@ jobs:
       MSBUILDDISABLENODEREUSE: '1'                     # disable node reuse (avoids reuse-related crashes)
       MSBUILDDEBUGPATH: ${{ github.workspace }}/msbuild_diagnostics  # where MSBuild will put diagnostics
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v1
+      uses: actions/setup-dotnet@v3
       with:
         dotnet-version: 10.0.x
 
@@ -29,14 +29,28 @@ jobs:
         # pass the MSBuild node count argument after -- so it's forwarded to msbuild
         dotnet build --no-restore --configuration Release -- /m:1
 
+    - name: Create test runsettings to limit VSTest parallelism
+      run: |
+        cat > test.runsettings <<'EOF'
+        <?xml version="1.0" encoding="utf-8"?>
+        <RunSettings>
+          <RunConfiguration>
+            <!-- Limit VSTest to a single CPU/test host to avoid spawning multiple test hosts -->
+            <MaxCpuCount>1</MaxCpuCount>
+          </RunConfiguration>
+        </RunSettings>
+        EOF
+        echo "Created test.runsettings:"
+        sed -n '1,200p' test.runsettings
+
     - name: Test
-      run: dotnet test --no-build --verbosity normal --configuration Release
+      run: dotnet test --no-build --verbosity normal --configuration Release --settings test.runsettings
 
     - name: Collect MSBuild diagnostics (on failure)
       if: failure()
       run: |
         echo "MSBUILDDEBUGPATH: $MSBUILDDEBUGPATH"
-        find "$MSBUILDDEBUGPATH" -type f -name 'MSBuild_*.failure.txt' -print -exec sh -c 'echo "---- {} ----"; sed -n \"1,200p\" \"{}\"; echo \"(truncated)\"' \;
+        find "$MSBUILDDEBUGPATH" -type f -name 'MSBuild_*.failure.txt' -print -exec sh -c 'echo "---- {} ----"; sed -n "1,200p" "{}"; echo "(truncated)"' \;
 
     - name: Upload MSBuild diagnostics (on failure)
       if: failure()

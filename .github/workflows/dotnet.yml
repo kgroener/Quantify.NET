@@ -40,7 +40,7 @@ jobs:
 
     - name: Upload MSBuild diagnostics (on failure)
       if: failure()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: msbuild-diagnostics
         path: ${{ github.workspace }}/msbuild_diagnostics

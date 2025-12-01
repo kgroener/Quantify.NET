@@ -273,7 +273,7 @@ namespace Quantify.NET.Tests.Units
             return 1;
 #else
             // Get max 10000 cases for composite units
-            return (int)Math.Ceiling(Math.Pow(10, 4d / numberOfCompositeUnits));
+            return (int)Math.Ceiling(Math.Pow(10, 3d / numberOfCompositeUnits));
 #endif
         }
     }

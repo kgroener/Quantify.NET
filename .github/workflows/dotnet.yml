@@ -8,18 +8,39 @@ on:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
+    env:
+      MSBUILDDISABLENODEREUSE: '1'                     # disable node reuse (avoids reuse-related crashes)
+      MSBUILDDEBUGPATH: ${{ github.workspace }}/msbuild_diagnostics  # where MSBuild will put diagnostics
     steps:
     - uses: actions/checkout@v2
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v1
       with:
         dotnet-version: 10.0.x
+
     - name: Restore dependencies
       run: dotnet restore
-    - name: Build
-      run: dotnet build --no-restore --configuration Release
+
+    - name: Build (single MSBuild node)
+      run: |
+        mkdir -p "$MSBUILDDEBUGPATH"
+        # pass the MSBuild node count argument after -- so it's forwarded to msbuild
+        dotnet build --no-restore --configuration Release -- /m:1
+
     - name: Test
       run: dotnet test --no-build --verbosity normal --configuration Release
+
+    - name: Collect MSBuild diagnostics (on failure)
+      if: failure()
+      run: |
+        echo "MSBUILDDEBUGPATH: $MSBUILDDEBUGPATH"
+        find "$MSBUILDDEBUGPATH" -type f -name 'MSBuild_*.failure.txt' -print -exec sh -c 'echo "---- {} ----"; sed -n \"1,200p\" \"{}\"; echo \"(truncated)\"' \;
+
+    - name: Upload MSBuild diagnostics (on failure)
+      if: failure()
+      uses: actions/upload-artifact@v3
+      with:
+        name: msbuild-diagnostics
+        path: ${{ github.workspace }}/msbuild_diagnostics

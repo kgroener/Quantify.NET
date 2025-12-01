@@ -1,86 +1,17 @@
-name: Build .NET
-
-on:
-  push:
-    branches: [ development ]
-  pull_request:
-    branches: [ development ]
-
 jobs:
   build:
-    runs-on: ubuntu-latest
-    env:
-      MSBUILDDISABLENODEREUSE: '1'
-      MSBUILDDEBUGPATH: ${{ github.workspace }}/msbuild_diagnostics
-    steps:
-    - uses: actions/checkout@v4
 
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v2
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v1
       with:
         dotnet-version: 10.0.x
-
     - name: Restore dependencies
       run: dotnet restore
-
-    - name: Build (single MSBuild node)
-      run: |
-        mkdir -p "$MSBUILDDEBUGPATH"
-        # pass the MSBuild node count argument after -- so it's forwarded to msbuild
-        dotnet build --no-restore --configuration Release -- /m:1
-
-    - name: Create test runsettings to limit VSTest parallelism
-      run: |
-        cat > test.runsettings <<'EOF'
-        <?xml version="1.0" encoding="utf-8"?>
-        <RunSettings>
-          <RunConfiguration>
-            <!-- Limit VSTest to a single CPU/test host to avoid spawning multiple test hosts -->
-            <MaxCpuCount>1</MaxCpuCount>
-          </RunConfiguration>
-        </RunSettings>
-        EOF
-        echo "Created test.runsettings:"
-        sed -n '1,200p' test.runsettings
-
-    - name: Test (run test projects sequentially, exclude Benchmarks)
-      run: |
-        set -euo pipefail
-        echo "Discovering test projects (exclude Benchmarks)..."
-        # Find project files that look like tests (names containing Test or Tests) and exclude Benchmarks folder
-        mapfile -t projects < <(find . -maxdepth 4 -type f \( -iname '*test*.csproj' -o -iname '*tests*.csproj' \) ! -path '*/Benchmarks/*' -print | sort)
-        if [ ${#projects[@]} -eq 0 ]; then
-          echo "No test projects found. Skipping tests."
-          exit 0
-        fi
-        echo "Found ${#projects[@]} test project(s):"
-        printf '%s\n' "${projects[@]}"
-        # Per-project timeout to avoid a single hung test blocking the whole job. Adjust as needed (e.g. 10m).
-        PER_PROJECT_TIMEOUT=10m
-        for p in "${projects[@]}"; do
-          echo "=== Running tests: $p ==="
-          # Run each test project sequentially with the same runsettings
-          # timeout returns non-zero on timeout; capture exit code to print helpful message
-          timeout "$PER_PROJECT_TIMEOUT" dotnet test "$p" --no-build --verbosity normal --configuration Release --settings test.runsettings || {
-            ec=$?
-            if [ $ec -eq 124 ]; then
-              echo "ERROR: Tests for $p timed out after $PER_PROJECT_TIMEOUT"
-            else
-              echo "ERROR: dotnet test for $p failed with exit code $ec"
-            fi
-            exit $ec
-          }
-        done
-
-    - name: Collect MSBuild diagnostics (on failure)
-      if: failure()
-      run: |
-        echo "MSBUILDDEBUGPATH: $MSBUILDDEBUGPATH"
-        find "$MSBUILDDEBUGPATH" -type f -name 'MSBuild_*.failure.txt' -print -exec sh -c 'echo "---- {} ----"; sed -n "1,200p" "{}"; echo "(truncated)"' \;
-
-    - name: Upload MSBuild diagnostics (on failure)
-      if: failure()
-      uses: actions/upload-artifact@v4
-      with:
-        name: msbuild-diagnostics
-        path: ${{ github.workspace }}/msbuild_diagnostics
+    - name: Build
+      run: dotnet build --no-restore --configuration Release
+    - name: Test
+      run: dotnet test --no-build --verbosity normal --configuration Release

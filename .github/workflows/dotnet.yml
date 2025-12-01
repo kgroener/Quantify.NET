@@ -10,8 +10,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      MSBUILDDISABLENODEREUSE: '1'                     # disable node reuse (avoids reuse-related crashes)
-      MSBUILDDEBUGPATH: ${{ github.workspace }}/msbuild_diagnostics  # where MSBuild will put diagnostics
+      MSBUILDDISABLENODEREUSE: '1'
+      MSBUILDDEBUGPATH: ${{ github.workspace }}/msbuild_diagnostics
     steps:
     - uses: actions/checkout@v4
 
@@ -43,8 +43,34 @@ jobs:
         echo "Created test.runsettings:"
         sed -n '1,200p' test.runsettings
 
-    - name: Test
-      run: dotnet test --no-build --verbosity normal --configuration Release --settings test.runsettings
+    - name: Test (run test projects sequentially, exclude Benchmarks)
+      run: |
+        set -euo pipefail
+        echo "Discovering test projects (exclude Benchmarks)..."
+        # Find project files that look like tests (names containing Test or Tests) and exclude Benchmarks folder
+        mapfile -t projects < <(find . -maxdepth 4 -type f \( -iname '*test*.csproj' -o -iname '*tests*.csproj' \) ! -path '*/Benchmarks/*' -print | sort)
+        if [ ${#projects[@]} -eq 0 ]; then
+          echo "No test projects found. Skipping tests."
+          exit 0
+        fi
+        echo "Found ${#projects[@]} test project(s):"
+        printf '%s\n' "${projects[@]}"
+        # Per-project timeout to avoid a single hung test blocking the whole job. Adjust as needed (e.g. 10m).
+        PER_PROJECT_TIMEOUT=10m
+        for p in "${projects[@]}"; do
+          echo "=== Running tests: $p ==="
+          # Run each test project sequentially with the same runsettings
+          # timeout returns non-zero on timeout; capture exit code to print helpful message
+          timeout "$PER_PROJECT_TIMEOUT" dotnet test "$p" --no-build --verbosity normal --configuration Release --settings test.runsettings || {
+            ec=$?
+            if [ $ec -eq 124 ]; then
+              echo "ERROR: Tests for $p timed out after $PER_PROJECT_TIMEOUT"
+            else
+              echo "ERROR: dotnet test for $p failed with exit code $ec"
+            fi
+            exit $ec
+          }
+        done
 
     - name: Collect MSBuild diagnostics (on failure)
       if: failure()

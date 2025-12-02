@@ -58,6 +58,11 @@ namespace Quantify.NET.Quantities.Units
         [Prefixable]
         public static MagneticFluxDensityUnit Tesla { get; } = new("T", "tesla", 1, true);
 
+        /// <summary>
+        /// The gauss is a non-SI unit of magnetic flux density (maxwell per square centimeter).
+        /// </summary>
+        public static MagneticFluxDensityUnit Gauss { get; } = new("G", "gauss", 1e-4, false);
+
         /// <inheritdoc/>
         public static MagneticFluxDensityUnit SIBaseUnit { get; } = Kilo.Gram.Per.Second.Squared.Ampere;
 

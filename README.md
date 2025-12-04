@@ -183,7 +183,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |MagneticFieldStrength|A.m^-1|The strenght of a magnetic field|[link](https://en.wikipedia.org/wiki/Magnetic_field#The_H-field)
 |MagneticFlux|Wb|Magnetic flux is the measure of the quantity of magnetism, taking into account the strength and the extent of a magnetic field.|[link](https://en.wikipedia.org/wiki/Magnetic_flux)
 |MagneticFluxDensity|T|Magnetic flux density is a measure of the strength of a magnetic field over a given area.|[link](https://en.wikipedia.org/wiki/Magnetic_field#The_B-field)
-|MagneticMoment|A.m^2|description|TODO
+|MagneticMoment|A.m^2|Magnetic moment is a measure of the strength and orientation of a magnetic source.|[link](https://en.wikipedia.org/wiki/Magnetic_moment)
 |MagneticReluctance|H^-1|description|TODO
 |Magnetization|A.m^-1|description|TODO
 |Mass|kg|Mass is a measure of the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Mass)

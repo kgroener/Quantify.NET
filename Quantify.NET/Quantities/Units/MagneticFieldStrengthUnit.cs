@@ -12,7 +12,7 @@ using CompositeMagneticFieldStrengthUnitBuilder = Quantify.NET.Quantities.Units.
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
-    /// Magnetic field strength (A/m)
+    /// Magnetic field strength is a measure of the intensity of a magnetic field, defined as the amount of magnetomotive force per unit length of a magnetic circuit.
     /// </summary>
     [GeneratedUnit]
     public sealed partial record MagneticFieldStrengthUnit :
@@ -67,7 +67,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc/>
-        public partial interface IPrefixableLineairDensityUnits<out TCompositeUnit> :
+        public partial interface IPrefixableMagneticFieldStrengthUnits<out TCompositeUnit> :
             ElectricCurrentUnit.IPrefixableBaseElectricCurrentUnits<CompositeMagneticFieldStrengthUnitBuilder>
         {
         }

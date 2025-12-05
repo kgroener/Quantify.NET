@@ -77,7 +77,7 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static InductanceUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻³.{electricCurrent.Abbreviation}⁻²";
+            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻².{electricCurrent.Abbreviation}⁻²";
             return GetOrAdd(
                 abbreviation,
                 abr => new InductanceUnit(

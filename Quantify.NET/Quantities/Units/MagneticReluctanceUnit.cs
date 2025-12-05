@@ -88,7 +88,7 @@ namespace Quantify.NET.Quantities.Units
         {
             if (inductance.TryGetComponents(out var mass, out var length, out var time, out var electricCurrent))
             {
-                return CreateFrom(mass, length, time, electricCurrent);
+                return CreateFrom(time, electricCurrent, mass, length);
             }
 
             var abbreviation = $"{inductance.Abbreviation}⁻¹";
@@ -103,12 +103,12 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// Creates a new instance of <see cref="MagneticReluctanceUnit"/> from the given mass, length, time and electric current units
         /// </summary>
-        /// <param name="mass"></param>
-        /// <param name="length"></param>
         /// <param name="time"></param>
         /// <param name="electricCurrent"></param>
+        /// <param name="mass"></param>
+        /// <param name="length"></param>
         /// <returns></returns>
-        public static MagneticReluctanceUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
+        public static MagneticReluctanceUnit CreateFrom(TimeUnit time, ElectricCurrentUnit electricCurrent, MassUnit mass, LengthUnit length)
         {
             var abbreviation = $"{mass.Abbreviation}⁻¹.{length.Abbreviation}⁻².{time.Abbreviation}².{electricCurrent.Abbreviation}²";
             return GetOrAdd(
@@ -122,7 +122,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit> ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit>.CreateFrom(IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit> unit1, LengthUnit unit2)
         {
-            return CreateFrom(unit1.Unit3, unit2, unit1.Unit1, unit1.Unit2);
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit1.Unit3, unit2);
         }
 
         /// <inheritdoc/>
@@ -142,7 +142,7 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit> ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>.CreateFrom(TimeUnit unit1, ElectricCurrentUnit unit2, MassUnit unit3, LengthUnit unit4)
         {
-            return CreateFrom(unit3, unit4, unit1, unit2);
+            return CreateFrom(unit1, unit2, unit3, unit4);
         }
 
         /// <inheritdoc/>

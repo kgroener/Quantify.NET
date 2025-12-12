@@ -187,8 +187,8 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |MagneticReluctance|H^-1|Magnetic reluctance measures the opposition to magnetic flux in a magnetic circuit.|[link](https://en.wikipedia.org/wiki/Magnetic_reluctance)
 |Magnetization|A.m^-1|Magnetization is the vector field that expresses the density of permanent or induced magnetic dipole moments in a magnetic material.|[link](https://en.wikipedia.org/wiki/Magnetization)
 |Mass|kg|Mass is a measure of the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Mass)
-|MassConcentration|kg/kg|description|link
-|MassFlow|kg.s^-1|description|link
+|MassConcentration|kg/kg|Mass concentration is the ratio of mass of a constituent to the total mass of a mixture.|[link](https://en.wikipedia.org/wiki/Concentration#Mass_concentration)
+|MassFlow|kg.s^-1|MassFlow is a measure of the mass of a substance passing per unit of time.|[link](https://en.wikipedia.org/wiki/Mass_flow_rate)
 |MolarConcentration|mol.m^-3|description|TODO
 |MolarEnergy|J.mol^-1|description|TODO
 |MolarEntropy|J.K^-1.mol|description|TODO

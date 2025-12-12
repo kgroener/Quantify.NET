@@ -185,7 +185,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |MagneticFluxDensity|T|Magnetic flux density is a measure of the strength of a magnetic field over a given area.|[link](https://en.wikipedia.org/wiki/Magnetic_field#The_B-field)
 |MagneticMoment|A.m^2|Magnetic moment is a measure of the strength and orientation of a magnetic source.|[link](https://en.wikipedia.org/wiki/Magnetic_moment)
 |MagneticReluctance|H^-1|Magnetic reluctance measures the opposition to magnetic flux in a magnetic circuit.|[link](https://en.wikipedia.org/wiki/Magnetic_reluctance)
-|Magnetization|A.m^-1|description|TODO
+|Magnetization|A.m^-1|Magnetization is the vector field that expresses the density of permanent or induced magnetic dipole moments in a magnetic material.|[link](https://en.wikipedia.org/wiki/Magnetization)
 |Mass|kg|Mass is a measure of the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Mass)
 |MassConcentration|kg/kg|description|link
 |MassFlow|kg.s^-1|description|link

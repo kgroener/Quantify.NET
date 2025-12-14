@@ -189,7 +189,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Mass|kg|Mass is a measure of the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Mass)
 |MassConcentration|kg/kg|Mass concentration is the ratio of mass of a constituent to the total mass of a mixture.|[link](https://en.wikipedia.org/wiki/Concentration#Mass_concentration)
 |MassFlow|kg.s^-1|MassFlow is a measure of the mass of a substance passing per unit of time.|[link](https://en.wikipedia.org/wiki/Mass_flow_rate)
-|MolarConcentration|mol.m^-3|description|TODO
+|MolarConcentration|mol.m^-3|Molar concentration is the amount of substance per unit volume.|[link](https://en.wikipedia.org/wiki/Concentration#Molar_concentration)
 |MolarEnergy|J.mol^-1|description|TODO
 |MolarEntropy|J.K^-1.mol|description|TODO
 |MolarHeatCapacity|J.K^-1.mol^-1|description|TODO

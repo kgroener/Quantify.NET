@@ -19,10 +19,13 @@ namespace Quantify.NET.Quantities.Units
     [GeneratedUnit]
     public sealed partial record MolarConcentrationUnit :
         ICompositeUnit<AmountOfSubstanceUnit, VolumeUnit>,
+        ICompositeUnit<AmountOfSubstanceUnit, LengthUnit>,
         AmountOfSubstanceUnit.IStaticAmountOfSubstanceUnits<CompositeMolarConcentrationUnitBuilder>
     {
         /// <inheritdoc/>
         public static CompositeMolarConcentrationUnitBuilder Mole { get; } = AmountOfSubstanceUnit.Mole;
+        /// <inheritdoc/>
+        public static CompositeMolarConcentrationUnitBuilder PoundMole { get; } = AmountOfSubstanceUnit.PoundMole;
 
         /// <inheritdoc/>
         public static MolarConcentrationUnit SIBaseUnit { get; } = Mole.Per.Meter.Cubed;
@@ -59,16 +62,28 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
+        static ICompositeUnit<AmountOfSubstanceUnit, LengthUnit> ICompositeUnit<AmountOfSubstanceUnit, LengthUnit>.CreateFrom(AmountOfSubstanceUnit unit1, LengthUnit unit2)
+        {
+            return CreateFrom(unit1, unit2);
+        }
+
         /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out AmountOfSubstanceUnit? unit1, [NotNullWhen(true)] out VolumeUnit? unit2)
         {
             return TryGetComponents<AmountOfSubstanceUnit, VolumeUnit>(out unit1, out unit2);
         }
 
+        /// <inheritdoc/>
+        public bool TryGetComponents([NotNullWhen(true)] out AmountOfSubstanceUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
+        {
+            return TryGetComponents<AmountOfSubstanceUnit, LengthUnit>(out unit1, out unit2);
+        }
+
         partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> : AmountOfSubstanceUnit.IBaseAmountOfSubstanceUnits<CompositeMolarConcentrationUnitBuilder>
         {
             /// <inheritdoc/>
             public CompositeMolarConcentrationUnitBuilder Mole => AmountOfSubstanceUnit.Mole.GetPrefixedUnit(_prefix);
+            public CompositeMolarConcentrationUnitBuilder PoundMole => AmountOfSubstanceUnit.PoundMole.GetPrefixedUnit(_prefix);
         }
 
         partial interface IPrefixableMolarConcentrationUnits<out TCompositeUnit> :

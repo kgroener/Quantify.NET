@@ -192,7 +192,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |MolarConcentration|mol.m^-3|Molar concentration is the amount of substance per unit volume.|[link](https://en.wikipedia.org/wiki/Concentration#Molar_concentration)
 |MolarEnergy|J.mol^-1|Molar energy is the amount of energy per amount of substance.|[link](https://en.wikipedia.org/wiki/Molar_quantity)
 |MomentOfInertia|kg.m^2|Moment of inertia is a physical quantity that describes how much torque is required for a desired angular acceleration about a rotational axis. It depends on the mass distribution of the object relative to the axis of rotation.|[link](https://en.wikipedia.org/wiki/Moment_of_inertia)
-|Momentum|kg.m.s^-1|description|TODO
+|Momentum|kg.m.s^-1|Momentum is the product of the mass and velocity of an object.|[link](https://en.wikipedia.org/wiki/Momentum)
 |OpticalPower|dpt|description|TODO
 |Permeability|H.m^-1|description|TODO
 |Permittivity|F.m^-1|description|TODO

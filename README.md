@@ -191,9 +191,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |MassFlow|kg.s^-1|MassFlow is a measure of the mass of a substance passing per unit of time.|[link](https://en.wikipedia.org/wiki/Mass_flow_rate)
 |MolarConcentration|mol.m^-3|Molar concentration is the amount of substance per unit volume.|[link](https://en.wikipedia.org/wiki/Concentration#Molar_concentration)
 |MolarEnergy|J.mol^-1|Molar energy is the amount of energy per amount of substance.|[link](https://en.wikipedia.org/wiki/Molar_quantity)
-|MolarEntropy|J.K^-1.mol|description|TODO
-|MolarHeatCapacity|J.K^-1.mol^-1|description|TODO
-|MomentOfInertia|kg.m^2|description|TODO
+|MomentOfInertia|kg.m^2|Moment of inertia is a physical quantity that describes how much torque is required for a desired angular acceleration about a rotational axis. It depends on the mass distribution of the object relative to the axis of rotation.|[link](https://en.wikipedia.org/wiki/Moment_of_inertia)
 |Momentum|kg.m.s^-1|description|TODO
 |OpticalPower|dpt|description|TODO
 |Permeability|H.m^-1|description|TODO

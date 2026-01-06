@@ -195,7 +195,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Momentum|kg.m.s^-1|Momentum is the product of the mass and velocity of an object.|[link](https://en.wikipedia.org/wiki/Momentum)
 |OpticalPower|dpt|Optical power is the degree to which a lens, mirror, or other optical system converges or diverges light.|[link](https://en.wikipedia.org/wiki/Optical_power)
 |Permeability|H.m^-1|Permeability is a measure of how easily a material allows magnetic field lines to pass through it.|[link](https://en.wikipedia.org/wiki/Permeability_(electromagnetism))
-|Permittivity|F.m^-1|description|TODO
+|Permittivity|F.m^-1|Permittivity is a measure of how much electric field is 'permitted' to pass through a material.|[link](https://en.wikipedia.org/wiki/Permittivity)
 |Pop|m.s^-6|Pop is the sixth derivative of position|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position#Sixth_derivative)
 |Power|W|Power is the rate at which work is done or energy is transferred.|[link](https://en.wikipedia.org/wiki/Power_%28physics%29)
 |Pressure|Pa|Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.|[link](https://en.wikipedia.org/wiki/Pressure)

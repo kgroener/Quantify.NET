@@ -1,4 +1,4 @@
-﻿![alt text](SolutionItems/Quantify.NET_Social.png)
+![alt text](SolutionItems/Quantify.NET_Social.png)
 
 # Quantify.NET
 
@@ -199,20 +199,20 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Pop|m.s^-6|Pop is the sixth derivative of position|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position#Sixth_derivative)
 |Power|W|Power is the rate at which work is done or energy is transferred.|[link](https://en.wikipedia.org/wiki/Power_%28physics%29)
 |Pressure|Pa|Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.|[link](https://en.wikipedia.org/wiki/Pressure)
-|PressureGradient|Pa.m^-1|description|TODO
-|Radiance|W.sr^-1.m^-2|description|TODO
-|RadiantIntensity|W.sr^-1|description|TODO
-|Radioactivity|Bq|description|TODO
-|ReactionRate|mol.m^-3.s^-1|description|TODO
+|PressureGradient|Pa.m^-1|Pressure gradient is the change of pressure per unit of length.|[link](https://en.wikipedia.org/wiki/Pressure_gradient)
+|Radiance|W.sr^-1.m^-2|Radiance is the radiant flux emitted per unit solid angle per unit projected area.|[link](https://en.wikipedia.org/wiki/Radiance)
+|RadiantIntensity|W.sr^-1|Radiant intensity is the radiant flux emitted per unit solid angle.|[link](https://en.wikipedia.org/wiki/Radiant_intensity)
+|Radioactivity|Bq|Radioactivity is the number of nuclear decays per unit of time.|[link](https://en.wikipedia.org/wiki/Becquerel)
+|ReactionRate|mol.m^-3.s^-1|Reaction rate is the amount of substance converted per unit volume per unit time.|[link](https://en.wikipedia.org/wiki/Reaction_rate)
 |Snap|m.s^-4|Snap is the fourth time derivative of position.|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position#Sixth_derivative)
 |SolidAngle|sr|In geometry, a solid angle is a measure of the amount of the field of view from some particular point that a given object covers. That is, it is a measure of how large the object appears to an observer looking from that point.|[link](https://en.wikipedia.org/wiki/Solid_angle)
-|SpecificHeatCapacity|J.K^-1.kg^-1|description|TODO
+|SpecificHeatCapacity|J.K^-1.kg^-1|Specific heat capacity is the heat required to raise the temperature of a unit mass by one unit of temperature.|[link](https://en.wikipedia.org/wiki/Specific_heat_capacity)
 |Temperature|K| Temperature is a physical quantity that quantitatively expresses the attribute of hotness or coldness. It reflects the average kinetic energy of the vibrating and colliding atoms making up a substance.|[link](https://en.wikipedia.org/wiki/Temperature)
-|TemperatureGradient|K.m^-1|description|TODO
-|ThermalConductivity|W.m^-1.K^-1|description|TODO
-|ThermalInsulance|m^2.K.W^-1|description|TODO
-|ThermalResistance|K.W^-1|description|TODO
-|ThermalResistivity|K.m.W^-1|description|TODO
+|TemperatureGradient|K.m^-1|Temperature gradient is the change of temperature per unit of length.|[link](https://en.wikipedia.org/wiki/Temperature_gradient)
+|ThermalConductivity|W.m^-1.K^-1|Thermal conductivity is the ability of a material to conduct heat.|[link](https://en.wikipedia.org/wiki/Thermal_conductivity_and_resistivity)
+|ThermalInsulance|m^2.K.W^-1|Thermal insulance (R-value) is the temperature difference required to drive one unit of heat flux.|[link](https://en.wikipedia.org/wiki/R-value_(insulation))
+|ThermalResistance|K.W^-1|Thermal resistance is the temperature difference required to drive one unit of heat flow.|[link](https://en.wikipedia.org/wiki/Thermal_resistance)
+|ThermalResistivity|K.m.W^-1|Thermal resistivity is the reciprocal of thermal conductivity.|[link](https://en.wikipedia.org/wiki/Thermal_conductivity_and_resistivity)
 |Time|s|Time is the indefinite continued progress of existence and events that occur in an apparently irreversible succession from the past, through the present, into the future.|[link](https://en.wikipedia.org/wiki/Time)
 |Torque|N.m|Torque is a measure of the force that can cause an object to rotate about an axis.|[link](https://en.wikipedia.org/wiki/Torque)
 |Velocity|m.s^-1|Velocity is the rate of change of the position of an object with respect to a frame of reference.|[link](https://en.wikipedia.org/wiki/Velocity)

@@ -1,0 +1,71 @@
+using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+
+namespace Quantify.NET.Quantities.Units
+{
+    /// <summary>
+    /// Radiance is the radiant intensity per unit of projected area.
+    /// </summary>
+    [GeneratedUnit]
+    public sealed partial record RadianceUnit : ICompositeUnit<PowerUnit, SolidAngleUnit, LengthUnit>
+    {
+        /// <inheritdoc />
+        public static RadianceUnit SIBaseUnit { get; } = CreateFrom(PowerUnit.Watt, SolidAngleUnit.Steradian, LengthUnit.Meter);
+
+        /// <inheritdoc />
+        public static RadianceUnit BaseUnit { get; } = SIBaseUnit;
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(mass: 1, time: -3, other: -2);
+
+        /// <summary>
+        /// Creates a new radiance unit from the given power, solid angle and length units (length is interpreted as per length squared).
+        /// </summary>
+        public static RadianceUnit CreateFrom(PowerUnit power, SolidAngleUnit solidAngle, LengthUnit length)
+        {
+            var abbreviation = $"{power.Abbreviation}.{solidAngle.Abbreviation}⁻¹.{length.Abbreviation}⁻²";
+            return GetOrAdd(
+                abbreviation,
+                abr => new RadianceUnit(
+                    abr,
+                    $"{power.Name} per {solidAngle.Name} per {length.Name} squared",
+                    power.FactorToBase / (solidAngle.FactorToBase * length.FactorToBase * length.FactorToBase),
+                    false));
+        }
+
+        static ICompositeUnit<IntermediateComposedUnit<PowerUnit, SolidAngleUnit>, LengthUnit> ICompositeUnit<IntermediateComposedUnit<PowerUnit, SolidAngleUnit>, LengthUnit>.CreateFrom(
+            IntermediateComposedUnit<PowerUnit, SolidAngleUnit> unit1,
+            LengthUnit unit2)
+        {
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
+        }
+
+        static ICompositeUnit<PowerUnit, SolidAngleUnit, LengthUnit> ICompositeUnit<PowerUnit, SolidAngleUnit, LengthUnit>.CreateFrom(PowerUnit unit1, SolidAngleUnit unit2, LengthUnit unit3)
+        {
+            return CreateFrom(unit1, unit2, unit3);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out PowerUnit? unit1, [NotNullWhen(true)] out SolidAngleUnit? unit2, [NotNullWhen(true)] out LengthUnit? unit3)
+        {
+            return TryGetComponents<PowerUnit, SolidAngleUnit, LengthUnit>(out unit1, out unit2, out unit3);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<PowerUnit, SolidAngleUnit>? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
+        {
+            if (TryGetComponents<PowerUnit, SolidAngleUnit, LengthUnit>(out var unit11, out var unit12, out unit2))
+            {
+                unit1 = (IntermediateComposedUnit<PowerUnit, SolidAngleUnit>?)IntermediateComposedUnit<PowerUnit, SolidAngleUnit>.CreateFrom(unit11, unit12)!;
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
+        }
+    }
+}

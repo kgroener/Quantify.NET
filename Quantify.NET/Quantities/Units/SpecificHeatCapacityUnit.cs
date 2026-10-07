@@ -1,0 +1,71 @@
+using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+
+namespace Quantify.NET.Quantities.Units
+{
+    /// <summary>
+    /// Specific heat capacity is the heat required to raise the temperature of a unit of mass by one unit of temperature.
+    /// </summary>
+    [GeneratedUnit]
+    public sealed partial record SpecificHeatCapacityUnit : ICompositeUnit<HeatUnit, TemperatureDifferenceUnit, MassUnit>
+    {
+        /// <inheritdoc />
+        public static SpecificHeatCapacityUnit SIBaseUnit { get; } = CreateFrom(HeatUnit.Joule, TemperatureDifferenceUnit.Kelvin, MassUnit.SIBaseUnit);
+
+        /// <inheritdoc />
+        public static SpecificHeatCapacityUnit BaseUnit { get; } = SIBaseUnit;
+
+        /// <inheritdoc />
+        public static Dimensions Dimensions { get; } = new(length: 2, time: -2, temperature: -1);
+
+        /// <summary>
+        /// Creates a new specific heat capacity unit from the given heat, temperature difference and mass units.
+        /// </summary>
+        public static SpecificHeatCapacityUnit CreateFrom(HeatUnit heat, TemperatureDifferenceUnit temperature, MassUnit mass)
+        {
+            var abbreviation = $"{heat.Abbreviation}.{temperature.Abbreviation}⁻¹.{mass.Abbreviation}⁻¹";
+            return GetOrAdd(
+                abbreviation,
+                abr => new SpecificHeatCapacityUnit(
+                    abr,
+                    $"{heat.Name} per {temperature.Name} per {mass.Name}",
+                    heat.FactorToBase / (temperature.FactorToBase * mass.FactorToBase),
+                    false));
+        }
+
+        static ICompositeUnit<IntermediateComposedUnit<HeatUnit, TemperatureDifferenceUnit>, MassUnit> ICompositeUnit<IntermediateComposedUnit<HeatUnit, TemperatureDifferenceUnit>, MassUnit>.CreateFrom(
+            IntermediateComposedUnit<HeatUnit, TemperatureDifferenceUnit> unit1,
+            MassUnit unit2)
+        {
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
+        }
+
+        static ICompositeUnit<HeatUnit, TemperatureDifferenceUnit, MassUnit> ICompositeUnit<HeatUnit, TemperatureDifferenceUnit, MassUnit>.CreateFrom(HeatUnit unit1, TemperatureDifferenceUnit unit2, MassUnit unit3)
+        {
+            return CreateFrom(unit1, unit2, unit3);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out HeatUnit? unit1, [NotNullWhen(true)] out TemperatureDifferenceUnit? unit2, [NotNullWhen(true)] out MassUnit? unit3)
+        {
+            return TryGetComponents<HeatUnit, TemperatureDifferenceUnit, MassUnit>(out unit1, out unit2, out unit3);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<HeatUnit, TemperatureDifferenceUnit>? unit1, [NotNullWhen(true)] out MassUnit? unit2)
+        {
+            if (TryGetComponents<HeatUnit, TemperatureDifferenceUnit, MassUnit>(out var unit11, out var unit12, out unit2))
+            {
+                unit1 = (IntermediateComposedUnit<HeatUnit, TemperatureDifferenceUnit>?)IntermediateComposedUnit<HeatUnit, TemperatureDifferenceUnit>.CreateFrom(unit11, unit12)!;
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
+        }
+    }
+}

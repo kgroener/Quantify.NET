@@ -50,7 +50,11 @@ namespace Quantify.NET.Quantities.Base
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : Unit<TDeltaUnit, TValue>, IUnitMetadata<TDeltaUnit>
         {
-            format ??= "{V} {U}";
+            if (format is null or "{V} {U}")
+            {
+                return $"{quantity.Value.ToString(string.Empty, formatProvider)} {quantity.Unit.ToString(string.Empty, formatProvider)}";
+            }
+
             string valueFormat = format;
             string unitFormat = format;
             var valueFormatMatch = Regexes.ValueRegex.Match(valueFormat);

@@ -36,18 +36,23 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]> Compositions;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly Dictionary<(string, string), Func<TValue, TValue>> Conversions;
+        private static readonly ConcurrentDictionary<(string, string), Func<TValue, TValue>> Conversions;
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly ConcurrentDictionary<string, TUnit> UnitCache;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly Dictionary<string, (TUnit Unit, IUnit[] Components)> UnitComponents;
+        private static readonly ConcurrentDictionary<string, (TUnit Unit, IUnit[] Components)> UnitComponents;
+
+        // ReSharper disable once StaticMemberInGenericType
+        private static readonly object CustomUnitsLock = new();
+
+        private static TUnit[]? _unitsCache;
 
         static Unit()
         {
-            Conversions = new Dictionary<(string, string), Func<TValue, TValue>>();
-            UnitComponents = new Dictionary<string, (TUnit Unit, IUnit[] Components)>();
+            Conversions = new ConcurrentDictionary<(string, string), Func<TValue, TValue>>();
+            UnitComponents = new ConcurrentDictionary<string, (TUnit Unit, IUnit[] Components)>();
             UnitCache = new ConcurrentDictionary<string, TUnit>();
 
             BaseUnits = new Lazy<TUnit[]>(GenerateUnits);
@@ -84,6 +89,7 @@ namespace Quantify.NET.Quantities.Units.Base
             Name = name;
             IsMetricPrefixAllowed = isPrefixAllowed;
             FactorToBase = factorToBase;
+            _factorToBaseDouble = double.CreateChecked(factorToBase);
         }
 
         /// <summary>
@@ -99,19 +105,37 @@ namespace Quantify.NET.Quantities.Units.Base
             Name = name;
             IsMetricPrefixAllowed = false;
 
-            Conversions.Add((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
-            Conversions.Add((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
+            AddConversion((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
+            AddConversion((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
             Conversions.TryAdd((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
             Conversions.TryAdd((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
         /// <inheritdoc />
-        public static TUnit[] Units => BaseUnits.Value.Concat(CustomUnits).ToArray();
+        public static TUnit[] Units => _unitsCache ?? BuildUnitsCache();
+
+        private static TUnit[] BuildUnitsCache()
+        {
+            lock (CustomUnitsLock)
+            {
+                return _unitsCache = BaseUnits.Value.Concat(CustomUnits).ToArray();
+            }
+        }
+
+        private static void AddConversion((string, string) key, Func<TValue, TValue> conversion)
+        {
+            if (!Conversions.TryAdd(key, conversion))
+            {
+                throw new ArgumentException($"A conversion from {key.Item1} to {key.Item2} is already registered.");
+            }
+        }
+
+        private readonly double _factorToBaseDouble;
 
         internal bool IsMetricPrefixAllowed { get; }
         internal TValue FactorToBase { get; }
 
-        double IUnit.FactorToBase => double.CreateChecked(FactorToBase);
+        double IUnit.FactorToBase => _factorToBaseDouble;
 
         /// <inheritdoc />
         static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.CreateFrom(None unit1, TUnit unit2)
@@ -369,7 +393,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="conversion"></param>
         public static void RegisterExplicitConversion(TUnit from, TUnit to, Func<TValue, TValue> conversion)
         {
-            Conversions.Add((from.Abbreviation, to.Abbreviation), conversion);
+            AddConversion((from.Abbreviation, to.Abbreviation), conversion);
         }
 
         /// <summary>
@@ -388,9 +412,14 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new ArgumentException($"Unit with abbreviation {abbreviation} already exists.");
             }
 
-            if (!CustomUnits.Add(unit))
+            lock (CustomUnitsLock)
             {
-                throw new ArgumentException($"Custom unit already exists.");
+                if (!CustomUnits.Add(unit))
+                {
+                    throw new ArgumentException($"Custom unit already exists.");
+                }
+
+                _unitsCache = null;
             }
 
             return unit;

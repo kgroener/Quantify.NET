@@ -1,8 +1,19 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+
+using CompositeThermalInsulanceUnitFromAreaBuilder = Quantify.NET.Quantities.Units.TemperatureDifferenceUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.AreaUnit,
+    Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+        Quantify.NET.Quantities.Units.AreaUnit,
+        Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+        Quantify.NET.Quantities.Units.PowerUnit,
+        Quantify.NET.Quantities.Units.PowerUnit.CompositeUnitBuilder<
+            Quantify.NET.Quantities.Units.AreaUnit,
+            Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+            Quantify.NET.Quantities.Units.ThermalInsulanceUnit>>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -10,8 +21,97 @@ namespace Quantify.NET.Quantities.Units
     /// Thermal insulance is the temperature difference required to drive one unit of heat flux.
     /// </summary>
     [GeneratedUnit]
-    public sealed partial record ThermalInsulanceUnit : ICompositeUnit<LengthUnit, TemperatureDifferenceUnit, PowerUnit>
+    public sealed partial record ThermalInsulanceUnit :
+        ICompositeUnit<LengthUnit, TemperatureDifferenceUnit, PowerUnit>,
+        ICompositeUnit<AreaUnit, TemperatureDifferenceUnit, PowerUnit>, AreaUnit.IStaticAreaUnits<CompositeThermalInsulanceUnitFromAreaBuilder>
     {
+        /// <inheritdoc/>
+        public static CompositeThermalInsulanceUnitFromAreaBuilder Acre { get; } = AreaUnit.Acre;
+
+        /// <inheritdoc/>
+        public static CompositeThermalInsulanceUnitFromAreaBuilder Are { get; } = AreaUnit.Are;
+
+        /// <inheritdoc/>
+        public static CompositeThermalInsulanceUnitFromAreaBuilder Barn { get; } = AreaUnit.Barn;
+
+        /// <inheritdoc/>
+        public static CompositeThermalInsulanceUnitFromAreaBuilder Decare { get; } = AreaUnit.Decare;
+
+        /// <inheritdoc/>
+        public static CompositeThermalInsulanceUnitFromAreaBuilder Hectare { get; } = AreaUnit.Hectare;
+
+        /// <summary>Meter, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Meter { get; } = new(LengthUnit.Meter);
+
+        /// <summary>Parsec, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Parsec { get; } = new(LengthUnit.Parsec);
+
+        /// <summary>Angstrom, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Angstrom { get; } = new(LengthUnit.Angstrom);
+
+        /// <summary>Mile, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Mile { get; } = new(LengthUnit.Mile);
+
+        /// <summary>Furlong, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Furlong { get; } = new(LengthUnit.Furlong);
+
+        /// <summary>Chain, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Chain { get; } = new(LengthUnit.Chain);
+
+        /// <summary>Rod, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Rod { get; } = new(LengthUnit.Rod);
+
+        /// <summary>Pole, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Pole { get; } = new(LengthUnit.Pole);
+
+        /// <summary>Perch, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Perch { get; } = new(LengthUnit.Perch);
+
+        /// <summary>Fathom, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Fathom { get; } = new(LengthUnit.Fathom);
+
+        /// <summary>League, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder League { get; } = new(LengthUnit.League);
+
+        /// <summary>Yard, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Yard { get; } = new(LengthUnit.Yard);
+
+        /// <summary>Foot, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Foot { get; } = new(LengthUnit.Foot);
+
+        /// <summary>Hand, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Hand { get; } = new(LengthUnit.Hand);
+
+        /// <summary>Inch, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder Inch { get; } = new(LengthUnit.Inch);
+
+        /// <summary>NauticalMile, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder NauticalMile { get; } = new(LengthUnit.NauticalMile);
+
+        /// <summary>LightYear, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder LightYear { get; } = new(LengthUnit.LightYear);
+
+        /// <summary>AstronomicalUnit, to be followed by Squared.</summary>
+        public static LengthSquaredBuilder AstronomicalUnit { get; } = new(LengthUnit.AstronomicalUnit);
+
+        /// <summary>
+        /// A builder step that turns a length unit into an area unit through Squared.
+        /// </summary>
+        public sealed class LengthSquaredBuilder
+        {
+            private readonly LengthUnit _length;
+
+            internal LengthSquaredBuilder(LengthUnit length)
+            {
+                _length = length;
+            }
+
+            /// <summary>
+            /// Squares the length unit, continuing the thermal insulance unit chain.
+            /// </summary>
+            public CompositeThermalInsulanceUnitFromAreaBuilder Squared => AreaUnit.CreateFrom(_length);
+        }
+
         /// <inheritdoc />
         public static ThermalInsulanceUnit SIBaseUnit { get; } = CreateFrom(LengthUnit.Meter, TemperatureDifferenceUnit.Kelvin, PowerUnit.Watt);
 
@@ -26,14 +126,75 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static ThermalInsulanceUnit CreateFrom(LengthUnit length, TemperatureDifferenceUnit temperature, PowerUnit power)
         {
-            var abbreviation = $"{length.Abbreviation}².{temperature.Abbreviation}.{power.Abbreviation}⁻¹";
+            return CreateFrom(AreaUnit.CreateFrom(length), temperature, power);
+        }
+
+        /// <summary>
+        /// Creates a new thermal insulance unit from the given area, temperature difference and power units.
+        /// </summary>
+        public static ThermalInsulanceUnit CreateFrom(AreaUnit area, TemperatureDifferenceUnit temperature, PowerUnit power)
+        {
+            var abbreviation = $"{area.Abbreviation}.{temperature.Abbreviation}.{power.Abbreviation}⁻¹";
             return GetOrAdd(
                 abbreviation,
                 abr => new ThermalInsulanceUnit(
                     abr,
-                    $"{length.Name} squared {temperature.Name} per {power.Name}",
-                    length.FactorToBase * length.FactorToBase * temperature.FactorToBase / power.FactorToBase,
+                    $"{area.Name} {temperature.Name} per {power.Name}",
+                    area.FactorToBase * temperature.FactorToBase / power.FactorToBase,
                     false));
+        }
+
+        static ICompositeUnit<AreaUnit, TemperatureDifferenceUnit, PowerUnit> ICompositeUnit<AreaUnit, TemperatureDifferenceUnit, PowerUnit>.CreateFrom(AreaUnit unit1, TemperatureDifferenceUnit unit2, PowerUnit unit3)
+        {
+            return CreateFrom(unit1, unit2, unit3);
+        }
+
+        static ICompositeUnit<IntermediateComposedUnit<AreaUnit, TemperatureDifferenceUnit>, PowerUnit> ICompositeUnit<IntermediateComposedUnit<AreaUnit, TemperatureDifferenceUnit>, PowerUnit>.CreateFrom(IntermediateComposedUnit<AreaUnit, TemperatureDifferenceUnit> unit1, PowerUnit unit2)
+        {
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out AreaUnit? unit1, [NotNullWhen(true)] out TemperatureDifferenceUnit? unit2, [NotNullWhen(true)] out PowerUnit? unit3)
+        {
+            return TryGetComponents<AreaUnit, TemperatureDifferenceUnit, PowerUnit>(out unit1, out unit2, out unit3);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<AreaUnit, TemperatureDifferenceUnit>? unit1, [NotNullWhen(true)] out PowerUnit? unit2)
+        {
+            if (TryGetComponents<AreaUnit, TemperatureDifferenceUnit, PowerUnit>(out var area, out var temperature, out unit2))
+            {
+                unit1 = new IntermediateComposedUnit<AreaUnit, TemperatureDifferenceUnit>(area, temperature);
+                return true;
+            }
+
+            unit1 = null;
+            return false;
+        }
+
+        partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            AreaUnit.IBaseAreaUnits<CompositeThermalInsulanceUnitFromAreaBuilder>
+        {
+            /// <inheritdoc/>
+            public CompositeThermalInsulanceUnitFromAreaBuilder Acre => AreaUnit.Acre.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalInsulanceUnitFromAreaBuilder Are => AreaUnit.Are.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalInsulanceUnitFromAreaBuilder Barn => AreaUnit.Barn.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalInsulanceUnitFromAreaBuilder Decare => AreaUnit.Decare.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalInsulanceUnitFromAreaBuilder Hectare => AreaUnit.Hectare.GetPrefixedUnit(_prefix);
+        }
+
+        partial interface IPrefixableThermalInsulanceUnits<out TCompositeUnit> :
+            AreaUnit.IPrefixableBaseAreaUnits<CompositeThermalInsulanceUnitFromAreaBuilder>
+        {
         }
 
         static ICompositeUnit<IntermediateComposedUnit<LengthUnit, TemperatureDifferenceUnit>, PowerUnit> ICompositeUnit<IntermediateComposedUnit<LengthUnit, TemperatureDifferenceUnit>, PowerUnit>.CreateFrom(

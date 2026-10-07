@@ -40,6 +40,14 @@ namespace Quantify.NET.Tests.Quantities
         }
 
         [Test]
+        public void ThermalInsulance_Builder_MeterSquaredKelvinPerWatt_IsSIBaseUnit()
+        {
+            ThermalInsulanceUnit unit = ThermalInsulanceUnit.Meter.Squared.Kelvin.Per.Watt;
+
+            Assert.That(unit, Is.EqualTo(ThermalInsulanceUnit.SIBaseUnit));
+        }
+
+        [Test]
         public void ThermalInsulance_Arithmetic_CorrectResult()
         {
             var a = ThermalInsulance.Of(10, ThermalInsulanceUnit.SIBaseUnit);

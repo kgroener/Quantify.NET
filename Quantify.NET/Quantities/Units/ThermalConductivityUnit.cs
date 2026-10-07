@@ -1,8 +1,18 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+
+using CompositeThermalConductivityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.PowerUnit,
+    Quantify.NET.Quantities.Units.LengthUnit,
+    Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.PowerUnit,
+        Quantify.NET.Quantities.Units.TemperatureDifferenceUnit.CompositeUnitBuilder<
+            Quantify.NET.Quantities.Units.PowerUnit,
+            Quantify.NET.Quantities.Units.LengthUnit,
+            Quantify.NET.Quantities.Units.ThermalConductivityUnit>>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -10,8 +20,21 @@ namespace Quantify.NET.Quantities.Units
     /// Thermal conductivity is the ability of a material to conduct heat.
     /// </summary>
     [GeneratedUnit]
-    public sealed partial record ThermalConductivityUnit : ICompositeUnit<PowerUnit, LengthUnit, TemperatureDifferenceUnit>
+    public sealed partial record ThermalConductivityUnit :
+        ICompositeUnit<PowerUnit, LengthUnit, TemperatureDifferenceUnit>, PowerUnit.IStaticPowerUnits<CompositeThermalConductivityUnitBuilder>
     {
+        /// <inheritdoc/>
+        public static CompositeThermalConductivityUnitBuilder Watt { get; } = PowerUnit.Watt;
+
+        /// <inheritdoc/>
+        public static CompositeThermalConductivityUnitBuilder ElectricHorsepower { get; } = PowerUnit.ElectricHorsepower;
+
+        /// <inheritdoc/>
+        public static CompositeThermalConductivityUnitBuilder Horsepower { get; } = PowerUnit.Horsepower;
+
+        /// <inheritdoc/>
+        public static CompositeThermalConductivityUnitBuilder MetricHorsepower { get; } = PowerUnit.MetricHorsepower;
+
         /// <inheritdoc />
         public static ThermalConductivityUnit SIBaseUnit { get; } = CreateFrom(PowerUnit.Watt, LengthUnit.Meter, TemperatureDifferenceUnit.Kelvin);
 
@@ -66,6 +89,27 @@ namespace Quantify.NET.Quantities.Units
             unit1 = null;
             unit2 = null;
             return false;
+        }
+
+        partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            PowerUnit.IBasePowerUnits<CompositeThermalConductivityUnitBuilder>
+        {
+            /// <inheritdoc/>
+            public CompositeThermalConductivityUnitBuilder ElectricHorsepower => PowerUnit.ElectricHorsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalConductivityUnitBuilder Horsepower => PowerUnit.Horsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalConductivityUnitBuilder MetricHorsepower => PowerUnit.MetricHorsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalConductivityUnitBuilder Watt => PowerUnit.Watt.GetPrefixedUnit(_prefix);
+        }
+
+        partial interface IPrefixableThermalConductivityUnits<out TCompositeUnit> :
+            PowerUnit.IPrefixableBasePowerUnits<CompositeThermalConductivityUnitBuilder>
+        {
         }
     }
 }

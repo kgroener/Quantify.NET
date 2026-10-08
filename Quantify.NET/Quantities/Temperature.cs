@@ -8,7 +8,7 @@ namespace Quantify.NET.Quantities
     ///     Represents the quantity of temperature, the degree of hotness or coldness of a body or environment. The SI unit is Kelvin (K).
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct Temperature : IQuantity<Temperature, double, TemperatureUnit, DeltaTemperature, TemperatureDifferenceUnit>
+    public readonly partial struct Temperature : IQuantity<Temperature, double, TemperatureUnit, TemperatureDifference, TemperatureDifferenceUnit>
     {
     }
 
@@ -16,7 +16,7 @@ namespace Quantify.NET.Quantities
     ///     Represents a difference of temperature. The SI unit is Kelvin (K).
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct DeltaTemperature : IQuantity<DeltaTemperature, double, TemperatureDifferenceUnit>
+    public readonly partial struct TemperatureDifference : IQuantity<TemperatureDifference, double, TemperatureDifferenceUnit>
     {
     }
 }

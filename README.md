@@ -26,8 +26,8 @@ Install-Package Quantify.NET
 
 ### Basic usage
 ```csharp
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Create a new quantity
 Length meters = Length.Of(5, LengthUnit.Meter);
@@ -40,8 +40,8 @@ Length lengthInFeet = meters.ConvertTo(LengthUnit.Foot);
 ### More complex units
 ```csharp
 
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Create more complex units (1 Watt == 1 kg * m^2 / s^3))
 Power power = Power.Of(5, PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed);
@@ -53,8 +53,8 @@ Power powerInDecibelMilliwatts = power.ConvertTo(PowerUnit.DecibelMilliwatt);
 ### Parsing
 
 ```csharp
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Parse a quantity
 Length length = Length.Parse("5 m");
@@ -68,8 +68,8 @@ PowerUnit powerUnit = PowerUnit.Parse("kg.m².s⁻³");
 ### Arithmetic operations
 ```csharp
 
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Create a new quantity
 Length length1 = Length.Of(500, LengthUnit.Mile);
@@ -82,7 +82,7 @@ Length length3 = length1 + length2;
 Length length4 = length1 - length2;
 
 // Substract or add non-absolute quantities
-Temperature t = Temperature.Of(10, TemperatureUnit.Celsius) + TemperatureDifference.Of(32, TemperatureDifferenceUnit.Fahrenheit);
+Temperature t = Temperature.Of(10, TemperatureUnit.DegreesCelsius) + TemperatureDifference.Of(32, TemperatureDifferenceUnit.DegreesFahrenheit);
 
 // Multiply a quantity with a scalar
 Length length5 = length1 * 5;
@@ -99,8 +99,8 @@ Velocity velocity = length1 / Time.Of(10, TimeUnit.Minute);
 ### Comparison
 ```csharp
 
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Create quantities
 var length1 = Length.Of(5, LengthUnit.Meter);
@@ -177,7 +177,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Jerk|m.s^-3|The rate of change of acceleration over time.|[link](https://en.wikipedia.org/wiki/Jerk_%28physics%29)
 |KinematicViscosity|m\^2.s^-1|Kinematic viscosity is defined as the ratio of dynamic viscosity to density.|[link](https://en.wikipedia.org/wiki/Kinematic_viscosity)
 |Length|m|Length is a measure of distance between two points.|[link](https://en.wikipedia.org/wiki/Length)
-|LinearDensity|kg.m^-1|lineair density is a measure of mass per unit of length|[link](https://en.wikipedia.org/wiki/Linear_density)
+|LinearDensity|kg.m^-1|linear density is a measure of mass per unit of length|[link](https://en.wikipedia.org/wiki/Linear_density)
 |LuminousFlux|lm|luminous flux is the measure of the perceived power of light|[link](https://en.wikipedia.org/wiki/Luminous_flux)
 |LuminousIntensity|cd|Luminous intensity is a measure of the wavelength-weighted power emitted by a light source in a particular direction per unit solid angle, based on the luminosity function, a standardized model of the sensitivity of the human eye.|[link](https://en.wikipedia.org/wiki/Luminous_intensity)
 |MagneticFieldStrength|A.m^-1|The strenght of a magnetic field|[link](https://en.wikipedia.org/wiki/Magnetic_field#The_H-field)

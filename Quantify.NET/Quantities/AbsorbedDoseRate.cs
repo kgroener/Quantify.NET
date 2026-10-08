@@ -32,5 +32,10 @@ namespace Quantify.NET.Quantities
 
             return AbsorbedDose.Of(leftBase.Value * rightBase.Value, AbsorbedDoseUnit.SIBaseUnit);
         }
+
+        /// <summary>
+        /// Multiplies a time by an absorbed dose rate to get the absorbed dose.
+        /// </summary>
+        public static AbsorbedDose operator *(Time left, AbsorbedDoseRate right) => right * left;
     }
 }

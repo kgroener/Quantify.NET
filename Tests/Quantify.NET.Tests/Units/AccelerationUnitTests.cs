@@ -47,6 +47,11 @@ namespace Quantify.NET.Tests.Units
         [TestCase("Tm.ms⁻²", "terameter per millisecond squared")]
         [TestCase("m.m⁻²", "meter per minute squared")]
         [TestCase("m/min²", "meter per minute squared")]
+        [TestCase("m/s^2", "meter per second squared")]
+        [TestCase("m*s^-2", "meter per second squared")]
+        [TestCase("m/s2", "meter per second squared")]
+        [TestCase("m.s-2", "meter per second squared")]
+        [TestCase(" m / s^2 ", "meter per second squared")]
         public void AccelerationUnit_CorrectlyParsed(string toParse, string expectedName)
         {
             AccelerationUnit accelerationUnit = AccelerationUnit.Parse(toParse, CultureInfo.InvariantCulture);

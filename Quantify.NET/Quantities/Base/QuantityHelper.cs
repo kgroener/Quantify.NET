@@ -50,23 +50,87 @@ namespace Quantify.NET.Quantities.Base
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : Unit<TDeltaUnit, TValue>, IUnitMetadata<TDeltaUnit>
         {
-            format ??= "{V} {U}";
-            string valueFormat = format;
-            string unitFormat = format;
-            var valueFormatMatch = Regexes.ValueRegex.Match(valueFormat);
+            if (format is null or "" or "{V} {U}")
+            {
+                return $"{quantity.Value.ToString(string.Empty, formatProvider)} {quantity.Unit.ToString(string.Empty, formatProvider)}";
+            }
+
+            if (!format.Contains('{'))
+            {
+                // Shorthand: "<valueFormat>|<unitFormat>", e.g. "F2", "F2|af", "|f"
+                var separatorIndex = format.IndexOf('|');
+                var shortValueFormat = separatorIndex < 0 ? format : format[..separatorIndex];
+                var shortUnitFormat = separatorIndex < 0 ? string.Empty : format[(separatorIndex + 1)..];
+                return $"{quantity.Value.ToString(shortValueFormat, formatProvider)} {quantity.Unit.ToString(shortUnitFormat, formatProvider)}";
+            }
+
+            string valueFormat = string.Empty;
+            string unitFormat = string.Empty;
+            var valueFormatMatch = Regexes.ValueRegex.Match(format);
             if (valueFormatMatch.Success)
             {
                 valueFormat = valueFormatMatch.Groups["VALUE_FORMAT"].Value;
             }
 
-            var unitFormatMatch = Regexes.UnitRegex.Match(unitFormat);
+            var unitFormatMatch = Regexes.UnitRegex.Match(format);
             if (unitFormatMatch.Success)
             {
-                unitFormat = $"{unitFormatMatch.Groups["TYPE"].Value}{unitFormatMatch.Groups["UNIT_FORMAT"].Value}";
+                unitFormat = unitFormatMatch.Groups["UNIT_FORMAT"].Value;
             }
 
             var str = Regexes.ValueRegex.Replace(format, quantity.Value.ToString(valueFormat, formatProvider));
             return Regexes.UnitRegex.Replace(str, quantity.Unit.ToString(unitFormat, formatProvider));
+        }
+
+        public static bool TryFormat<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(this TQuantity quantity, Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+            where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
+            where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDeltaUnit : Unit<TDeltaUnit, TValue>, IUnitMetadata<TDeltaUnit>
+        {
+            if (format.IsEmpty || format.SequenceEqual("{V} {U}"))
+            {
+                return TryFormatValueAndUnit<TValue, TUnit>(quantity.Value, quantity.Unit, destination, out charsWritten, default, default, provider);
+            }
+
+            if (format.IndexOf('{') < 0)
+            {
+                var separatorIndex = format.IndexOf('|');
+                var shortValueFormat = separatorIndex < 0 ? format : format[..separatorIndex];
+                var shortUnitFormat = separatorIndex < 0 ? ReadOnlySpan<char>.Empty : format[(separatorIndex + 1)..];
+                return TryFormatValueAndUnit<TValue, TUnit>(quantity.Value, quantity.Unit, destination, out charsWritten, shortValueFormat, shortUnitFormat, provider);
+            }
+
+            var formatted = quantity.ToString<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(format.ToString(), provider);
+            if (formatted.AsSpan().TryCopyTo(destination))
+            {
+                charsWritten = formatted.Length;
+                return true;
+            }
+
+            charsWritten = 0;
+            return false;
+        }
+
+        private static bool TryFormatValueAndUnit<TValue, TUnit>(TValue value, TUnit unit, Span<char> destination, out int charsWritten, ReadOnlySpan<char> valueFormat, ReadOnlySpan<char> unitFormat, IFormatProvider? provider)
+            where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+        {
+            charsWritten = 0;
+            if (!value.TryFormat(destination, out int valueWritten, valueFormat, provider) || valueWritten >= destination.Length)
+            {
+                return false;
+            }
+
+            destination[valueWritten] = ' ';
+            if (!unit.TryFormat(destination[(valueWritten + 1)..], out int unitWritten, unitFormat, provider))
+            {
+                return false;
+            }
+
+            charsWritten = valueWritten + 1 + unitWritten;
+            return true;
         }
 
         public static TQuantity Parse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(string s, IFormatProvider? provider)
@@ -99,20 +163,48 @@ namespace Quantify.NET.Quantities.Base
 
             s = s.Trim();
 
-            if (!char.IsDigit(s[0]))
+            var nfi = NumberFormatInfo.GetInstance(provider);
+
+            int i = 0;
+            var span = s.AsSpan();
+
+            if (span.StartsWith(nfi.NegativeSign, StringComparison.Ordinal))
+            {
+                i += nfi.NegativeSign.Length;
+            }
+            else if (span.StartsWith(nfi.PositiveSign, StringComparison.Ordinal))
+            {
+                i += nfi.PositiveSign.Length;
+            }
+
+            if (i >= span.Length || !char.IsDigit(span[i]))
             {
                 result = default;
                 return false;
             }
 
-            var frmt = provider as CultureInfo ?? CultureInfo.CurrentCulture;
-
-            int i = 0;
-            var span = s.AsSpan();
-
             while (i < span.Length && (char.IsDigit(span[i]) || span[i] == '.' || span[i] == ','))
             {
                 i++;
+            }
+
+            if (i < span.Length && (span[i] == 'e' || span[i] == 'E'))
+            {
+                int j = i + 1;
+                if (j < span.Length && (span[j] == '+' || span[j] == '-'))
+                {
+                    j++;
+                }
+
+                if (j < span.Length && char.IsDigit(span[j]))
+                {
+                    while (j < span.Length && char.IsDigit(span[j]))
+                    {
+                        j++;
+                    }
+
+                    i = j;
+                }
             }
 
             if (!TValue.TryParse(span[..i], NumberStyles.Float | NumberStyles.AllowThousands, provider, out TValue value))

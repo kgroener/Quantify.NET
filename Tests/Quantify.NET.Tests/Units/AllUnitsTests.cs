@@ -23,6 +23,7 @@ namespace Quantify.NET.Tests.Units
         public void TestUnit(IUnit unit, IUnit baseUnit, MethodInfo parseMethod, MethodInfo convertMethod)
         {
             Assert.That(unit, Is.Not.Null);
+            Assert.That(unit.Abbreviation, Does.Not.StartWith("u"), "Abbreviations starting with 'u' conflict with the ASCII micro prefix");
             Assert.That(unit, Is.EqualTo((IUnit)parseMethod.Invoke(null, [unit.Abbreviation, null])));
 
             var a = (double)convertMethod.Invoke(unit, [1d, baseUnit]);

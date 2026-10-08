@@ -1,4 +1,4 @@
-﻿![alt text](SolutionItems/Quantify.NET_Social.png)
+![alt text](SolutionItems/Quantify.NET_Social.png)
 
 # Quantify.NET
 
@@ -26,8 +26,8 @@ Install-Package Quantify.NET
 
 ### Basic usage
 ```csharp
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Create a new quantity
 Length meters = Length.Of(5, LengthUnit.Meter);
@@ -40,8 +40,8 @@ Length lengthInFeet = meters.ConvertTo(LengthUnit.Foot);
 ### More complex units
 ```csharp
 
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Create more complex units (1 Watt == 1 kg * m^2 / s^3))
 Power power = Power.Of(5, PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed);
@@ -53,8 +53,8 @@ Power powerInDecibelMilliwatts = power.ConvertTo(PowerUnit.DecibelMilliwatt);
 ### Parsing
 
 ```csharp
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Parse a quantity
 Length length = Length.Parse("5 m");
@@ -68,8 +68,8 @@ PowerUnit powerUnit = PowerUnit.Parse("kg.m².s⁻³");
 ### Arithmetic operations
 ```csharp
 
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Create a new quantity
 Length length1 = Length.Of(500, LengthUnit.Mile);
@@ -82,7 +82,7 @@ Length length3 = length1 + length2;
 Length length4 = length1 - length2;
 
 // Substract or add non-absolute quantities
-Temperature t = Temperature.Of(10, TemperatureUnit.Celsius) + TemperatureDifference.Of(32, TemperatureDifferenceUnit.Fahrenheit);
+Temperature t = Temperature.Of(10, TemperatureUnit.DegreesCelsius) + TemperatureDifference.Of(32, TemperatureDifferenceUnit.DegreesFahrenheit);
 
 // Multiply a quantity with a scalar
 Length length5 = length1 * 5;
@@ -96,11 +96,73 @@ Velocity velocity = length1 / Time.Of(10, TimeUnit.Minute);
 
 ```
 
+### Formatting
+
+Quantities and units implement `IFormattable`, so they can be formatted using `ToString(format, provider)` or string interpolation.
+
+```csharp
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
+
+var acceleration = Acceleration.Of(9.81, AccelerationUnit.Meter.Per.Second.Squared);
+
+// Default
+acceleration.ToString();                    // "9.81 m.s⁻²"
+
+// Template with value ({V}) and unit ({U}) placeholders
+acceleration.ToString("{V:F1} {U}");        // "9.8 m.s⁻²"
+acceleration.ToString("{V} {U:n}");         // "9.81 meter per second squared"
+acceleration.ToString("{V:F1} {U:af}");     // "9.8 m/s^2"
+
+// Shorthand: "<valueFormat>|<unitFormat>"
+acceleration.ToString("F1");                // "9.8 m.s⁻²"
+acceleration.ToString("F1|af");             // "9.8 m/s^2"
+acceleration.ToString("|f");                // "9.81 m/s²"
+
+// Units can be formatted directly as well
+var pressure = PressureUnit.Parse("kg.m⁻¹.s⁻²");
+pressure.ToString("f", null);               // "kg/(m.s²)"
+pressure.ToString("fd", null);              // "kg/(m·s²)"
+pressure.ToString("af*", null);             // "kg/(m*s^2)"
+FrequencyUnit.Per.Second.ToString("f", null); // "1/s"
+```
+
+The value format (`{V:...}` or the part before `|`) accepts any standard or custom .NET numeric format string (e.g. `F2`, `N0`, `E3`).
+
+The unit format (`{U:...}` or the part after `|`) accepts the following flags, which can be combined:
+
+|Flag|Description|Example (kg.m⁻¹.s⁻²)
+|---|---|---
+|`u` (default)|Abbreviation|`kg.m⁻¹.s⁻²`
+|`n`|Full unit name|`kilogram per meter per second squared`
+|`a`|Plain ASCII: powers as `^n`, `µ` as `u`|`kg.m^-1.s^-2`
+|`f`|Fraction (non-reciprocal) notation|`kg/(m.s²)`
+|`d`|Middle dot (`·`) as separator|`kg·m⁻¹·s⁻²`
+|`*`|Asterisk (`*`) as separator|`kg*m⁻¹*s⁻²`
+
+can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`).
+
+### JSON serialization
+
+Register the System.Text.Json converters once on your options:
+
+```csharp
+using Quantify.NET.Serialization;
+
+var options = new JsonSerializerOptions().AddQuantifyConverters();
+JsonSerializer.Serialize(Length.Of(5, LengthUnit.Meter), options);   // {"value":5,"unit":"m"}
+
+var compact = new JsonSerializerOptions().AddQuantifyConverters(QuantityJsonFormat.String);
+JsonSerializer.Serialize(Length.Of(5, LengthUnit.Meter), compact);    // "5 m"
+```
+
+When reading, both forms are accepted regardless of the configured output format. Units are parsed like `Parse`, so ASCII notation such as `"m/s^2"` works. Unit properties (e.g. `LengthUnit`) are serialized as their abbreviation. Invalid input throws a `JsonException`.
+
 ### Comparison
 ```csharp
 
-using Quantify.Quantities;
-using Quantify.Quantities.Units;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 // Create quantities
 var length1 = Length.Of(5, LengthUnit.Meter);
@@ -177,7 +239,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Jerk|m.s^-3|The rate of change of acceleration over time.|[link](https://en.wikipedia.org/wiki/Jerk_%28physics%29)
 |KinematicViscosity|m\^2.s^-1|Kinematic viscosity is defined as the ratio of dynamic viscosity to density.|[link](https://en.wikipedia.org/wiki/Kinematic_viscosity)
 |Length|m|Length is a measure of distance between two points.|[link](https://en.wikipedia.org/wiki/Length)
-|LinearDensity|kg.m^-1|lineair density is a measure of mass per unit of length|[link](https://en.wikipedia.org/wiki/Linear_density)
+|LinearDensity|kg.m^-1|linear density is a measure of mass per unit of length|[link](https://en.wikipedia.org/wiki/Linear_density)
 |LuminousFlux|lm|luminous flux is the measure of the perceived power of light|[link](https://en.wikipedia.org/wiki/Luminous_flux)
 |LuminousIntensity|cd|Luminous intensity is a measure of the wavelength-weighted power emitted by a light source in a particular direction per unit solid angle, based on the luminosity function, a standardized model of the sensitivity of the human eye.|[link](https://en.wikipedia.org/wiki/Luminous_intensity)
 |MagneticFieldStrength|A.m^-1|The strenght of a magnetic field|[link](https://en.wikipedia.org/wiki/Magnetic_field#The_H-field)
@@ -199,20 +261,20 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Pop|m.s^-6|Pop is the sixth derivative of position|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position#Sixth_derivative)
 |Power|W|Power is the rate at which work is done or energy is transferred.|[link](https://en.wikipedia.org/wiki/Power_%28physics%29)
 |Pressure|Pa|Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.|[link](https://en.wikipedia.org/wiki/Pressure)
-|PressureGradient|Pa.m^-1|description|TODO
-|Radiance|W.sr^-1.m^-2|description|TODO
-|RadiantIntensity|W.sr^-1|description|TODO
-|Radioactivity|Bq|description|TODO
-|ReactionRate|mol.m^-3.s^-1|description|TODO
+|PressureGradient|Pa.m^-1|Pressure gradient is the change of pressure per unit of length.|[link](https://en.wikipedia.org/wiki/Pressure_gradient)
+|Radiance|W.sr^-1.m^-2|Radiance is the radiant flux emitted per unit solid angle per unit projected area.|[link](https://en.wikipedia.org/wiki/Radiance)
+|RadiantIntensity|W.sr^-1|Radiant intensity is the radiant flux emitted per unit solid angle.|[link](https://en.wikipedia.org/wiki/Radiant_intensity)
+|Radioactivity|Bq|Radioactivity is the number of nuclear decays per unit of time.|[link](https://en.wikipedia.org/wiki/Becquerel)
+|ReactionRate|mol.m^-3.s^-1|Reaction rate is the amount of substance converted per unit volume per unit time.|[link](https://en.wikipedia.org/wiki/Reaction_rate)
 |Snap|m.s^-4|Snap is the fourth time derivative of position.|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position#Sixth_derivative)
 |SolidAngle|sr|In geometry, a solid angle is a measure of the amount of the field of view from some particular point that a given object covers. That is, it is a measure of how large the object appears to an observer looking from that point.|[link](https://en.wikipedia.org/wiki/Solid_angle)
-|SpecificHeatCapacity|J.K^-1.kg^-1|description|TODO
+|SpecificHeatCapacity|J.K^-1.kg^-1|Specific heat capacity is the heat required to raise the temperature of a unit mass by one unit of temperature.|[link](https://en.wikipedia.org/wiki/Specific_heat_capacity)
 |Temperature|K| Temperature is a physical quantity that quantitatively expresses the attribute of hotness or coldness. It reflects the average kinetic energy of the vibrating and colliding atoms making up a substance.|[link](https://en.wikipedia.org/wiki/Temperature)
-|TemperatureGradient|K.m^-1|description|TODO
-|ThermalConductivity|W.m^-1.K^-1|description|TODO
-|ThermalInsulance|m^2.K.W^-1|description|TODO
-|ThermalResistance|K.W^-1|description|TODO
-|ThermalResistivity|K.m.W^-1|description|TODO
+|TemperatureGradient|K.m^-1|Temperature gradient is the change of temperature per unit of length.|[link](https://en.wikipedia.org/wiki/Temperature_gradient)
+|ThermalConductivity|W.m^-1.K^-1|Thermal conductivity is the ability of a material to conduct heat.|[link](https://en.wikipedia.org/wiki/Thermal_conductivity_and_resistivity)
+|ThermalInsulance|m^2.K.W^-1|Thermal insulance (R-value) is the temperature difference required to drive one unit of heat flux.|[link](https://en.wikipedia.org/wiki/R-value_(insulation))
+|ThermalResistance|K.W^-1|Thermal resistance is the temperature difference required to drive one unit of heat flow.|[link](https://en.wikipedia.org/wiki/Thermal_resistance)
+|ThermalResistivity|K.m.W^-1|Thermal resistivity is the reciprocal of thermal conductivity.|[link](https://en.wikipedia.org/wiki/Thermal_conductivity_and_resistivity)
 |Time|s|Time is the indefinite continued progress of existence and events that occur in an apparently irreversible succession from the past, through the present, into the future.|[link](https://en.wikipedia.org/wiki/Time)
 |Torque|N.m|Torque is a measure of the force that can cause an object to rotate about an axis.|[link](https://en.wikipedia.org/wiki/Torque)
 |Velocity|m.s^-1|Velocity is the rate of change of the position of an object with respect to a frame of reference.|[link](https://en.wikipedia.org/wiki/Velocity)

@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities
     /// Represents a unit of linear density, defined as mass per unit length.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct LineairDensity : IQuantity<LineairDensity, double, LineairDensityUnit>
+    public readonly partial struct LinearDensity : IQuantity<LinearDensity, double, LinearDensityUnit>
     {
     }
 }

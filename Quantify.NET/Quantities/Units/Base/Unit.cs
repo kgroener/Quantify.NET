@@ -36,18 +36,23 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]> Compositions;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly Dictionary<(string, string), Func<TValue, TValue>> Conversions;
+        private static readonly ConcurrentDictionary<(string, string), Func<TValue, TValue>> Conversions;
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly ConcurrentDictionary<string, TUnit> UnitCache;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly Dictionary<string, (TUnit Unit, IUnit[] Components)> UnitComponents;
+        private static readonly ConcurrentDictionary<string, (TUnit Unit, IUnit[] Components)> UnitComponents;
+
+        // ReSharper disable once StaticMemberInGenericType
+        private static readonly object CustomUnitsLock = new();
+
+        private static TUnit[]? _unitsCache;
 
         static Unit()
         {
-            Conversions = new Dictionary<(string, string), Func<TValue, TValue>>();
-            UnitComponents = new Dictionary<string, (TUnit Unit, IUnit[] Components)>();
+            Conversions = new ConcurrentDictionary<(string, string), Func<TValue, TValue>>();
+            UnitComponents = new ConcurrentDictionary<string, (TUnit Unit, IUnit[] Components)>();
             UnitCache = new ConcurrentDictionary<string, TUnit>();
 
             BaseUnits = new Lazy<TUnit[]>(GenerateUnits);
@@ -84,6 +89,7 @@ namespace Quantify.NET.Quantities.Units.Base
             Name = name;
             IsMetricPrefixAllowed = isPrefixAllowed;
             FactorToBase = factorToBase;
+            _factorToBaseDouble = double.CreateChecked(factorToBase);
         }
 
         /// <summary>
@@ -95,23 +101,42 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="conversionFromSI"></param>
         protected Unit(string abbreviation, string name, Func<TValue, TValue> conversionToSI, Func<TValue, TValue> conversionFromSI)
         {
-            Abbreviation = abbreviation;
-            Name = name;
+            Abbreviation          = abbreviation;
+            Name                  = name;
             IsMetricPrefixAllowed = false;
+            _factorToBaseDouble   = 0;
 
-            Conversions.Add((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
-            Conversions.Add((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
+            AddConversion((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
+            AddConversion((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
             Conversions.TryAdd((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
             Conversions.TryAdd((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
         /// <inheritdoc />
-        public static TUnit[] Units => BaseUnits.Value.Concat(CustomUnits).ToArray();
+        public static TUnit[] Units => _unitsCache ?? BuildUnitsCache();
+
+        private static TUnit[] BuildUnitsCache()
+        {
+            lock (CustomUnitsLock)
+            {
+                return _unitsCache = BaseUnits.Value.Concat(CustomUnits).ToArray();
+            }
+        }
+
+        private static void AddConversion((string, string) key, Func<TValue, TValue> conversion)
+        {
+            if (!Conversions.TryAdd(key, conversion))
+            {
+                throw new ArgumentException($"A conversion from {key.Item1} to {key.Item2} is already registered.");
+            }
+        }
+
+        private readonly double _factorToBaseDouble;
 
         internal bool IsMetricPrefixAllowed { get; }
         internal TValue FactorToBase { get; }
 
-        double IUnit.FactorToBase => double.CreateChecked(FactorToBase);
+        double IUnit.FactorToBase => _factorToBaseDouble;
 
         /// <inheritdoc />
         static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.CreateFrom(None unit1, TUnit unit2)
@@ -132,17 +157,27 @@ namespace Quantify.NET.Quantities.Units.Base
             return unit;
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        ///     Formats the unit.
+        /// </summary>
+        /// <param name="format">
+        ///     Combinable format flags: <c>u</c> abbreviation (default), <c>n</c> full name, <c>a</c> plain ASCII (e.g. m.s^-2),
+        ///     <c>f</c> fraction notation (e.g. m/s²), <c>d</c> middle dot separator (e.g. kg·m²), <c>*</c> asterisk separator.
+        /// </param>
+        /// <param name="formatProvider"></param>
         public string ToString(string? format, IFormatProvider? formatProvider)
         {
-            char type = format?.Length > 0 ? format[0] : 'u';
-
-            if (type is 'u')
+            if (string.IsNullOrEmpty(format))
             {
                 return Abbreviation;
             }
 
-            return Name;
+            if (format.IndexOfAny(['u', 'a', 'A', 'f', 'F', 'd', 'D', '*']) < 0)
+            {
+                return Name;
+            }
+
+            return UnitFormatter.Format(Abbreviation, Name, format);
         }
 
         /// <summary>
@@ -312,6 +347,33 @@ namespace Quantify.NET.Quantities.Units.Base
             return ToString("u", CultureInfo.CurrentCulture);
         }
 
+        /// <inheritdoc/>
+        public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+        {
+            string formatted;
+            if (format.IsEmpty)
+            {
+                formatted = Abbreviation;
+            }
+            else if (format.IndexOfAny(['u', 'a', 'A', 'f', 'F', 'd', 'D', '*']) < 0)
+            {
+                formatted = Name;
+            }
+            else
+            {
+                formatted = UnitFormatter.Format(Abbreviation, Name, format.ToString());
+            }
+
+            if (formatted.AsSpan().TryCopyTo(destination))
+            {
+                charsWritten = formatted.Length;
+                return true;
+            }
+
+            charsWritten = 0;
+            return false;
+        }
+
         /// <summary>
         ///     Converts the value to the specified unit.
         /// </summary>
@@ -369,7 +431,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="conversion"></param>
         public static void RegisterExplicitConversion(TUnit from, TUnit to, Func<TValue, TValue> conversion)
         {
-            Conversions.Add((from.Abbreviation, to.Abbreviation), conversion);
+            AddConversion((from.Abbreviation, to.Abbreviation), conversion);
         }
 
         /// <summary>
@@ -388,9 +450,14 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new ArgumentException($"Unit with abbreviation {abbreviation} already exists.");
             }
 
-            if (!CustomUnits.Add(unit))
+            lock (CustomUnitsLock)
             {
-                throw new ArgumentException($"Custom unit already exists.");
+                if (!CustomUnits.Add(unit))
+                {
+                    throw new ArgumentException($"Custom unit already exists.");
+                }
+
+                _unitsCache = null;
             }
 
             return unit;
@@ -739,7 +806,101 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
-            return TryGetComponents(s, out _, out unit);
+            if (TryGetComponents(s, out _, out unit))
+            {
+                return true;
+            }
+
+            // ASCII micro prefix: "um" -> "µm". Only applied when the remainder is a known unit, so canonical matches always take precedence.
+            if (s.Length > 1 && s[0] == 'u')
+            {
+                var micro = MetricUnitPrefix.Micro.SymbolPrefix + s[1..];
+                unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, micro) == 0);
+                if (unit != null)
+                {
+                    return true;
+                }
+            }
+
+            var normalized = NormalizeAsciiNotation(s);
+            if (normalized is null || normalized == s)
+            {
+                return false;
+            }
+
+            unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, normalized) == 0);
+            if (unit != null)
+            {
+                return true;
+            }
+
+            if (TryGetComponents(normalized, out _, out unit))
+            {
+                return true;
+            }
+
+            var microNormalized = NormalizeAsciiNotation(s, replaceAsciiMicro: true);
+            return microNormalized is not null && microNormalized != normalized && TryGetComponents(microNormalized, out _, out unit);
+        }
+
+        /// <summary>
+        /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "1/s", "m2") to the canonical notation (e.g. "m.s⁻²").
+        /// Returns null if the input cannot be tokenized.
+        /// </summary>
+        private static string? NormalizeAsciiNotation(string s, bool replaceAsciiMicro = false)
+        {
+            var input = new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
+                .Replace('*', '.')
+                .Replace('·', '.')
+                .Replace('×', '.');
+
+            if (input.StartsWith("1/", StringComparison.Ordinal))
+            {
+                input = input[1..];
+            }
+
+            var builder = new StringBuilder();
+            var position = 0;
+            foreach (Match match in Regexes.AsciiUnitTokenRegex.Matches(input))
+            {
+                if (match.Length == 0)
+                {
+                    break;
+                }
+
+                var power = 1;
+                var powerGroup = match.Groups["POWER"];
+                if (powerGroup.Success && !int.TryParse(powerGroup.Value.TrimStart('^').ReplaceSuperscriptNumbers(), out power))
+                {
+                    return null;
+                }
+
+                if (match.Groups["OPERATOR"].Value == "/")
+                {
+                    power *= -1;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.Append('.');
+                }
+
+                var unitText = match.Groups["UNIT"].Value;
+                if (replaceAsciiMicro && unitText.Length > 1 && unitText[0] == 'u')
+                {
+                    unitText = MetricUnitPrefix.Micro.SymbolPrefix + unitText[1..];
+                }
+
+                builder.Append(unitText);
+                if (power != 1)
+                {
+                    builder.Append(power.ConvertToSuperscript());
+                }
+
+                position += match.Length;
+            }
+
+            return position == input.Length && builder.Length > 0 ? builder.ToString() : null;
         }
 
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit, TUnit[] baseUnits)

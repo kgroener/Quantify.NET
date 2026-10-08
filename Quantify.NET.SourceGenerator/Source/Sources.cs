@@ -143,6 +143,12 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
+        public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+        {
+            return this.TryFormat<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(destination, out charsWritten, format, provider);
+        }
+
+        /// <inheritdoc />
         public static #{QUANTITY_NAME}# Parse(string s)
         {
             return QuantityHelper.Parse<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, null);
@@ -591,8 +597,9 @@ namespace #{NAMESPACE}#
             /// <inheritdoc />
             public override IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit> Create(MetricUnitPrefix prefix)
             {
-                _prefix = prefix;
-                return this;
+                var builder = (TSelf)MemberwiseClone();
+                builder._prefix = prefix;
+                return builder;
             }
         }
 

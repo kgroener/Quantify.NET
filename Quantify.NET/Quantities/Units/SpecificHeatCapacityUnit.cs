@@ -4,14 +4,40 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
+using CompositeSpecificHeatCapacityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.HeatUnit,
+    Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+    Quantify.NET.Quantities.Units.TemperatureDifferenceUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.HeatUnit,
+        Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<
+            Quantify.NET.Quantities.Units.HeatUnit,
+            Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+            Quantify.NET.Quantities.Units.SpecificHeatCapacityUnit>>>;
+
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
     /// Specific heat capacity is the heat required to raise the temperature of a unit of mass by one unit of temperature.
     /// </summary>
     [GeneratedUnit]
-    public sealed partial record SpecificHeatCapacityUnit : ICompositeUnit<HeatUnit, TemperatureDifferenceUnit, MassUnit>
+    public sealed partial record SpecificHeatCapacityUnit :
+        ICompositeUnit<HeatUnit, TemperatureDifferenceUnit, MassUnit>, HeatUnit.IStaticHeatUnits<CompositeSpecificHeatCapacityUnitBuilder>
     {
+        /// <inheritdoc/>
+        public static CompositeSpecificHeatCapacityUnitBuilder Btu { get; } = HeatUnit.Btu;
+
+        /// <inheritdoc/>
+        public static CompositeSpecificHeatCapacityUnitBuilder Calorie { get; } = HeatUnit.Calorie;
+
+        /// <inheritdoc/>
+        public static CompositeSpecificHeatCapacityUnitBuilder Joule { get; } = HeatUnit.Joule;
+
+        /// <inheritdoc/>
+        public static CompositeSpecificHeatCapacityUnitBuilder Erg { get; } = HeatUnit.Erg;
+
+        /// <inheritdoc/>
+        public static CompositeSpecificHeatCapacityUnitBuilder Foe { get; } = HeatUnit.Foe;
+
         /// <inheritdoc />
         public static SpecificHeatCapacityUnit SIBaseUnit { get; } = CreateFrom(HeatUnit.Joule, TemperatureDifferenceUnit.Kelvin, MassUnit.SIBaseUnit);
 
@@ -66,6 +92,30 @@ namespace Quantify.NET.Quantities.Units
             unit1 = null;
             unit2 = null;
             return false;
+        }
+
+        partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            HeatUnit.IBaseHeatUnits<CompositeSpecificHeatCapacityUnitBuilder>
+        {
+            /// <inheritdoc/>
+            public CompositeSpecificHeatCapacityUnitBuilder Btu => HeatUnit.Btu.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeSpecificHeatCapacityUnitBuilder Calorie => HeatUnit.Calorie.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeSpecificHeatCapacityUnitBuilder Joule => HeatUnit.Joule.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeSpecificHeatCapacityUnitBuilder Erg => HeatUnit.Erg.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeSpecificHeatCapacityUnitBuilder Foe => HeatUnit.Foe.GetPrefixedUnit(_prefix);
+        }
+
+        partial interface IPrefixableSpecificHeatCapacityUnits<out TCompositeUnit> :
+            HeatUnit.IPrefixableBaseHeatUnits<CompositeSpecificHeatCapacityUnitBuilder>
+        {
         }
     }
 }

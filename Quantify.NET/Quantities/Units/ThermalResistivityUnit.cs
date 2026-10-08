@@ -4,14 +4,51 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
+using CompositeThermalResistivityUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+    Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+    Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+        Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+        Quantify.NET.Quantities.Units.LengthUnit,
+        Quantify.NET.Quantities.Units.PowerUnit,
+        Quantify.NET.Quantities.Units.PowerUnit.CompositeUnitBuilder<
+            Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
+                Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+                Quantify.NET.Quantities.Units.LengthUnit>,
+            Quantify.NET.Quantities.Units.ThermalResistivityUnit>>>;
+
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
     /// Thermal resistivity is the reciprocal of thermal conductivity.
     /// </summary>
     [GeneratedUnit]
-    public sealed partial record ThermalResistivityUnit : ICompositeUnit<TemperatureDifferenceUnit, LengthUnit, PowerUnit>
+    public sealed partial record ThermalResistivityUnit :
+        ICompositeUnit<TemperatureDifferenceUnit, LengthUnit, PowerUnit>, TemperatureDifferenceUnit.IStaticTemperatureDifferenceUnits<CompositeThermalResistivityUnitBuilder>
     {
+        /// <inheritdoc/>
+        public static CompositeThermalResistivityUnitBuilder Kelvin { get; } = TemperatureDifferenceUnit.Kelvin;
+
+        /// <inheritdoc/>
+        public static CompositeThermalResistivityUnitBuilder DegreesCelsius { get; } = TemperatureDifferenceUnit.DegreesCelsius;
+
+        /// <inheritdoc/>
+        public static CompositeThermalResistivityUnitBuilder DegreesFahrenheit { get; } = TemperatureDifferenceUnit.DegreesFahrenheit;
+
+        /// <inheritdoc/>
+        public static CompositeThermalResistivityUnitBuilder DegreesRankine { get; } = TemperatureDifferenceUnit.DegreesRankine;
+
+        /// <inheritdoc/>
+        public static CompositeThermalResistivityUnitBuilder DegreesRømer { get; } = TemperatureDifferenceUnit.DegreesRømer;
+
+        /// <inheritdoc/>
+        public static CompositeThermalResistivityUnitBuilder DegreesRéaumur { get; } = TemperatureDifferenceUnit.DegreesRéaumur;
+
+        /// <inheritdoc/>
+        public static CompositeThermalResistivityUnitBuilder DegreesDelisle { get; } = TemperatureDifferenceUnit.DegreesDelisle;
+
+        /// <inheritdoc/>
+        public static CompositeThermalResistivityUnitBuilder DegreesNewton { get; } = TemperatureDifferenceUnit.DegreesNewton;
+
         /// <inheritdoc />
         public static ThermalResistivityUnit SIBaseUnit { get; } = CreateFrom(TemperatureDifferenceUnit.Kelvin, LengthUnit.Meter, PowerUnit.Watt);
 
@@ -66,6 +103,39 @@ namespace Quantify.NET.Quantities.Units
             unit1 = null;
             unit2 = null;
             return false;
+        }
+
+        partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            TemperatureDifferenceUnit.IBaseTemperatureDifferenceUnits<CompositeThermalResistivityUnitBuilder>
+        {
+            /// <inheritdoc/>
+            public CompositeThermalResistivityUnitBuilder Kelvin => TemperatureDifferenceUnit.Kelvin.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalResistivityUnitBuilder DegreesCelsius => TemperatureDifferenceUnit.DegreesCelsius.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalResistivityUnitBuilder DegreesFahrenheit => TemperatureDifferenceUnit.DegreesFahrenheit.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalResistivityUnitBuilder DegreesRankine => TemperatureDifferenceUnit.DegreesRankine.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalResistivityUnitBuilder DegreesRømer => TemperatureDifferenceUnit.DegreesRømer.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalResistivityUnitBuilder DegreesRéaumur => TemperatureDifferenceUnit.DegreesRéaumur.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalResistivityUnitBuilder DegreesDelisle => TemperatureDifferenceUnit.DegreesDelisle.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeThermalResistivityUnitBuilder DegreesNewton => TemperatureDifferenceUnit.DegreesNewton.GetPrefixedUnit(_prefix);
+        }
+
+        partial interface IPrefixableThermalResistivityUnits<out TCompositeUnit> :
+            TemperatureDifferenceUnit.IPrefixableBaseTemperatureDifferenceUnits<CompositeThermalResistivityUnitBuilder>
+        {
         }
     }
 }

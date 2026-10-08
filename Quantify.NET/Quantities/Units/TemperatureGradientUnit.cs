@@ -3,14 +3,46 @@ using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
+using CompositeTemperatureGradientUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+    Quantify.NET.Quantities.Units.LengthUnit,
+    Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.TemperatureDifferenceUnit,
+        Quantify.NET.Quantities.Units.TemperatureGradientUnit>>;
+
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
     /// Temperature gradient is the change of temperature per unit of length.
     /// </summary>
     [GeneratedUnit]
-    public sealed partial record TemperatureGradientUnit : ICompositeUnit<TemperatureDifferenceUnit, LengthUnit>
+    public sealed partial record TemperatureGradientUnit :
+        ICompositeUnit<TemperatureDifferenceUnit, LengthUnit>, TemperatureDifferenceUnit.IStaticTemperatureDifferenceUnits<CompositeTemperatureGradientUnitBuilder>
     {
+        /// <inheritdoc/>
+        public static CompositeTemperatureGradientUnitBuilder Kelvin { get; } = TemperatureDifferenceUnit.Kelvin;
+
+        /// <inheritdoc/>
+        public static CompositeTemperatureGradientUnitBuilder DegreesCelsius { get; } = TemperatureDifferenceUnit.DegreesCelsius;
+
+        /// <inheritdoc/>
+        public static CompositeTemperatureGradientUnitBuilder DegreesFahrenheit { get; } = TemperatureDifferenceUnit.DegreesFahrenheit;
+
+        /// <inheritdoc/>
+        public static CompositeTemperatureGradientUnitBuilder DegreesRankine { get; } = TemperatureDifferenceUnit.DegreesRankine;
+
+        /// <inheritdoc/>
+        public static CompositeTemperatureGradientUnitBuilder DegreesRømer { get; } = TemperatureDifferenceUnit.DegreesRømer;
+
+        /// <inheritdoc/>
+        public static CompositeTemperatureGradientUnitBuilder DegreesRéaumur { get; } = TemperatureDifferenceUnit.DegreesRéaumur;
+
+        /// <inheritdoc/>
+        public static CompositeTemperatureGradientUnitBuilder DegreesDelisle { get; } = TemperatureDifferenceUnit.DegreesDelisle;
+
+        /// <inheritdoc/>
+        public static CompositeTemperatureGradientUnitBuilder DegreesNewton { get; } = TemperatureDifferenceUnit.DegreesNewton;
+
         /// <inheritdoc />
         public static TemperatureGradientUnit SIBaseUnit { get; } = CreateFrom(TemperatureDifferenceUnit.Kelvin, LengthUnit.Meter);
 
@@ -44,6 +76,39 @@ namespace Quantify.NET.Quantities.Units
         public bool TryGetComponents([NotNullWhen(true)] out TemperatureDifferenceUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
         {
             return TryGetComponents<TemperatureDifferenceUnit, LengthUnit>(out unit1, out unit2);
+        }
+
+        partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            TemperatureDifferenceUnit.IBaseTemperatureDifferenceUnits<CompositeTemperatureGradientUnitBuilder>
+        {
+            /// <inheritdoc/>
+            public CompositeTemperatureGradientUnitBuilder Kelvin => TemperatureDifferenceUnit.Kelvin.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeTemperatureGradientUnitBuilder DegreesCelsius => TemperatureDifferenceUnit.DegreesCelsius.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeTemperatureGradientUnitBuilder DegreesFahrenheit => TemperatureDifferenceUnit.DegreesFahrenheit.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeTemperatureGradientUnitBuilder DegreesRankine => TemperatureDifferenceUnit.DegreesRankine.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeTemperatureGradientUnitBuilder DegreesRømer => TemperatureDifferenceUnit.DegreesRømer.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeTemperatureGradientUnitBuilder DegreesRéaumur => TemperatureDifferenceUnit.DegreesRéaumur.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeTemperatureGradientUnitBuilder DegreesDelisle => TemperatureDifferenceUnit.DegreesDelisle.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeTemperatureGradientUnitBuilder DegreesNewton => TemperatureDifferenceUnit.DegreesNewton.GetPrefixedUnit(_prefix);
+        }
+
+        partial interface IPrefixableTemperatureGradientUnits<out TCompositeUnit> :
+            TemperatureDifferenceUnit.IPrefixableBaseTemperatureDifferenceUnits<CompositeTemperatureGradientUnitBuilder>
+        {
         }
     }
 }

@@ -4,14 +4,47 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
+using CompositeRadianceUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.PowerUnit,
+    Quantify.NET.Quantities.Units.SolidAngleUnit,
+    Quantify.NET.Quantities.Units.SolidAngleUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.PowerUnit,
+        Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+            Quantify.NET.Quantities.Units.PowerUnit,
+            Quantify.NET.Quantities.Units.SolidAngleUnit,
+            Quantify.NET.Quantities.Units.LengthUnit,
+            Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+                Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
+                    Quantify.NET.Quantities.Units.PowerUnit,
+                    Quantify.NET.Quantities.Units.SolidAngleUnit>,
+                Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+                    Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
+                        Quantify.NET.Quantities.Units.PowerUnit,
+                        Quantify.NET.Quantities.Units.SolidAngleUnit>,
+                    Quantify.NET.Quantities.Units.LengthUnit,
+                    Quantify.NET.Quantities.Units.RadianceUnit>>>>>;
+
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
     /// Radiance is the radiant intensity per unit of projected area.
     /// </summary>
     [GeneratedUnit]
-    public sealed partial record RadianceUnit : ICompositeUnit<PowerUnit, SolidAngleUnit, LengthUnit>
+    public sealed partial record RadianceUnit :
+        ICompositeUnit<PowerUnit, SolidAngleUnit, LengthUnit>, PowerUnit.IStaticPowerUnits<CompositeRadianceUnitBuilder>
     {
+        /// <inheritdoc/>
+        public static CompositeRadianceUnitBuilder Watt { get; } = PowerUnit.Watt;
+
+        /// <inheritdoc/>
+        public static CompositeRadianceUnitBuilder ElectricHorsepower { get; } = PowerUnit.ElectricHorsepower;
+
+        /// <inheritdoc/>
+        public static CompositeRadianceUnitBuilder Horsepower { get; } = PowerUnit.Horsepower;
+
+        /// <inheritdoc/>
+        public static CompositeRadianceUnitBuilder MetricHorsepower { get; } = PowerUnit.MetricHorsepower;
+
         /// <inheritdoc />
         public static RadianceUnit SIBaseUnit { get; } = CreateFrom(PowerUnit.Watt, SolidAngleUnit.Steradian, LengthUnit.Meter);
 
@@ -66,6 +99,27 @@ namespace Quantify.NET.Quantities.Units
             unit1 = null;
             unit2 = null;
             return false;
+        }
+
+        partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            PowerUnit.IBasePowerUnits<CompositeRadianceUnitBuilder>
+        {
+            /// <inheritdoc/>
+            public CompositeRadianceUnitBuilder ElectricHorsepower => PowerUnit.ElectricHorsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeRadianceUnitBuilder Horsepower => PowerUnit.Horsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeRadianceUnitBuilder MetricHorsepower => PowerUnit.MetricHorsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeRadianceUnitBuilder Watt => PowerUnit.Watt.GetPrefixedUnit(_prefix);
+        }
+
+        partial interface IPrefixableRadianceUnits<out TCompositeUnit> :
+            PowerUnit.IPrefixableBasePowerUnits<CompositeRadianceUnitBuilder>
+        {
         }
     }
 }

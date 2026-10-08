@@ -35,19 +35,12 @@ namespace Quantify.NET.Tests.Quantities
         [TestCase(1, "mol", "cm", "s", 1E6, "mol", "m", "s")]
         [TestCase(1, "kmol", "m", "s", 1000, "mol", "m", "s")]
         [TestCase(1, "mol", "m", "h", 1.0 / 3600, "mol", "m", "s")]
-        [TestCase(1, "lb-mol", "ft", "h", 0.012600, "mol", "m", "s")]
+        [TestCase(1, "lb-mol", "ft", "h", 4.4495731594, "mol", "m", "s")]
         public void ReactionRate_Conversion_CorrectResult(double valueFrom, string amountFrom, string lengthFrom, string timeFrom, double expectedValue, string amountTo, string lengthTo, string timeTo)
         {
             var from = new ReactionRate(valueFrom, ReactionRateUnit.CreateFrom(AmountOfSubstanceUnit.Parse(amountFrom), LengthUnit.Parse(lengthFrom), TimeUnit.Parse(timeFrom)));
             var toUnit = ReactionRateUnit.CreateFrom(AmountOfSubstanceUnit.Parse(amountTo), LengthUnit.Parse(lengthTo), TimeUnit.Parse(timeTo));
             var converted = from.ConvertTo(toUnit);
-
-            // 1 lb-mol/(ft³·h) = 453.59237 / (0.0283168466 * 3600) = 4.4498 mol/(m³·s)... expected value for that case is checked with a looser tolerance below
-            if (amountFrom == "lb-mol")
-            {
-                Assert.That(converted.Value, Is.EqualTo(4.4498).Within(0.01).Percent);
-                return;
-            }
 
             Assert.That(converted.Value, Is.EqualTo(expectedValue).Within(1E-7).Percent);
             Assert.That(from == converted, Is.True);

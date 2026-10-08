@@ -346,6 +346,20 @@ namespace Quantify.NET.Quantities.Units.Base
             return ToString("u", CultureInfo.CurrentCulture);
         }
 
+        /// <inheritdoc/>
+        public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+        {
+            var formatted = ToString(format.IsEmpty ? null : format.ToString(), provider);
+            if (formatted.AsSpan().TryCopyTo(destination))
+            {
+                charsWritten = formatted.Length;
+                return true;
+            }
+
+            charsWritten = 0;
+            return false;
+        }
+
         /// <summary>
         ///     Converts the value to the specified unit.
         /// </summary>

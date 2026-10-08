@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
+using System;
 using System.Globalization;
 
 namespace Quantify.NET.Tests.Formatting
@@ -49,6 +50,24 @@ namespace Quantify.NET.Tests.Formatting
         public void Ascii_ReplacesMicroSign()
         {
             Assert.That(LengthUnit.Micro.Meter.ToString("a", CultureInfo.InvariantCulture), Is.EqualTo("um"));
+        }
+
+        [Test]
+        public void SpanFormattable_FormatsIntoSpan()
+        {
+            Span<char> buffer = stackalloc char[64];
+            var quantity = Acceleration.Of(9.81, AccelerationUnit.Meter.Per.Second.Squared);
+
+            Assert.That(quantity.TryFormat(buffer, out var written, "F1|af", CultureInfo.InvariantCulture), Is.True);
+            Assert.That(buffer[..written].ToString(), Is.EqualTo("9.8 m/s^2"));
+
+            Assert.That(LengthUnit.Micro.Meter.TryFormat(buffer, out written, "a", CultureInfo.InvariantCulture), Is.True);
+            Assert.That(buffer[..written].ToString(), Is.EqualTo("um"));
+
+            Assert.That(quantity.TryFormat(buffer[..2], out written, default, CultureInfo.InvariantCulture), Is.False);
+            Assert.That(written, Is.EqualTo(0));
+
+            Assert.That(string.Create(CultureInfo.InvariantCulture, $"{quantity:F1}"), Is.EqualTo("9.8 m.s⁻²"));
         }
 
         [Test]

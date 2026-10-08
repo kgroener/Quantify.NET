@@ -25,7 +25,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
         ISubtractionOperators<TSelf, TDelta, TSelf>,
         IEquatable<TSelf>,
         IComparable<TSelf>,
-        IFormattable,
+        ISpanFormattable,
         IParsable<TSelf>
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit>
         where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>

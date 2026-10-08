@@ -143,6 +143,20 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
+        public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+        {
+            var formatted = ToString(format.IsEmpty ? null : format.ToString(), provider);
+            if (formatted.AsSpan().TryCopyTo(destination))
+            {
+                charsWritten = formatted.Length;
+                return true;
+            }
+
+            charsWritten = 0;
+            return false;
+        }
+
+        /// <inheritdoc />
         public static #{QUANTITY_NAME}# Parse(string s)
         {
             return QuantityHelper.Parse<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, null);

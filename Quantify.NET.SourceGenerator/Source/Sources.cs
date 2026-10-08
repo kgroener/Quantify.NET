@@ -591,8 +591,9 @@ namespace #{NAMESPACE}#
             /// <inheritdoc />
             public override IPrefixableBase#{UNIT_NAME}#s<TCompositeUnit> Create(MetricUnitPrefix prefix)
             {
-                _prefix = prefix;
-                return this;
+                var builder = (TSelf)MemberwiseClone();
+                builder._prefix = prefix;
+                return builder;
             }
         }
 

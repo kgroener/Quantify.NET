@@ -1,0 +1,126 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Quantify.NET.Extensions;
+
+namespace Quantify.NET.Quantities.Units.Base
+{
+    /// <summary>
+    /// Formats unit abbreviations according to a set of format flags.
+    /// </summary>
+    /// <remarks>
+    /// Supported flags (can be combined, e.g. "af"):
+    /// <list type="bullet">
+    /// <item><c>u</c> - abbreviation (default), e.g. <c>m.s⁻²</c></item>
+    /// <item><c>n</c> - full unit name, e.g. <c>meter per second squared</c></item>
+    /// <item><c>a</c> - plain ASCII, e.g. <c>m.s^-2</c> (µ is written as u)</item>
+    /// <item><c>f</c> - fraction (non-reciprocal) notation, e.g. <c>m/s²</c> or <c>kg/(m.s²)</c></item>
+    /// <item><c>d</c> - use a middle dot (·) as separator, e.g. <c>kg·m²</c></item>
+    /// <item><c>*</c> - use an asterisk (*) as separator, e.g. <c>kg*m^2</c></item>
+    /// </list>
+    /// </remarks>
+    internal static class UnitFormatter
+    {
+        private const string SuperscriptDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+        public static string Format(string abbreviation, string name, string? format)
+        {
+            if (string.IsNullOrEmpty(format))
+            {
+                return abbreviation;
+            }
+
+            if (format.Contains('n') || format.Contains('N'))
+            {
+                return name;
+            }
+
+            bool ascii = format.Contains('a') || format.Contains('A');
+            bool fraction = format.Contains('f') || format.Contains('F');
+            string separator = format.Contains('d') || format.Contains('D')
+                ? "·"
+                : format.Contains('*') ? "*" : ".";
+
+            string result = abbreviation;
+
+            if ((fraction || separator != ".") && !abbreviation.Contains('/'))
+            {
+                var tokens = abbreviation.Split('.').Select(ParseToken).ToList();
+                result = fraction ? FormatFraction(tokens, separator) : string.Join(separator, tokens.Select(t => FormatToken(t.Unit, t.Power)));
+            }
+
+            return ascii ? ToAscii(result) : result;
+        }
+
+        private static (string Unit, int Power) ParseToken(string token)
+        {
+            int i = token.Length;
+            while (i > 0 && (SuperscriptDigits.Contains(token[i - 1]) || token[i - 1] == '⁻'))
+            {
+                i--;
+            }
+
+            if (i == token.Length || i == 0 || !int.TryParse(token[i..].ReplaceSuperscriptNumbers(), out int power))
+            {
+                return (token, 1);
+            }
+
+            return (token[..i], power);
+        }
+
+        private static string FormatToken(string unit, int power)
+        {
+            return power == 1 ? unit : unit + power.ConvertToSuperscript();
+        }
+
+        private static string FormatFraction(List<(string Unit, int Power)> tokens, string separator)
+        {
+            var numerator = tokens.Where(t => t.Power > 0).Select(t => FormatToken(t.Unit, t.Power)).ToList();
+            var denominator = tokens.Where(t => t.Power < 0).Select(t => FormatToken(t.Unit, -t.Power)).ToList();
+
+            var builder = new StringBuilder();
+            builder.Append(numerator.Count > 0 ? string.Join(separator, numerator) : "1");
+
+            if (denominator.Count == 1)
+            {
+                builder.Append('/').Append(denominator[0]);
+            }
+            else if (denominator.Count > 1)
+            {
+                builder.Append("/(").Append(string.Join(separator, denominator)).Append(')');
+            }
+
+            return builder.ToString();
+        }
+
+        private static string ToAscii(string value)
+        {
+            var builder = new StringBuilder(value.Length + 4);
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (c == '⁻' || SuperscriptDigits.Contains(c))
+                {
+                    builder.Append('^');
+                    while (i < value.Length && (value[i] == '⁻' || SuperscriptDigits.Contains(value[i])))
+                    {
+                        builder.Append(value[i] == '⁻' ? '-' : (char)('0' + SuperscriptDigits.IndexOf(value[i])));
+                        i++;
+                    }
+
+                    i--;
+                    continue;
+                }
+
+                builder.Append(c switch
+                {
+                    'µ' or 'μ' => 'u',
+                    '·' => '.',
+                    _ => c
+                });
+            }
+
+            return builder.ToString();
+        }
+    }
+}

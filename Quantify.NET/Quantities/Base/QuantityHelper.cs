@@ -50,23 +50,32 @@ namespace Quantify.NET.Quantities.Base
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : Unit<TDeltaUnit, TValue>, IUnitMetadata<TDeltaUnit>
         {
-            if (format is null or "{V} {U}")
+            if (format is null or "" or "{V} {U}")
             {
                 return $"{quantity.Value.ToString(string.Empty, formatProvider)} {quantity.Unit.ToString(string.Empty, formatProvider)}";
             }
 
-            string valueFormat = format;
-            string unitFormat = format;
-            var valueFormatMatch = Regexes.ValueRegex.Match(valueFormat);
+            if (!format.Contains('{'))
+            {
+                // Shorthand: "<valueFormat>|<unitFormat>", e.g. "F2", "F2|af", "|f"
+                var separatorIndex = format.IndexOf('|');
+                var shortValueFormat = separatorIndex < 0 ? format : format[..separatorIndex];
+                var shortUnitFormat = separatorIndex < 0 ? string.Empty : format[(separatorIndex + 1)..];
+                return $"{quantity.Value.ToString(shortValueFormat, formatProvider)} {quantity.Unit.ToString(shortUnitFormat, formatProvider)}";
+            }
+
+            string valueFormat = string.Empty;
+            string unitFormat = string.Empty;
+            var valueFormatMatch = Regexes.ValueRegex.Match(format);
             if (valueFormatMatch.Success)
             {
                 valueFormat = valueFormatMatch.Groups["VALUE_FORMAT"].Value;
             }
 
-            var unitFormatMatch = Regexes.UnitRegex.Match(unitFormat);
+            var unitFormatMatch = Regexes.UnitRegex.Match(format);
             if (unitFormatMatch.Success)
             {
-                unitFormat = $"{unitFormatMatch.Groups["TYPE"].Value}{unitFormatMatch.Groups["UNIT_FORMAT"].Value}";
+                unitFormat = unitFormatMatch.Groups["UNIT_FORMAT"].Value;
             }
 
             var str = Regexes.ValueRegex.Replace(format, quantity.Value.ToString(valueFormat, formatProvider));

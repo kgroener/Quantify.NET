@@ -139,11 +139,17 @@ namespace Quantify.NET.Quantities.Units.Base
 
         {
             private readonly TUnitIn _precedingUnit;
-            private MetricUnitPrefix _prefix = MetricUnitPrefix.None;
+            private readonly MetricUnitPrefix _prefix = MetricUnitPrefix.None;
 
             private CompositeUnitBuilder(TUnitIn precedingUnit)
             {
                 _precedingUnit = precedingUnit;
+            }
+
+            private CompositeUnitBuilder(TUnitIn precedingUnit, MetricUnitPrefix prefix)
+            {
+                _precedingUnit = precedingUnit;
+                _prefix = prefix;
             }
 
             private CompositeUnitBuilder(MetricUnitPrefix prefix)
@@ -234,8 +240,7 @@ namespace Quantify.NET.Quantities.Units.Base
             /// <returns></returns>
             public override LengthUnit.IPrefixableLengthUnits<TCompositeBuilder> Create(MetricUnitPrefix prefix)
             {
-                _prefix = prefix;
-                return this;
+                return new CompositeUnitBuilder<TUnitIn, TCompositeUnit>(_precedingUnit, prefix);
             }
 
             /// <summary>

@@ -156,17 +156,27 @@ namespace Quantify.NET.Quantities.Units.Base
             return unit;
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        ///     Formats the unit.
+        /// </summary>
+        /// <param name="format">
+        ///     Combinable format flags: <c>u</c> abbreviation (default), <c>n</c> full name, <c>a</c> plain ASCII (e.g. m.s^-2),
+        ///     <c>f</c> fraction notation (e.g. m/s²), <c>d</c> middle dot separator (e.g. kg·m²), <c>*</c> asterisk separator.
+        /// </param>
+        /// <param name="formatProvider"></param>
         public string ToString(string? format, IFormatProvider? formatProvider)
         {
-            char type = format?.Length > 0 ? format[0] : 'u';
-
-            if (type is 'u')
+            if (string.IsNullOrEmpty(format))
             {
                 return Abbreviation;
             }
 
-            return Name;
+            if (format.IndexOfAny(['u', 'a', 'A', 'f', 'F', 'd', 'D', '*']) < 0)
+            {
+                return Name;
+            }
+
+            return UnitFormatter.Format(Abbreviation, Name, format);
         }
 
         /// <summary>
@@ -773,6 +783,17 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
+            // ASCII micro prefix: "um" -> "µm". Only applied when the remainder is a known unit, so canonical matches always take precedence.
+            if (s.Length > 1 && s[0] == 'u')
+            {
+                var micro = MetricUnitPrefix.Micro.SymbolPrefix + s[1..];
+                unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, micro) == 0);
+                if (unit != null)
+                {
+                    return true;
+                }
+            }
+
             var normalized = NormalizeAsciiNotation(s);
             if (normalized is null || normalized == s)
             {
@@ -785,14 +806,20 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
-            return TryGetComponents(normalized, out _, out unit);
+            if (TryGetComponents(normalized, out _, out unit))
+            {
+                return true;
+            }
+
+            var microNormalized = NormalizeAsciiNotation(s, replaceAsciiMicro: true);
+            return microNormalized is not null && microNormalized != normalized && TryGetComponents(microNormalized, out _, out unit);
         }
 
         /// <summary>
         /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "1/s", "m2") to the canonical notation (e.g. "m.s⁻²").
         /// Returns null if the input cannot be tokenized.
         /// </summary>
-        private static string? NormalizeAsciiNotation(string s)
+        private static string? NormalizeAsciiNotation(string s, bool replaceAsciiMicro = false)
         {
             var input = new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
                 .Replace('*', '.')
@@ -830,7 +857,13 @@ namespace Quantify.NET.Quantities.Units.Base
                     builder.Append('.');
                 }
 
-                builder.Append(match.Groups["UNIT"].Value);
+                var unitText = match.Groups["UNIT"].Value;
+                if (replaceAsciiMicro && unitText.Length > 1 && unitText[0] == 'u')
+                {
+                    unitText = MetricUnitPrefix.Micro.SymbolPrefix + unitText[1..];
+                }
+
+                builder.Append(unitText);
                 if (power != 1)
                 {
                     builder.Append(power.ConvertToSuperscript());

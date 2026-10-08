@@ -101,9 +101,10 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="conversionFromSI"></param>
         protected Unit(string abbreviation, string name, Func<TValue, TValue> conversionToSI, Func<TValue, TValue> conversionFromSI)
         {
-            Abbreviation = abbreviation;
-            Name = name;
+            Abbreviation          = abbreviation;
+            Name                  = name;
             IsMetricPrefixAllowed = false;
+            _factorToBaseDouble   = 0;
 
             AddConversion((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
             AddConversion((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);

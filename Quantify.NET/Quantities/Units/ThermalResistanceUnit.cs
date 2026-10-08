@@ -15,32 +15,60 @@ namespace Quantify.NET.Quantities.Units
     /// <summary>
     /// Thermal resistance is the temperature difference required to drive one unit of heat flow.
     /// </summary>
+    /// <remarks>
+    /// Use <see cref="SIBaseUnit"/> for K.W⁻¹, or build a unit by chaining a temperature difference unit, <c>Per</c>
+    /// and a power unit, e.g. <c>ThermalResistanceUnit.Kelvin.Per.Watt</c> or <c>ThermalResistanceUnit.DegreesCelsius.Per.Kilo.Watt</c>.
+    /// </remarks>
     [GeneratedUnit]
     public sealed partial record ThermalResistanceUnit :
         ICompositeUnit<TemperatureDifferenceUnit, PowerUnit>, TemperatureDifferenceUnit.IStaticTemperatureDifferenceUnits<CompositeThermalResistanceUnitBuilder>
     {
         /// <inheritdoc/>
+        /// <remarks>
+        /// Not a complete unit yet. Complete it with a power unit, e.g. <c>ThermalResistanceUnit.Kelvin.Per.Watt</c>.
+        /// </remarks>
         public static CompositeThermalResistanceUnitBuilder Kelvin { get; } = TemperatureDifferenceUnit.Kelvin;
 
         /// <inheritdoc/>
+        /// <remarks>
+        /// Not a complete unit yet. Complete it with a power unit, e.g. <c>ThermalResistanceUnit.DegreesCelsius.Per.Watt</c>.
+        /// </remarks>
         public static CompositeThermalResistanceUnitBuilder DegreesCelsius { get; } = TemperatureDifferenceUnit.DegreesCelsius;
 
         /// <inheritdoc/>
+        /// <remarks>
+        /// Not a complete unit yet. Complete it with a power unit, e.g. <c>ThermalResistanceUnit.DegreesFahrenheit.Per.Watt</c>.
+        /// </remarks>
         public static CompositeThermalResistanceUnitBuilder DegreesFahrenheit { get; } = TemperatureDifferenceUnit.DegreesFahrenheit;
 
         /// <inheritdoc/>
+        /// <remarks>
+        /// Not a complete unit yet. Complete it with a power unit, e.g. <c>ThermalResistanceUnit.DegreesRankine.Per.Watt</c>.
+        /// </remarks>
         public static CompositeThermalResistanceUnitBuilder DegreesRankine { get; } = TemperatureDifferenceUnit.DegreesRankine;
 
         /// <inheritdoc/>
+        /// <remarks>
+        /// Not a complete unit yet. Complete it with a power unit, e.g. <c>ThermalResistanceUnit.DegreesRømer.Per.Watt</c>.
+        /// </remarks>
         public static CompositeThermalResistanceUnitBuilder DegreesRømer { get; } = TemperatureDifferenceUnit.DegreesRømer;
 
         /// <inheritdoc/>
+        /// <remarks>
+        /// Not a complete unit yet. Complete it with a power unit, e.g. <c>ThermalResistanceUnit.DegreesRéaumur.Per.Watt</c>.
+        /// </remarks>
         public static CompositeThermalResistanceUnitBuilder DegreesRéaumur { get; } = TemperatureDifferenceUnit.DegreesRéaumur;
 
         /// <inheritdoc/>
+        /// <remarks>
+        /// Not a complete unit yet. Complete it with a power unit, e.g. <c>ThermalResistanceUnit.DegreesDelisle.Per.Watt</c>.
+        /// </remarks>
         public static CompositeThermalResistanceUnitBuilder DegreesDelisle { get; } = TemperatureDifferenceUnit.DegreesDelisle;
 
         /// <inheritdoc/>
+        /// <remarks>
+        /// Not a complete unit yet. Complete it with a power unit, e.g. <c>ThermalResistanceUnit.DegreesNewton.Per.Watt</c>.
+        /// </remarks>
         public static CompositeThermalResistanceUnitBuilder DegreesNewton { get; } = TemperatureDifferenceUnit.DegreesNewton;
 
         /// <inheritdoc />

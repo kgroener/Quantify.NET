@@ -4,8 +4,11 @@ namespace Quantify.NET.Quantities.Units.Base
 {
     internal partial class Regexes
     {
-        [GeneratedRegex(@"(?<OPERATOR>[\.\/])?(?<UNIT>[\w°′″Δ]+)(?<POWER>(?:(?:\^-?\d+?)|(?:⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)))?")]
+        [GeneratedRegex(@"(?<OPERATOR>[\.\/])?(?<UNIT>[\w°′″Δ]+)(?<POWER>(?:(?:\^-?\d+)|(?:⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)))?")]
         public static partial Regex UnitCompositionRegex { get; }
+
+        [GeneratedRegex(@"\G(?<OPERATOR>[\.\/])?(?<UNIT>[^\.\/\d\-\^⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)(?<POWER>\^?-?\d+|⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?")]
+        public static partial Regex AsciiUnitTokenRegex { get; }
 
         [GeneratedRegex(@"(\{[vV](?::(?<VALUE_FORMAT>.+))?\})")]
         public static partial Regex ValueRegex { get; }

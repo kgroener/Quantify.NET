@@ -5,11 +5,15 @@ using System;
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     /// <summary>
-    /// A builder for creating a composite unit that is a ratio of two units.
+    /// An intermediate builder for creating a composite unit that is a ratio of two units.
+    /// This is not a complete unit yet: continue the chain with <see cref="Per"/> followed by the denominator unit.
     /// </summary>
-    /// <typeparam name="TUnit1"></typeparam>
-    /// <typeparam name="TUnit2"></typeparam>
-    /// <typeparam name="TUnit2Builder"></typeparam>
+    /// <remarks>
+    /// Example: <c>ThermalResistanceUnit.Kelvin.Per.Watt</c> produces a complete <c>ThermalResistanceUnit</c> (K.W⁻¹).
+    /// </remarks>
+    /// <typeparam name="TUnit1">The unit type of the numerator.</typeparam>
+    /// <typeparam name="TUnit2">The unit type of the denominator.</typeparam>
+    /// <typeparam name="TUnit2Builder">The builder used to select the denominator unit after <see cref="Per"/>.</typeparam>
     public class PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder> : ICompositeUnit<None, TUnit1>,
         ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit2Builder>, TUnit1, TUnit2>
         where TUnit2Builder : ICompositeUnitBuilder<TUnit2Builder, TUnit1, TUnit2>
@@ -21,6 +25,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
 
         /// <summary>
         /// Indicates the previous unit is divided by the next unit.
+        /// Select the denominator unit on the returned builder to complete the composite unit.
         /// </summary>
         public TUnit2Builder Per { get; }
 
@@ -56,12 +61,13 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
     }
 
     /// <summary>
-    /// A builder for creating a composite unit that is a ratio of two units.
+    /// An intermediate builder for creating a composite unit that is a ratio of a two-unit product and a third unit.
+    /// This is not a complete unit yet: continue the chain with <see cref="Per"/> followed by the denominator unit.
     /// </summary>
-    /// <typeparam name="TUnit1"></typeparam>
-    /// <typeparam name="TUnit2"></typeparam>
-    /// <typeparam name="TUnit3"></typeparam>
-    /// <typeparam name="TUnitBuilder"></typeparam>
+    /// <typeparam name="TUnit1">The first unit type of the numerator.</typeparam>
+    /// <typeparam name="TUnit2">The second unit type of the numerator.</typeparam>
+    /// <typeparam name="TUnit3">The unit type of the denominator.</typeparam>
+    /// <typeparam name="TUnitBuilder">The builder used to select the denominator unit after <see cref="Per"/>.</typeparam>
     public class PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder> : ICompositeUnit<TUnit1, TUnit2>,
         ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnitBuilder>, IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3>
         where TUnitBuilder : ICompositeUnitBuilder<TUnitBuilder, IntermediateComposedUnit<TUnit1, TUnit2>, TUnit3>
@@ -73,6 +79,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
 
         /// <summary>
         /// Indicates the previous unit is divided by the next unit.
+        /// Select the denominator unit on the returned builder to complete the composite unit.
         /// </summary>
         public TUnitBuilder Per { get; }
 
@@ -104,13 +111,14 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
     }
 
     /// <summary>
-    /// A builder for creating a composite unit that is a ratio of two units.
+    /// An intermediate builder for creating a composite unit that is a ratio of a three-unit product and a fourth unit.
+    /// This is not a complete unit yet: continue the chain with <see cref="Per"/> followed by the denominator unit.
     /// </summary>
-    /// <typeparam name="TUnit1"></typeparam>
-    /// <typeparam name="TUnit2"></typeparam>
-    /// <typeparam name="TUnit3"></typeparam>
-    /// <typeparam name="TUnit4"></typeparam>
-    /// <typeparam name="TUnitBuilder"></typeparam>
+    /// <typeparam name="TUnit1">The first unit type of the numerator.</typeparam>
+    /// <typeparam name="TUnit2">The second unit type of the numerator.</typeparam>
+    /// <typeparam name="TUnit3">The third unit type of the numerator.</typeparam>
+    /// <typeparam name="TUnit4">The unit type of the denominator.</typeparam>
+    /// <typeparam name="TUnitBuilder">The builder used to select the denominator unit after <see cref="Per"/>.</typeparam>
     public class PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder> : ICompositeUnit<TUnit1, TUnit2, TUnit3>,
         ICompositeUnitBuilder<PerCompositeBuilder<TUnit1, TUnit2, TUnit3, TUnit4, TUnitBuilder>, IntermediateComposedUnit<TUnit1, TUnit2, TUnit3>, TUnit4>
         where TUnitBuilder : 
@@ -123,6 +131,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
 
         /// <summary>
         /// Indicates the previous unit is divided by the next unit.
+        /// Select the denominator unit on the returned builder to complete the composite unit.
         /// </summary>
         public TUnitBuilder Per { get; }
 

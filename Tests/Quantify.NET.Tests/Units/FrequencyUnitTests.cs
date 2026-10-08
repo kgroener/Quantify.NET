@@ -18,5 +18,15 @@ namespace Quantify.NET.Tests.Units
 
             Assert.That(unit, Is.EqualTo(FrequencyUnit.Per.Second));
         }
+
+        [TestCase("s^-1")]
+        [TestCase("s-1")]
+        [TestCase("1/s")]
+        public void ParseAsciiUnit_CorrectResult(string toParse)
+        {
+            var unit = FrequencyUnit.Parse(toParse);
+
+            Assert.That(unit, Is.EqualTo(FrequencyUnit.Per.Second));
+        }
     }
 }

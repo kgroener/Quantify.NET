@@ -768,7 +768,78 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
-            return TryGetComponents(s, out _, out unit);
+            if (TryGetComponents(s, out _, out unit))
+            {
+                return true;
+            }
+
+            var normalized = NormalizeAsciiNotation(s);
+            if (normalized is null || normalized == s)
+            {
+                return false;
+            }
+
+            unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, normalized) == 0);
+            if (unit != null)
+            {
+                return true;
+            }
+
+            return TryGetComponents(normalized, out _, out unit);
+        }
+
+        /// <summary>
+        /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "1/s", "m2") to the canonical notation (e.g. "m.s⁻²").
+        /// Returns null if the input cannot be tokenized.
+        /// </summary>
+        private static string? NormalizeAsciiNotation(string s)
+        {
+            var input = new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
+                .Replace('*', '.')
+                .Replace('·', '.')
+                .Replace('×', '.');
+
+            if (input.StartsWith("1/", StringComparison.Ordinal))
+            {
+                input = input[1..];
+            }
+
+            var builder = new StringBuilder();
+            var position = 0;
+            foreach (Match match in Regexes.AsciiUnitTokenRegex.Matches(input))
+            {
+                if (match.Length == 0)
+                {
+                    break;
+                }
+
+                var power = 1;
+                var powerGroup = match.Groups["POWER"];
+                if (powerGroup.Success && !int.TryParse(powerGroup.Value.TrimStart('^').ReplaceSuperscriptNumbers(), out power))
+                {
+                    return null;
+                }
+
+                if (match.Groups["OPERATOR"].Value == "/")
+                {
+                    power *= -1;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.Append('.');
+                }
+
+                builder.Append(match.Groups["UNIT"].Value);
+                if (power != 1)
+                {
+                    builder.Append(power.ConvertToSuperscript());
+                }
+
+                position += match.Length;
+            }
+
+            return position == input.Length && builder.Length > 0 ? builder.ToString() : null;
         }
 
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit, TUnit[] baseUnits)

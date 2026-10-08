@@ -18,6 +18,15 @@ namespace Quantify.NET.Tests.Units
             Assert.That(hecto_are, Is.EqualTo(hectare));
         }
 
+        [TestCase("m^2")]
+        [TestCase("m2")]
+        public void AsciiSquareMeter_CorrectlyParsed(string toParse)
+        {
+            var parsed = AreaUnit.Parse(toParse);
+
+            Assert.That(parsed, Is.EqualTo(AreaUnit.Meter.Squared));
+        }
+
         [Test]
         public void Decare_CorrectlyParsed()
         {

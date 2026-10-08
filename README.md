@@ -291,12 +291,30 @@ var isLength1EqualToLength2 = length1 == length2; // false
 - Add more parsing and serialization features
 - Add multi-language support
 
+## Development
+
+Install the .NET 10 SDK. From the repository root, restore, build, and test the solution:
+
+```sh
+dotnet restore
+dotnet build --no-restore --configuration Release
+dotnet test --no-build --verbosity normal --configuration Release
+```
+
+Run all BenchmarkDotNet suites with:
+
+```sh
+dotnet run --project Benchmarks/Quantify.NET.Benchmarks/Quantify.NET.Benchmarks.csproj --configuration Release
+```
+
 ## License
 
 Quantify.NET is licensed under the MIT License. See [LICENSE](LICENSE.md) for details.
 
 
 ## Benchmarks
+
+The results below are a historical snapshot captured with BenchmarkDotNet 0.13.1 on .NET 9. The benchmark project now targets .NET 10 and uses BenchmarkDotNet 0.15.8; rerun the benchmarks using the [development instructions](#development) for current results.
 
 ``` ini
 

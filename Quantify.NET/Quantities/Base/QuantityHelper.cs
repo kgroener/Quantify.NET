@@ -82,6 +82,57 @@ namespace Quantify.NET.Quantities.Base
             return Regexes.UnitRegex.Replace(str, quantity.Unit.ToString(unitFormat, formatProvider));
         }
 
+        public static bool TryFormat<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(this TQuantity quantity, Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+            where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
+            where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDeltaUnit : Unit<TDeltaUnit, TValue>, IUnitMetadata<TDeltaUnit>
+        {
+            if (format.IsEmpty || format.SequenceEqual("{V} {U}"))
+            {
+                return TryFormatValueAndUnit<TValue, TUnit>(quantity.Value, quantity.Unit, destination, out charsWritten, default, default, provider);
+            }
+
+            if (format.IndexOf('{') < 0)
+            {
+                var separatorIndex = format.IndexOf('|');
+                var shortValueFormat = separatorIndex < 0 ? format : format[..separatorIndex];
+                var shortUnitFormat = separatorIndex < 0 ? ReadOnlySpan<char>.Empty : format[(separatorIndex + 1)..];
+                return TryFormatValueAndUnit<TValue, TUnit>(quantity.Value, quantity.Unit, destination, out charsWritten, shortValueFormat, shortUnitFormat, provider);
+            }
+
+            var formatted = quantity.ToString<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(format.ToString(), provider);
+            if (formatted.AsSpan().TryCopyTo(destination))
+            {
+                charsWritten = formatted.Length;
+                return true;
+            }
+
+            charsWritten = 0;
+            return false;
+        }
+
+        private static bool TryFormatValueAndUnit<TValue, TUnit>(TValue value, TUnit unit, Span<char> destination, out int charsWritten, ReadOnlySpan<char> valueFormat, ReadOnlySpan<char> unitFormat, IFormatProvider? provider)
+            where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+        {
+            charsWritten = 0;
+            if (!value.TryFormat(destination, out int valueWritten, valueFormat, provider) || valueWritten >= destination.Length)
+            {
+                return false;
+            }
+
+            destination[valueWritten] = ' ';
+            if (!unit.TryFormat(destination[(valueWritten + 1)..], out int unitWritten, unitFormat, provider))
+            {
+                return false;
+            }
+
+            charsWritten = valueWritten + 1 + unitWritten;
+            return true;
+        }
+
         public static TQuantity Parse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(string s, IFormatProvider? provider)
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>

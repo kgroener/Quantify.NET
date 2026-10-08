@@ -350,7 +350,20 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <inheritdoc/>
         public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
-            var formatted = ToString(format.IsEmpty ? null : format.ToString(), provider);
+            string formatted;
+            if (format.IsEmpty)
+            {
+                formatted = Abbreviation;
+            }
+            else if (format.IndexOfAny(['u', 'a', 'A', 'f', 'F', 'd', 'D', '*']) < 0)
+            {
+                formatted = Name;
+            }
+            else
+            {
+                formatted = UnitFormatter.Format(Abbreviation, Name, format.ToString());
+            }
+
             if (formatted.AsSpan().TryCopyTo(destination))
             {
                 charsWritten = formatted.Length;

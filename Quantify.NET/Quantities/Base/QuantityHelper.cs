@@ -112,20 +112,48 @@ namespace Quantify.NET.Quantities.Base
 
             s = s.Trim();
 
-            if (!char.IsDigit(s[0]))
+            var nfi = NumberFormatInfo.GetInstance(provider);
+
+            int i = 0;
+            var span = s.AsSpan();
+
+            if (span.StartsWith(nfi.NegativeSign, StringComparison.Ordinal))
+            {
+                i += nfi.NegativeSign.Length;
+            }
+            else if (span.StartsWith(nfi.PositiveSign, StringComparison.Ordinal))
+            {
+                i += nfi.PositiveSign.Length;
+            }
+
+            if (i >= span.Length || !char.IsDigit(span[i]))
             {
                 result = default;
                 return false;
             }
 
-            var frmt = provider as CultureInfo ?? CultureInfo.CurrentCulture;
-
-            int i = 0;
-            var span = s.AsSpan();
-
             while (i < span.Length && (char.IsDigit(span[i]) || span[i] == '.' || span[i] == ','))
             {
                 i++;
+            }
+
+            if (i < span.Length && (span[i] == 'e' || span[i] == 'E'))
+            {
+                int j = i + 1;
+                if (j < span.Length && (span[j] == '+' || span[j] == '-'))
+                {
+                    j++;
+                }
+
+                if (j < span.Length && char.IsDigit(span[j]))
+                {
+                    while (j < span.Length && char.IsDigit(span[j]))
+                    {
+                        j++;
+                    }
+
+                    i = j;
+                }
             }
 
             if (!TValue.TryParse(span[..i], NumberStyles.Float | NumberStyles.AllowThousands, provider, out TValue value))

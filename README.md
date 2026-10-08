@@ -142,6 +142,22 @@ The unit format (`{U:...}` or the part after `|`) accepts the following flags, w
 
 can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`).
 
+### JSON serialization
+
+Register the System.Text.Json converters once on your options:
+
+```csharp
+using Quantify.NET.Serialization;
+
+var options = new JsonSerializerOptions().AddQuantifyConverters();
+JsonSerializer.Serialize(Length.Of(5, LengthUnit.Meter), options);   // {"value":5,"unit":"m"}
+
+var compact = new JsonSerializerOptions().AddQuantifyConverters(QuantityJsonFormat.String);
+JsonSerializer.Serialize(Length.Of(5, LengthUnit.Meter), compact);    // "5 m"
+```
+
+When reading, both forms are accepted regardless of the configured output format. Units are parsed like `Parse`, so ASCII notation such as `"m/s^2"` works. Unit properties (e.g. `LengthUnit`) are serialized as their abbreviation. Invalid input throws a `JsonException`.
+
 ### Comparison
 ```csharp
 

@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -21,6 +23,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Force operator /(Impulse left, Time right)
         {
+            if (((ICompositeUnit<ForceUnit, TimeUnit>)left.Unit).TryGetComponents(out ForceUnit? resultUnit, out TimeUnit? rightUnit))
+            {
+                return Force.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Force.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ForceUnit.BaseUnit);
         }
 
@@ -29,6 +36,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Time operator /(Impulse left, Force right)
         {
+            if (((ICompositeUnit<ForceUnit, TimeUnit>)left.Unit).TryGetComponents(out ForceUnit? rightUnit, out TimeUnit? resultUnit))
+            {
+                return Time.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Time.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, TimeUnit.BaseUnit);
         }
 

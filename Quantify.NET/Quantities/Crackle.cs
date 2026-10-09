@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -24,7 +24,7 @@ namespace Quantify.NET.Quantities
         public static Snap operator *(Crackle left, Time right)
         {
             var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
-            return Snap.Of(value * time, SnapUnit.CreateFrom(lengthUnit, timeUnit));
+            return Snap.Of(value * time, SnapUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
         }
 
         /// <summary>
@@ -38,7 +38,7 @@ namespace Quantify.NET.Quantities
         public static Pop operator /(Crackle left, Time right)
         {
             var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
-            return Pop.Of(value / time, PopUnit.CreateFrom(lengthUnit, timeUnit));
+            return Pop.Of(value / time, PopUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
         }
     }
 }

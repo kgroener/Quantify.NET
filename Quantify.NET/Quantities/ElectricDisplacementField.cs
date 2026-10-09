@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -24,6 +26,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCharge operator *(ElectricDisplacementField left, Area right)
         {
+            if (((ICompositeUnit<ElectricChargeUnit, AreaUnit>)left.Unit).TryGetComponents(out ElectricChargeUnit? resultUnit, out AreaUnit? rightUnit))
+            {
+                return ElectricCharge.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
         }
 
@@ -32,6 +39,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCharge operator *(Area left, ElectricDisplacementField right)
         {
+            if (((ICompositeUnit<ElectricChargeUnit, AreaUnit>)right.Unit).TryGetComponents(out ElectricChargeUnit? resultUnit, out AreaUnit? leftUnit))
+            {
+                return ElectricCharge.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
         }
 

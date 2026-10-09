@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -69,8 +70,8 @@ namespace Quantify.NET.Quantities
         {
             if (left.Unit.TryGetComponents(out MassUnit? mass, out LengthUnit? length, out TimeUnit? time))
             {
-                right = right.ConvertTo(DensityUnit.CreateFrom(mass, length));
-                return KinematicViscosity.Of(left.Value / right.Value, KinematicViscosityUnit.CreateFrom(length, time));
+                right = right.ConvertTo(DensityUnit.CreateFrom(mass, length).Simplify());
+                return KinematicViscosity.Of(left.Value / right.Value, KinematicViscosityUnit.CreateFrom(length, time).Simplify());
             }
 
             var leftBase = left.ConvertToBaseUnit();
@@ -87,7 +88,7 @@ namespace Quantify.NET.Quantities
             var density = Density.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, DensityUnit.BaseUnit);
             if (left.Unit.TryGetComponents(out MassUnit? mass, out LengthUnit? length, out TimeUnit? _))
             {
-                return density.ConvertTo(DensityUnit.CreateFrom(mass, length));
+                return density.ConvertTo(DensityUnit.CreateFrom(mass, length).Simplify());
             }
 
             return density;

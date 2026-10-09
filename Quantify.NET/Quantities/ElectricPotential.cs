@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System.Numerics;
@@ -57,7 +58,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Power operator *(ElectricPotentialDifference left, ElectricCurrent right)
         {
-            return Power.Of(left.Value * right.Value, PowerUnit.CreateFrom(left.Unit, right.Unit));
+            return Power.Of(left.Value * right.Value, PowerUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -88,6 +89,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricFieldStrength operator /(ElectricPotentialDifference left, Length right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return ElectricFieldStrength.Of(left.Value / right.Value, ElectricFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return ElectricFieldStrength.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricFieldStrengthUnit.BaseUnit);
         }
 

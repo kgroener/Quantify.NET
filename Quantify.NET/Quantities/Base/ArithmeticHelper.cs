@@ -1,3 +1,5 @@
+using System;
+using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -7,6 +9,86 @@ namespace Quantify.NET.Quantities.Base
 {
     internal static class ArithmeticHelper
     {
+        /// <summary>
+        /// Replaces a composed unit (e.g. N.m or kJ.s⁻¹) by an equivalent named unit, with or without metric prefix (e.g. J or kW), if one exists.
+        /// </summary>
+        public static TUnit Simplify<TUnit>(this TUnit unit)
+            where TUnit : Unit<TUnit, double>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
+        {
+            if (!IsComposed(unit.Abbreviation))
+            {
+                return unit;
+            }
+
+            if (unit.Abbreviation == TUnit.BaseUnit.Abbreviation)
+            {
+                return TUnit.BaseUnit;
+            }
+
+            double factor = unit.Convert(1d, TUnit.SIBaseUnit);
+            TUnit? preferred = TryGetPrefixed(TUnit.BaseUnit, factor) ?? TryGetPrefixed(TUnit.SIBaseUnit, factor);
+            if (preferred is not null)
+            {
+                return preferred;
+            }
+
+            TUnit? prefixedMatch = null;
+            foreach (TUnit candidate in TUnit.Units)
+            {
+                if (IsComposed(candidate.Abbreviation) || candidate.Convert(0d, TUnit.SIBaseUnit) != 0d)
+                {
+                    continue;
+                }
+
+                if (IsSameFactor(candidate.Convert(1d, TUnit.SIBaseUnit), factor))
+                {
+                    return candidate;
+                }
+
+                if (prefixedMatch is null)
+                {
+                    foreach (MetricUnitPrefix prefix in MetricUnitPrefix.Prefixes)
+                    {
+                        if (candidate.TryGetPrefixedUnit(prefix, out TUnit? prefixed) && IsSameFactor(prefixed.Convert(1d, TUnit.SIBaseUnit), factor))
+                        {
+                            prefixedMatch = prefixed;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return prefixedMatch ?? unit;
+        }
+
+        private static TUnit? TryGetPrefixed<TUnit>(TUnit unit, double factor)
+            where TUnit : Unit<TUnit, double>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
+        {
+            if (IsComposed(unit.Abbreviation))
+            {
+                return null;
+            }
+
+            if (IsSameFactor(unit.Convert(1d, TUnit.SIBaseUnit), factor))
+            {
+                return unit;
+            }
+
+            foreach (MetricUnitPrefix prefix in MetricUnitPrefix.Prefixes)
+            {
+                if (unit.TryGetPrefixedUnit(prefix, out TUnit? prefixed) && IsSameFactor(prefixed.Convert(1d, TUnit.SIBaseUnit), factor))
+                {
+                    return prefixed;
+                }
+            }
+
+            return null;
+        }
+
+        private static bool IsComposed(string abbreviation) => abbreviation.IndexOf('.') >= 0 || abbreviation.IndexOf('⁻') >= 0;
+
+        private static bool IsSameFactor(double a, double b) => Math.Abs(a - b) <= 1e-12 * Math.Abs(b);
+
         /// <summary>
         /// Converts the given value in the given unit to the SI base unit.
         /// </summary>

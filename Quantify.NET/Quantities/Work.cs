@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 
@@ -28,6 +30,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Force operator /(Work left, Length right)
         {
+            if (((ICompositeUnit<ForceUnit, LengthUnit>)left.Unit).TryGetComponents(out ForceUnit? resultUnit, out LengthUnit? rightUnit))
+            {
+                return Force.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Force.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ForceUnit.BaseUnit);
         }
     }

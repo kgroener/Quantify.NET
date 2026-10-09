@@ -1,4 +1,6 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -42,6 +44,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricalConductance operator *(Length left, ElectricalConductivity right)
         {
+            if (((ICompositeUnit<ElectricalConductanceUnit, LengthUnit>)right.Unit).TryGetComponents(out ElectricalConductanceUnit? resultUnit, out LengthUnit? leftUnit))
+            {
+                return ElectricalConductance.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return ElectricalConductance.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricalConductanceUnit.BaseUnit);
         }
 

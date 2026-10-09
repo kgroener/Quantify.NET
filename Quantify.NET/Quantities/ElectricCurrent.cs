@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -25,7 +26,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static ElectricCharge operator *(ElectricCurrent left, Time right)
         {
-            return ElectricCharge.Of(left.Value * right.Value, ElectricChargeUnit.CreateFrom(left.Unit, right.Unit));
+            return ElectricCharge.Of(left.Value * right.Value, ElectricChargeUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -36,7 +37,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Power operator *(ElectricCurrent left, ElectricPotentialDifference right)
         {
-            return Power.Of(left.Value * right.Value, PowerUnit.CreateFrom(right.Unit, left.Unit));
+            return Power.Of(left.Value * right.Value, PowerUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
 
         /// <summary>
@@ -58,6 +59,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCurrentDensity operator /(ElectricCurrent left, Area right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return ElectricCurrentDensity.Of(left.Value / right.Value, ElectricCurrentDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return ElectricCurrentDensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricCurrentDensityUnit.BaseUnit);
         }
 
@@ -66,7 +72,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCharge operator *(Time left, ElectricCurrent right)
         {
-            return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
+            return ElectricCharge.Of(left.Value * right.Value, ElectricChargeUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
 
         /// <summary>
@@ -74,6 +80,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticFieldStrength operator /(ElectricCurrent left, Length right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return MagneticFieldStrength.Of(left.Value / right.Value, MagneticFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return MagneticFieldStrength.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MagneticFieldStrengthUnit.BaseUnit);
         }
 
@@ -82,7 +93,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticMoment operator *(ElectricCurrent left, Area right)
         {
-            return MagneticMoment.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MagneticMomentUnit.BaseUnit);
+            return MagneticMoment.Of(left.Value * right.Value, MagneticMomentUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>

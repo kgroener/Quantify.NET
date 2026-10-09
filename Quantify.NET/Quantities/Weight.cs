@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -20,6 +22,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Acceleration operator /(Weight left, Mass right)
         {
+            if (((ICompositeUnit<MassUnit, AccelerationUnit>)left.Unit).TryGetComponents(out MassUnit? rightUnit, out AccelerationUnit? resultUnit))
+            {
+                return Acceleration.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Acceleration.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AccelerationUnit.BaseUnit);
         }
 
@@ -28,6 +35,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Mass operator /(Weight left, Acceleration right)
         {
+            if (((ICompositeUnit<MassUnit, AccelerationUnit>)left.Unit).TryGetComponents(out MassUnit? resultUnit, out AccelerationUnit? rightUnit))
+            {
+                return Mass.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Mass.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
         }
     }

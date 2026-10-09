@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
 using System.Numerics;
@@ -22,7 +23,7 @@ namespace Quantify.NET.Quantities
         {
             if (left.Unit.TryGetComponents(out AngleUnit? angle, out TimeUnit? time))
             {
-                return AngularAcceleration.Of(left.Value / right.ConvertTo(time).Value, AngularAccelerationUnit.CreateFrom(angle, time));
+                return AngularAcceleration.Of(left.Value / right.ConvertTo(time).Value, AngularAccelerationUnit.CreateFrom(angle, time).Simplify());
             }
 
             return AngularAcceleration.Of(
@@ -59,7 +60,7 @@ namespace Quantify.NET.Quantities
                 right.Unit.TryGetComponents(out MassUnit? mass, out LengthUnit? length))
             {
                 var radiansPerTime = left.ConvertTo(AngularVelocityUnit.CreateFrom(AngleUnit.Radian, time)).Value;
-                return AngularMomentum.Of(radiansPerTime * right.Value, AngularMomentumUnit.CreateFrom(mass, length, time));
+                return AngularMomentum.Of(radiansPerTime * right.Value, AngularMomentumUnit.CreateFrom(mass, length, time).Simplify());
             }
 
             return AngularMomentum.Of(

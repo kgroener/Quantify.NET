@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -20,6 +22,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power operator *(HeatFlux left, Area right)
         {
+            if (((ICompositeUnit<PowerUnit, AreaUnit>)left.Unit).TryGetComponents(out PowerUnit? resultUnit, out AreaUnit? rightUnit))
+            {
+                return Power.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
         }
 
@@ -28,6 +35,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power operator *(Area left, HeatFlux right)
         {
+            if (((ICompositeUnit<PowerUnit, AreaUnit>)right.Unit).TryGetComponents(out PowerUnit? resultUnit, out AreaUnit? leftUnit))
+            {
+                return Power.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
         }
 

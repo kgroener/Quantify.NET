@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -46,6 +47,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(Action left, Frequency right)
         {
+            if (((ICompositeUnit<EnergyUnit, FrequencyUnit>)left.Unit).TryGetComponents(out EnergyUnit? resultUnit, out FrequencyUnit? rightUnit))
+            {
+                return Energy.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Energy.Of(left.Unit.ToSI(left.Value) * right.Unit.ToSI(right.Value), EnergyUnit.Joule);
         }
 

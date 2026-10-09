@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -20,7 +20,12 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MolarConcentration operator /(AmountOfSubstance left, Volume right)
         {
-            return MolarConcentration.Of(left.Value / right.Value, MolarConcentrationUnit.CreateFrom(left.Unit, right.Unit));
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return MolarConcentration.Of(left.Value / right.Value, MolarConcentrationUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return MolarConcentration.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MolarConcentrationUnit.BaseUnit);
         }
 
         /// <summary>

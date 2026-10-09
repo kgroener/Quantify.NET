@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -18,6 +20,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Pressure operator *(PressureGradient left, Length right)
         {
+            if (((ICompositeUnit<PressureUnit, LengthUnit>)left.Unit).TryGetComponents(out PressureUnit? resultUnit, out LengthUnit? rightUnit))
+            {
+                return Pressure.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Pressure.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PressureUnit.BaseUnit);
         }
 
@@ -26,6 +33,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Pressure operator *(Length left, PressureGradient right)
         {
+            if (((ICompositeUnit<PressureUnit, LengthUnit>)right.Unit).TryGetComponents(out PressureUnit? resultUnit, out LengthUnit? leftUnit))
+            {
+                return Pressure.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Pressure.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PressureUnit.BaseUnit);
         }
 

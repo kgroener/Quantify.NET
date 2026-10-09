@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -18,6 +20,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power operator *(RadiantIntensity left, SolidAngle right)
         {
+            if (((ICompositeUnit<PowerUnit, SolidAngleUnit>)left.Unit).TryGetComponents(out PowerUnit? resultUnit, out SolidAngleUnit? rightUnit))
+            {
+                return Power.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
         }
 
@@ -26,6 +33,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power operator *(SolidAngle left, RadiantIntensity right)
         {
+            if (((ICompositeUnit<PowerUnit, SolidAngleUnit>)right.Unit).TryGetComponents(out PowerUnit? resultUnit, out SolidAngleUnit? leftUnit))
+            {
+                return Power.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
         }
 

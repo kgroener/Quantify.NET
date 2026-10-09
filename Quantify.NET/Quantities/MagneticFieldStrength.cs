@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -18,6 +20,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCurrent operator *(MagneticFieldStrength left, Length right)
         {
+            if (((ICompositeUnit<ElectricCurrentUnit, LengthUnit>)left.Unit).TryGetComponents(out ElectricCurrentUnit? resultUnit, out LengthUnit? rightUnit))
+            {
+                return ElectricCurrent.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return ElectricCurrent.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
         }
 
@@ -26,6 +33,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCurrent operator *(Length left, MagneticFieldStrength right)
         {
+            if (((ICompositeUnit<ElectricCurrentUnit, LengthUnit>)right.Unit).TryGetComponents(out ElectricCurrentUnit? resultUnit, out LengthUnit? leftUnit))
+            {
+                return ElectricCurrent.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return ElectricCurrent.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
         }
     }

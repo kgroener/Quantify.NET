@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -21,7 +21,7 @@ namespace Quantify.NET.Quantities
         public static Velocity operator *(Acceleration left, Time right)
         {
             var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
-            return Velocity.Of(value * time, VelocityUnit.CreateFrom(lengthUnit, timeUnit));
+            return Velocity.Of(value * time, VelocityUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
         }
 
         /// <summary>
@@ -34,7 +34,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Force operator *(Acceleration left, Mass right)
         {
-            return Force.Of(left.Value * right.Value, ForceUnit.CreateFrom(right.Unit, left.Unit));
+            return Force.Of(left.Value * right.Value, ForceUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
 
         /// <summary>

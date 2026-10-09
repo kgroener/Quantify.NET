@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
@@ -13,7 +13,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new LuminousIntensity(1, LuminousIntensityUnit.BaseUnit);
             var right = new SolidAngle(4 * System.Math.PI, SolidAngleUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 4 * System.Math.PI, LuminousFluxUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left * right, 4 * System.Math.PI, "lm");
         }
 
         [Test]
@@ -22,7 +22,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new SolidAngle(2, SolidAngleUnit.BaseUnit);
             var right = new LuminousIntensity(100, LuminousIntensityUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 200, LuminousFluxUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left * right, 200, "lm");
         }
 
         [Test]

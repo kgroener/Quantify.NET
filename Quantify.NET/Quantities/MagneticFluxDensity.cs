@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -19,6 +21,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticFlux operator *(MagneticFluxDensity left, Area right)
         {
+            if (((ICompositeUnit<MagneticFluxUnit, AreaUnit>)left.Unit).TryGetComponents(out MagneticFluxUnit? resultUnit, out AreaUnit? rightUnit))
+            {
+                return MagneticFlux.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return MagneticFlux.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MagneticFluxUnit.BaseUnit);
         }
 
@@ -27,6 +34,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticFlux operator *(Area left, MagneticFluxDensity right)
         {
+            if (((ICompositeUnit<MagneticFluxUnit, AreaUnit>)right.Unit).TryGetComponents(out MagneticFluxUnit? resultUnit, out AreaUnit? leftUnit))
+            {
+                return MagneticFlux.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return MagneticFlux.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MagneticFluxUnit.BaseUnit);
         }
 

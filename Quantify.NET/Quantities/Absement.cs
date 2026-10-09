@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base;
@@ -43,7 +43,7 @@ namespace Quantify.NET.Quantities
         public static Absity operator *(Absement left, Time right)
         {
             var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
-            return Absity.Of(value * time, AbsityUnit.CreateFrom(lengthUnit, timeUnit));
+            return Absity.Of(value * time, AbsityUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base;
@@ -21,7 +21,7 @@ namespace Quantify.NET.Quantities
         public static Abseleration operator /(Abserk left, Time right)
         {
             var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
-            return Abseleration.Of(value / time, AbselerationUnit.CreateFrom(lengthUnit, timeUnit));
+            return Abseleration.Of(value / time, AbselerationUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
         }
 
         /// <summary>
@@ -39,7 +39,7 @@ namespace Quantify.NET.Quantities
         public static Absnap operator *(Abserk left, Time right)
         {
             var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
-            return Absnap.Of(value * time, AbsnapUnit.CreateFrom(lengthUnit, timeUnit));
+            return Absnap.Of(value * time, AbsnapUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +37,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static LuminousIntensity operator /(LuminousFlux left, SolidAngle right)
         {
+            if (((ICompositeUnit<LuminousIntensityUnit, SolidAngleUnit>)left.Unit).TryGetComponents(out LuminousIntensityUnit? resultUnit, out SolidAngleUnit? rightUnit))
+            {
+                return LuminousIntensity.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return LuminousIntensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, LuminousIntensityUnit.BaseUnit);
         }
     }

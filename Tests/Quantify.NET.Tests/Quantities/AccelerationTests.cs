@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities;
@@ -106,8 +106,8 @@ namespace Quantify.NET.Tests.Quantities
         }
 
         // F = m·a, 1 N = 1 kg·m/s² (BIPM SI Brochure 9th ed., Table 4).
-        [TestCase(9.80665, "m/s^2", 1, "kg", 9.80665, "kg.m.s⁻²")]
-        [TestCase(2, "m/s^2", 500, "g", 1, "g.m.s⁻²")]
+        [TestCase(9.80665, "m/s^2", 1, "kg", 9.80665, "N")]
+        [TestCase(2, "m/s^2", 500, "g", 1, "mN")]
         public void Acceleration_MultipliedByMass_IsForce(double a, string unitA, double b, string unitB, double expectedNewton, string expectedUnit)
         {
             var acceleration = new Acceleration(a, (AccelerationUnit)unitA);

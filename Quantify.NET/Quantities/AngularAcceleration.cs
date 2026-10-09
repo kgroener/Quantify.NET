@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System.Numerics;
@@ -19,7 +20,7 @@ namespace Quantify.NET.Quantities
         {
             if (left.Unit.TryGetComponents(out AngleUnit? angle, out TimeUnit? time))
             {
-                return AngularVelocity.Of(left.Value * right.ConvertTo(time).Value, AngularVelocityUnit.CreateFrom(angle, time));
+                return AngularVelocity.Of(left.Value * right.ConvertTo(time).Value, AngularVelocityUnit.CreateFrom(angle, time).Simplify());
             }
 
             return AngularVelocity.Of(

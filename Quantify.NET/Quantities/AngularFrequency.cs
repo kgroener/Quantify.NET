@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
 using System;
@@ -45,7 +46,7 @@ namespace Quantify.NET.Quantities
         {
             if (Unit.TryGetComponents(out AngleUnit? angle, out TimeUnit? time))
             {
-                return Frequency.Of(Value / angle.FactorToBase, FrequencyUnit.CreateFrom(time));
+                return Frequency.Of(Value / angle.FactorToBase, FrequencyUnit.CreateFrom(time).Simplify());
             }
 
             if (FrequencyUnit.TryParse(Unit.Abbreviation, null, out var frequencyUnit))

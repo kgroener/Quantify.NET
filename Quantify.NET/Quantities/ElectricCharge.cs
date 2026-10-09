@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -68,6 +70,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(ElectricCharge left, ElectricPotentialDifference right)
         {
+            if (((ICompositeUnit<EnergyUnit, ElectricChargeUnit>)right.Unit).TryGetComponents(out EnergyUnit? resultUnit, out ElectricChargeUnit? leftUnit))
+            {
+                return Energy.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
         }
 
@@ -76,6 +83,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(ElectricPotentialDifference left, ElectricCharge right)
         {
+            if (((ICompositeUnit<EnergyUnit, ElectricChargeUnit>)left.Unit).TryGetComponents(out EnergyUnit? resultUnit, out ElectricChargeUnit? rightUnit))
+            {
+                return Energy.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
         }
 
@@ -100,6 +112,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricPotentialDifference operator /(Energy left, ElectricCharge right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return ElectricPotentialDifference.Of(left.Value / right.Value, ElectricPotentialDifferenceUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return ElectricPotentialDifference.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
         }
 
@@ -108,6 +125,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Force operator *(ElectricCharge left, ElectricFieldStrength right)
         {
+            if (((ICompositeUnit<ForceUnit, ElectricChargeUnit>)right.Unit).TryGetComponents(out ForceUnit? resultUnit, out ElectricChargeUnit? leftUnit))
+            {
+                return Force.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Force.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ForceUnit.BaseUnit);
         }
 
@@ -116,7 +138,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricDipoleMoment operator *(ElectricCharge left, Length right)
         {
-            return ElectricDipoleMoment.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricDipoleMomentUnit.BaseUnit);
+            return ElectricDipoleMoment.Of(left.Value * right.Value, ElectricDipoleMomentUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -124,7 +146,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricDipoleMoment operator *(Length left, ElectricCharge right)
         {
-            return ElectricDipoleMoment.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricDipoleMomentUnit.BaseUnit);
+            return ElectricDipoleMoment.Of(left.Value * right.Value, ElectricDipoleMomentUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
 
         /// <summary>
@@ -132,6 +154,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricChargeDensity operator /(ElectricCharge left, Volume right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return ElectricChargeDensity.Of(left.Value / right.Value, ElectricChargeDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return ElectricChargeDensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricChargeDensityUnit.BaseUnit);
         }
 
@@ -140,6 +167,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricDisplacementField operator /(ElectricCharge left, Area right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return ElectricDisplacementField.Of(left.Value / right.Value, ElectricDisplacementFieldUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return ElectricDisplacementField.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricDisplacementFieldUnit.BaseUnit);
         }
     }

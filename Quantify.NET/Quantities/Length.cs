@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -25,7 +26,7 @@ namespace Quantify.NET.Quantities
             var unit = left.Unit;
             var convertedRight = right.ConvertTo(unit);
 
-            return Area.Of(left.Value * convertedRight.Value, AreaUnit.CreateFrom(unit));
+            return Area.Of(left.Value * convertedRight.Value, AreaUnit.CreateFrom(unit).Simplify());
         }
 
         /// <summary>
@@ -36,7 +37,12 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Velocity operator /(Length left, Time right)
         {
-            return Velocity.Of(left.Value / right.Value, VelocityUnit.CreateFrom(left.Unit, right.Unit));
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return Velocity.Of(left.Value / right.Value, VelocityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return Velocity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, VelocityUnit.BaseUnit);
         }
 
         /// <summary>

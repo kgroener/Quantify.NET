@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -65,7 +66,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricalResistivity operator *(ElectricalResistance left, Length right)
         {
-            return ElectricalResistivity.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricalResistivityUnit.BaseUnit);
+            return ElectricalResistivity.Of(left.Value * right.Value, ElectricalResistivityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -73,7 +74,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricalResistivity operator *(Length left, ElectricalResistance right)
         {
-            return ElectricalResistivity.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricalResistivityUnit.BaseUnit);
+            return ElectricalResistivity.Of(left.Value * right.Value, ElectricalResistivityUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
     }
 }

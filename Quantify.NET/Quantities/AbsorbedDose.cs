@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base;
@@ -49,7 +49,12 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static AbsorbedDoseRate operator /(AbsorbedDose left, Time right)
         {
-            return AbsorbedDoseRate.Of(left.Value / right.Value, AbsorbedDoseRateUnit.CreateFrom(left.Unit, right.Unit));
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return AbsorbedDoseRate.Of(left.Value / right.Value, AbsorbedDoseRateUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return AbsorbedDoseRate.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AbsorbedDoseRateUnit.BaseUnit);
         }
     }
 }

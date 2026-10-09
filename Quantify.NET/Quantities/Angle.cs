@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -19,7 +20,7 @@ namespace Quantify.NET.Quantities
         {
             return new AngularFrequency(
                 left.Value / right.Value,
-                AngularFrequencyUnit.CreateFrom(left.Unit, right.Unit));
+                AngularFrequencyUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>

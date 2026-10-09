@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -51,7 +52,7 @@ namespace Quantify.NET.Quantities
             {
                 right = right.ConvertTo(lengthUnit);
 
-                return AreaDensity.Of(left.Value * right.Value, AreaDensityUnit.CreateFrom(massUnit, lengthUnit));
+                return AreaDensity.Of(left.Value * right.Value, AreaDensityUnit.CreateFrom(massUnit, lengthUnit).Simplify());
             }
 
             var baseLeft = left.ConvertToBaseUnit();

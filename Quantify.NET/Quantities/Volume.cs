@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -38,7 +39,12 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static VolumeFlow operator /(Volume left, Time right)
         {
-            return VolumeFlow.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, VolumeFlowUnit.SIBaseUnit);
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return VolumeFlow.Of(left.Value / right.Value, VolumeFlowUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return VolumeFlow.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, VolumeFlowUnit.BaseUnit);
         }
 
         /// <summary>

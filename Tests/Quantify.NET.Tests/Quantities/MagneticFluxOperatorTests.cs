@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
@@ -13,7 +13,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new MagneticFlux(0.02, MagneticFluxUnit.BaseUnit);
             var right = new Area(0.04, AreaUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 0.5, MagneticFluxDensityUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left / right, 0.5, "T");
         }
 
         [Test]

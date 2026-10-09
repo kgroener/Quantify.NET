@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -18,6 +20,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static TemperatureDifference operator *(ThermalResistance left, Power right)
         {
+            if (((ICompositeUnit<TemperatureDifferenceUnit, PowerUnit>)left.Unit).TryGetComponents(out TemperatureDifferenceUnit? resultUnit, out PowerUnit? rightUnit))
+            {
+                return TemperatureDifference.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return TemperatureDifference.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, TemperatureDifferenceUnit.BaseUnit);
         }
 
@@ -26,6 +33,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static TemperatureDifference operator *(Power left, ThermalResistance right)
         {
+            if (((ICompositeUnit<TemperatureDifferenceUnit, PowerUnit>)right.Unit).TryGetComponents(out TemperatureDifferenceUnit? resultUnit, out PowerUnit? leftUnit))
+            {
+                return TemperatureDifference.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return TemperatureDifference.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, TemperatureDifferenceUnit.BaseUnit);
         }
     }

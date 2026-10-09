@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -19,6 +21,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static AmountOfSubstance operator *(MolarConcentration left, Volume right)
         {
+            if (((ICompositeUnit<AmountOfSubstanceUnit, VolumeUnit>)left.Unit).TryGetComponents(out AmountOfSubstanceUnit? resultUnit, out VolumeUnit? rightUnit))
+            {
+                return AmountOfSubstance.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return AmountOfSubstance.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, AmountOfSubstanceUnit.BaseUnit);
         }
 
@@ -27,6 +34,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static AmountOfSubstance operator *(Volume left, MolarConcentration right)
         {
+            if (((ICompositeUnit<AmountOfSubstanceUnit, VolumeUnit>)right.Unit).TryGetComponents(out AmountOfSubstanceUnit? resultUnit, out VolumeUnit? leftUnit))
+            {
+                return AmountOfSubstance.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return AmountOfSubstance.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, AmountOfSubstanceUnit.BaseUnit);
         }
 

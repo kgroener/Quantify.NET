@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -47,6 +49,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power operator /(Energy left, Time right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return Power.Of(left.Value / right.Value, PowerUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return Power.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
         }
 
@@ -63,6 +70,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Force operator /(Energy left, Length right)
         {
+            if (((ICompositeUnit<ForceUnit, LengthUnit>)left.Unit).TryGetComponents(out ForceUnit? resultUnit, out LengthUnit? rightUnit))
+            {
+                return Force.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Force.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ForceUnit.BaseUnit);
         }
 
@@ -71,6 +83,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Length operator /(Energy left, Force right)
         {
+            if (((ICompositeUnit<ForceUnit, LengthUnit>)left.Unit).TryGetComponents(out ForceUnit? rightUnit, out LengthUnit? resultUnit))
+            {
+                return Length.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Length.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, LengthUnit.BaseUnit);
         }
 
@@ -79,6 +96,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static AbsorbedDose operator /(Energy left, Mass right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return AbsorbedDose.Of(left.Value / right.Value, AbsorbedDoseUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return AbsorbedDose.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AbsorbedDoseUnit.BaseUnit);
         }
 
@@ -95,6 +117,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static EnergyDensity operator /(Energy left, Volume right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return EnergyDensity.Of(left.Value / right.Value, EnergyDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return EnergyDensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, EnergyDensityUnit.BaseUnit);
         }
 
@@ -111,6 +138,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Entropy operator /(Energy left, Temperature right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return Entropy.Of(left.Value / right.Value, EntropyUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return Entropy.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, EntropyUnit.BaseUnit);
         }
 
@@ -127,6 +159,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MolarEnergy operator /(Energy left, AmountOfSubstance right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return MolarEnergy.Of(left.Value / right.Value, MolarEnergyUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return MolarEnergy.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MolarEnergyUnit.BaseUnit);
         }
 
@@ -143,7 +180,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Action operator *(Energy left, Time right)
         {
-            return Action.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ActionUnit.BaseUnit);
+            return Action.Of(left.Value * right.Value, ActionUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -151,7 +188,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Action operator *(Time left, Energy right)
         {
-            return Action.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ActionUnit.BaseUnit);
+            return Action.Of(left.Value * right.Value, ActionUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
 
         /// <summary>
@@ -159,6 +196,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Action operator /(Energy left, Frequency right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return Action.Of(left.Value / right.Value, ActionUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return Action.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ActionUnit.BaseUnit);
         }
 

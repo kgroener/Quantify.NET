@@ -1,4 +1,4 @@
-﻿using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base;
@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities
         public static Absackle operator /(Absop left, Time right)
         {
             var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
-            return Absackle.Of(value / time, AbsackleUnit.CreateFrom(lengthUnit, timeUnit));
+            return Absackle.Of(value / time, AbsackleUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
         }
 
         /// <summary>

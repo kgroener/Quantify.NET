@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 
@@ -20,7 +21,7 @@ namespace Quantify.NET.Quantities
         {
             if (left.Unit.TryGetLengthComponent(out LengthUnit? length))
             {
-                return Volume.Of(left.Value * right.ConvertTo(length).Value, VolumeUnit.CreateFrom(length));
+                return Volume.Of(left.Value * right.ConvertTo(length).Value, VolumeUnit.CreateFrom(length).Simplify());
             }
 
             return Volume.Of(left.ConvertTo(AreaUnit.SIBaseUnit).Value * right.ConvertTo(LengthUnit.SIBaseUnit).Value, VolumeUnit.SIBaseUnit);
@@ -67,7 +68,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticMoment operator *(Area left, ElectricCurrent right)
         {
-            return MagneticMoment.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MagneticMomentUnit.BaseUnit);
+            return MagneticMoment.Of(left.Value * right.Value, MagneticMomentUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
     }
 }

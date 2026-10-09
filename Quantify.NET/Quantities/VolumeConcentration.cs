@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -22,6 +24,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Volume operator *(VolumeConcentration left, Volume right)
         {
+            if (((ICompositeUnit<VolumeUnit, VolumeUnit>)left.Unit).TryGetComponents(out VolumeUnit? resultUnit, out VolumeUnit? rightUnit))
+            {
+                return Volume.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Volume.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, VolumeUnit.BaseUnit);
         }
     }

@@ -1,4 +1,6 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System.Numerics;
@@ -125,6 +127,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(Time left, Power right)
         {
+            if (((ICompositeUnit<EnergyUnit, TimeUnit>)right.Unit).TryGetComponents(out EnergyUnit? resultUnit, out TimeUnit? leftUnit))
+            {
+                return Energy.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
         }
 
@@ -149,6 +156,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static RadiantIntensity operator /(Power left, SolidAngle right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return RadiantIntensity.Of(left.Value / right.Value, RadiantIntensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return RadiantIntensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, RadiantIntensityUnit.BaseUnit);
         }
     }

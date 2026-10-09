@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -27,6 +29,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricFieldStrength operator /(Force left, ElectricCharge right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return ElectricFieldStrength.Of(left.Value / right.Value, ElectricFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return ElectricFieldStrength.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricFieldStrengthUnit.BaseUnit);
         }
 
@@ -43,6 +50,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Pressure operator /(Force left, Area right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return Pressure.Of(left.Value / right.Value, PressureUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return Pressure.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, PressureUnit.BaseUnit);
         }
 
@@ -59,6 +71,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Acceleration operator /(Force left, Mass right)
         {
+            if (((ICompositeUnit<MassUnit, AccelerationUnit>)left.Unit).TryGetComponents(out MassUnit? rightUnit, out AccelerationUnit? resultUnit))
+            {
+                return Acceleration.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Acceleration.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AccelerationUnit.BaseUnit);
         }
 
@@ -67,6 +84,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Mass operator /(Force left, Acceleration right)
         {
+            if (((ICompositeUnit<MassUnit, AccelerationUnit>)left.Unit).TryGetComponents(out MassUnit? resultUnit, out AccelerationUnit? rightUnit))
+            {
+                return Mass.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Mass.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
         }
 
@@ -75,7 +97,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Impulse operator *(Force left, Time right)
         {
-            return Impulse.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ImpulseUnit.BaseUnit);
+            return Impulse.Of(left.Value * right.Value, ImpulseUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -83,7 +105,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Impulse operator *(Time left, Force right)
         {
-            return Impulse.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ImpulseUnit.BaseUnit);
+            return Impulse.Of(left.Value * right.Value, ImpulseUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
 
         /// <summary>
@@ -91,7 +113,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power operator *(Force left, Velocity right)
         {
-            return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+            return Power.Of(left.Value * right.Value, PowerUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -99,7 +121,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power operator *(Velocity left, Force right)
         {
-            return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+            return Power.Of(left.Value * right.Value, PowerUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
 
         /// <summary>
@@ -107,7 +129,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(Force left, Length right)
         {
-            return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
+            return Energy.Of(left.Value * right.Value, EnergyUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -115,7 +137,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(Length left, Force right)
         {
-            return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
+            return Energy.Of(left.Value * right.Value, EnergyUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
     }
 }

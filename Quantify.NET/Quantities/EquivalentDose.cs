@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -23,6 +25,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(EquivalentDose left, Mass right)
         {
+            if (((ICompositeUnit<EnergyUnit, MassUnit>)left.Unit).TryGetComponents(out EnergyUnit? resultUnit, out MassUnit? rightUnit))
+            {
+                return Energy.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
         }
 
@@ -31,6 +38,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(Mass left, EquivalentDose right)
         {
+            if (((ICompositeUnit<EnergyUnit, MassUnit>)right.Unit).TryGetComponents(out EnergyUnit? resultUnit, out MassUnit? leftUnit))
+            {
+                return Energy.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
         }
     }

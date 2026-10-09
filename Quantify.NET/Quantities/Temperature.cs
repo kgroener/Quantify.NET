@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -30,6 +31,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static TemperatureGradient operator /(TemperatureDifference left, Length right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return TemperatureGradient.Of(left.Value / right.Value, TemperatureGradientUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return TemperatureGradient.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, TemperatureGradientUnit.BaseUnit);
         }
 
@@ -62,6 +68,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ThermalResistance operator /(TemperatureDifference left, Power right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return ThermalResistance.Of(left.Value / right.Value, ThermalResistanceUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return ThermalResistance.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ThermalResistanceUnit.BaseUnit);
         }
     }

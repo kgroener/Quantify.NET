@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
@@ -13,7 +13,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new ElectricDipoleMoment(1.602176634e-29, ElectricDipoleMomentUnit.BaseUnit);
             var right = new Length(1e-10, LengthUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 1.602176634e-19, ElectricChargeUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left / right, 1.602176634e-19, "C");
         }
 
         [Test]

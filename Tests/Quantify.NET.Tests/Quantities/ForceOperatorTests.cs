@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
@@ -13,7 +13,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Force(1000, ForceUnit.BaseUnit);
             var right = new Area(0.5, AreaUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 2000, PressureUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left / right, 2000, "Pa");
         }
 
         [Test]
@@ -67,7 +67,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Force(200, ForceUnit.BaseUnit);
             var right = new Velocity(3, VelocityUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 600, PowerUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left * right, 600, "W");
         }
 
         [Test]
@@ -76,7 +76,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Velocity(3, VelocityUnit.BaseUnit);
             var right = new Force(200, ForceUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 600, PowerUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left * right, 600, "W");
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Force(10, ForceUnit.BaseUnit);
             var right = new Length(5, LengthUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 50, EnergyUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left * right, 50, "J");
         }
 
         [Test]
@@ -94,7 +94,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Length(5, LengthUnit.BaseUnit);
             var right = new Force(10, ForceUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 50, EnergyUnit.BaseUnit.ToString());
+            OperatorAssert.IsExpected(left * right, 50, "J");
         }
     }
 }

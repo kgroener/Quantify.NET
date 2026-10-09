@@ -1,4 +1,6 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -42,6 +44,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCharge operator *(Volume left, ElectricChargeDensity right)
         {
+            if (((ICompositeUnit<ElectricChargeUnit, VolumeUnit>)right.Unit).TryGetComponents(out ElectricChargeUnit? resultUnit, out VolumeUnit? leftUnit))
+            {
+                return ElectricCharge.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
         }
 

@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
@@ -22,6 +24,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Volume operator *(VolumeFlow left, Time right)
         {
+            if (((ICompositeUnit<VolumeUnit, TimeUnit>)left.Unit).TryGetComponents(out VolumeUnit? resultUnit, out TimeUnit? rightUnit))
+            {
+                return Volume.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Volume.Of(left.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value * right.ConvertToBaseUnit().Value, VolumeUnit.BaseUnit);
         }
 
@@ -30,6 +37,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Volume operator *(Time left, VolumeFlow right)
         {
+            if (((ICompositeUnit<VolumeUnit, TimeUnit>)right.Unit).TryGetComponents(out VolumeUnit? resultUnit, out TimeUnit? leftUnit))
+            {
+                return Volume.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Volume.Of(left.ConvertToBaseUnit().Value * right.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value, VolumeUnit.BaseUnit);
         }
 

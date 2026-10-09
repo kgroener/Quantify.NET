@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -29,6 +30,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticFluxDensity operator /(MagneticFlux left, Area right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return MagneticFluxDensity.Of(left.Value / right.Value, MagneticFluxDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return MagneticFluxDensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MagneticFluxDensityUnit.BaseUnit);
         }
 

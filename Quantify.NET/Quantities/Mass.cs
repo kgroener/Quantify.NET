@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System.Numerics;
@@ -27,7 +28,12 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static AreaDensity operator /(Mass left, Area right)
         {
-            return AreaDensity.Of(left.Value /  right.Value, AreaDensityUnit.CreateFrom(left.Unit, right.Unit));
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return AreaDensity.Of(left.Value / right.Value, AreaDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return AreaDensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaDensityUnit.BaseUnit);
         }
 
         /// <summary>
@@ -38,7 +44,12 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Density operator /(Mass left, Volume right)
         {
-            return Density.Of(left.Value / right.Value, DensityUnit.CreateFrom(left.Unit, right.Unit));
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return Density.Of(left.Value / right.Value, DensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return Density.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, DensityUnit.BaseUnit);
         }
 
         /// <summary>
@@ -46,6 +57,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static LinearDensity operator /(Mass left, Length right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return LinearDensity.Of(left.Value / right.Value, LinearDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return LinearDensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, LinearDensityUnit.BaseUnit);
         }
 
@@ -62,7 +78,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Momentum operator *(Mass left, Velocity right)
         {
-            return Momentum.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MomentumUnit.BaseUnit);
+            return Momentum.Of(left.Value * right.Value, MomentumUnit.CreateFrom(left.Unit, right.Unit).Simplify());
         }
 
         /// <summary>
@@ -70,7 +86,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Momentum operator *(Velocity left, Mass right)
         {
-            return Momentum.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MomentumUnit.BaseUnit);
+            return Momentum.Of(left.Value * right.Value, MomentumUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
 
         /// <summary>
@@ -78,6 +94,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MassFlow operator /(Mass left, Time right)
         {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return MassFlow.Of(left.Value / right.Value, MassFlowUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
             return MassFlow.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MassFlowUnit.BaseUnit);
         }
 

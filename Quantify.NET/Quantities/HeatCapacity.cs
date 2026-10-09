@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -25,6 +27,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Heat operator *(HeatCapacity left, TemperatureDifference right)
         {
+            if (((ICompositeUnit<HeatUnit, TemperatureDifferenceUnit>)left.Unit).TryGetComponents(out HeatUnit? resultUnit, out TemperatureDifferenceUnit? rightUnit))
+            {
+                return Heat.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Heat.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, HeatUnit.BaseUnit);
         }
 
@@ -33,6 +40,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Heat operator *(TemperatureDifference left, HeatCapacity right)
         {
+            if (((ICompositeUnit<HeatUnit, TemperatureDifferenceUnit>)right.Unit).TryGetComponents(out HeatUnit? resultUnit, out TemperatureDifferenceUnit? leftUnit))
+            {
+                return Heat.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
             return Heat.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, HeatUnit.BaseUnit);
         }
 

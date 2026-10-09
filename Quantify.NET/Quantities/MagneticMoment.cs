@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -20,6 +22,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCurrent operator /(MagneticMoment left, Area right)
         {
+            if (((ICompositeUnit<ElectricCurrentUnit, AreaUnit>)left.Unit).TryGetComponents(out ElectricCurrentUnit? resultUnit, out AreaUnit? rightUnit))
+            {
+                return ElectricCurrent.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return ElectricCurrent.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
         }
 
@@ -28,6 +35,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Area operator /(MagneticMoment left, ElectricCurrent right)
         {
+            if (((ICompositeUnit<ElectricCurrentUnit, AreaUnit>)left.Unit).TryGetComponents(out ElectricCurrentUnit? rightUnit, out AreaUnit? resultUnit))
+            {
+                return Area.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Area.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaUnit.BaseUnit);
         }
 

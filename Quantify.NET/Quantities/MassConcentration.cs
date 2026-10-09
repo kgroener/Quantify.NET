@@ -1,4 +1,6 @@
-﻿using System.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -19,6 +21,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Mass operator *(MassConcentration left, Mass right)
         {
+            if (((ICompositeUnit<MassUnit, MassUnit>)left.Unit).TryGetComponents(out MassUnit? resultUnit, out MassUnit? rightUnit))
+            {
+                return Mass.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
             return Mass.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
         }
     }

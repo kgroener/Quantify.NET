@@ -17,7 +17,7 @@ namespace Quantify.NET.Quantities
         System.Numerics.IMultiplyOperators<Compressibility, Pressure, double>
     {
         /// <summary>
-        /// Multiplies a compressibility by a pressure change to get the dimensionless relative volume change (dV/V = -beta * dp).
+        /// Multiplies a compressibility by a pressure change to get the dimensionless compression magnitude (|dV|/V = beta * dp).
         /// </summary>
         public static double operator *(Compressibility left, Pressure right)
         {

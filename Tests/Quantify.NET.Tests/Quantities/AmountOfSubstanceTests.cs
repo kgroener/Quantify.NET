@@ -15,7 +15,7 @@ namespace Quantify.NET.Tests.Quantities
 
         // c = n / V, unit mol/m³ (BIPM SI Brochure 9th ed., Table 5).
         [TestCase(2, "mol", 1, "l", 2, "mol.l⁻¹")]
-        [TestCase(5, "mol", 2, "m^3", 2.5, "mol.m³⁻¹")]
+        [TestCase(5, "mol", 2, "m^3", 2.5, "mol.m⁻³")]
         public void AmountOfSubstance_DividedByVolume_IsMolarConcentration(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
         {
             var result = new AmountOfSubstance(a, (AmountOfSubstanceUnit)unitA) / new Volume(b, (VolumeUnit)unitB);

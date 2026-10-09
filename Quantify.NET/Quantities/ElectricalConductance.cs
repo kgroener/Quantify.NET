@@ -15,6 +15,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricalConductance : IQuantity<ElectricalConductance, double, ElectricalConductanceUnit>,
+        IDivisionOperators<ElectricalConductance, Length, ElectricalConductivity>,
         IMultiplyOperators<ElectricalConductance, ElectricPotentialDifference, ElectricCurrent>
     {
         /// <summary>
@@ -43,6 +44,30 @@ namespace Quantify.NET.Quantities
             var baseRight = right.ConvertToBaseUnit();
 
             return ElectricalResistance.Of(left / baseRight.Value, ElectricalResistanceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electric potential difference by an electrical conductance resulting in electric current (I = V*G).
+        /// </summary>
+        public static ElectricCurrent operator *(ElectricPotentialDifference left, ElectricalConductance right)
+        {
+            return ElectricCurrent.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric current by an electrical conductance resulting in electric potential difference (V = I/G).
+        /// </summary>
+        public static ElectricPotentialDifference operator /(ElectricCurrent left, ElectricalConductance right)
+        {
+            return ElectricPotentialDifference.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electrical conductance by a length resulting in electrical conductivity (S/m).
+        /// </summary>
+        public static ElectricalConductivity operator /(ElectricalConductance left, Length right)
+        {
+            return ElectricalConductivity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricalConductivityUnit.BaseUnit);
         }
     }
 }

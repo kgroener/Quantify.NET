@@ -13,6 +13,30 @@ namespace Quantify.NET.Quantities
     [GeneratedQuantity]
     public readonly partial struct ElectricPotential : IQuantity<ElectricPotential, double, ElectricPotentialUnit, ElectricPotentialDifference, ElectricPotentialDifferenceUnit>
     {
+
+        /// <summary>
+        /// Multiplies an electric potential by an electric charge resulting in (potential) energy (W = V*Q).
+        /// </summary>
+        public static Energy operator *(ElectricPotential left, ElectricCharge right)
+        {
+            return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electric charge by an electric potential resulting in (potential) energy (W = Q*V).
+        /// </summary>
+        public static Energy operator *(ElectricCharge left, ElectricPotential right)
+        {
+            return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric potential by an electrical resistance resulting in electric current (I = V/R).
+        /// </summary>
+        public static ElectricCurrent operator /(ElectricPotential left, ElectricalResistance right)
+        {
+            return ElectricCurrent.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
+        }
     }
 
     /// <summary>
@@ -20,6 +44,8 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricPotentialDifference : IQuantity<ElectricPotentialDifference, double, ElectricPotentialDifferenceUnit>,
+        IDivisionOperators<ElectricPotentialDifference, ElectricFieldStrength, Length>,
+        IDivisionOperators<ElectricPotentialDifference, Length, ElectricFieldStrength>,
         IMultiplyOperators<ElectricPotentialDifference, ElectricCurrent, Power>,
         IDivisionOperators<ElectricPotentialDifference, ElectricCurrent, ElectricalResistance>
     {
@@ -55,6 +81,22 @@ namespace Quantify.NET.Quantities
         public static implicit operator Voltage(ElectricPotentialDifference v)
         {
             return new Voltage(v.Value, v.Unit);
+        }
+
+        /// <summary>
+        /// Divides an electric potential difference by a length resulting in electric field strength (E = V/d).
+        /// </summary>
+        public static ElectricFieldStrength operator /(ElectricPotentialDifference left, Length right)
+        {
+            return ElectricFieldStrength.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricFieldStrengthUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric potential difference by an electric field strength resulting in length (d = V/E).
+        /// </summary>
+        public static Length operator /(ElectricPotentialDifference left, ElectricFieldStrength right)
+        {
+            return Length.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, LengthUnit.BaseUnit);
         }
     }
 

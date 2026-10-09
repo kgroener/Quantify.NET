@@ -57,5 +57,13 @@ namespace Quantify.NET.Quantities
 
             return ElectricPotentialDifference.Of(leftBase.Value * rightBase.Value, ElectricPotentialDifferenceUnit.BaseUnit);
         }
+
+        /// <summary>
+        /// Multiplies a length by an electric field strength resulting in electric potential difference (V = d*E).
+        /// </summary>
+        public static ElectricPotentialDifference operator *(Length left, ElectricFieldStrength right)
+        {
+            return ElectricPotentialDifference.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
     }
 }

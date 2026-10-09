@@ -11,6 +11,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricCurrent : IQuantity<ElectricCurrent, double, ElectricCurrentUnit>,
+        IDivisionOperators<ElectricCurrent, Area, ElectricCurrentDensity>,
                                                      IMultiplyOperators<ElectricCurrent, Time, ElectricCharge>,
         IMultiplyOperators<ElectricCurrent, ElectricPotentialDifference, Power>,
         IDivisionOperators<ElectricCurrent, ElectricPotentialDifference, ElectricalConductance>
@@ -49,6 +50,22 @@ namespace Quantify.NET.Quantities
             var baseRight = right.ConvertToBaseUnit();
 
             return ElectricalConductance.Of(baseLeft.Value / baseRight.Value, ElectricalConductanceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric current by an area resulting in electric current density (J = I/A).
+        /// </summary>
+        public static ElectricCurrentDensity operator /(ElectricCurrent left, Area right)
+        {
+            return ElectricCurrentDensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricCurrentDensityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a time by an electric current resulting in electric charge (Q = t*I).
+        /// </summary>
+        public static ElectricCharge operator *(Time left, ElectricCurrent right)
+        {
+            return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
         }
     }
 }

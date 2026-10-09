@@ -59,5 +59,28 @@ namespace Quantify.NET.Quantities
 
             return AreaDensity.Of(baseLeft.Value * baseRight.Value, AreaDensityUnit.BaseUnit);
         }
+
+        /// <summary>
+        /// Multiplies a volume by a density to get a mass (m = rho * V).
+        /// </summary>
+        public static Mass operator *(Volume left, Density right) => right * left;
+
+        /// <summary>
+        /// Multiplies a length by a density to get an area density.
+        /// </summary>
+        public static AreaDensity operator *(Length left, Density right) => right * left;
+
+        /// <summary>
+        /// Divides a mass by a density to get a volume (V = m / rho).
+        /// </summary>
+        public static Volume operator /(Mass left, Density right)
+        {
+            if (right.Unit.TryGetComponents(out MassUnit? massUnit, out VolumeUnit? volumeUnit))
+            {
+                return Volume.Of(left.ConvertTo(massUnit).Value / right.Value, volumeUnit);
+            }
+
+            return Volume.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, VolumeUnit.BaseUnit);
+        }
     }
 }

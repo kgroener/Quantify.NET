@@ -36,5 +36,21 @@ namespace Quantify.NET.Quantities
 
             return ElectricCharge.Of(leftBase.Value * rightBase.Value, ElectricChargeUnit.BaseUnit);
         }
+
+        /// <summary>
+        /// Multiplies a volume by an electric charge density resulting in electric charge (Q = V*rho).
+        /// </summary>
+        public static ElectricCharge operator *(Volume left, ElectricChargeDensity right)
+        {
+            return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric charge by an electric charge density resulting in volume (V = Q/rho).
+        /// </summary>
+        public static Volume operator /(ElectricCharge left, ElectricChargeDensity right)
+        {
+            return Volume.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, VolumeUnit.BaseUnit);
+        }
     }
 }

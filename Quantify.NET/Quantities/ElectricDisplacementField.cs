@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using System.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -13,7 +14,32 @@ namespace Quantify.NET.Quantities
     ///     The electric displacement field, also called electric flux density, is a vector field that appears in Maxwell's equations. It accounts for the electromagnetic effects of polarization and that of an electric field, combining the two in an auxiliary field.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct ElectricDisplacementField : IQuantity<ElectricDisplacementField, double, ElectricDisplacementFieldUnit>
+    public readonly partial struct ElectricDisplacementField : IQuantity<ElectricDisplacementField, double, ElectricDisplacementFieldUnit>,
+        IMultiplyOperators<ElectricDisplacementField, Area, ElectricCharge>
     {
+
+        /// <summary>
+        /// Multiplies an electric displacement field by an area resulting in electric charge (Q = D*A).
+        /// </summary>
+        public static ElectricCharge operator *(ElectricDisplacementField left, Area right)
+        {
+            return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an area by an electric displacement field resulting in electric charge (Q = A*D).
+        /// </summary>
+        public static ElectricCharge operator *(Area left, ElectricDisplacementField right)
+        {
+            return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric charge by an electric displacement field resulting in area (A = Q/D).
+        /// </summary>
+        public static Area operator /(ElectricCharge left, ElectricDisplacementField right)
+        {
+            return Area.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaUnit.BaseUnit);
+        }
     }
 }

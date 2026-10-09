@@ -78,5 +78,19 @@ namespace Quantify.NET.Quantities
 
             return KinematicViscosity.Of(leftBase.Value / rightBase.Value, KinematicViscosityUnit.BaseUnit);
         }
+
+        /// <summary>
+        /// Divides the dynamic viscosity by kinematic viscosity resulting in density (rho = mu / nu).
+        /// </summary>
+        public static Density operator /(DynamicViscosity left, KinematicViscosity right)
+        {
+            var density = Density.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, DensityUnit.BaseUnit);
+            if (left.Unit.TryGetComponents(out MassUnit? mass, out LengthUnit? length, out TimeUnit? _))
+            {
+                return density.ConvertTo(DensityUnit.CreateFrom(mass, length));
+            }
+
+            return density;
+        }
     }
 }

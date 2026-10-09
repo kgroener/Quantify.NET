@@ -10,7 +10,8 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Pressure : IQuantity<Pressure, double, PressureUnit>,
-        IDivisionOperators<Pressure, Area, Force>
+        IDivisionOperators<Pressure, Area, Force>,
+        IMultiplyOperators<Pressure, Time, DynamicViscosity>
     {
         /// <summary>
         /// Divides the pressure by area resulting in force
@@ -31,6 +32,19 @@ namespace Quantify.NET.Quantities
 
             return Force.Of(leftBase.Value / rightBase.Value, ForceUnit.BaseUnit);
         }
+
+        /// <summary>
+        /// Multiplies a pressure (shear stress) by a time resulting in dynamic viscosity (Pa*s).
+        /// </summary>
+        public static DynamicViscosity operator *(Pressure left, Time right)
+        {
+            return DynamicViscosity.Of(left.Value * right.Value, DynamicViscosityUnit.CreateFrom(left.Unit, right.Unit));
+        }
+
+        /// <summary>
+        /// Multiplies a time by a pressure (shear stress) resulting in dynamic viscosity (Pa*s).
+        /// </summary>
+        public static DynamicViscosity operator *(Time left, Pressure right) => right * left;
     }
 
     // TODO

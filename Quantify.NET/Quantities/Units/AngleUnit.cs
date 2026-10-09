@@ -24,6 +24,7 @@ namespace Quantify.NET.Quantities.Units
         /// The degree is a unit of angular measure equal to 1/360 of a full rotation.
         /// </summary>
         [Prefixable]
+        [UnitAlias("deg")]
         public static AngleUnit Degree { get; } = new AngleUnit("°", "degree", Math.PI/180, true);
 
         /// <summary>

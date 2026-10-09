@@ -36,7 +36,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out None? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
         {
-            return TryGetComponents(out unit1, out unit2);
+            return TryGetComponents<None, LengthUnit>(out unit1, out unit2);
         }
 
         /// <inheritdoc />

@@ -10,7 +10,8 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Capacitance : IQuantity<Capacitance, double, CapacitanceUnit>,
-        IMultiplyOperators<Capacitance, ElectricPotential, ElectricCharge>
+        IMultiplyOperators<Capacitance, ElectricPotential, ElectricCharge>,
+        IMultiplyOperators<Capacitance, ElectricalResistance, Time>
     {
         /// <summary>
         /// Multiplies the capacitance by an electric potential resulting in an electric charge
@@ -31,5 +32,23 @@ namespace Quantify.NET.Quantities
 
             return ElectricCharge.Of(leftBase.Value * rightBase.Value, ElectricChargeUnit.BaseUnit);
         }
+
+        /// <summary>
+        /// Multiplies an electric potential by a capacitance resulting in an electric charge (Q = C·V).
+        /// </summary>
+        public static ElectricCharge operator *(ElectricPotential left, Capacitance right) => right * left;
+
+        /// <summary>
+        /// Multiplies a capacitance by an electrical resistance resulting in the RC time constant (τ = R·C, F·Ω = s).
+        /// </summary>
+        public static Time operator *(Capacitance left, ElectricalResistance right)
+        {
+            return Time.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, TimeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electrical resistance by a capacitance resulting in the RC time constant (τ = R·C).
+        /// </summary>
+        public static Time operator *(ElectricalResistance left, Capacitance right) => right * left;
     }
 }

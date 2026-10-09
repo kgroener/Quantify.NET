@@ -23,7 +23,7 @@ namespace Quantify.NET.Quantities
         {
             if (left.Unit.TryGetComponents(out EnergyUnit? energy, out AmountOfSubstanceUnit? amountOfSubstance))
             {
-                right.ConvertTo(amountOfSubstance);
+                right = right.ConvertTo(amountOfSubstance);
                 return Energy.Of(left.Value * right.Value, energy);
             }
 
@@ -31,6 +31,24 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return Energy.Of(leftBase.Value * rightBase.Value, EnergyUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an amount of substance by a chemical potential to get the energy (G = mu * n).
+        /// </summary>
+        public static Energy operator *(AmountOfSubstance left, ChemicalPotential right) => right * left;
+
+        /// <summary>
+        /// Divides an energy by a chemical potential to get the amount of substance (n = G / mu).
+        /// </summary>
+        public static AmountOfSubstance operator /(Energy left, ChemicalPotential right)
+        {
+            if (right.Unit.TryGetComponents(out EnergyUnit? energy, out AmountOfSubstanceUnit? amountOfSubstance))
+            {
+                return AmountOfSubstance.Of(left.ConvertTo(energy).Value / right.Value, amountOfSubstance);
+            }
+
+            return AmountOfSubstance.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AmountOfSubstanceUnit.BaseUnit);
         }
     }
 }

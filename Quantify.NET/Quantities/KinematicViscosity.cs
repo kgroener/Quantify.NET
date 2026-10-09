@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System.Numerics;
@@ -25,8 +26,8 @@ namespace Quantify.NET.Quantities
             {
                 if (right.Unit.TryGetComponents(out MassUnit? mass, out LengthUnit? _))
                 {
-                    right = right.ConvertTo(DensityUnit.CreateFrom(mass, length));
-                    return DynamicViscosity.Of(left.Value * right.Value, DynamicViscosityUnit.CreateFrom(mass, length, time));
+                    right = right.ConvertTo(DensityUnit.CreateFrom(mass, length).Simplify());
+                    return DynamicViscosity.Of(left.Value * right.Value, DynamicViscosityUnit.CreateFrom(mass, length, time).Simplify());
                 }
             }
 
@@ -34,6 +35,14 @@ namespace Quantify.NET.Quantities
             var baseRight = right.ConvertToBaseUnit();
 
             return DynamicViscosity.Of(baseLeft.Value * baseRight.Value, DynamicViscosityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a density by a kinematic viscosity resulting in dynamic viscosity (mu = rho*nu).
+        /// </summary>
+        public static DynamicViscosity operator *(Density left, KinematicViscosity right)
+        {
+            return DynamicViscosity.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, DynamicViscosityUnit.BaseUnit);
         }
     }
 }

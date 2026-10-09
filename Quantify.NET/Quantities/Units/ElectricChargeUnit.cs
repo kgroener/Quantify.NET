@@ -75,7 +75,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static ElectricChargeUnit SIBaseUnit { get; } = Ampere.Second;
         /// <inheritdoc />
-        public static ElectricChargeUnit BaseUnit { get; } = SIBaseUnit;
+        public static ElectricChargeUnit BaseUnit { get; } = Coulomb;
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(electricCurrent: 1, time: 1);

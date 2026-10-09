@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using System.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 
@@ -11,7 +12,24 @@ namespace Quantify.NET.Quantities
     /// measured in ohms (Ω). This type provides functionality for working with impedance values, including unit
     /// conversions and arithmetic operations.</remarks>
     [GeneratedQuantity]
-    public readonly partial struct Impedance : IQuantity<Impedance, double, ImpedanceUnit>
+    public readonly partial struct Impedance : IQuantity<Impedance, double, ImpedanceUnit>,
+        IMultiplyOperators<Impedance, ElectricCurrent, ElectricPotentialDifference>
     {
+
+        /// <summary>
+        /// Multiplies an impedance magnitude by an electric current amplitude resulting in voltage amplitude (|V| = |Z|*|I|).
+        /// </summary>
+        public static ElectricPotentialDifference operator *(Impedance left, ElectricCurrent right)
+        {
+            return ElectricPotentialDifference.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electric current amplitude by an impedance magnitude resulting in voltage amplitude (|V| = |I|*|Z|).
+        /// </summary>
+        public static ElectricPotentialDifference operator *(ElectricCurrent left, Impedance right)
+        {
+            return ElectricPotentialDifference.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
     }
 }

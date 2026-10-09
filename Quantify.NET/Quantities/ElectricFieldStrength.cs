@@ -1,4 +1,6 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -56,6 +58,19 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return ElectricPotentialDifference.Of(leftBase.Value * rightBase.Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a length by an electric field strength resulting in electric potential difference (V = d*E).
+        /// </summary>
+        public static ElectricPotentialDifference operator *(Length left, ElectricFieldStrength right)
+        {
+            if (((ICompositeUnit<ElectricPotentialDifferenceUnit, LengthUnit>)right.Unit).TryGetComponents(out ElectricPotentialDifferenceUnit? resultUnit, out LengthUnit? leftUnit))
+            {
+                return ElectricPotentialDifference.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
+            return ElectricPotentialDifference.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
         }
     }
 }

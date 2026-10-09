@@ -1,4 +1,6 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -35,6 +37,27 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return ElectricalConductance.Of(leftBase.Value * rightBase.Value, ElectricalConductanceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a length by an electrical conductivity resulting in electrical conductance (m * S/m = S).
+        /// </summary>
+        public static ElectricalConductance operator *(Length left, ElectricalConductivity right)
+        {
+            if (((ICompositeUnit<ElectricalConductanceUnit, LengthUnit>)right.Unit).TryGetComponents(out ElectricalConductanceUnit? resultUnit, out LengthUnit? leftUnit))
+            {
+                return ElectricalConductance.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
+            return ElectricalConductance.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricalConductanceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electrical conductance by an electrical conductivity resulting in length (S / (S/m) = m).
+        /// </summary>
+        public static Length operator /(ElectricalConductance left, ElectricalConductivity right)
+        {
+            return Length.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, LengthUnit.BaseUnit);
         }
     }
 }

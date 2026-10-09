@@ -41,7 +41,9 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static MolarConcentrationUnit CreateFrom(AmountOfSubstanceUnit amount, VolumeUnit volume)
         {
-            var abbreviation = $"{amount.Abbreviation}.{volume.Abbreviation}";
+            var abbreviation = volume.TryGetLengthComponent(out var length)
+                ? $"{amount.Abbreviation}.{length.Abbreviation}⁻³"
+                : $"{amount.Abbreviation}.{volume.Abbreviation}⁻¹";
             return GetOrAdd(abbreviation, abr => new MolarConcentrationUnit(
                 abr,
                 $"{amount.Name} per {volume.Name}",

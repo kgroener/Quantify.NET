@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Attributes;
 using System;
@@ -13,8 +14,29 @@ namespace Quantify.NET.Quantities
     /// Angular frequency is the change of an angle per unit of time.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct AngularFrequency : IQuantity<AngularFrequency, double, AngularFrequencyUnit>
+    public readonly partial struct AngularFrequency : IQuantity<AngularFrequency, double, AngularFrequencyUnit>,
+        System.Numerics.IMultiplyOperators<AngularFrequency, Time, Angle>
     {
+        /// <summary>
+        /// Multiplies an angular frequency by a time to get the angle (θ = ω·t).
+        /// </summary>
+        public static Angle operator *(AngularFrequency left, Time right)
+        {
+            if (left.Unit.TryGetComponents(out AngleUnit? angle, out TimeUnit? time))
+            {
+                return Angle.Of(left.Value * right.ConvertTo(time).Value, angle);
+            }
+
+            return Angle.Of(
+                left.ConvertTo(AngularFrequencyUnit.SIBaseUnit).Value * right.ConvertTo(TimeUnit.SIBaseUnit).Value,
+                AngleUnit.SIBaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a time by an angular frequency to get the angle (θ = ω·t).
+        /// </summary>
+        public static Angle operator *(Time left, AngularFrequency right) => right * left;
+
         /// <summary>
         /// Converts the angular frequency to ordinary frequency.
         /// </summary>
@@ -24,7 +46,7 @@ namespace Quantify.NET.Quantities
         {
             if (Unit.TryGetComponents(out AngleUnit? angle, out TimeUnit? time))
             {
-                return Frequency.Of(Value / angle.FactorToBase, FrequencyUnit.CreateFrom(time));
+                return Frequency.Of(Value / angle.FactorToBase, FrequencyUnit.CreateFrom(time).Simplify());
             }
 
             if (FrequencyUnit.TryParse(Unit.Abbreviation, null, out var frequencyUnit))

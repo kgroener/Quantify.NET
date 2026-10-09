@@ -1,4 +1,6 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -35,6 +37,27 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return ElectricCharge.Of(leftBase.Value * rightBase.Value, ElectricChargeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a volume by an electric charge density resulting in electric charge (Q = V*rho).
+        /// </summary>
+        public static ElectricCharge operator *(Volume left, ElectricChargeDensity right)
+        {
+            if (((ICompositeUnit<ElectricChargeUnit, VolumeUnit>)right.Unit).TryGetComponents(out ElectricChargeUnit? resultUnit, out VolumeUnit? leftUnit))
+            {
+                return ElectricCharge.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
+            return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric charge by an electric charge density resulting in volume (V = Q/rho).
+        /// </summary>
+        public static Volume operator /(ElectricCharge left, ElectricChargeDensity right)
+        {
+            return Volume.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, VolumeUnit.BaseUnit);
         }
     }
 }

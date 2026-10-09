@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -15,6 +16,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricalResistance : IQuantity<ElectricalResistance, double, ElectricalResistanceUnit>,
+        IMultiplyOperators<ElectricalResistance, Length, ElectricalResistivity>,
         IMultiplyOperators<ElectricalResistance, ElectricCurrent, ElectricPotentialDifference>
     {
         /// <summary>
@@ -41,6 +43,38 @@ namespace Quantify.NET.Quantities
         {
             var baseRight = right.ConvertToBaseUnit(); 
             return ElectricalConductance.Of(left / baseRight.Value, ElectricalConductanceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electric current by an electrical resistance resulting in electric potential difference (V = I*R).
+        /// </summary>
+        public static ElectricPotentialDifference operator *(ElectricCurrent left, ElectricalResistance right)
+        {
+            return ElectricPotentialDifference.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric potential difference by an electrical resistance resulting in electric current (I = V/R).
+        /// </summary>
+        public static ElectricCurrent operator /(ElectricPotentialDifference left, ElectricalResistance right)
+        {
+            return ElectricCurrent.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electrical resistance by a length resulting in electrical resistivity (ohm*m).
+        /// </summary>
+        public static ElectricalResistivity operator *(ElectricalResistance left, Length right)
+        {
+            return ElectricalResistivity.Of(left.Value * right.Value, ElectricalResistivityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+        }
+
+        /// <summary>
+        /// Multiplies a length by an electrical resistance resulting in electrical resistivity (ohm*m).
+        /// </summary>
+        public static ElectricalResistivity operator *(Length left, ElectricalResistance right)
+        {
+            return ElectricalResistivity.Of(left.Value * right.Value, ElectricalResistivityUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
     }
 }

@@ -59,7 +59,7 @@ namespace Quantify.NET.Quantities.Units
         /// square of the specified length unit.</returns>
         public static MagneticMomentUnit CreateFrom(ElectricCurrentUnit electricCurrent, LengthUnit length)
         {
-            var abbreviation = $"{electricCurrent.Abbreviation}.{length.Abbreviation}²";
+            var abbreviation = $"{electricCurrent.Abbreviation}.{length.Abbreviation}Â²";
             return GetOrAdd(
                 abbreviation,
                 abr => new MagneticMomentUnit(

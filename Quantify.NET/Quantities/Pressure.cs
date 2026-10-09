@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System.Numerics;
@@ -10,7 +11,10 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Pressure : IQuantity<Pressure, double, PressureUnit>,
-        IDivisionOperators<Pressure, Area, Force>
+        IDivisionOperators<Pressure, Length, PressureGradient>,
+        IMultiplyOperators<Pressure, Volume, Energy>,
+        IDivisionOperators<Pressure, Area, Force>,
+        IMultiplyOperators<Pressure, Time, DynamicViscosity>
     {
         /// <summary>
         /// Divides the pressure by area resulting in force
@@ -30,6 +34,48 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return Force.Of(leftBase.Value / rightBase.Value, ForceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a pressure (shear stress) by a time resulting in dynamic viscosity (Pa*s).
+        /// </summary>
+        public static DynamicViscosity operator *(Pressure left, Time right)
+        {
+            return DynamicViscosity.Of(left.Value * right.Value, DynamicViscosityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+        }
+
+        /// <summary>
+        /// Multiplies a time by a pressure (shear stress) resulting in dynamic viscosity (Pa*s).
+        /// </summary>
+        public static DynamicViscosity operator *(Time left, Pressure right) => right * left;
+
+        /// <summary>
+        /// Multiplies a pressure by a volume resulting in energy (W = p*V).
+        /// </summary>
+        public static Energy operator *(Pressure left, Volume right)
+        {
+            return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a volume by a pressure resulting in energy (W = V*p).
+        /// </summary>
+        public static Energy operator *(Volume left, Pressure right)
+        {
+            return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a pressure by a length resulting in pressure gradient (Pa/m).
+        /// </summary>
+        public static PressureGradient operator /(Pressure left, Length right)
+        {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return PressureGradient.Of(left.Value / right.Value, PressureGradientUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return PressureGradient.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, PressureGradientUnit.BaseUnit);
         }
     }
 

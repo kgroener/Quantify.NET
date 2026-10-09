@@ -26,6 +26,31 @@ namespace Quantify.NET.Tests.Types
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
+        // Abseleration is the third time-integral of displacement: x·t³ (S. Mann et al., "Integral Kinematics", IEEE CCECE 2014).
+        [TestCase(6, "m.s³", 2, "s", 3, "m.s²")]
+        [TestCase(1, "km.h³", 30, "min", 2, "km.h²")]
+        public void Abseleration_DividedByTime_IsAbsity(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
+        {
+            var result = new Abseleration(a, (AbselerationUnit)unitA) / new Time(b, (TimeUnit)unitB);
+            Quantities.OperatorAssert.IsExpected(result, expected, expectedUnit);
+        }
+
+        [TestCase(6, "m.s³", 2, "m.s²", 3, "s")]
+        [TestCase(1, "m.s³", 1, "km.h²", 1d / 3600 / 3600 / 1000, "s")]
+        public void Abseleration_DividedByAbsity_IsTime(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
+        {
+            var result = new Abseleration(a, (AbselerationUnit)unitA) / new Absity(b, (AbsityUnit)unitB);
+            Quantities.OperatorAssert.IsExpected(result, expected, expectedUnit);
+        }
+
+        [TestCase(3, "m.s³", 2, "s", 6, "m.s⁴")]
+        [TestCase(1, "km.h³", 30, "min", 0.5, "km.h⁴")]
+        public void Abseleration_MultipliedByTime_IsAbserk(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
+        {
+            var result = new Abseleration(a, (AbselerationUnit)unitA) * new Time(b, (TimeUnit)unitB);
+            Quantities.OperatorAssert.IsExpected(result, expected, expectedUnit);
+        }
+
         //[TestCase(1, "m.s^3", null, "1 m.s^3")]
         //[TestCase(1, "m/s^-3", null, "1 m/s^-3")]
         //[TestCase(1, "m.s^3", "L", "1 meter second cubed")]

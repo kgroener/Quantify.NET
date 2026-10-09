@@ -1,4 +1,7 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using System.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -13,7 +16,42 @@ namespace Quantify.NET.Quantities
     /// In radiometry, irradiance is the radiant flux received by a surface per unit area.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct Irradiance : IQuantity<Irradiance, double, IrradianceUnit>
+    public readonly partial struct Irradiance : IQuantity<Irradiance, double, IrradianceUnit>,
+        IMultiplyOperators<Irradiance, Area, Power>
     {
+
+        /// <summary>
+        /// Multiplies an irradiance by an area resulting in radiant power (P = E*A).
+        /// </summary>
+        public static Power operator *(Irradiance left, Area right)
+        {
+            if (((ICompositeUnit<PowerUnit, AreaUnit>)left.Unit).TryGetComponents(out PowerUnit? resultUnit, out AreaUnit? rightUnit))
+            {
+                return Power.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
+            return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an area by an irradiance resulting in radiant power (P = A*E).
+        /// </summary>
+        public static Power operator *(Area left, Irradiance right)
+        {
+            if (((ICompositeUnit<PowerUnit, AreaUnit>)right.Unit).TryGetComponents(out PowerUnit? resultUnit, out AreaUnit? leftUnit))
+            {
+                return Power.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
+            return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a radiant power by an irradiance resulting in area (A = P/E).
+        /// </summary>
+        public static Area operator /(Power left, Irradiance right)
+        {
+            return Area.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaUnit.BaseUnit);
+        }
     }
 }

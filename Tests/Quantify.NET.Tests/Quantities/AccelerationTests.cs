@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities;
@@ -91,5 +91,33 @@ namespace Quantify.NET.Tests.Quantities
         //    var quantity = new Acceleration(value, (AccelerationUnit)unit);
         //    Assert.That( quantity.ToString(format), Is.EqualTo(expectedResult));
         //}
+
+        // v = a·t (NIST SP 811, Table 2: m/s² · s = m/s).
+        [TestCase(9.80665, "m/s^2", 2, "s", 19.6133, "m.s⁻¹")]
+        [TestCase(10, "km/h^2", 30, "min", 5, "km.h⁻¹")]
+        [TestCase(1, "m/s^2", 1, "min", 60, "m.s⁻¹")]
+        public void Acceleration_MultipliedByTime_IsVelocity(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
+        {
+            var acceleration = new Acceleration(a, (AccelerationUnit)unitA);
+            var time = new Time(b, (TimeUnit)unitB);
+
+            Quantities.OperatorAssert.IsExpected(acceleration * time, expected, expectedUnit);
+            Quantities.OperatorAssert.IsExpected(time * acceleration, expected, expectedUnit);
+        }
+
+        // F = m·a, 1 N = 1 kg·m/s² (BIPM SI Brochure 9th ed., Table 4).
+        [TestCase(9.80665, "m/s^2", 1, "kg", 9.80665, "N")]
+        [TestCase(2, "m/s^2", 500, "g", 1, "mN")]
+        public void Acceleration_MultipliedByMass_IsForce(double a, string unitA, double b, string unitB, double expectedNewton, string expectedUnit)
+        {
+            var acceleration = new Acceleration(a, (AccelerationUnit)unitA);
+            var mass = new Mass(b, (MassUnit)unitB);
+
+            foreach (var force in new[] { acceleration * mass, mass * acceleration })
+            {
+                Assert.That(force.ConvertTo(ForceUnit.Newton).Value, Is.EqualTo(expectedNewton).Within(1e-9).Percent);
+                Assert.That(force.Unit.ToString(), Is.EqualTo(expectedUnit));
+            }
+        }
     }
 }

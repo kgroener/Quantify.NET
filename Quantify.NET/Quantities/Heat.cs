@@ -1,4 +1,6 @@
-﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Base;
+using System.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using System;
@@ -13,7 +15,39 @@ namespace Quantify.NET.Quantities
     ///   Heat is a form of energy that is transferred between systems or objects with different temperatures (or energy states) and is often referred to as thermal energy.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct Heat : IQuantity<Heat, double, HeatUnit>
+    public readonly partial struct Heat : IQuantity<Heat, double, HeatUnit>,
+        IDivisionOperators<Heat, Time, Power>,
+        IDivisionOperators<Heat, HeatCapacity, TemperatureDifference>,
+        IDivisionOperators<Heat, TemperatureDifference, HeatCapacity>
     {
+
+        /// <summary>
+        /// Divides heat by a temperature difference resulting in heat capacity (C = Q/dT).
+        /// </summary>
+        public static HeatCapacity operator /(Heat left, TemperatureDifference right)
+        {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return HeatCapacity.Of(left.Value / right.Value, HeatCapacityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return HeatCapacity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, HeatCapacityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides heat by a heat capacity resulting in temperature difference (dT = Q/C).
+        /// </summary>
+        public static TemperatureDifference operator /(Heat left, HeatCapacity right)
+        {
+            return TemperatureDifference.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, TemperatureDifferenceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides heat by a time resulting in heat flow rate (P = Q/t).
+        /// </summary>
+        public static Power operator /(Heat left, Time right)
+        {
+            return Power.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+        }
     }
 }

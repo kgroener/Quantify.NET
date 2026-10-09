@@ -1,3 +1,4 @@
+﻿using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -8,7 +9,24 @@ namespace Quantify.NET.Quantities
     /// Reaction rate is the amount of substance converted per unit of volume per unit of time.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct ReactionRate : IQuantity<ReactionRate, double, ReactionRateUnit>
+    public readonly partial struct ReactionRate : IQuantity<ReactionRate, double, ReactionRateUnit>,
+        IMultiplyOperators<ReactionRate, Time, MolarConcentration>
     {
+
+        /// <summary>
+        /// Multiplies a reaction rate by a time resulting in molar concentration change (mol/(m^3*s) * s = mol/m^3).
+        /// </summary>
+        public static MolarConcentration operator *(ReactionRate left, Time right)
+        {
+            return MolarConcentration.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MolarConcentrationUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a time by a reaction rate resulting in molar concentration change (s * mol/(m^3*s) = mol/m^3).
+        /// </summary>
+        public static MolarConcentration operator *(Time left, ReactionRate right)
+        {
+            return MolarConcentration.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MolarConcentrationUnit.BaseUnit);
+        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using System.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 
@@ -8,7 +9,50 @@ namespace Quantify.NET.Quantities
     ///   The heat flux is the rate of heat energy transfer through a surface per unit area.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct HeatFlux : IQuantity<HeatFlux, double, HeatFluxUnit>
+    public readonly partial struct HeatFlux : IQuantity<HeatFlux, double, HeatFluxUnit>,
+        IDivisionOperators<HeatFlux, ThermalConductivity, TemperatureGradient>,
+        IDivisionOperators<HeatFlux, TemperatureGradient, ThermalConductivity>,
+        IMultiplyOperators<HeatFlux, Area, Power>
     {
+
+        /// <summary>
+        /// Multiplies a heat flux by an area resulting in heat flow rate (P = q*A).
+        /// </summary>
+        public static Power operator *(HeatFlux left, Area right)
+        {
+            return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an area by a heat flux resulting in heat flow rate (P = A*q).
+        /// </summary>
+        public static Power operator *(Area left, HeatFlux right)
+        {
+            return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a heat flow rate by a heat flux resulting in area (A = P/q).
+        /// </summary>
+        public static Area operator /(Power left, HeatFlux right)
+        {
+            return Area.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a heat flux by a temperature gradient resulting in thermal conductivity (k = q/gradT).
+        /// </summary>
+        public static ThermalConductivity operator /(HeatFlux left, TemperatureGradient right)
+        {
+            return ThermalConductivity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ThermalConductivityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a heat flux by a thermal conductivity resulting in temperature gradient (gradT = q/k).
+        /// </summary>
+        public static TemperatureGradient operator /(HeatFlux left, ThermalConductivity right)
+        {
+            return TemperatureGradient.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, TemperatureGradientUnit.BaseUnit);
+        }
     }
 }

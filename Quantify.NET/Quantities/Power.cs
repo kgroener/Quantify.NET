@@ -10,6 +10,9 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Power : IQuantity<Power, double, PowerUnit>,
+        IDivisionOperators<Power, SolidAngle, RadiantIntensity>,
+        IDivisionOperators<Power, Torque, AngularVelocity>,
+        IDivisionOperators<Power, AngularVelocity, Torque>,
         IDivisionOperators<Power, ElectricPotentialDifference, ElectricCurrent>,
         IDivisionOperators<Power, ElectricCurrent, ElectricPotentialDifference>,
         IDivisionOperators<Power, Force, Velocity>,
@@ -115,6 +118,38 @@ namespace Quantify.NET.Quantities
             var rightBase = right.ConvertToBaseUnit();
 
             return Force.Of(leftBase.Value / rightBase.Value, ForceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a time by a power resulting in energy (W = t*P).
+        /// </summary>
+        public static Energy operator *(Time left, Power right)
+        {
+            return Energy.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, EnergyUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a power by an angular velocity resulting in torque (tau = P/omega).
+        /// </summary>
+        public static Torque operator /(Power left, AngularVelocity right)
+        {
+            return Torque.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, TorqueUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a power by a torque resulting in angular velocity (omega = P/tau).
+        /// </summary>
+        public static AngularVelocity operator /(Power left, Torque right)
+        {
+            return AngularVelocity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AngularVelocityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a radiant power by a solid angle resulting in radiant intensity (W/sr).
+        /// </summary>
+        public static RadiantIntensity operator /(Power left, SolidAngle right)
+        {
+            return RadiantIntensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, RadiantIntensityUnit.BaseUnit);
         }
     }
 }

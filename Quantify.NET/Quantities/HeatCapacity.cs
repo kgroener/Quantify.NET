@@ -15,6 +15,8 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct HeatCapacity : IQuantity<HeatCapacity, double, HeatCapacityUnit>,
+        IDivisionOperators<HeatCapacity, SpecificHeatCapacity, Mass>,
+        IDivisionOperators<HeatCapacity, Mass, SpecificHeatCapacity>,
         IMultiplyOperators<HeatCapacity, TemperatureDifference, Heat>
     {
 
@@ -32,6 +34,22 @@ namespace Quantify.NET.Quantities
         public static Heat operator *(TemperatureDifference left, HeatCapacity right)
         {
             return Heat.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, HeatUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a heat capacity by a mass resulting in specific heat capacity (c = C/m).
+        /// </summary>
+        public static SpecificHeatCapacity operator /(HeatCapacity left, Mass right)
+        {
+            return SpecificHeatCapacity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, SpecificHeatCapacityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a heat capacity by a specific heat capacity resulting in mass (m = C/c).
+        /// </summary>
+        public static Mass operator /(HeatCapacity left, SpecificHeatCapacity right)
+        {
+            return Mass.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
         }
     }
 }

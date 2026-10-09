@@ -15,6 +15,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricDisplacementField : IQuantity<ElectricDisplacementField, double, ElectricDisplacementFieldUnit>,
+        IDivisionOperators<ElectricDisplacementField, Permittivity, ElectricFieldStrength>,
         IMultiplyOperators<ElectricDisplacementField, Area, ElectricCharge>
     {
 
@@ -40,6 +41,14 @@ namespace Quantify.NET.Quantities
         public static Area operator /(ElectricCharge left, ElectricDisplacementField right)
         {
             return Area.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric displacement field by a permittivity resulting in electric field strength (E = D/eps).
+        /// </summary>
+        public static ElectricFieldStrength operator /(ElectricDisplacementField left, Permittivity right)
+        {
+            return ElectricFieldStrength.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricFieldStrengthUnit.BaseUnit);
         }
     }
 }

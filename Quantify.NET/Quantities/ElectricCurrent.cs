@@ -11,6 +11,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct ElectricCurrent : IQuantity<ElectricCurrent, double, ElectricCurrentUnit>,
+        IDivisionOperators<ElectricCurrent, Length, MagneticFieldStrength>,
         IDivisionOperators<ElectricCurrent, Area, ElectricCurrentDensity>,
                                                      IMultiplyOperators<ElectricCurrent, Time, ElectricCharge>,
         IMultiplyOperators<ElectricCurrent, ElectricPotentialDifference, Power>,
@@ -66,6 +67,30 @@ namespace Quantify.NET.Quantities
         public static ElectricCharge operator *(Time left, ElectricCurrent right)
         {
             return ElectricCharge.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric current by a length resulting in magnetic field strength (A/m).
+        /// </summary>
+        public static MagneticFieldStrength operator /(ElectricCurrent left, Length right)
+        {
+            return MagneticFieldStrength.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MagneticFieldStrengthUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electric current by a loop area resulting in magnetic moment (m = I*A).
+        /// </summary>
+        public static MagneticMoment operator *(ElectricCurrent left, Area right)
+        {
+            return MagneticMoment.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MagneticMomentUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a magnetomotive force by a magnetic flux resulting in reluctance (R = F/Phi).
+        /// </summary>
+        public static MagneticReluctance operator /(ElectricCurrent left, MagneticFlux right)
+        {
+            return MagneticReluctance.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MagneticReluctanceUnit.BaseUnit);
         }
     }
 }

@@ -1,10 +1,12 @@
-﻿using System;
+﻿using System.Numerics;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Quantify.NET.Attributes;
 using System.Threading.Tasks;
 using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Quantities
 {
@@ -19,5 +21,21 @@ namespace Quantify.NET.Quantities
 
     public readonly partial struct LuminousFlux : IQuantity<LuminousFlux, double, Units.LuminousFluxUnit>
     {
+
+        /// <summary>
+        /// Divides a luminous flux by an area resulting in illuminance (lx = lm/m^2).
+        /// </summary>
+        public static Illuminance operator /(LuminousFlux left, Area right)
+        {
+            return Illuminance.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, IlluminanceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a luminous flux by a solid angle resulting in luminous intensity (cd = lm/sr).
+        /// </summary>
+        public static LuminousIntensity operator /(LuminousFlux left, SolidAngle right)
+        {
+            return LuminousIntensity.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, LuminousIntensityUnit.BaseUnit);
+        }
     }
 }

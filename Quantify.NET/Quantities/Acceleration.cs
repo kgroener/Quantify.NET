@@ -11,6 +11,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Acceleration : IQuantity<Acceleration, double, AccelerationUnit>,
+        IDivisionOperators<Acceleration, Time, Jerk>,
         IMultiplyOperators<Acceleration, Time, Velocity>,
         IMultiplyOperators<Acceleration, Mass, Force>
     {
@@ -40,5 +41,13 @@ namespace Quantify.NET.Quantities
         /// Multiplies a mass by an acceleration to get the force (F = m·a).
         /// </summary>
         public static Force operator *(Mass left, Acceleration right) => right * left;
+
+        /// <summary>
+        /// Divides an acceleration by a time resulting in jerk (j = a/t).
+        /// </summary>
+        public static Jerk operator /(Acceleration left, Time right)
+        {
+            return Jerk.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, JerkUnit.BaseUnit);
+        }
     }
 }

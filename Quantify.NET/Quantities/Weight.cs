@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using System.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 
@@ -8,8 +9,26 @@ namespace Quantify.NET.Quantities
     /// Weight is the force exerted on an object due to gravity. Not to be confused with mass, which is the amount of matter in an object.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct Weight : IQuantity<Weight, double, WeightUnit>
+    public readonly partial struct Weight : IQuantity<Weight, double, WeightUnit>,
+        IDivisionOperators<Weight, Acceleration, Mass>,
+        IDivisionOperators<Weight, Mass, Acceleration>
     {
        
+
+        /// <summary>
+        /// Divides a weight by a mass resulting in gravitational acceleration (g = W/m).
+        /// </summary>
+        public static Acceleration operator /(Weight left, Mass right)
+        {
+            return Acceleration.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AccelerationUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a weight by a gravitational acceleration resulting in mass (m = W/g).
+        /// </summary>
+        public static Mass operator /(Weight left, Acceleration right)
+        {
+            return Mass.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
+        }
     }
 }

@@ -1,3 +1,4 @@
+﻿using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -8,7 +9,50 @@ namespace Quantify.NET.Quantities
     /// Magnetic moment represents the strength and orientation of a magnetic source.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct MagneticMoment : IQuantity<MagneticMoment, double, MagneticMomentUnit>
+    public readonly partial struct MagneticMoment : IQuantity<MagneticMoment, double, MagneticMomentUnit>,
+        IMultiplyOperators<MagneticMoment, MagneticFluxDensity, Torque>,
+        IDivisionOperators<MagneticMoment, ElectricCurrent, Area>,
+        IDivisionOperators<MagneticMoment, Area, ElectricCurrent>
     {
+
+        /// <summary>
+        /// Divides a magnetic moment by an area resulting in electric current (I = m/A).
+        /// </summary>
+        public static ElectricCurrent operator /(MagneticMoment left, Area right)
+        {
+            return ElectricCurrent.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a magnetic moment by an electric current resulting in area (A = m/I).
+        /// </summary>
+        public static Area operator /(MagneticMoment left, ElectricCurrent right)
+        {
+            return Area.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a magnetic moment by a magnetic flux density resulting in maximum torque magnitude (tau = m*B).
+        /// </summary>
+        public static Torque operator *(MagneticMoment left, MagneticFluxDensity right)
+        {
+            return Torque.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, TorqueUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a magnetic flux density by a magnetic moment resulting in maximum torque magnitude (tau = B*m).
+        /// </summary>
+        public static Torque operator *(MagneticFluxDensity left, MagneticMoment right)
+        {
+            return Torque.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, TorqueUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a magnetic moment by a volume resulting in magnetization (M = m/V).
+        /// </summary>
+        public static Magnetization operator /(MagneticMoment left, Volume right)
+        {
+            return Magnetization.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MagnetizationUnit.BaseUnit);
+        }
     }
 }

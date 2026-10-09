@@ -1,4 +1,5 @@
-﻿
+﻿using System.Numerics;
+
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
@@ -9,7 +10,67 @@ namespace Quantify.NET.Quantities
     /// Volume flow is the movement of a volume per unit of time.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct VolumeFlow : IQuantity<VolumeFlow, double, VolumeFlowUnit>
+    public readonly partial struct VolumeFlow : IQuantity<VolumeFlow, double, VolumeFlowUnit>,
+        IMultiplyOperators<VolumeFlow, Pressure, Power>,
+        IDivisionOperators<VolumeFlow, Area, Velocity>,
+        IMultiplyOperators<VolumeFlow, Density, MassFlow>,
+        IMultiplyOperators<VolumeFlow, Time, Volume>
     {
+
+        /// <summary>
+        /// Multiplies a volume flow by a time resulting in volume (V = Q*t).
+        /// </summary>
+        public static Volume operator *(VolumeFlow left, Time right)
+        {
+            return Volume.Of(left.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value * right.ConvertToBaseUnit().Value, VolumeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a time by a volume flow resulting in volume (V = t*Q).
+        /// </summary>
+        public static Volume operator *(Time left, VolumeFlow right)
+        {
+            return Volume.Of(left.ConvertToBaseUnit().Value * right.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value, VolumeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a volume flow by a density resulting in mass flow (q = Q*rho).
+        /// </summary>
+        public static MassFlow operator *(VolumeFlow left, Density right)
+        {
+            return MassFlow.Of(left.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value * right.ConvertToBaseUnit().Value, MassFlowUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a density by a volume flow resulting in mass flow (q = rho*Q).
+        /// </summary>
+        public static MassFlow operator *(Density left, VolumeFlow right)
+        {
+            return MassFlow.Of(left.ConvertToBaseUnit().Value * right.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value, MassFlowUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a volume flow by a cross-sectional area resulting in mean flow velocity (v = Q/A).
+        /// </summary>
+        public static Velocity operator /(VolumeFlow left, Area right)
+        {
+            return Velocity.Of(left.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value / right.ConvertToBaseUnit().Value, VelocityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a volume flow by a pressure resulting in hydraulic power (P = Q*p).
+        /// </summary>
+        public static Power operator *(VolumeFlow left, Pressure right)
+        {
+            return Power.Of(left.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a pressure by a volume flow resulting in hydraulic power (P = p*Q).
+        /// </summary>
+        public static Power operator *(Pressure left, VolumeFlow right)
+        {
+            return Power.Of(left.ConvertToBaseUnit().Value * right.ConvertTo(VolumeFlowUnit.SIBaseUnit).Value, PowerUnit.BaseUnit);
+        }
     }
 }

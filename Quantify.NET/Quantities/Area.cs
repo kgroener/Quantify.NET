@@ -61,5 +61,13 @@ namespace Quantify.NET.Quantities
         /// Multiplies a pressure by an area to get a force (F = p·A).
         /// </summary>
         public static Force operator *(Pressure left, Area right) => right * left;
+
+        /// <summary>
+        /// Multiplies a loop area by an electric current resulting in magnetic moment (m = A*I).
+        /// </summary>
+        public static MagneticMoment operator *(Area left, ElectricCurrent right)
+        {
+            return MagneticMoment.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MagneticMomentUnit.BaseUnit);
+        }
     }
 }

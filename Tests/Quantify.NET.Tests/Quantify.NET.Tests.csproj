@@ -10,6 +10,8 @@
     <RootNamespace>Quantify.NET.Tests</RootNamespace>
 
     <Configurations>Debug;Release</Configurations>
+
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

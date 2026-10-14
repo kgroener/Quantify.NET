@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -135,6 +135,8 @@ namespace Quantify.NET.Quantities.Units.Base
 
         internal bool IsMetricPrefixAllowed { get; }
         internal TValue FactorToBase { get; }
+        internal TUnit? PrefixSource { get; private set; }
+        internal int PrefixExponent { get; private set; }
 
         double IUnit.FactorToBase => _factorToBaseDouble;
 
@@ -278,7 +280,13 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not have a defined factor to base unit");
             }
 
-            return UnitCache.GetOrAdd(abbreviation, abr => Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * TValue.CreateChecked(prefix.Factor), false));
+            return UnitCache.GetOrAdd(abbreviation, abr =>
+            {
+                var prefixed = Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * TValue.CreateChecked(prefix.Factor), false);
+                prefixed.PrefixSource = (TUnit)this;
+                prefixed.PrefixExponent = (int)Math.Round(Math.Log10(prefix.Factor));
+                return prefixed;
+            });
         }
 
         /// <summary>
@@ -383,6 +391,11 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <exception cref="InvalidOperationException"></exception>
         public TValue Convert(TValue value, TUnit to)
         {
+            if (ReferenceEquals(this, to) || Abbreviation == to.Abbreviation)
+            {
+                return value;
+            }
+
             if (Conversions.TryGetValue((Abbreviation, to.Abbreviation), out Func<TValue, TValue>? conversion))
             {
                 return conversion(value);
@@ -420,7 +433,34 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
             }
 
-            return value * (FactorToBase / to.FactorToBase);
+            if (TryGetPowerOfTenDifference(to, out var exponentDifference))
+            {
+                return exponentDifference >= 0
+                    ? value * TValue.CreateChecked(Math.Pow(10, exponentDifference))
+                    : value / TValue.CreateChecked(Math.Pow(10, -exponentDifference));
+            }
+
+            if (to.FactorToBase == TValue.One)
+            {
+                return value * FactorToBase;
+            }
+
+            if (FactorToBase == TValue.One)
+            {
+                return value / to.FactorToBase;
+            }
+
+            return value * FactorToBase / to.FactorToBase;
+        }
+
+        private bool TryGetPowerOfTenDifference(TUnit to, out int difference)
+        {
+            var fromRoot = PrefixSource ?? (TUnit)this;
+            var toRoot = to.PrefixSource ?? to;
+            difference = PrefixExponent - to.PrefixExponent;
+
+            // Math.Pow(10, n) is exact for |n| <= 22 in double precision
+            return ReferenceEquals(fromRoot, toRoot) && Math.Abs(difference) <= 22;
         }
 
         /// <summary>

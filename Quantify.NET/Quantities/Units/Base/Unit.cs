@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using Quantify.NET.Attributes;
@@ -421,6 +422,36 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             return value * (FactorToBase / to.FactorToBase);
+        }
+
+        /// <inheritdoc />
+        public T Convert<T>(T value, TUnit to)
+            where T : struct, IFloatingPoint<T>
+        {
+            if (typeof(T) == typeof(TValue))
+            {
+                TValue converted = Convert(Unsafe.As<T, TValue>(ref value), to);
+                return Unsafe.As<TValue, T>(ref converted);
+            }
+
+            if (Conversions.ContainsKey((Abbreviation, to.Abbreviation)) ||
+                Conversions.ContainsKey((Abbreviation, TUnit.BaseUnit.Abbreviation)) ||
+                Conversions.ContainsKey((TUnit.BaseUnit.Abbreviation, to.Abbreviation)))
+            {
+                return T.CreateChecked(Convert(TValue.CreateChecked(value), to));
+            }
+
+            if (FactorToBase == TValue.Zero || to.FactorToBase == TValue.Zero)
+            {
+                throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
+            }
+
+            if (FactorToBase == to.FactorToBase)
+            {
+                return value;
+            }
+
+            return value * T.CreateChecked(FactorToBase / to.FactorToBase);
         }
 
         /// <summary>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Numerics;
 using Quantify.NET.Quantities.Units.Base;
@@ -29,9 +29,9 @@ namespace Quantify.NET.Quantities.Base.Contracts
         IParsable<TSelf>
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit>
         where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
-        where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+        where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
         where TValue : struct, IFloatingPoint<TValue>
-        where TDeltaUnit : Unit<TDeltaUnit, TValue>, IUnitMetadata<TDeltaUnit>
+        where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
     {
         /// <summary>
         ///     The unit of this quantity
@@ -103,7 +103,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
     /// <typeparam name="TUnit"></typeparam>
     public interface IQuantity<TSelf, TValue, TUnit> : IQuantity<TSelf, TValue, TUnit, TSelf, TUnit>
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit>
-        where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+        where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
         where TValue : struct, IFloatingPoint<TValue>
     {
     }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -43,6 +44,16 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <returns></returns>
         TDelta AsDelta<TDelta>()
             where TDelta : IDeltaUnit<TDelta, TSelf>, IUnit<TDelta>, IUnitMetadata<TDelta>;
+
+        /// <summary>
+        ///     Converts the value of any floating point type from this unit to the specified unit.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="value"></param>
+        /// <param name="to"></param>
+        /// <returns></returns>
+        T Convert<T>(T value, TSelf to)
+            where T : struct, IFloatingPoint<T>;
     }
 
     /// <summary>

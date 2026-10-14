@@ -81,9 +81,9 @@ namespace Quantify.NET.Serialization
     public sealed class QuantityJsonConverter<TSelf, TValue, TUnit, TDelta, TDeltaUnit> : JsonConverter<TSelf>
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit>
         where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
-        where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
+        where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
         where TValue : struct, IFloatingPoint<TValue>
-        where TDeltaUnit : Unit<TDeltaUnit, TValue>, IUnitMetadata<TDeltaUnit>
+        where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
     {
         private readonly QuantityJsonFormat _format;
 
@@ -132,7 +132,7 @@ namespace Quantify.NET.Serialization
                 else if (string.Equals(name, "unit", StringComparison.OrdinalIgnoreCase))
                 {
                     var unitString = reader.GetString();
-                    if (!Unit<TUnit, TValue>.TryParse(unitString, CultureInfo.InvariantCulture, out unit))
+                    if (!TUnit.TryParse(unitString, CultureInfo.InvariantCulture, out unit))
                     {
                         throw new JsonException($"'{unitString}' is not a valid {typeof(TUnit).Name}.");
                     }

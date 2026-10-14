@@ -3,6 +3,8 @@
     internal class QuantityToGenerate
     {
         public string? Name { get; internal set; }
+        public string? Declaration { get; internal set; }
+        public string? HintName { get; internal set; }
         public string? Namespace { get; internal set; }
         public string? TSelf { get; internal set; }
         public string? TValue { get; internal set; }

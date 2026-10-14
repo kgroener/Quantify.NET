@@ -46,7 +46,8 @@ namespace Quantify.NET.Numerics
     /// </remarks>
     /// <typeparam name="TInt">The signed integer type used for the numerator and denominator</typeparam>
     public readonly struct Rational<TInt>
-        : IFloatingPoint<Rational<TInt>>, IMinMaxValue<Rational<TInt>>, IRationalValue
+        : IFloatingPoint<Rational<TInt>>, IMinMaxValue<Rational<TInt>>, IRationalValue,
+        IPowerFunctions<Rational<TInt>>, IRootFunctions<Rational<TInt>>, ITrigonometricFunctions<Rational<TInt>>, IExponentialFunctions<Rational<TInt>>, ILogarithmicFunctions<Rational<TInt>>
         where TInt : struct, IBinaryInteger<TInt>, ISignedNumber<TInt>, IMinMaxValue<TInt>
     {
         // The bit width of a single component (numerator or denominator)
@@ -1778,6 +1779,172 @@ namespace Quantify.NET.Numerics
 
             charsWritten = 0;
             return false;
+        }
+
+        #endregion
+
+        #region Logarithmic and exponential functions
+        /// <inheritdoc/>
+        public static Rational<TInt> Log(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Log(Rational<TInt> x, Rational<TInt> newBase)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Log10(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Log2(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Exp(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Exp10(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Exp2(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        #endregion
+
+        #region Trigonometric functions
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Acos(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> AcosPi(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Asin(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> AsinPi(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Atan(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> AtanPi(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Cos(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> CosPi(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Sin(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static (Rational<TInt> Sin, Rational<TInt> Cos) SinCos(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static (Rational<TInt> SinPi, Rational<TInt> CosPi) SinCosPi(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> SinPi(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Tan(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> TanPi(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        #endregion
+
+        #region Power and root functions
+        /// <inheritdoc/>
+        public static Rational<TInt> Cbrt(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Hypot(Rational<TInt> x, Rational<TInt> y)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> RootN(Rational<TInt> x, int n)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Sqrt(Rational<TInt> x)
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Pow(Rational<TInt> x, Rational<TInt> y)
+        {
+            throw new NotImplementedException();
         }
 
         #endregion

@@ -292,11 +292,11 @@ using static #{NAMESPACE}#.#{UNIT_NAME}#;
 namespace #{NAMESPACE}#
 {
     public partial record #{UNIT_NAME}# : 
-        PrefixableUnit<#{UNIT_NAME}#, #{VALUE_TYPE}#, CompositeUnitBuilder, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
+        PrefixableUnit<#{UNIT_NAME}#, CompositeUnitBuilder, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
         IUnitMetadata<#{UNIT_NAME}#>,
         IStatic#{UNIT_NAME}#s<#{UNIT_NAME}#>
     {
-        private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, bool isPrefixAllowed, #{UNIT_NAME}#? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, isPrefixAllowed, source, prefixPower)
         {
         }
 
@@ -308,6 +308,12 @@ namespace #{NAMESPACE}#
         protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, bool isPrefixAllowed)
         {
             return new #{UNIT_NAME}#(abbreviation, name, factor, isPrefixAllowed);
+        }
+
+        /// <inheritdoc />
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, #{UNIT_NAME}# source, int prefixPower)
+        {
+            return new #{UNIT_NAME}#(abbreviation, name, factor, false, source, prefixPower);
         }
 
         /// <inheritdoc />

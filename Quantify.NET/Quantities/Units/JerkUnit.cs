@@ -17,7 +17,7 @@ namespace Quantify.NET.Quantities.Units
     /// </summary>
     public sealed partial record JerkUnit : KinematicUnit<JerkUnit, CompositeJerkUnitBuilder>, IUnitMetadata<JerkUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private JerkUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private JerkUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -39,8 +39,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new JerkUnit(
                     abr,
                     $"{length.Name} per {time.Name} cubed",
-                    length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                    false));
+                    length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase)));
         }
 
         /// <inheritdoc />
@@ -55,7 +54,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override JerkUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new JerkUnit(abbreviation, name, factor, isPrefixAllowed);
+            return new JerkUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

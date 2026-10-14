@@ -7,7 +7,7 @@ namespace Quantify.NET.Quantities.Units.Base
     /// <summary>
     /// Represents the absence of a unit.
     /// </summary>
-    public sealed record None : Unit<None, double>, IUnitMetadata<None>
+    public sealed record None : Unit<None>, IUnitMetadata<None>
     {
         private None(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
         {
@@ -60,6 +60,12 @@ namespace Quantify.NET.Quantities.Units.Base
         static None[] IUnitMetadata<None>.GetUnits()
         {
             return [];
+        }
+
+        /// <inheritdoc/>
+        protected override None Create(string abbreviation, string name, double factor, None source, int prefixPower)
+        {
+            return this;
         }
     }
 }

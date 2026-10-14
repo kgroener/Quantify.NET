@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<SnapUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private SnapUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private SnapUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -53,8 +53,7 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new SnapUnit(
                 abr,
                 $"{length.Name} per {time.Name} to the fourth power",
-                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                false));
+                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -70,7 +69,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override SnapUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new SnapUnit(abbreviation, name, factor, isPrefixAllowed);
+            return new SnapUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

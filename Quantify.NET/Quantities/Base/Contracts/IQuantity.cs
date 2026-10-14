@@ -30,7 +30,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit>
         where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
         where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
-        where TValue : struct, IFloatingPoint<TValue>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
         where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
     {
         /// <summary>
@@ -77,7 +77,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
         /// </summary>
         /// <param name="format"></param>
         /// <returns></returns>
-        string ToString(string format);
+        string ToString(string? format);
 
         /// <summary>
         ///     Converts the quantity to a string using the specified culture
@@ -92,7 +92,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
         /// <param name="format"></param>
         /// <param name="culture"></param>
         /// <returns></returns>
-        string ToString(string format, CultureInfo culture);
+        string ToString(string? format, CultureInfo culture);
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
     public interface IQuantity<TSelf, TValue, TUnit> : IQuantity<TSelf, TValue, TUnit, TSelf, TUnit>
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit>
         where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
-        where TValue : struct, IFloatingPoint<TValue>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
     {
     }
 

@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<PopUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private PopUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private PopUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -53,8 +53,7 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new PopUnit(
                 abr,
                 $"{length.Name} per {time.Name} to the sixth power",
-                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                false));
+                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -70,7 +69,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override PopUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new PopUnit(abbreviation, name, factor, isPrefixAllowed);
+            return new PopUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

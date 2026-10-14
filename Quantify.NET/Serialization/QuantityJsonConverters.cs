@@ -82,7 +82,7 @@ namespace Quantify.NET.Serialization
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit>
         where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
         where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
-        where TValue : struct, IFloatingPoint<TValue>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
         where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
     {
         private readonly QuantityJsonFormat _format;
@@ -183,14 +183,14 @@ namespace Quantify.NET.Serialization
         public override JsonConverter? CreateConverter(Type typeToConvert, JsonSerializerOptions options)
         {
             var arguments = GetUnitBase(typeToConvert)!.GetGenericArguments();
-            return (JsonConverter?)Activator.CreateInstance(typeof(UnitJsonConverter<,>).MakeGenericType(arguments));
+            return (JsonConverter?)Activator.CreateInstance(typeof(UnitJsonConverter<>).MakeGenericType(arguments));
         }
 
         private static Type? GetUnitBase(Type? type)
         {
             for (; type is not null; type = type.BaseType)
             {
-                if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Unit<,>))
+                if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Unit<>))
                 {
                     return type;
                 }
@@ -203,15 +203,14 @@ namespace Quantify.NET.Serialization
     /// <summary>
     /// A JSON converter for a specific unit, using its abbreviation.
     /// </summary>
-    public sealed class UnitJsonConverter<TUnit, TValue> : JsonConverter<TUnit>
-        where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
-        where TValue : struct, IFloatingPoint<TValue>
+    public sealed class UnitJsonConverter<TUnit> : JsonConverter<TUnit>
+        where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>
     {
         /// <inheritdoc />
         public override TUnit Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             var s = reader.GetString();
-            return Unit<TUnit, TValue>.TryParse(s, CultureInfo.InvariantCulture, out var unit)
+            return Unit<TUnit>.TryParse(s, CultureInfo.InvariantCulture, out var unit)
                 ? unit
                 : throw new JsonException($"'{s}' is not a valid {typeof(TUnit).Name}.");
         }

@@ -16,7 +16,7 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record AbserkUnit : 
         KinematicUnit<AbserkUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbserkUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private AbserkUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AbserkUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -41,8 +41,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new AbserkUnit(
                     abr,
                     $"{length.Name} {time.Name} to the fourth power",
-                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                    false));
+                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
         }
 
         static AbserkUnit[] IUnitMetadata<AbserkUnit>.GetUnits()
@@ -58,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override AbserkUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new(abbreviation, name, factor, isPrefixAllowed);
+            return new(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

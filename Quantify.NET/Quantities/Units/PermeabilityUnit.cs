@@ -129,13 +129,14 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1.Unit1, unit1.Unit2, unit1.Unit3, unit2);
         }
 
-        bool ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>, ElectricCurrentUnit>.TryGetComponents(out IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>? unit1, out ElectricCurrentUnit? unit2)
+        /// <inheritdoc/>
+        bool ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>, ElectricCurrentUnit>.TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>? unit1, [NotNullWhen(true)] out ElectricCurrentUnit? unit2)
         {
             if (TryGetComponents(out MassUnit? mass, out LengthUnit? length, out TimeUnit? time, out ElectricCurrentUnit? current))
             {
                 if (mass is not null && length is not null && time is not null && current is not null)
                 {
-                    unit1 = (IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>?)IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>.CreateFrom(mass, length, time);
+                    unit1 = (IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>)IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>.CreateFrom(mass, length, time);
                     unit2 = current;
                     return true;
                 }

@@ -81,7 +81,7 @@ namespace Quantify.NET.Tests.Units
 
         public static IEnumerable<TestCaseData> GetAllUnitTypes(string prefix)
         {
-            foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
+            foreach (var unitType in typeof(Unit<>).Assembly.GetTypes())
             {
                 if (!unitType.IsClass || unitType.Namespace != "Quantify.NET.Quantities.Units" || !unitType.Name.EndsWith("Unit"))
                 {
@@ -94,7 +94,7 @@ namespace Quantify.NET.Tests.Units
 
         public static IEnumerable<TestCaseData> GetAllUnits()
         {
-            foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
+            foreach (var unitType in typeof(Unit<>).Assembly.GetTypes())
             {
                 if (!unitType.IsClass || unitType.Namespace != "Quantify.NET.Quantities.Units" || !unitType.Name.EndsWith("Unit"))
                 {

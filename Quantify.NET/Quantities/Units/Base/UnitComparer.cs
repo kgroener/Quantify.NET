@@ -13,10 +13,8 @@ namespace Quantify.NET.Quantities.Units.Base
     /// Compares units.
     /// </summary>
     /// <typeparam name="TUnit"></typeparam>
-    /// <typeparam name="TValue"></typeparam>
-    public class UnitComparer<TUnit, TValue> : IEqualityComparer<TUnit>, IAlternateEqualityComparer<string, TUnit>
-        where TUnit : Unit<TUnit, TValue>, IUnitMetadata<TUnit>
-        where TValue : struct, IFloatingPoint<TValue>
+    public class UnitComparer<TUnit> : IEqualityComparer<TUnit>, IAlternateEqualityComparer<string, TUnit>
+        where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>
     {
         /// <inheritdoc/>
         public TUnit Create(string alternate)

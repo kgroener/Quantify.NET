@@ -53,7 +53,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <param name="to"></param>
         /// <returns></returns>
         T Convert<T>(T value, TSelf to)
-            where T : struct, IFloatingPoint<T>;
+            where T : struct, IFloatingPoint<T>, IPowerFunctions<T>;
     }
 
     /// <summary>

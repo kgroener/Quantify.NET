@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<AccelerationUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private AccelerationUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AccelerationUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -48,8 +48,7 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new AccelerationUnit(
                 abr,
                 $"{length.Name} per {time.Name} squared",
-                length.FactorToBase / (time.FactorToBase * time.FactorToBase),
-                false));
+                length.FactorToBase / (time.FactorToBase * time.FactorToBase)));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -65,7 +64,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override AccelerationUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new AccelerationUnit(abbreviation, name, factor, isPrefixAllowed);
+            return new AccelerationUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

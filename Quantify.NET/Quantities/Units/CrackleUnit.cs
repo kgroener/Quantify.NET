@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<CrackleUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private CrackleUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private CrackleUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -48,8 +48,7 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new CrackleUnit(
                 abr,
                 $"{length.Name} per {time.Name} to the fifth power",
-                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                false));
+                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -65,7 +64,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override CrackleUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new CrackleUnit(abbreviation, name, factor, isPrefixAllowed);
+            return new CrackleUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

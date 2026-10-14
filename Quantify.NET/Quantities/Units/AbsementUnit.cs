@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities.Units
     /// </summary>
     public sealed partial record AbsementUnit : KinematicUnit<AbsementUnit, CompositeAbsementUnitBuilder>, IUnitMetadata<AbsementUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private AbsementUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AbsementUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -38,8 +38,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new AbsementUnit(
                     abr,
                     $"{length.Name} {time.Name}",
-                    length.FactorToBase * time.FactorToBase,
-                    false));
+                    length.FactorToBase * time.FactorToBase));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -55,7 +54,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override AbsementUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new(abbreviation, name, factor, isPrefixAllowed);
+            return new(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

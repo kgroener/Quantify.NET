@@ -9,33 +9,33 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
     /// Represents a unit that can be prefixed.
     /// </summary>
     /// <typeparam name="TUnit"></typeparam>
-    /// <typeparam name="TValue"></typeparam>
     /// <typeparam name="TPrefixBuilder"></typeparam>
     /// <typeparam name="TPrefixableUnits"></typeparam>
-    public abstract record PrefixableUnit<TUnit, TValue, TPrefixBuilder, TPrefixableUnits> : Unit<TUnit, TValue>, IPrefixBuilder<TPrefixBuilder, TPrefixableUnits>
-        where TUnit : PrefixableUnit<TUnit, TValue, TPrefixBuilder, TPrefixableUnits>, IUnitMetadata<TUnit>
+    public abstract record PrefixableUnit<TUnit, TPrefixBuilder, TPrefixableUnits> : Unit<TUnit>, IPrefixBuilder<TPrefixBuilder, TPrefixableUnits>
+        where TUnit : PrefixableUnit<TUnit, TPrefixBuilder, TPrefixableUnits>, IUnitMetadata<TUnit>
         where TPrefixBuilder : IPrefixedUnitBuilder<TPrefixBuilder, TPrefixableUnits>, TPrefixableUnits
-        where TValue : struct, IFloatingPoint<TValue>
     {
         /// <summary>
-        /// Creates a new instance of the <see cref="PrefixableUnit{TUnit, TValue, TPrefixBuilder, TPrefixableUnits}"/> class.
+        /// Creates a new instance of the <see cref="PrefixableUnit{TUnit, TPrefixBuilder, TPrefixableUnits}"/> class.
         /// </summary>
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
         /// <param name="factorToBase"></param>
         /// <param name="isPrefixAllowed"></param>
-        protected PrefixableUnit(string abbreviation, string name, TValue factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        /// <param name="source"></param>
+        /// <param name="prefixPower"></param>
+        protected PrefixableUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, isPrefixAllowed, source, prefixPower)
         {
         }
 
         /// <summary>
-        /// Creates a new instance of the <see cref="PrefixableUnit{TUnit, TValue, TPrefixBuilder, TPrefixableUnits}"/> class.
+        /// Creates a new instance of the <see cref="PrefixableUnit{TUnit, TPrefixBuilder, TPrefixableUnits}"/> class.
         /// </summary>
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
         /// <param name="conversionToSI"></param>
         /// <param name="conversionFromSI"></param>
-        protected PrefixableUnit(string abbreviation, string name, Func<TValue, TValue> conversionToSI, Func<TValue, TValue> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        protected PrefixableUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 

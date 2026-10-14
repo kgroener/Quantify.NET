@@ -16,7 +16,7 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record AbsopUnit : 
         KinematicUnit<AbsopUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsopUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private AbsopUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private AbsopUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -41,8 +41,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new AbsopUnit(
                     abr,
                     $"{length.Name} {time.Name} to the seventh power",
-                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                    false));
+                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -58,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override AbsopUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return new(abbreviation, name, factor, isPrefixAllowed);
+            return new(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

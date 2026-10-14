@@ -13,7 +13,7 @@ namespace Quantify.NET.Quantities.Base
         public static bool IsSameAs<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(this TQuantity quantity, TQuantity other)
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
-            where TValue : struct, IFloatingPoint<TValue>
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
@@ -46,7 +46,7 @@ namespace Quantify.NET.Quantities.Base
         public static string ToString<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(this TQuantity quantity, string? format, IFormatProvider? formatProvider)
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
-            where TValue : struct, IFloatingPoint<TValue>
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
@@ -85,7 +85,7 @@ namespace Quantify.NET.Quantities.Base
         public static bool TryFormat<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(this TQuantity quantity, Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
-            where TValue : struct, IFloatingPoint<TValue>
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
@@ -136,7 +136,7 @@ namespace Quantify.NET.Quantities.Base
         public static TQuantity Parse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(string s, IFormatProvider? provider)
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
-            where TValue : struct, IFloatingPoint<TValue>
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
@@ -151,7 +151,7 @@ namespace Quantify.NET.Quantities.Base
         public static bool TryParse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(string? s, IFormatProvider? provider, out TQuantity result)
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
-            where TValue : struct, IFloatingPoint<TValue>
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {

@@ -19,7 +19,7 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<VelocityUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private VelocityUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private VelocityUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
@@ -33,7 +33,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// Miles per hour is a unit of speed, expressing the number of international miles covered per hour.
         /// </summary>
-        public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", 0.44704, false);
+        public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", 0.44704);
 
         /// <summary>
         /// Creates a new instance of <see cref="VelocityUnit"/> using the given length and time.
@@ -49,8 +49,7 @@ namespace Quantify.NET.Quantities.Units
                 abr => new VelocityUnit(
                     abr,
                     $"{length.Name} per {time.Name}",
-                    length.FactorToBase / time.FactorToBase,
-                    false));
+                    length.FactorToBase / time.FactorToBase));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -66,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         protected override VelocityUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
         {
-            return Create(abbreviation, name, factor, isPrefixAllowed);
+            return new VelocityUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />

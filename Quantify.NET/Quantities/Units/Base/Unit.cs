@@ -144,6 +144,32 @@ namespace Quantify.NET.Quantities.Units.Base
         double IUnit.FactorToBase => _factorToBaseDouble;
 
         /// <inheritdoc />
+        public virtual bool Equals(Unit<TUnit>? other)
+        {
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return other is not null
+                && EqualityContract == other.EqualityContract
+                && Abbreviation == other.Abbreviation
+                && Name == other.Name
+                && IsMetricPrefixAllowed == other.IsMetricPrefixAllowed
+                && FactorToBase.Equals(other.FactorToBase)
+                && PrefixPower == other.PrefixPower
+                && (ReferenceEquals(PrefixSource, this)
+                    ? ReferenceEquals(other.PrefixSource, other)
+                    : !ReferenceEquals(other.PrefixSource, other) && PrefixSource.Equals(other.PrefixSource));
+        }
+
+        /// <inheritdoc />
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(EqualityContract, Abbreviation, Name, IsMetricPrefixAllowed, FactorToBase, PrefixPower);
+        }
+
+        /// <inheritdoc />
         static ICompositeUnit<None, TUnit> ICompositeUnit<None, TUnit>.CreateFrom(None unit1, TUnit unit2)
         {
             return unit2;

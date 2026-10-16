@@ -42,7 +42,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// Miles per hour is a unit of speed, expressing the number of international miles covered per hour.
         /// </summary>
-        public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", 0.44704);
+        public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", new Rational128(1397, 3125));
 
         /// <summary>
         /// Creates a new instance of <see cref="VelocityUnit"/> using the given length and time.

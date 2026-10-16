@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -25,7 +26,7 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         [Prefixable]
         [UnitAlias("deg")]
-        public static AngleUnit Degree { get; } = new AngleUnit("°", "degree", Math.PI/180, true);
+        public static AngleUnit Degree { get; } = new AngleUnit("°", "degree", Rational128.Pi / 180, true);
 
         /// <summary>
         /// The arcminute is a unit of angular measure equal to 1/60 of a degree.
@@ -44,7 +45,7 @@ namespace Quantify.NET.Quantities.Units
         [UnitAlias("grade")]
         [UnitAlias("gon")]
         [Prefixable]
-        public static AngleUnit Grad { get; } = new AngleUnit("grad", "gradian", Math.PI / 200, true);
+        public static AngleUnit Grad { get; } = new AngleUnit("grad", "gradian", Rational128.Pi / 200, true);
 
         /// <summary>
         /// The turn is a unit of angular measure equal to 1 full rotation.
@@ -60,22 +61,22 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The hour angle is a unit of angular measure equal to 1/12 of a full rotation.
         /// </summary>
-        public static AngleUnit HourAngle { get; } = new AngleUnit("h", "hour angle", Math.PI/12, false);
+        public static AngleUnit HourAngle { get; } = new AngleUnit("h", "hour angle", Rational128.Pi / 12, false);
 
         /// <summary>
         /// The point is a unit of angular measure equal to 1/32 of a full rotation.
         /// </summary>
-        public static AngleUnit Point { get; } = new AngleUnit("point", "point", Math.PI/16, false);
+        public static AngleUnit Point { get; } = new AngleUnit("point", "point", Rational128.Pi / 16, false);
 
         /// <summary>
         /// The binary degree (or Binary Angular Measurement) is a unit of angular measure equal to 1/256 of a full rotation. Used to store degrees in a byte-sized format.
         /// </summary>
-        public static AngleUnit BinaryDegree { get; } = new AngleUnit("BAM", "binary degree", Math.PI/128, false);
+        public static AngleUnit BinaryDegree { get; } = new AngleUnit("BAM", "binary degree", Rational128.Pi / 128, false);
 
         /// <summary>
         /// The quadrant is a unit of angular measure equal to 1/4 of a full rotation.
         /// </summary>
-        public static AngleUnit Quadrant { get; } = new AngleUnit("quad", "quadrant", Math.PI/2, false);
+        public static AngleUnit Quadrant { get; } = new AngleUnit("quad", "quadrant", Rational128.Pi / 2, false);
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new Dimensions(other: 1);

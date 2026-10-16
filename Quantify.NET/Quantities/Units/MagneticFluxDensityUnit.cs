@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using Quantify.NET.Numerics;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -61,7 +62,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The gauss is a non-SI unit of magnetic flux density (maxwell per square centimeter).
         /// </summary>
-        public static MagneticFluxDensityUnit Gauss { get; } = new("G", "gauss", 1e-4, false);
+        public static MagneticFluxDensityUnit Gauss { get; } = new("G", "gauss", new Rational128(1, 10000), false);
 
         /// <inheritdoc/>
         public static MagneticFluxDensityUnit SIBaseUnit { get; } = Kilo.Gram.Per.Second.Squared.Ampere;

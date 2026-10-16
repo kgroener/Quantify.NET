@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -42,18 +43,18 @@ namespace Quantify.NET.Quantities.Units
         /// The dyne is a unit of force equal to 0.00001 newtons.
         /// </summary>
         [Prefixable]
-        public static ForceUnit Dyne { get; } = new("dyn", "dyne", 1E-5, true);
+        public static ForceUnit Dyne { get; } = new("dyn", "dyne", new Rational128(1, 100000), true);
 
         /// <summary>
         /// The gram-force is a unit of force equal to 0.00980665 newtons.
         /// </summary>
         [Prefixable]
-        public static ForceUnit GramForce { get; } = new("gf", "gram-force", 0.00980665, true);
+        public static ForceUnit GramForce { get; } = new("gf", "gram-force", new Rational128(196133, 20000000), true);
 
         /// <summary>
         /// The kip is a unit of force equal to 1000 pounds-force.
         /// </summary>
-        public static ForceUnit Kip { get; } = new("kip", "kip", 4448.2216152605, false);
+        public static ForceUnit Kip { get; } = new("kip", "kip", new Rational128(8896443230521, 2000000000), false);
 
         /// <summary>
         /// The newton is the SI unit of force, where 1 newton is equal to 1 kilogram metre per second squared.
@@ -65,17 +66,17 @@ namespace Quantify.NET.Quantities.Units
         /// The pond is a unit of force equal to 0.00980665 newtons.
         /// </summary>
         [Prefixable]
-        public static ForceUnit Pond { get; } = new("p", "pond", 0.00980665, true);
+        public static ForceUnit Pond { get; } = new("p", "pond", new Rational128(196133, 20000000), true);
 
         /// <summary>
         /// The poundal is a unit of force equal to 0.138254954376 newtons.
         /// </summary>
-        public static ForceUnit Poundal { get; } = new("pdl", "poundal", 0.138254954376, false);
+        public static ForceUnit Poundal { get; } = new("pdl", "poundal", new Rational128(17281869297, 125000000000), false);
 
         /// <summary>
         /// The pound-force is a unit of force equal to 4.4482216152605 newtons.
         /// </summary>
-        public static ForceUnit PoundForce { get; } = new("lbf", "pound-force", 4.4482216152605, false);
+        public static ForceUnit PoundForce { get; } = new("lbf", "pound-force", new Rational128(8896443230521, 2000000000000), false);
 
         /// <summary>
         /// The sthène is a unit of force equal to 1000 newtons.
@@ -87,7 +88,7 @@ namespace Quantify.NET.Quantities.Units
         /// The ton-force is a unit of force equal to 9806.65 newtons.
         /// </summary>
         [Prefixable]
-        public static ForceUnit TonForce { get; } = new("tf", "ton-force", 9806.65, true);
+        public static ForceUnit TonForce { get; } = new("tf", "ton-force", new Rational128(196133, 20), true);
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: 1, time: -2);

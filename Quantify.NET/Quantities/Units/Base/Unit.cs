@@ -92,7 +92,6 @@ namespace Quantify.NET.Quantities.Units.Base
             PrefixPower = prefixPower;
             PrefixSource = source ?? (TUnit)this;
             FactorToBase = factorToBase;
-            _factorToBaseDouble = double.CreateChecked(factorToBase);
         }
 
         /// <summary>
@@ -107,7 +106,6 @@ namespace Quantify.NET.Quantities.Units.Base
             Abbreviation          = abbreviation;
             Name                  = name;
             IsMetricPrefixAllowed = false;
-            _factorToBaseDouble   = 0;
             PrefixSource = (TUnit)this;
 
             AddConversion((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
@@ -135,14 +133,12 @@ namespace Quantify.NET.Quantities.Units.Base
             }
         }
 
-        private readonly double _factorToBaseDouble;
-
         internal bool IsMetricPrefixAllowed { get; }
         internal Rational128 FactorToBase { get; }
         internal int PrefixPower { get; }
         internal TUnit PrefixSource { get; }
 
-        Rational128 IUnit.FactorToBase => _factorToBaseDouble;
+        Rational128 IUnit.FactorToBase => FactorToBase;
 
         /// <inheritdoc />
         public virtual bool Equals(Unit<TUnit>? other)
@@ -310,7 +306,19 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not have a defined factor to base unit");
             }
 
-            return UnitCache.GetOrAdd(abbreviation, abr => Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * Math.Pow(10, prefix.Power), (TUnit)this, prefix.Power));
+            return UnitCache.GetOrAdd(abbreviation, abr => Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * PowerOfTen(prefix.Power), (TUnit)this, prefix.Power));
+        }
+
+        private static Rational128 PowerOfTen(int power)
+        {
+            var result = Rational128.One;
+            var ten = new Rational128(10);
+            for (var i = 0; i < Math.Abs(power); i++)
+            {
+                result *= ten;
+            }
+
+            return power < 0 ? Rational128.One / result : result;
         }
 
         /// <summary>

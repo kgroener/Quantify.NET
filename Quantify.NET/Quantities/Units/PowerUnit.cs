@@ -118,7 +118,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The horsepower is a unit of power equal to 745.699872 watts.
         /// </summary>
-        public static PowerUnit Horsepower { get; } = new("hp", "horsepower", 745.699872, false);
+        public static PowerUnit Horsepower { get; } = new("hp", "horsepower", new Rational128(23303121, 31250), false);
 
         /// <summary>
         /// The metric horsepower is a unit of power equal to 735.49875 watts.
@@ -134,7 +134,7 @@ namespace Quantify.NET.Quantities.Units
         [UnitAlias("ch")]
         [UnitAlias("CP")]
         [UnitAlias("к.с.")]
-        public static PowerUnit MetricHorsepower { get; } = new("hpₘ", "metric horsepower", 735.49875, false);
+        public static PowerUnit MetricHorsepower { get; } = new("hpₘ", "metric horsepower", new Rational128(588399, 800), false);
 
         /// <summary>
         /// The watt is the SI unit of power, where 1 watt is equal to 1 joule per second.

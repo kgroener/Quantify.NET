@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using Quantify.NET.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -50,7 +51,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The foot-candle is defined as one lumen per square foot
         /// </summary>
-        public static IlluminanceUnit FootCandle { get; } = new IlluminanceUnit("fc", "foot-candle", 10.764, false);
+        public static IlluminanceUnit FootCandle { get; } = new IlluminanceUnit("fc", "foot-candle", new Rational128(2691, 250), false);
 
         /// <inheritdoc />
         public static IlluminanceUnit SIBaseUnit { get; } = Candela.Steradian.Per.Meter.Squared;

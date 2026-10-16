@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using Quantify.NET.Numerics;
+using Quantify.NET.Attributes;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -25,32 +26,32 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// Represents a percentage, which is a ratio expressed as a fraction of 100.
         /// </summary>
-        public static MassConcentrationUnit Percentage { get; } = new("%", "percentage", 0.01, false);
+        public static MassConcentrationUnit Percentage { get; } = new("%", "percentage", new Rational128(1, 100), false);
 
         /// <summary>
         /// Represents a permille, which is a ratio expressed as a fraction of 1,000.
         /// </summary>
-        public static MassConcentrationUnit Permille { get; } = new("‰", "permille", 0.001, false);
+        public static MassConcentrationUnit Permille { get; } = new("‰", "permille", new Rational128(1, 1000), false);
 
         /// <summary>
         /// Represents a permyriad, which is a ratio expressed as a fraction of 10,000.
         /// </summary>
-        public static MassConcentrationUnit Permyriad { get; } = new("‱", "permyriad", 0.0001, false);
+        public static MassConcentrationUnit Permyriad { get; } = new("‱", "permyriad", new Rational128(1, 10000), false);
 
         /// <summary>
         /// Represents parts per million (ppm), which is a ratio expressed as a fraction of 1,000,000.
         /// </summary>
-        public static MassConcentrationUnit PartsPerMillion { get; } = new("ppm", "parts per million", 1e-6, false);
+        public static MassConcentrationUnit PartsPerMillion { get; } = new("ppm", "parts per million", new Rational128(1, 1000000), false);
 
         /// <summary>
         /// Represents parts per billion (ppb), which is a ratio expressed as a fraction of 1,000,000,000.
         /// </summary>
-        public static MassConcentrationUnit PartsPerBillion { get; } = new("ppb", "parts per billion", 1e-9, false);
+        public static MassConcentrationUnit PartsPerBillion { get; } = new("ppb", "parts per billion", new Rational128(1, 1000000000), false);
 
         /// <summary>
         /// Represents parts per trillion (ppt), which is a ratio expressed as a fraction of 1,000,000,000,000.
         /// </summary>
-        public static MassConcentrationUnit PartsPerTrillion { get; } = new("ppt", "parts per trillion", 1e-12, false);
+        public static MassConcentrationUnit PartsPerTrillion { get; } = new("ppt", "parts per trillion", new Rational128(1, 1000000000000), false);
 
         /// <inheritdoc />
         public static CompositeMassConcentrationUnitBuilder Gram => MassUnit.Gram;

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -20,7 +21,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The acre is a unit of land area used in the imperial and US customary systems.
         /// </summary>
-        public static AreaUnit Acre { get; } = new("ac", "acre", 4046.8564224, false);
+        public static AreaUnit Acre { get; } = new("ac", "acre", new Rational128(316160658, 78125), false);
 
         /// <summary>
         /// The are is a unit of area, equal to 100 square metres.
@@ -32,7 +33,7 @@ namespace Quantify.NET.Quantities.Units
         /// The barn is a unit of area, equal to 10^-28 square metres.
         /// </summary>
         [Prefixable]
-        public static AreaUnit Barn { get; } = new("b", "barn", 10E-28, true);
+        public static AreaUnit Barn { get; } = new("b", "barn", 10E-28m, true);
 
         /// <summary>
         /// The decare is a unit of area, equal to 1000 square metres.

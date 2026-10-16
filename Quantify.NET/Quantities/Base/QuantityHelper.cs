@@ -40,7 +40,15 @@ namespace Quantify.NET.Quantities.Base
             }
 
             var converted = other.ConvertTo(quantity.Unit);
-            return quantity.Value.IsEqualWithinTolerance(converted.Value);
+            if (quantity.Value.IsEqualWithinTolerance(converted.Value))
+            {
+                return true;
+            }
+
+            // Non-linear conversions (e.g. logarithmic scaled units) can map tiny relative differences to values near zero,
+            // where an ULP based comparison fails. So we also compare in the unit of the other quantity.
+            var convertedQuantity = quantity.ConvertTo(other.Unit);
+            return convertedQuantity.Value.IsEqualWithinTolerance(other.Value);
         }
 
         public static string ToString<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(this TQuantity quantity, string? format, IFormatProvider? formatProvider)

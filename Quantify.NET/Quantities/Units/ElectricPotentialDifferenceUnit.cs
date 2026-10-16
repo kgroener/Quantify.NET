@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -48,7 +49,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         ///     The statvolt is defined as 1 erg per statcoulomb.
         /// </summary>
-        public static ElectricPotentialDifferenceUnit Statvolt { get; } = new("statV", "statvolt", 299.792458, true);
+        public static ElectricPotentialDifferenceUnit Statvolt { get; } = new("statV", "statvolt", new Rational128(149896229, 500000), true);
 
         /// <inheritdoc />
         public static CompositeElectricPotentialDifferenceUnitFromMassUnitBuilder Gram { get; } = MassUnit.Gram;

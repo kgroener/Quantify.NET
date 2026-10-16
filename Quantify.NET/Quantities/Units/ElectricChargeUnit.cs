@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using Quantify.NET.Numerics;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -58,19 +59,19 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         ///     The statcoulomb is the unit of measurement for electrical charge used in the CGS-ESU and Gaussian system of units.
         /// </summary>
-        public static ElectricChargeUnit Statcoulomb { get; } = new("statC", "statcoulomb", 3.335640952E-10, true);
+        public static ElectricChargeUnit Statcoulomb { get; } = new("statC", "statcoulomb", new Rational128(416955119, 1250000000000000000), true);
 
         /// <summary>
         ///     The Franklin is the unit of measurement for electrical charge used in the CGS-ESU and Gaussian system of units.
         /// </summary>
-        public static ElectricChargeUnit Franklin { get; } = new("Fr", "franklin", 3.335640952E-10, true);
+        public static ElectricChargeUnit Franklin { get; } = new("Fr", "franklin", new Rational128(416955119, 1250000000000000000), true);
 
         /// <summary>
         ///     The elementary charge is a fundamental physical constant, defined as the electric charge carried by a single
         ///     proton, or equivalently the magnitude of the negative electric charge carried by a single electron. It is equal to
         ///     1.602176634E-19 coulombs.
         /// </summary>
-        public static ElectricChargeUnit ElementaryCharge { get; } = new("e", "elementary charge", 1.602176634E-19, true);
+        public static ElectricChargeUnit ElementaryCharge { get; } = new("e", "elementary charge", 1.602176634E-19m, true);
 
         /// <inheritdoc />
         public static ElectricChargeUnit SIBaseUnit { get; } = Ampere.Second;

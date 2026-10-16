@@ -12,7 +12,7 @@ namespace Quantify.NET.Tests.Types
         [TestCase(1, "cm^3", 1000, "mm^3")]
         [TestCase(1, "dam^3", 1000000000000, "mm^3")]
         [TestCase(1, "yd^3", 764554.85798399989, "cm^3")]
-        [TestCase(1, "m^3", 35.314666721488578, "ft^3")]
+        [TestCase(1, "m^3", 35.314666721488592d, "ft^3")]
         [TestCase(1, "l", 0.001, "m^3")]
         //[TestCase(1, "l", 1000, "cc")]
         //[TestCase(1, "tbs", 3, "tsp")]

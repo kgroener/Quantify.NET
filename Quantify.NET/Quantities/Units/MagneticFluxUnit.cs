@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using Quantify.NET.Numerics;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -63,7 +64,7 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         /// <remarks>The maxwell is a CGS (centimeter-gram-second) unit of magnetic flux, commonly used in
         /// older scientific literature. One maxwell is equal to 1 × 10⁻⁸ weber.</remarks>
-        public static MagneticFluxUnit Maxwell { get; } = new("Mx", "maxwell", 1e-8, false);
+        public static MagneticFluxUnit Maxwell { get; } = new("Mx", "maxwell", new Rational128(1, 100000000), false);
 
         /// <inheritdoc/>
         public static MagneticFluxUnit SIBaseUnit { get; } = Kilo.Gram.Meter.Squared.Per.Second.Squared.Ampere;

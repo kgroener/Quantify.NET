@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -42,7 +43,7 @@ namespace Quantify.NET.Quantities.Units
         ///   Rad is the unit of absorbed dose, where 1 Rad is equal to 0.01 joules of energy absorbed per kilogram of mass.
         /// </summary>
         [Prefixable]
-        public static AbsorbedDoseUnit Rad { get; } = new AbsorbedDoseUnit("rad", "rad", 0.01, true);
+        public static AbsorbedDoseUnit Rad { get; } = new AbsorbedDoseUnit("rad", "rad", new Rational128(1, 100), true);
 
         /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder Joule { get; } = EnergyUnit.Joule;

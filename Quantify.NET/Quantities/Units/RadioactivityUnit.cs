@@ -1,3 +1,4 @@
+﻿using Quantify.NET.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 
@@ -19,12 +20,12 @@ namespace Quantify.NET.Quantities.Units
         /// The curie is a unit of radioactivity equal to 3.7 × 10^10 becquerel.
         /// </summary>
         [Prefixable]
-        public static RadioactivityUnit Curie { get; } = new("Ci", "curie", 3.7E+10, true);
+        public static RadioactivityUnit Curie { get; } = new("Ci", "curie", 37000000000, true);
 
         /// <summary>
         /// The rutherford is a unit of radioactivity equal to 10^6 becquerel.
         /// </summary>
-        public static RadioactivityUnit Rutherford { get; } = new("Rd", "rutherford", 1E+6, false);
+        public static RadioactivityUnit Rutherford { get; } = new("Rd", "rutherford", 1000000, false);
 
         /// <inheritdoc />
         public static RadioactivityUnit SIBaseUnit { get; } = Becquerel;

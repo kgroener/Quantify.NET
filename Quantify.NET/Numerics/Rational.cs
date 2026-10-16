@@ -931,8 +931,59 @@ namespace Quantify.NET.Numerics
                 return double.Tau;
             }
 
-            var fraction = double.CreateChecked(Numerator) / double.CreateChecked(Denominator);
-            return IsFiniteValue ? Math.ScaleB(fraction, Exponent) : fraction;
+            if (!IsFiniteValue)
+            {
+                return double.CreateChecked(Numerator) / double.CreateChecked(Denominator);
+            }
+
+            var numerator = BigInteger.CreateChecked(Numerator);
+            var denominator = BigInteger.CreateChecked(Denominator);
+            const long maxExactInteger = 1L << 53;
+            if (BigInteger.Abs(numerator) <= maxExactInteger && denominator <= maxExactInteger)
+            {
+                return Math.ScaleB((double)numerator / (double)denominator, Exponent);
+            }
+
+            return DivideCorrectlyRounded(numerator, denominator, Exponent);
+        }
+
+        /// <summary>
+        ///     Computes numerator / denominator * 2^exponent rounded to the nearest double (ties to even).
+        /// </summary>
+        private static double DivideCorrectlyRounded(BigInteger numerator, BigInteger denominator, long exponent)
+        {
+            if (numerator.IsZero)
+            {
+                return 0d;
+            }
+
+            var negative = numerator.Sign < 0;
+            numerator = BigInteger.Abs(numerator);
+
+            // Scale so the quotient has at least 55 significant bits (53 + guard + round)
+            var shift = 55 - (long)(numerator.GetBitLength() - denominator.GetBitLength());
+            if (shift > 0)
+            {
+                numerator <<= (int)shift;
+            }
+            else if (shift < 0)
+            {
+                denominator <<= (int)-shift;
+            }
+
+            var quotient = BigInteger.DivRem(numerator, denominator, out var remainder);
+            var extra = (int)(quotient.GetBitLength() - 53);
+            var mantissa = quotient >> extra;
+            var discarded = quotient - (mantissa << extra);
+            var half = BigInteger.One << (extra - 1);
+
+            if (discarded > half || (discarded == half && (!remainder.IsZero || !mantissa.IsEven)))
+            {
+                mantissa += 1;
+            }
+
+            var result = Math.ScaleB((double)mantissa, (int)Math.Clamp(exponent - shift + extra, int.MinValue, int.MaxValue));
+            return negative ? -result : result;
         }
 
         private static Rational<TInt> ParseConstant(string value)

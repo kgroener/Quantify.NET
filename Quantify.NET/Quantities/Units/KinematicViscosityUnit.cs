@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using Quantify.NET.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -78,7 +79,7 @@ namespace Quantify.NET.Quantities.Units
         /// Stoke is a unit of kinematic viscosity, where 1 stoke is equal to 1 cm²/s or 1E-4 m²/s.
         /// </summary>
         [Prefixable]
-        public static KinematicViscosityUnit Stoke { get; } = new("St", "stoke", 1E-4, true);
+        public static KinematicViscosityUnit Stoke { get; } = new("St", "stoke", new Rational128(1, 10000), true);
 
         /// <inheritdoc />
         public static KinematicViscosityUnit SIBaseUnit { get; } = Meter.Squared.Per.Second;

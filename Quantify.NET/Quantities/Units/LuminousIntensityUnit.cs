@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 
@@ -20,13 +21,13 @@ namespace Quantify.NET.Quantities.Units
         /// The candelpower (cp) is a unit of luminous intensity that is equal to 0.981 candela. In general modern use, a candlepower often equates directly (1:1) to the number of candelas, if this is required, use candela instead.
         /// </summary>
         [Prefixable]
-        public static LuminousIntensityUnit Candlepower { get; } = new("cp", "candlepower", 0.981, true);
+        public static LuminousIntensityUnit Candlepower { get; } = new("cp", "candlepower", new Rational128(981, 1000), true);
 
         /// <summary>
         /// The hefnerkerze (HK) is a unit of luminous intensity that is (approximately) equal to 0.920 candela.
         /// </summary>
         [Prefixable]
-        public static LuminousIntensityUnit Hefnerkerze { get; } = new("HK", "hefnekerze", 0.920, true);
+        public static LuminousIntensityUnit Hefnerkerze { get; } = new("HK", "hefnekerze", new Rational128(23, 25), true);
 
         /// <summary>
         /// The base unit of luminous intensity is the candela (cd).

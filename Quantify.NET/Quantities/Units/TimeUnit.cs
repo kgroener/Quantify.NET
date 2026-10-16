@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -15,28 +16,28 @@ namespace Quantify.NET.Quantities.Units
         /// The second is the SI unit of time. It is defined as the duration of 9,192,631,770 periods of the radiation corresponding to the transition between the two hyperfine levels of the ground state of the cesium-133 atom.
         /// </summary>
         [Prefixable]
-        public static TimeUnit Second { get; } = new("s", "second", 1d, true);
+        public static TimeUnit Second { get; } = new("s", "second", 1, true);
 
         /// <summary>
         /// The minute is a unit of time equal to 60 seconds.
         /// </summary>
         [UnitAlias("min")]
-        public static TimeUnit Minute { get; } = new("m", "minute", 60d, false);
+        public static TimeUnit Minute { get; } = new("m", "minute", 60, false);
 
         /// <summary>
         /// The hour is a unit of time equal to 3600 seconds or 60 minutes.
         /// </summary>
-        public static TimeUnit Hour { get; } = new("h", "hour", 3600d, false);
+        public static TimeUnit Hour { get; } = new("h", "hour", 3600, false);
 
         /// <summary>
         /// The day is a unit of time equal to 86400 seconds or 24 hours.
         /// </summary>
-        public static TimeUnit Day { get; } = new("d", "day", 86400d, false);
+        public static TimeUnit Day { get; } = new("d", "day", 86400, false);
 
         /// <summary>
         /// The week is a unit of time equal to 604800 seconds or 7 days.
         /// </summary>
-        public static TimeUnit Week { get; } = new("wk", "week", 604800d, false);
+        public static TimeUnit Week { get; } = new("wk", "week", 604800, false);
 
         /// <summary>
         /// The month is a unit of time equal to an average 2628000 seconds or 1/12 of a year.

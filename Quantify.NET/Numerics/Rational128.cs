@@ -11,8 +11,7 @@ namespace Quantify.NET.Numerics
     ///     Values that can not be represented exactly are approximated by the closest representable fraction.
     /// </summary>
     [DebuggerDisplay("{Numerator}/{Denominator} * 2^{Exponent}")]
-    public readonly struct Rational128
-        : IFloatingPoint<Rational128>, IMinMaxValue<Rational128>, IRationalValue
+    public readonly struct Rational128 : IRationalValue<Rational128, long>
     {
         private readonly Rational<long> _value;
 
@@ -69,6 +68,9 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc cref="Rational{TInt}.NegativeInfinity"/>
         public static Rational128 NegativeInfinity => new(Rational<long>.NegativeInfinity);
 
+        /// <inheritdoc cref="Rational{TInt}.MaxComponent"/>
+        public static long MaxComponent => Rational<long>.MaxComponent;
+
         /// <summary>
         ///   The largest representable rational number, which is ~2.590749E+325
         /// </summary>
@@ -107,10 +109,10 @@ namespace Quantify.NET.Numerics
         public static implicit operator Rational128(long value) => new(value);
 
         /// <summary>Converts a double to the closest representable rational number</summary>
-        public static explicit operator Rational128(double value) => new((Rational<long>)value);
+        public static implicit operator Rational128(double value) => new((Rational<long>)value);
 
         /// <summary>Converts a decimal to the closest representable rational number</summary>
-        public static explicit operator Rational128(decimal value) => new((Rational<long>)value);
+        public static implicit operator Rational128(decimal value) => new((Rational<long>)value);
 
         /// <summary>Converts a rational number to a double</summary>
         public static explicit operator double(Rational128 value) => (double)value._value;
@@ -354,5 +356,83 @@ namespace Quantify.NET.Numerics
 
         /// <inheritdoc/>
         public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) => _value.TryFormat(destination, out charsWritten, format, provider);
+
+         /// <inheritdoc />
+        public static Rational128 Cbrt(Rational128 x) => Rational<long>.Cbrt(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Hypot(Rational128 x, Rational128 y) => Rational<long>.Hypot(x._value, y._value);
+
+        /// <inheritdoc />
+        public static Rational128 RootN(Rational128 x, int n) => Rational<long>.RootN(x._value, n);
+
+        /// <inheritdoc />
+        public static Rational128 Sqrt(Rational128 x) => Rational<long>.Sqrt(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Acos(Rational128 x) => Rational<long>.Acos(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 AcosPi(Rational128 x) => Rational<long>.AcosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Asin(Rational128 x) => Rational<long>.Asin(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 AsinPi(Rational128 x) => Rational<long>.AsinPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Atan(Rational128 x) => Rational<long>.Atan(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 AtanPi(Rational128 x) => Rational<long>.AtanPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Cos(Rational128 x) => Rational<long>.Cos(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 CosPi(Rational128 x) => Rational<long>.CosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Sin(Rational128 x) => Rational<long>.Sin(x._value);
+
+        /// <inheritdoc />
+        public static (Rational128 Sin, Rational128 Cos) SinCos(Rational128 x) => Rational<long>.SinCos(x._value);
+
+        /// <inheritdoc />
+        public static (Rational128 SinPi, Rational128 CosPi) SinCosPi(Rational128 x) => Rational<long>.SinCosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 SinPi(Rational128 x) => Rational<long>.SinPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Tan(Rational128 x) => Rational<long>.Tan(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 TanPi(Rational128 x) => Rational<long>.TanPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Exp(Rational128 x) => Rational<long>.Exp(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Exp10(Rational128 x) => Rational<long>.Exp10(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Exp2(Rational128 x) => Rational<long>.Exp2(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Log(Rational128 x) => Rational<long>.Log(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Log(Rational128 x, Rational128 newBase) => Rational<long>.Log(x._value, newBase._value);
+
+        /// <inheritdoc />
+        public static Rational128 Log10(Rational128 x) => Rational<long>.Log10(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Log2(Rational128 x) => Rational<long>.Log2(x._value);
+
+        /// <inheritdoc />
+        public static Rational128 Pow(Rational128 x, Rational128 y) => Rational<long>.Pow(x._value, y._value);
     }
 }

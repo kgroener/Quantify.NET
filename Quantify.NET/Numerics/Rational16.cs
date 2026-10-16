@@ -11,8 +11,7 @@ namespace Quantify.NET.Numerics
     ///     Values that can not be represented exactly are approximated by the closest representable fraction.
     /// </summary>
     [DebuggerDisplay("{Numerator}/{Denominator} * 2^{Exponent}")]
-    public readonly struct Rational16
-        : IFloatingPoint<Rational16>, IMinMaxValue<Rational16>, IRationalValue
+    public readonly struct Rational16 : IRationalValue<Rational16, sbyte>
     {
         private readonly Rational<sbyte> _value;
 
@@ -69,6 +68,9 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc cref="Rational{TInt}.NegativeInfinity"/>
         public static Rational16 NegativeInfinity => new(Rational<sbyte>.NegativeInfinity);
 
+        /// <inheritdoc cref="Rational{TInt}.MaxComponent"/>
+        public static sbyte MaxComponent => Rational<sbyte>.MaxComponent;
+
         /// <summary>
         ///   The largest representable rational number, which is 3968
         /// </summary>
@@ -107,10 +109,10 @@ namespace Quantify.NET.Numerics
         public static implicit operator Rational16(sbyte value) => new(value);
 
         /// <summary>Converts a double to the closest representable rational number</summary>
-        public static explicit operator Rational16(double value) => new((Rational<sbyte>)value);
+        public static implicit operator Rational16(double value) => new((Rational<sbyte>)value);
 
         /// <summary>Converts a decimal to the closest representable rational number</summary>
-        public static explicit operator Rational16(decimal value) => new((Rational<sbyte>)value);
+        public static implicit operator Rational16(decimal value) => new((Rational<sbyte>)value);
 
         /// <summary>Converts a rational number to a double</summary>
         public static explicit operator double(Rational16 value) => (double)value._value;
@@ -354,5 +356,83 @@ namespace Quantify.NET.Numerics
 
         /// <inheritdoc/>
         public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) => _value.TryFormat(destination, out charsWritten, format, provider);
+
+        /// <inheritdoc />
+        public static Rational16 Cbrt(Rational16 x) => Rational<sbyte>.Cbrt(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Hypot(Rational16 x, Rational16 y) => Rational<sbyte>.Hypot(x._value, y._value);
+
+        /// <inheritdoc />
+        public static Rational16 RootN(Rational16 x, int n) => Rational<sbyte>.RootN(x._value, n);
+
+        /// <inheritdoc />
+        public static Rational16 Sqrt(Rational16 x) => Rational<sbyte>.Sqrt(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Acos(Rational16 x) => Rational<sbyte>.Acos(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 AcosPi(Rational16 x) => Rational<sbyte>.AcosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Asin(Rational16 x) => Rational<sbyte>.Asin(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 AsinPi(Rational16 x) => Rational<sbyte>.AsinPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Atan(Rational16 x) => Rational<sbyte>.Atan(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 AtanPi(Rational16 x) => Rational<sbyte>.AtanPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Cos(Rational16 x) => Rational<sbyte>.Cos(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 CosPi(Rational16 x) => Rational<sbyte>.CosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Sin(Rational16 x) => Rational<sbyte>.Sin(x._value);
+
+        /// <inheritdoc />
+        public static (Rational16 Sin, Rational16 Cos) SinCos(Rational16 x) => Rational<sbyte>.SinCos(x._value);
+
+        /// <inheritdoc />
+        public static (Rational16 SinPi, Rational16 CosPi) SinCosPi(Rational16 x) => Rational<sbyte>.SinCosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 SinPi(Rational16 x) => Rational<sbyte>.SinPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Tan(Rational16 x) => Rational<sbyte>.Tan(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 TanPi(Rational16 x) => Rational<sbyte>.TanPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Exp(Rational16 x) => Rational<sbyte>.Exp(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Exp10(Rational16 x) => Rational<sbyte>.Exp10(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Exp2(Rational16 x) => Rational<sbyte>.Exp2(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Log(Rational16 x) => Rational<sbyte>.Log(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Log(Rational16 x, Rational16 newBase) => Rational<sbyte>.Log(x._value, newBase._value);
+
+        /// <inheritdoc />
+        public static Rational16 Log10(Rational16 x) => Rational<sbyte>.Log10(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Log2(Rational16 x) => Rational<sbyte>.Log2(x._value);
+
+        /// <inheritdoc />
+        public static Rational16 Pow(Rational16 x, Rational16 y) => Rational<sbyte>.Pow(x._value, y._value);
     }
 }

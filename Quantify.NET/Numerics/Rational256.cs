@@ -11,8 +11,7 @@ namespace Quantify.NET.Numerics
     ///     Values that can not be represented exactly are approximated by the closest representable fraction.
     /// </summary>
     [DebuggerDisplay("{Numerator}/{Denominator} * 2^{Exponent}")]
-    public readonly struct Rational256
-        : IFloatingPoint<Rational256>, IMinMaxValue<Rational256>, IRationalValue
+    public readonly struct Rational256 : IRationalValue<Rational256, Int128>
     {
         private readonly Rational<Int128> _value;
 
@@ -69,6 +68,9 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc cref="Rational{TInt}.NegativeInfinity"/>
         public static Rational256 NegativeInfinity => new(Rational<Int128>.NegativeInfinity);
 
+        /// <inheritdoc cref="Rational{TInt}.MaxComponent"/>
+        public static Int128 MaxComponent => Rational<Int128>.MaxComponent;
+
         /// <summary>
         /// The largest representable rational number, which is ~7.907122E+4967
         /// </summary>
@@ -107,10 +109,10 @@ namespace Quantify.NET.Numerics
         public static implicit operator Rational256(Int128 value) => new(value);
 
         /// <summary>Converts a double to the closest representable rational number</summary>
-        public static explicit operator Rational256(double value) => new((Rational<Int128>)value);
+        public static implicit operator Rational256(double value) => new((Rational<Int128>)value);
 
         /// <summary>Converts a decimal to the closest representable rational number</summary>
-        public static explicit operator Rational256(decimal value) => new((Rational<Int128>)value);
+        public static implicit operator Rational256(decimal value) => new((Rational<Int128>)value);
 
         /// <summary>Converts a rational number to a double</summary>
         public static explicit operator double(Rational256 value) => (double)value._value;
@@ -354,5 +356,83 @@ namespace Quantify.NET.Numerics
 
         /// <inheritdoc/>
         public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) => _value.TryFormat(destination, out charsWritten, format, provider);
+
+         /// <inheritdoc />
+        public static Rational256 Cbrt(Rational256 x) => Rational<Int128>.Cbrt(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Hypot(Rational256 x, Rational256 y) => Rational<Int128>.Hypot(x._value, y._value);
+
+        /// <inheritdoc />
+        public static Rational256 RootN(Rational256 x, int n) => Rational<Int128>.RootN(x._value, n);
+
+        /// <inheritdoc />
+        public static Rational256 Sqrt(Rational256 x) => Rational<Int128>.Sqrt(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Acos(Rational256 x) => Rational<Int128>.Acos(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 AcosPi(Rational256 x) => Rational<Int128>.AcosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Asin(Rational256 x) => Rational<Int128>.Asin(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 AsinPi(Rational256 x) => Rational<Int128>.AsinPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Atan(Rational256 x) => Rational<Int128>.Atan(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 AtanPi(Rational256 x) => Rational<Int128>.AtanPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Cos(Rational256 x) => Rational<Int128>.Cos(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 CosPi(Rational256 x) => Rational<Int128>.CosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Sin(Rational256 x) => Rational<Int128>.Sin(x._value);
+
+        /// <inheritdoc />
+        public static (Rational256 Sin, Rational256 Cos) SinCos(Rational256 x) => Rational<Int128>.SinCos(x._value);
+
+        /// <inheritdoc />
+        public static (Rational256 SinPi, Rational256 CosPi) SinCosPi(Rational256 x) => Rational<Int128>.SinCosPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 SinPi(Rational256 x) => Rational<Int128>.SinPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Tan(Rational256 x) => Rational<Int128>.Tan(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 TanPi(Rational256 x) => Rational<Int128>.TanPi(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Exp(Rational256 x) => Rational<Int128>.Exp(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Exp10(Rational256 x) => Rational<Int128>.Exp10(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Exp2(Rational256 x) => Rational<Int128>.Exp2(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Log(Rational256 x) => Rational<Int128>.Log(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Log(Rational256 x, Rational256 newBase) => Rational<Int128>.Log(x._value, newBase._value);
+
+        /// <inheritdoc />
+        public static Rational256 Log10(Rational256 x) => Rational<Int128>.Log10(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Log2(Rational256 x) => Rational<Int128>.Log2(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Pow(Rational256 x, Rational256 y) => Rational<Int128>.Pow(x._value, y._value);
     }
 }

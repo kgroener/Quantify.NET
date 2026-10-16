@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Numerics;
@@ -9,14 +9,72 @@ namespace Quantify.NET.Numerics
     /// <summary>
     ///     Gives access to the exact value (numerator / denominator * 2^exponent) of a rational number, independent of its integer sizes
     /// </summary>
-    internal interface IRationalValue
+    public interface IRationalValue
     {
+        /// <summary>
+        /// The numerator of the canonical fraction |numerator / denominator|
+        /// </summary>
         BigInteger NumeratorValue { get; }
 
+        /// <summary>
+        /// The (non-negative) denominator of the canonical fraction. Zero for infinity and NaN.
+        /// </summary>
         BigInteger DenominatorValue { get; }
 
+        /// <summary>
+        /// The exponent of the binary scaling factor: value = numerator / denominator * 2^exponent
+        /// </summary>
         int Exponent { get; }
     }
+
+    /// <summary>
+    ///     A rational number represented as a reduced fraction of two <typeparamref name="TInt"/> values, scaled by a binary exponent
+    /// </summary>
+    /// <typeparam name="TInt"></typeparam>
+    public interface IRationalValue<out TInt> : IRationalValue
+        where TInt : struct, IBinaryInteger<TInt>, ISignedNumber<TInt>, IMinMaxValue<TInt>
+    {
+        /// <summary>
+        /// The numerator of the canonical fraction |numerator / denominator|
+        /// </summary>
+        TInt Numerator { get; }
+
+        /// <summary>
+        /// The (non-negative) denominator of the canonical fraction. Zero for infinity and NaN.
+        /// </summary>
+        TInt Denominator { get; }
+
+        /// <summary>
+        /// Gets the maximum supported value of a component.
+        /// </summary>
+        static abstract TInt MaxComponent { get; }
+    }
+
+    /// <summary>
+    /// Represents a rational numeric type that uses a signed binary integer type and supports floating-point, power,
+    /// root, trigonometric, exponential, and logarithmic operations.
+    /// </summary>
+    /// <remarks>This interface composes .NET generic math contracts so rational types can participate in a
+    /// broad set of numeric algorithms with strongly typed static operators and functions.</remarks>
+    /// <typeparam name="TSelf">The implementing rational type that uses the curiously recurring template pattern (CRTP) for generic math
+    /// support.</typeparam>
+    /// <typeparam name="TInt">The signed binary integer type used by the rational value.</typeparam>
+    public interface IRationalValue<TSelf, out TInt> : 
+        IRationalValue<TInt>,
+        IFloatingPoint<TSelf>, 
+        IMinMaxValue<TSelf>,
+        IPowerFunctions<TSelf>,
+        IRootFunctions<TSelf>, 
+        ITrigonometricFunctions<TSelf>, 
+        IExponentialFunctions<TSelf>,
+        ILogarithmicFunctions<TSelf>
+        where TSelf : IRationalValue<TSelf, TInt>
+        where TInt : struct, IBinaryInteger<TInt>, ISignedNumber<TInt>, IMinMaxValue<TInt>
+    {
+        
+    }
+
+
 
     internal enum RationalConversionMode
     {
@@ -1783,47 +1841,405 @@ namespace Quantify.NET.Numerics
 
         #endregion
 
+        #region Fixed point helpers
+
+        // Number of fractional bits used for intermediate fixed point calculations of transcendental functions
+        private static readonly int WorkingPrecision = (3 * ComponentMagnitudeBits) + 64;
+
+        private static BigInteger RoundDiv(BigInteger a, BigInteger b)
+        {
+            if (b.Sign < 0)
+            {
+                a = -a;
+                b = -b;
+            }
+
+            var quotient = BigInteger.DivRem(a, b, out var remainder);
+            if (BigInteger.Abs(remainder) * 2 >= b)
+            {
+                quotient += a.Sign;
+            }
+
+            return quotient;
+        }
+
+        // Truncates toward zero, so series terms of either sign converge to zero
+        private static BigInteger Mul(BigInteger a, BigInteger b, int precision)
+        {
+            var product = a * b;
+            return product.Sign < 0 ? -(-product >> precision) : product >> precision;
+        }
+
+        // Converts a finite value to a fixed point number with the given number of fractional bits
+        private static BigInteger ToFixed(Rational<TInt> x, int precision)
+        {
+            var shift = (long)x.Exponent + precision;
+            return shift >= 0 ? RoundDiv(x.N << (int)shift, x.D) : RoundDiv(x.N, x.D << (int)-shift);
+        }
+
+        private static Rational<TInt> FromFixed(BigInteger value, int precision, long exponent = 0) => Create(value, BigInteger.One << precision, exponent);
+
+        // Floor of the n-th root of a non-negative integer
+        private static BigInteger IntegerRoot(BigInteger value, int n)
+        {
+            if (value.IsZero || n == 1)
+            {
+                return value;
+            }
+
+            var x = BigInteger.One << (int)(((value.GetBitLength() + n) - 1) / n);
+            while (true)
+            {
+                var y = (((n - 1) * x) + (value / BigInteger.Pow(x, n - 1))) / n;
+                if (y >= x)
+                {
+                    return x;
+                }
+
+                x = y;
+            }
+        }
+
+        // sum t^(2k+1) / (2k+1)
+        private static BigInteger AtanhSeries(BigInteger t, int precision)
+        {
+            var t2 = Mul(t, t, precision);
+            var power = t;
+            var sum = t;
+            for (var k = 3; ; k += 2)
+            {
+                power = Mul(power, t2, precision);
+                if (power.IsZero)
+                {
+                    return sum;
+                }
+
+                sum += power / k;
+            }
+        }
+
+        // sum (-1)^k t^(2k+1) / (2k+1)
+        private static BigInteger AtanSeries(BigInteger t, int precision)
+        {
+            var t2 = Mul(t, t, precision);
+            var power = t;
+            var sum = t;
+            for (var k = 3; ; k += 2)
+            {
+                power = -Mul(power, t2, precision);
+                if (power.IsZero)
+                {
+                    return sum;
+                }
+
+                sum += power / k;
+            }
+        }
+
+        // Guard bits used when calculating constants
+        private const int GUARD_BITS = 8;
+
+        // Covers the precision of all functions for arguments of moderate magnitude
+        private static int DefaultConstantPrecision => ExpPrecision + (2 * GUARD_BITS);
+
+        private static readonly FixedConstant Ln2Constant = new(precision =>
+        {
+            var p = precision + GUARD_BITS;
+            return (2 * AtanhSeries(RoundDiv(BigInteger.One << p, 3), p)) >> GUARD_BITS;
+        });
+
+        private static readonly FixedConstant Ln10Constant = new(precision =>
+        {
+            // ln(10) = 3 ln(2) + ln(5 / 4) = 3 * 2 atanh(1 / 3) + 2 atanh(1 / 9)
+            var p = precision + GUARD_BITS;
+            var one = BigInteger.One << p;
+            return ((6 * AtanhSeries(RoundDiv(one, 3), p)) + (2 * AtanhSeries(RoundDiv(one, 9), p))) >> GUARD_BITS;
+        });
+
+        private static readonly FixedConstant PiConstant = new(precision =>
+        {
+            // Machin: pi = 16 atan(1 / 5) - 4 atan(1 / 239)
+            var p = precision + GUARD_BITS;
+            var one = BigInteger.One << p;
+            return ((16 * AtanSeries(RoundDiv(one, 5), p)) - (4 * AtanSeries(RoundDiv(one, 239), p))) >> GUARD_BITS;
+        });
+
+        private static BigInteger Ln2Fixed(int precision) => Ln2Constant.Get(precision);
+
+        private static BigInteger Ln10Fixed(int precision) => Ln10Constant.Get(precision);
+
+        private static BigInteger PiFixed(int precision) => PiConstant.Get(precision);
+
+        // Natural logarithm of a finite positive value
+        private static BigInteger LogFixed(Rational<TInt> x, int precision)
+        {
+            var n = BigInteger.Abs(x.N);
+            var d = x.D;
+            long e = x.Exponent;
+            if (e == -1)
+            {
+                // Keeps values just below one exact: n / d lies in [0.5, 1)
+                d <<= 1;
+                e = 0;
+            }
+
+            // ln(n / d) = 2 atanh((n - d) / (n + d)), with |(n - d) / (n + d)| <= 1/3
+            var result = 2 * AtanhSeries(RoundDiv((n - d) << precision, n + d), precision);
+            if (e != 0)
+            {
+                result += e * Ln2Fixed(precision);
+            }
+
+            return result;
+        }
+
+        // exp(r) for small |r|
+        private static BigInteger ExpSeries(BigInteger r, int precision)
+        {
+            var term = BigInteger.One << precision;
+            var sum = term;
+            for (var i = 1; ; i++)
+            {
+                term = Mul(term, r, precision) / i;
+                if (term.IsZero)
+                {
+                    return sum;
+                }
+
+                sum += term;
+            }
+        }
+
+        // exp(z) for a fixed point z
+        private static Rational<TInt> ExpCore(BigInteger z, int precision, BigInteger ln2)
+        {
+            var k = RoundDiv(z, ln2);
+            if (k > MaxExponent + 2)
+            {
+                return PositiveInfinity;
+            }
+
+            if (k < MinExponent - 2)
+            {
+                return Zero;
+            }
+
+            return FromFixed(ExpSeries(z - (k * ln2), precision), precision, (long)k);
+        }
+
+        // Precision used for exponential functions, covering the integer bits of the largest non-saturating argument
+        private static int ExpPrecision => WorkingPrecision + ExponentBits + 4;
+
+        // Arguments with an exponent above this always saturate exponential functions
+        private static bool IsExpSaturating(Rational<TInt> x) => x.Exponent > ExponentBits + 1;
+
+        // atan(t) for |t| <= 1
+        private static BigInteger AtanSmall(BigInteger t, int precision)
+        {
+            var one = BigInteger.One << precision;
+
+            // atan(t) = 2 atan(t / (1 + sqrt(1 + t^2))), applied three times gives |t| <= tan(pi / 32)
+            for (var i = 0; i < 3; i++)
+            {
+                var root = IntegerRoot((one + Mul(t, t, precision)) << precision, 2);
+                t = RoundDiv(t << precision, one + root);
+            }
+
+            return 8 * AtanSeries(t, precision);
+        }
+
+        // atan(a / b) for b > 0
+        private static BigInteger AtanRatio(BigInteger a, BigInteger b, int precision)
+        {
+            if (a.IsZero)
+            {
+                return BigInteger.Zero;
+            }
+
+            var negative = a.Sign < 0;
+            a = BigInteger.Abs(a);
+            var result = a > b
+                ? (PiFixed(precision) >> 1) - AtanSmall(RoundDiv(b << precision, a), precision)
+                : AtanSmall(RoundDiv(a << precision, b), precision);
+            return negative ? -result : result;
+        }
+
+        // Precision that keeps the relative precision for values close to zero
+        private static int RelativePrecision(Rational<TInt> x) => WorkingPrecision + Math.Max(0, -x.Exponent);
+
+        // sin(r) and cos(r) for |r| <= pi / 4
+        private static (BigInteger Sin, BigInteger Cos) SinCosSeries(BigInteger r, int precision)
+        {
+            var r2 = Mul(r, r, precision);
+            var sinTerm = r;
+            var sin = r;
+            var cosTerm = BigInteger.One << precision;
+            var cos = cosTerm;
+            for (var i = 1; !sinTerm.IsZero || !cosTerm.IsZero; i++)
+            {
+                cosTerm = -Mul(cosTerm, r2, precision) / ((2 * i) - 1) / (2 * i);
+                sinTerm = -Mul(sinTerm, r2, precision) / (2 * i) / ((2 * i) + 1);
+                cos += cosTerm;
+                sin += sinTerm;
+            }
+
+            return (sin, cos);
+        }
+
+        private static (BigInteger Sin, BigInteger Cos) ApplyQuadrant(BigInteger sin, BigInteger cos, int quadrant) => quadrant switch
+        {
+            0 => (sin, cos),
+            1 => (cos, -sin),
+            2 => (-sin, -cos),
+            _ => (-cos, sin),
+        };
+
+        // sin(x) and cos(x) for a finite x
+        private static (BigInteger Sin, BigInteger Cos) SinCosFixed(Rational<TInt> x, int precision)
+        {
+            // Large arguments need extra bits of pi for an accurate reduction
+            var extra = Math.Max(0, x.Exponent) + GUARD_BITS;
+            var wide = precision + extra;
+            var value = ToFixed(x, wide);
+            var halfPi = PiFixed(wide) >> 1;
+            var k = RoundDiv(value, halfPi);
+            var (sin, cos) = SinCosSeries((value - (k * halfPi)) >> extra, precision);
+            return ApplyQuadrant(sin, cos, (int)(k & 3));
+        }
+
+        // sin(pi x) and cos(pi x) for a finite x
+        private static (BigInteger Sin, BigInteger Cos) SinCosPiFixed(Rational<TInt> x, int precision)
+        {
+            var wide = precision + GUARD_BITS;
+            var value = ToFixed(x, wide);
+            var half = BigInteger.One << (wide - 1);
+            var k = RoundDiv(value, half);
+            var r = Mul(value - (k * half), PiFixed(wide), wide) >> GUARD_BITS;
+            var (sin, cos) = SinCosSeries(r, precision);
+            return ApplyQuadrant(sin, cos, (int)(k & 3));
+        }
+
+        // value = p / q * 2^exponent with p, q > 0 and n >= 1
+        private static Rational<TInt> RootCore(bool negative, BigInteger p, BigInteger q, long exponent, int n)
+        {
+            var remainder = (int)(((exponent % n) + n) % n);
+            p <<= remainder;
+            exponent -= remainder;
+
+            var precision = WorkingPrecision;
+            var root = IntegerRoot((p * BigInteger.Pow(q, n - 1)) << (n * precision), n);
+            return Create(negative ? -root : root, q << precision, exponent / n);
+        }
+
+        #endregion
+
         #region Logarithmic and exponential functions
         /// <inheritdoc/>
         public static Rational<TInt> Log(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || IsNegative(x))
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return NegativeInfinity;
+            }
+
+            if (IsPositiveInfinity(x))
+            {
+                return PositiveInfinity;
+            }
+
+            var precision = WorkingPrecision;
+            return FromFixed(LogFixed(x, precision), precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Log(Rational<TInt> x, Rational<TInt> newBase)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || IsNaN(newBase) || newBase == One)
+            {
+                return NaN;
+            }
+
+            if (x != One && (IsZero(newBase) || IsPositiveInfinity(newBase)))
+            {
+                return NaN;
+            }
+
+            if (!IsNormal(x) || !IsNormal(newBase) || IsNegative(x) || IsNegative(newBase))
+            {
+                return Log(x) / Log(newBase);
+            }
+
+            var precision = WorkingPrecision;
+            return Create(LogFixed(x, precision), LogFixed(newBase, precision), 0);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Log10(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsNormal(x) || IsNegative(x))
+            {
+                return Log(x);
+            }
+
+            var precision = WorkingPrecision;
+            return Create(LogFixed(x, precision), Ln10Fixed(precision), 0);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Log2(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsNormal(x) || IsNegative(x))
+            {
+                return Log(x);
+            }
+
+            var precision = WorkingPrecision;
+            return Create(LogFixed(x, precision), Ln2Fixed(precision), 0);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Exp(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x) || IsExpSaturating(x))
+            {
+                return IsNaN(x) ? NaN : IsNegative(x) ? Zero : PositiveInfinity;
+            }
+
+            var precision = ExpPrecision;
+            return ExpCore(ToFixed(x, precision), precision, Ln2Fixed(precision));
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Exp10(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x) || IsExpSaturating(x))
+            {
+                return IsNaN(x) ? NaN : IsNegative(x) ? Zero : PositiveInfinity;
+            }
+
+            var precision = ExpPrecision;
+            return ExpCore(Mul(ToFixed(x, precision), Ln10Fixed(precision), precision), precision, Ln2Fixed(precision));
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Exp2(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x) || IsExpSaturating(x))
+            {
+                return IsNaN(x) ? NaN : IsNegative(x) ? Zero : PositiveInfinity;
+            }
+
+            // 2^x = 2^k * e^((x - k) ln(2)), which is exact for integers
+            var precision = ExpPrecision;
+            var value = ToFixed(x, precision);
+            var k = RoundDiv(value, BigInteger.One << precision);
+            var r = Mul(value - (k << precision), Ln2Fixed(precision), precision);
+            return FromFixed(ExpSeries(r, precision), precision, (long)k);
         }
 
         #endregion
@@ -1833,85 +2249,240 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc/>
         public static Rational<TInt> Acos(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || Abs(x) > One)
+            {
+                return NaN;
+            }
+
+            var precision = WorkingPrecision;
+            return FromFixed(AcosFixed(x, precision), precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> AcosPi(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || Abs(x) > One)
+            {
+                return NaN;
+            }
+
+            var precision = WorkingPrecision;
+            return Create(AcosFixed(x, precision), PiFixed(precision), 0);
+        }
+
+        // acos(x) = 2 atan(sqrt((1 - x) / (1 + x))) for |x| <= 1
+        private static BigInteger AcosFixed(Rational<TInt> x, int precision)
+        {
+            x.ToExact(out var n, out var d);
+            if ((d + n).IsZero)
+            {
+                return PiFixed(precision);
+            }
+
+            var root = IntegerRoot(((d - n) << (2 * precision)) / (d + n), 2);
+            return 2 * AtanRatio(root, BigInteger.One << precision, precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Asin(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || Abs(x) > One)
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return x;
+            }
+
+            var precision = RelativePrecision(x);
+            return FromFixed(AsinFixed(x, precision), precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> AsinPi(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || Abs(x) > One)
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return x;
+            }
+
+            var precision = RelativePrecision(x);
+            return Create(AsinFixed(x, precision), PiFixed(precision), 0);
+        }
+
+        // asin(x) = atan(x / sqrt(1 - x^2)) for |x| <= 1
+        private static BigInteger AsinFixed(Rational<TInt> x, int precision)
+        {
+            x.ToExact(out var n, out var d);
+            var root = IntegerRoot(((d * d) - (n * n)) << (2 * precision), 2);
+            if (root.IsZero)
+            {
+                var halfPi = PiFixed(precision) >> 1;
+                return n.Sign < 0 ? -halfPi : halfPi;
+            }
+
+            return AtanRatio(n << precision, root, precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Atan(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || IsZero(x))
+            {
+                return x;
+            }
+
+            var precision = RelativePrecision(x);
+            return FromFixed(AtanFixed(x, precision), precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> AtanPi(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || IsZero(x))
+            {
+                return x;
+            }
+
+            var precision = RelativePrecision(x);
+            return Create(AtanFixed(x, precision), PiFixed(precision), 0);
+        }
+
+        private static BigInteger AtanFixed(Rational<TInt> x, int precision)
+        {
+            if (IsInfinity(x))
+            {
+                var halfPi = PiFixed(precision) >> 1;
+                return IsNegative(x) ? -halfPi : halfPi;
+            }
+
+            x.ToExact(out var n, out var d);
+            return AtanRatio(n, d, precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Cos(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x))
+            {
+                return NaN;
+            }
+
+            var precision = WorkingPrecision;
+            return FromFixed(SinCosFixed(x, precision).Cos, precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> CosPi(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x))
+            {
+                return NaN;
+            }
+
+            var precision = WorkingPrecision;
+            return FromFixed(SinCosPiFixed(x, precision).Cos, precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Sin(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x))
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return x;
+            }
+
+            var precision = RelativePrecision(x);
+            return FromFixed(SinCosFixed(x, precision).Sin, precision);
         }
 
         /// <inheritdoc/>
         public static (Rational<TInt> Sin, Rational<TInt> Cos) SinCos(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x))
+            {
+                return (NaN, NaN);
+            }
+
+            var precision = RelativePrecision(x);
+            var (sin, cos) = SinCosFixed(x, precision);
+            return (FromFixed(sin, precision), FromFixed(cos, precision));
         }
 
         /// <inheritdoc/>
         public static (Rational<TInt> SinPi, Rational<TInt> CosPi) SinCosPi(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x))
+            {
+                return (NaN, NaN);
+            }
+
+            var precision = RelativePrecision(x);
+            var (sin, cos) = SinCosPiFixed(x, precision);
+            return (FromFixed(sin, precision), FromFixed(cos, precision));
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> SinPi(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x))
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return x;
+            }
+
+            var precision = RelativePrecision(x);
+            return FromFixed(SinCosPiFixed(x, precision).Sin, precision);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Tan(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x))
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return x;
+            }
+
+            var (sin, cos) = SinCosFixed(x, RelativePrecision(x));
+            return Create(sin, cos, 0);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> TanPi(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsFinite(x))
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return x;
+            }
+
+            var (sin, cos) = SinCosPiFixed(x, RelativePrecision(x));
+            return Create(sin, cos, 0);
         }
 
         #endregion
@@ -1920,31 +2491,210 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc/>
         public static Rational<TInt> Cbrt(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (!IsNormal(x))
+            {
+                return x;
+            }
+
+            return RootCore(IsNegative(x), BigInteger.Abs(x.N), x.D, x.Exponent, 3);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Hypot(Rational<TInt> x, Rational<TInt> y)
         {
-            throw new NotImplementedException();
+            if (IsInfinity(x) || IsInfinity(y))
+            {
+                return PositiveInfinity;
+            }
+
+            if (IsNaN(x) || IsNaN(y))
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return Abs(y);
+            }
+
+            if (IsZero(y))
+            {
+                return Abs(x);
+            }
+
+            x.ToExact(out var a, out var b);
+            y.ToExact(out var c, out var d);
+            return RootCore(false, (a * a * d * d) + (c * c * b * b), b * b * d * d, 0, 2);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> RootN(Rational<TInt> x, int n)
         {
-            throw new NotImplementedException();
+            if (n == 0 || IsNaN(x) || (IsNegative(x) && int.IsEvenInteger(n)))
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return n > 0 ? Zero : PositiveInfinity;
+            }
+
+            if (IsInfinity(x))
+            {
+                return n > 0 ? x : Zero;
+            }
+
+            if (n == 1)
+            {
+                return x;
+            }
+
+            var negative = IsNegative(x);
+            if (Math.Abs((long)n) <= 64)
+            {
+                var p = BigInteger.Abs(x.N);
+                var q = x.D;
+                long exponent = x.Exponent;
+                if (n < 0)
+                {
+                    (p, q) = (q, p);
+                    exponent = -exponent;
+                }
+
+                return RootCore(negative, p, q, exponent, Math.Abs(n));
+            }
+
+            // |x|^(1/n) = exp(ln|x| / n)
+            var precision = ExpPrecision;
+            var result = ExpCore(LogFixed(Abs(x), precision) / n, precision, Ln2Fixed(precision));
+            return negative ? -result : result;
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Sqrt(Rational<TInt> x)
         {
-            throw new NotImplementedException();
+            if (IsNaN(x) || IsNegative(x))
+            {
+                return NaN;
+            }
+
+            if (!IsNormal(x))
+            {
+                return x;
+            }
+
+            return RootCore(false, x.N, x.D, x.Exponent, 2);
         }
 
         /// <inheritdoc/>
         public static Rational<TInt> Pow(Rational<TInt> x, Rational<TInt> y)
         {
-            throw new NotImplementedException();
+            if (IsZero(y) || x == One)
+            {
+                return One;
+            }
+
+            if (IsNaN(x) || IsNaN(y))
+            {
+                return NaN;
+            }
+
+            if (IsInfinity(y))
+            {
+                var magnitude = Abs(x);
+                if (magnitude == One)
+                {
+                    return One;
+                }
+
+                return (magnitude > One) == IsPositive(y) ? PositiveInfinity : Zero;
+            }
+
+            var isOddInteger = IsOddInteger(y);
+            if (IsZero(x))
+            {
+                return IsNegative(y) ? PositiveInfinity : Zero;
+            }
+
+            if (IsInfinity(x))
+            {
+                if (IsNegative(y))
+                {
+                    return Zero;
+                }
+
+                return IsNegative(x) && isOddInteger ? NegativeInfinity : PositiveInfinity;
+            }
+
+            if (IsNegative(x) && !IsInteger(y))
+            {
+                return NaN;
+            }
+
+            var negative = IsNegative(x) && isOddInteger;
+
+            // Small integer powers are calculated exactly
+            if (IsInteger(y) && y.Exponent < 8)
+            {
+                var power = (int)ToFixed(y, 0);
+                var magnitude = Math.Abs(power);
+                var p = BigInteger.Pow(BigInteger.Abs(x.N), magnitude);
+                var q = BigInteger.Pow(x.D, magnitude);
+                var exponent = (long)x.Exponent * magnitude;
+                if (power < 0)
+                {
+                    (p, q) = (q, p);
+                    exponent = -exponent;
+                }
+
+                return Create(negative ? -p : p, q, exponent);
+            }
+
+            // |y ln(x)| is far beyond the exponent range, as |ln(x)| is at least about 2^-(ComponentMagnitudeBits + 2)
+            if (y.Exponent > ExponentBits + (2 * ComponentMagnitudeBits) + 8)
+            {
+                var result = (Abs(x) > One) == IsPositive(y) ? PositiveInfinity : Zero;
+                return negative ? -result : result;
+            }
+
+            // |x|^y = exp(y ln|x|)
+            var precision = ExpPrecision + Math.Max(0, y.Exponent);
+            var z = Mul(ToFixed(y, precision), LogFixed(Abs(x), precision), precision);
+            var value = ExpCore(z, precision, Ln2Fixed(precision));
+            return negative ? -value : value;
+        }
+
+        /// <summary>
+        ///     Caches a positive constant at the highest precision calculated so far. Lower precisions are derived by shifting.
+        /// </summary>
+        private sealed class FixedConstant
+        {
+            private sealed record Entry(int Precision, BigInteger Value);
+
+            private readonly Func<int, BigInteger> _compute;
+            private readonly Lazy<Entry>           _initial;
+            private volatile Entry?                _extended;
+
+            public FixedConstant(Func<int, BigInteger> compute)
+            {
+                _compute = compute;
+                _initial = new Lazy<Entry>(() => new Entry(DefaultConstantPrecision, compute(DefaultConstantPrecision)));
+            }
+
+            public BigInteger Get(int precision)
+            {
+                var entry = _extended ?? _initial.Value;
+                if (entry.Precision < precision)
+                {
+                    // Grow in larger steps to avoid recalculating for every slightly higher precision
+                    var target = Math.Max(precision, entry.Precision * 2);
+                    entry     = new Entry(target, _compute(target));
+                    _extended = entry;
+                }
+
+                return entry.Value >> (entry.Precision - precision);
+            }
         }
 
         #endregion

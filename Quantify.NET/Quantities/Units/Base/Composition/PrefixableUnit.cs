@@ -2,6 +2,7 @@
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Numerics;
+using Quantify.NET.Numerics;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
@@ -24,7 +25,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         /// <param name="isPrefixAllowed"></param>
         /// <param name="source"></param>
         /// <param name="prefixPower"></param>
-        protected PrefixableUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, isPrefixAllowed, source, prefixPower)
+        protected PrefixableUnit(string abbreviation, string name, Rational128 factorToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, isPrefixAllowed, source, prefixPower)
         {
         }
 
@@ -35,7 +36,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         /// <param name="name"></param>
         /// <param name="conversionToSI"></param>
         /// <param name="conversionFromSI"></param>
-        protected PrefixableUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        protected PrefixableUnit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 

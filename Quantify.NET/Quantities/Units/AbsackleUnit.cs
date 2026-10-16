@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -16,11 +17,11 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record AbsackleUnit : 
         KinematicUnit<AbsackleUnit, CompositeAbsackleUnitBuilder>, IUnitMetadata<AbsackleUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private AbsackleUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
+        private AbsackleUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
-        private AbsackleUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AbsackleUnit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
@@ -64,13 +65,13 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc/>
-        protected override AbsackleUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        protected override AbsackleUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
         {
             return new(abbreviation, name, factor);
         }
 
         /// <inheritdoc/>
-        protected override AbsackleUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        protected override AbsackleUnit Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
         {
             return new(abbreviation, name, conversionToSI, conversionFromSI);
         }

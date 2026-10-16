@@ -4,6 +4,7 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Quantify.NET.Numerics;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
@@ -23,7 +24,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
         /// <param name="factorToBase"></param>
-        protected KinematicUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase, false)
+        protected KinematicUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase, false)
         {
         }
 
@@ -34,7 +35,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="name"></param>
         /// <param name="conversionToSI"></param>
         /// <param name="conversionFromSI"></param>
-        protected KinematicUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
+        protected KinematicUnit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI) : base(
             abbreviation,
             name,
             conversionToSI,
@@ -112,7 +113,7 @@ namespace Quantify.NET.Quantities.Units.Base
         public static TCompositeBuilder Astronomical { get; } = LengthUnit.AstronomicalUnit;
 
         /// <inheritdoc/>
-        protected override TSelf Create(string abbreviation, string name, double factor, TSelf source, int prefixPower)
+        protected override TSelf Create(string abbreviation, string name, Rational128 factor, TSelf source, int prefixPower)
         {
             throw new NotSupportedException("KinematicUnit does not support creating new instances with a prefix. Use the constructor instead.");
         }

@@ -2,6 +2,7 @@
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
+using Quantify.NET.Numerics;
 using CompositeJerkUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.LengthUnit,
     Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
@@ -17,11 +18,11 @@ namespace Quantify.NET.Quantities.Units
     /// </summary>
     public sealed partial record JerkUnit : KinematicUnit<JerkUnit, CompositeJerkUnitBuilder>, IUnitMetadata<JerkUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private JerkUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
+        private JerkUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
-        private JerkUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private JerkUnit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
@@ -52,13 +53,13 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions => new Dimensions(length: 1, time: -3);
 
         /// <inheritdoc />
-        protected override JerkUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        protected override JerkUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
         {
             return new JerkUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />
-        protected override JerkUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        protected override JerkUnit Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
         {
             return new JerkUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }

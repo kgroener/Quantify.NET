@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
 using CompositeAccelerationUnitBuilder = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
     Quantify.NET.Quantities.Units.LengthUnit, Quantify.NET.Quantities.Units.Base.Composition.FourthPowerUnitBuilder<
         Quantify.NET.Quantities.Units.LengthUnit,
@@ -16,11 +17,11 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record AbserkUnit : 
         KinematicUnit<AbserkUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbserkUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private AbserkUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
+        private AbserkUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
-        private AbserkUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
+        private AbserkUnit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
         /// <inheritdoc />
@@ -55,13 +56,13 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        protected override AbserkUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        protected override AbserkUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
         {
             return new(abbreviation, name, factor);
         }
 
         /// <inheritdoc />
-        protected override AbserkUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        protected override AbserkUnit Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
         {
             return new(abbreviation, name, conversionToSI, conversionFromSI);
         }

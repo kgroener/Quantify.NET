@@ -160,7 +160,7 @@ namespace Quantify.NET.SourceGenerator
                 NonPrefixableUnits = nonPrefixableUnits.ToArray(),
                 NonCompositeUnits = nonCompositeUnits.ToArray(),
                 AliasUnits = aliasUnits,
-                ValueType = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "double"
+                ValueType = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "Rational128"
             };
 
         }

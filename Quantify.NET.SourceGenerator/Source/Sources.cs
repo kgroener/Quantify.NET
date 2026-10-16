@@ -283,6 +283,7 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Numerics;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -721,7 +722,7 @@ namespace #{NAMESPACE}#
             var source = builder
                 .Replace("#{NAMESPACE}#", unit.Namespace!)
                 .Replace("#{UNIT_NAME}#", unit.Name!)
-                .Replace("#{VALUE_TYPE}#", unit.ValueType)
+                .Replace("#{VALUE_TYPE}#", unit.ValueType!)
                 .Replace("#{NON_PREFIXABLE_UNITS}#", nonPrefixableUnitProperties.ToString())
                 .Replace("#{PREFIXABLE_UNITS}#", prefixableUnitProperties.ToString())
                 .Replace("#{COMPOSITE_UNIT_INTERFACES}#", compositeUnitInterfaces.ToString())

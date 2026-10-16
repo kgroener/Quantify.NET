@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -20,11 +21,11 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<PopUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private PopUnit(string abbreviation, string name, double factorToBase) : base(abbreviation, name, factorToBase)
+        private PopUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
-        private PopUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
+        private PopUnit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI) : base(
             abbreviation,
             name,
             conversionToSI,
@@ -67,13 +68,13 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        protected override PopUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        protected override PopUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
         {
             return new PopUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />
-        protected override PopUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        protected override PopUnit Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
         {
             return new PopUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }

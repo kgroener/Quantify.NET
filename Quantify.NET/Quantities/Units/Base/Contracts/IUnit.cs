@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -71,6 +72,6 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// </summary>
         string Name { get; }
 
-        internal double FactorToBase { get; }
+        internal Rational128 FactorToBase { get; }
     }
 }

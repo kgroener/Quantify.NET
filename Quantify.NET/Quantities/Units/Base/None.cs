@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 
@@ -9,14 +10,14 @@ namespace Quantify.NET.Quantities.Units.Base
     /// </summary>
     public sealed record None : Unit<None>, IUnitMetadata<None>
     {
-        private None(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private None(string abbreviation, string name) : base(abbreviation, name, 0, false)
         {
         }
 
         /// <summary>
         /// The unit of None.
         /// </summary>
-        public static None Unit { get; } = new("None", "None", 0, false);
+        public static None Unit { get; } = new("None", "None");
 
         /// <summary>
         /// The base unit of None.
@@ -46,13 +47,13 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <inheritdoc />
-        protected override None Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        protected override None Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
         {
             return this;
         }
 
         /// <inheritdoc />
-        protected override None Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        protected override None Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
         {
             return this;
         }
@@ -63,7 +64,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <inheritdoc/>
-        protected override None Create(string abbreviation, string name, double factor, None source, int prefixPower)
+        protected override None Create(string abbreviation, string name, Rational128 factor, None source, int prefixPower)
         {
             return this;
         }

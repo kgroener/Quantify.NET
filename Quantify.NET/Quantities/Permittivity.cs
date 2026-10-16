@@ -29,4 +29,29 @@ namespace Quantify.NET.Quantities
             return ElectricDisplacementField.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricDisplacementFieldUnit.BaseUnit);
         }
     }
+
+    /// <summary>
+    /// Permittivity is a measure of how much electric field is 'permitted' to pass through a material.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Permittivity<TValue> : IQuantity<Permittivity<TValue>, TValue, PermittivityUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+
+        /// <summary>
+        /// Multiplies a permittivity by an electric field strength resulting in electric displacement field (D = eps*E).
+        /// </summary>
+        public static ElectricDisplacementField<TValue> operator *(Permittivity<TValue> left, ElectricFieldStrength<TValue> right)
+        {
+            return ElectricDisplacementField<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricDisplacementFieldUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electric field strength by a permittivity resulting in electric displacement field (D = E*eps).
+        /// </summary>
+        public static ElectricDisplacementField<TValue> operator *(ElectricFieldStrength<TValue> left, Permittivity<TValue> right)
+        {
+            return ElectricDisplacementField<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricDisplacementFieldUnit.BaseUnit);
+        }
+    }
 }

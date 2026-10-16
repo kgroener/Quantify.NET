@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Numerics;
 
 namespace Quantify.NET.Quantities
 {
@@ -14,6 +15,15 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct HalfLife : IQuantity<HalfLife, double, TimeUnit>
+    {
+    }
+
+    /// <summary>
+    /// Half-life is the time required for a quantity to reduce to half its initial value.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct HalfLife<TValue> : IQuantity<HalfLife<TValue>, TValue, TimeUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
     {
     }
 }

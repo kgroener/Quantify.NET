@@ -38,7 +38,7 @@ namespace Quantify.NET.Quantities
         /// <param name="time">The Time quantity to convert.</param>
         public static explicit operator Time<TValue>(Time time)
         {
-            return Time<TValue>.Of(TValue.CreateChecked(time.Value), time.Unit);
+            return Of(TValue.CreateChecked(time.Value), time.Unit);
         }
     }
 }

@@ -46,4 +46,39 @@ namespace Quantify.NET.Quantities
             return Mass.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
         }
     }
+
+    /// <summary>
+    /// Represents a unit of linear density, defined as mass per unit length.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct LinearDensity<TValue> : IQuantity<LinearDensity<TValue>, TValue, LinearDensityUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+
+        /// <summary>
+        /// Multiplies a linear density by a length resulting in mass (m = lambda*L).
+        /// </summary>
+        public static Mass<TValue> operator *(LinearDensity<TValue> left, Length<TValue> right)
+        {
+            if (((ICompositeUnit<MassUnit, LengthUnit>)left.Unit).TryGetComponents(out MassUnit? resultUnit, out LengthUnit? rightUnit))
+            {
+                return Mass<TValue>.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
+            return Mass<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a length by a linear density resulting in mass (m = L*lambda).
+        /// </summary>
+        public static Mass<TValue> operator *(Length<TValue> left, LinearDensity<TValue> right)
+        {
+            if (((ICompositeUnit<MassUnit, LengthUnit>)right.Unit).TryGetComponents(out MassUnit? resultUnit, out LengthUnit? leftUnit))
+            {
+                return Mass<TValue>.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
+            return Mass<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
+        }
+    }
 }

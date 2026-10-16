@@ -116,7 +116,7 @@ namespace Quantify.NET.Quantities.Base
         public static (double Value, double Time, LengthUnit LengthUnit, TimeUnit TimeUnit) AlignKinematic<TUnit>(double value, TUnit unit, Time time)
             where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>, ICompositeUnit<LengthUnit, TimeUnit>
         {
-            if (((ICompositeUnit<LengthUnit, TimeUnit>)unit).TryGetComponents(out LengthUnit? lengthUnit, out TimeUnit? timeUnit))
+            if (unit.TryGetComponents(out LengthUnit? lengthUnit, out TimeUnit? timeUnit))
             {
                 return (value, time.ConvertTo(timeUnit).Value, lengthUnit, timeUnit);
             }
@@ -132,7 +132,7 @@ namespace Quantify.NET.Quantities.Base
             where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>, ICompositeUnit<LengthUnit, TimeUnit>
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
         {
-            if (((ICompositeUnit<LengthUnit, TimeUnit>)unit).TryGetComponents(out LengthUnit? lengthUnit, out TimeUnit? timeUnit))
+            if (unit.TryGetComponents(out LengthUnit? lengthUnit, out TimeUnit? timeUnit))
             {
                 return (value, time.ConvertTo(timeUnit).Value, lengthUnit, timeUnit);
             }
@@ -149,8 +149,27 @@ namespace Quantify.NET.Quantities.Base
             where TLeftUnit : Unit<TLeftUnit>, IUnitMetadata<TLeftUnit>, ICompositeUnit<None, TLeftUnit>, ICompositeUnit<LengthUnit, TimeUnit>
             where TRightUnit : Unit<TRightUnit>, IUnitMetadata<TRightUnit>, ICompositeUnit<None, TRightUnit>, ICompositeUnit<LengthUnit, TimeUnit>
         {
-            if (((ICompositeUnit<LengthUnit, TimeUnit>)leftUnit).TryGetComponents(out LengthUnit? l1, out TimeUnit? t1) &&
-                ((ICompositeUnit<LengthUnit, TimeUnit>)rightUnit).TryGetComponents(out LengthUnit? l2, out TimeUnit? t2) &&
+            if (leftUnit.TryGetComponents(out LengthUnit? l1, out TimeUnit? t1) &&
+                rightUnit.TryGetComponents(out LengthUnit? l2, out TimeUnit? t2) &&
+                l1 == l2 && t1 == t2)
+            {
+                return (left, right, t1);
+            }
+
+            return (leftUnit.ToSI(left), rightUnit.ToSI(right), TimeUnit.SIBaseUnit);
+        }
+
+        /// <summary>
+        /// Aligns two kinematic quantities (composed of length and time), so both use the same length and time unit.
+        /// Falls back to SI base units when the units can not be decomposed.
+        /// </summary>
+        public static (TValue Left, TValue Right, TimeUnit TimeUnit) AlignKinematic<TValue, TLeftUnit, TRightUnit>(TValue left, TLeftUnit leftUnit, TValue right, TRightUnit rightUnit)
+            where TLeftUnit : Unit<TLeftUnit>, IUnitMetadata<TLeftUnit>, ICompositeUnit<None, TLeftUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+            where TRightUnit : Unit<TRightUnit>, IUnitMetadata<TRightUnit>, ICompositeUnit<None, TRightUnit>, ICompositeUnit<LengthUnit, TimeUnit>
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+        {
+            if (leftUnit.TryGetComponents(out LengthUnit? l1, out TimeUnit? t1) &&
+                rightUnit.TryGetComponents(out LengthUnit? l2, out TimeUnit? t2) &&
                 l1 == l2 && t1 == t2)
             {
                 return (left, right, t1);

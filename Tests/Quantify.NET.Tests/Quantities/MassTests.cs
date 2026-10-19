@@ -18,9 +18,9 @@ namespace Quantify.NET.Tests.Quantities
         [TestCase(1, "g", 1, "g")]
         [TestCase(1, "kg", 1000, "g")]
         [TestCase(1, "g", 1000, "mg")]
-        [TestCase(1, "oz", 0.02834952, "kg")]
+        [TestCase(1, "oz", 0.028349523125, "kg")]
         [TestCase(1, "lb", 0.45359237, "kg")]
-        [TestCase(5, "oz", 14174.76, "cg")]
+        [TestCase(5, "oz", 14174.7615625, "cg")]
         public void Mass_Conversion_CorrectResult(double valueFrom, string unitFrom, double expectedValue, string unitTo)
         {
             var from = new Mass(valueFrom, (MassUnit)unitFrom);

@@ -53,7 +53,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        protected override AbsementUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
+        protected override AbsementUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
             return new(abbreviation, name, factor);
         }

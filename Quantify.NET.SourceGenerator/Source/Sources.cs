@@ -301,20 +301,24 @@ namespace #{NAMESPACE}#
         {
         }
 
+        private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, #{VALUE_TYPE}# offsetToBase, bool isPrefixAllowed, #{UNIT_NAME}#? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, offsetToBase, isPrefixAllowed, source, prefixPower)
+        {
+        }
+
         private #{UNIT_NAME}#(string abbreviation, string name, Func<#{VALUE_TYPE}#, #{VALUE_TYPE}#> conversionToSI, Func<#{VALUE_TYPE}#, #{VALUE_TYPE}#> conversionFromSI) : base(abbreviation, name, conversionToSI, conversionFromSI)
         {
         }
 
         /// <inheritdoc />
-        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, bool isPrefixAllowed)
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, #{VALUE_TYPE}# offset, bool isPrefixAllowed)
         {
-            return new #{UNIT_NAME}#(abbreviation, name, factor, isPrefixAllowed);
+            return new #{UNIT_NAME}#(abbreviation, name, factor, offset, isPrefixAllowed);
         }
 
         /// <inheritdoc />
-        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, #{UNIT_NAME}# source, int prefixPower)
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, #{VALUE_TYPE}# offset, #{UNIT_NAME}# source, int prefixPower)
         {
-            return new #{UNIT_NAME}#(abbreviation, name, factor, false, source, prefixPower);
+            return new #{UNIT_NAME}#(abbreviation, name, factor, offset, false, source, prefixPower);
         }
 
         /// <inheritdoc />

@@ -68,7 +68,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        protected override PopUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
+        protected override PopUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
             return new PopUnit(abbreviation, name, factor);
         }

@@ -68,7 +68,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        protected override SnapUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
+        protected override SnapUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
             return new SnapUnit(abbreviation, name, factor);
         }

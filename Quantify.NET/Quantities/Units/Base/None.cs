@@ -47,7 +47,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <inheritdoc />
-        protected override None Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
+        protected override None Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
             return this;
         }
@@ -64,7 +64,13 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <inheritdoc/>
-        protected override None Create(string abbreviation, string name, Rational128 factor, None source, int prefixPower)
+        protected override None Create(
+            string abbreviation,
+            string name,
+            Rational128 factor,
+            Rational128 offset,
+            None source,
+            int prefixPower)
         {
             return this;
         }

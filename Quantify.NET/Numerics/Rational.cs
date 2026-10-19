@@ -938,8 +938,8 @@ namespace Quantify.NET.Numerics
 
             var numerator = BigInteger.CreateChecked(Numerator);
             var denominator = BigInteger.CreateChecked(Denominator);
-            const long maxExactInteger = 1L << 53;
-            if (BigInteger.Abs(numerator) <= maxExactInteger && denominator <= maxExactInteger)
+            const long MAX_EXACT_INTEGER = 1L << 53;
+            if (BigInteger.Abs(numerator) <= MAX_EXACT_INTEGER && denominator <= MAX_EXACT_INTEGER)
             {
                 return Math.ScaleB((double)numerator / (double)denominator, Exponent);
             }

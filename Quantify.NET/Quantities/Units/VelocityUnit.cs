@@ -72,7 +72,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        protected override VelocityUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
+        protected override VelocityUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
             return new VelocityUnit(abbreviation, name, factor);
         }

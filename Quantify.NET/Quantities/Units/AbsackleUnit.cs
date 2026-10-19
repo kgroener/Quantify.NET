@@ -65,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc/>
-        protected override AbsackleUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
+        protected override AbsackleUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
             return new(abbreviation, name, factor);
         }

@@ -3,6 +3,7 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Numerics;
 using Quantify.NET.Numerics;
+using Quantify.NET.Values;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {
@@ -26,6 +27,20 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
         /// <param name="source"></param>
         /// <param name="prefixPower"></param>
         protected PrefixableUnit(string abbreviation, string name, Rational128 factorToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, isPrefixAllowed, source, prefixPower)
+        {
+        }
+
+        /// <summary>
+        /// Creates a new instance of the <see cref="PrefixableUnit{TUnit, TPrefixBuilder, TPrefixableUnits}"/> class.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="factorToBase"></param>
+        /// <param name="offsetToBase"></param>
+        /// <param name="isPrefixAllowed"></param>
+        /// <param name="source"></param>
+        /// <param name="prefixPower"></param>
+        protected PrefixableUnit(string abbreviation, string name, Rational128 factorToBase, Rational128 offsetToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, offsetToBase, isPrefixAllowed, source, prefixPower)
         {
         }
 

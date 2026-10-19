@@ -53,7 +53,7 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions => new Dimensions(length: 1, time: -3);
 
         /// <inheritdoc />
-        protected override JerkUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed)
+        protected override JerkUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
             return new JerkUnit(abbreviation, name, factor);
         }

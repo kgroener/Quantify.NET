@@ -84,14 +84,28 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="isPrefixAllowed"></param>
         /// <param name="source"></param>
         /// <param name="prefixPower"></param>
-        protected Unit(string abbreviation, string name, Rational128 factorToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0)
+        protected Unit(string abbreviation, string name, Rational128 factorToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0) : this(abbreviation, name, factorToBase, Rational128.Zero, isPrefixAllowed, source, prefixPower)
+        { }
+
+        /// <summary>
+        /// Creates a new unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="name"></param>
+        /// <param name="factorToBase"></param>
+        /// <param name="offsetToBase"></param>
+        /// <param name="isPrefixAllowed"></param>
+        /// <param name="source"></param>
+        /// <param name="prefixPower"></param>
+        protected Unit(string abbreviation, string name, Rational128 factorToBase, Rational128 offsetToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0)
         {
-            Abbreviation = abbreviation;
-            Name = name;
+            Abbreviation          = abbreviation;
+            Name                  = name;
             IsMetricPrefixAllowed = isPrefixAllowed;
-            PrefixPower = prefixPower;
-            PrefixSource = source ?? (TUnit)this;
-            FactorToBase = factorToBase;
+            PrefixPower           = prefixPower;
+            PrefixSource          = source ?? (TUnit)this;
+            FactorToBase          = factorToBase;
+            OffsetToBase          = offsetToBase;
         }
 
         /// <summary>
@@ -135,6 +149,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         internal bool IsMetricPrefixAllowed { get; }
         internal Rational128 FactorToBase { get; }
+        internal Rational128 OffsetToBase { get; }
         internal int PrefixPower { get; }
         internal TUnit PrefixSource { get; }
 
@@ -154,6 +169,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 && Name == other.Name
                 && IsMetricPrefixAllowed == other.IsMetricPrefixAllowed
                 && FactorToBase.Equals(other.FactorToBase)
+                && OffsetToBase.Equals(other.OffsetToBase)
                 && PrefixPower == other.PrefixPower
                 && (ReferenceEquals(PrefixSource, this)
                     ? ReferenceEquals(other.PrefixSource, other)
@@ -163,7 +179,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <inheritdoc />
         public override int GetHashCode()
         {
-            return HashCode.Combine(EqualityContract, Abbreviation, Name, IsMetricPrefixAllowed, FactorToBase, PrefixPower);
+            return HashCode.Combine(EqualityContract, Abbreviation, Name, IsMetricPrefixAllowed, FactorToBase, OffsetToBase, PrefixPower);
         }
 
         /// <inheritdoc />
@@ -268,7 +284,7 @@ namespace Quantify.NET.Quantities.Units.Base
                         return Create(abr, name ?? Name, conversionToSI, conversionFromSI);
                     }
 
-                    return Create(abr, name ?? Name, FactorToBase, IsMetricPrefixAllowed);
+                    return Create(abr, name ?? Name, FactorToBase, OffsetToBase, IsMetricPrefixAllowed);
                 });
         }
 
@@ -306,7 +322,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not have a defined factor to base unit");
             }
 
-            return UnitCache.GetOrAdd(abbreviation, abr => Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * PowerOfTen(prefix.Power), (TUnit)this, prefix.Power));
+            return UnitCache.GetOrAdd(abbreviation, abr => Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * PowerOfTen(prefix.Power), OffsetToBase, (TUnit)this, prefix.Power));
         }
 
         private static Rational128 PowerOfTen(int power)
@@ -442,7 +458,7 @@ namespace Quantify.NET.Quantities.Units.Base
                     throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
                 }
 
-                return (double)(inBaseUnit / to.FactorToBase);
+                return (double)((inBaseUnit - to.OffsetToBase) / to.FactorToBase);
             }
 
             if (FactorToBase == Rational128.Zero)
@@ -452,7 +468,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             if (Conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, to.Abbreviation), out Func<Rational128, Rational128>? convertTo))
             {
-                return (double)convertTo((value * FactorToBase));
+                return (double)convertTo((value * FactorToBase) + OffsetToBase);
             }
 
             if (to.FactorToBase == Rational128.Zero)
@@ -460,17 +476,12 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
             }
 
-            if (FactorToBase == Rational128.One)
+            if (FactorToBase == to.FactorToBase)
             {
-                return (double)(value / to.FactorToBase);
+                return (double)(value + ((OffsetToBase - to.OffsetToBase) / FactorToBase));
             }
 
-            if (to.FactorToBase == Rational128.One)
-            {
-                return (double)(value * FactorToBase);
-            }
-
-            return (double)(value * (FactorToBase / to.FactorToBase));
+            return (double)((value * (FactorToBase / to.FactorToBase)) + ((OffsetToBase - to.OffsetToBase) / to.FactorToBase));
         }
 
         /// <inheritdoc />
@@ -483,6 +494,12 @@ namespace Quantify.NET.Quantities.Units.Base
                 return Unsafe.As<double, T>(ref converted);
             }
 
+            // Lower-precision types are converted with a near-exact double result and rounded once to the target type
+            if (typeof(T) == typeof(float) || typeof(T) == typeof(Half))
+            {
+                return T.CreateChecked(Convert(double.CreateChecked(value), to));
+            }
+
             if (Conversions.ContainsKey((Abbreviation, to.Abbreviation)) ||
                 Conversions.ContainsKey((Abbreviation, TUnit.BaseUnit.Abbreviation)) ||
                 Conversions.ContainsKey((TUnit.BaseUnit.Abbreviation, to.Abbreviation)))
@@ -493,6 +510,18 @@ namespace Quantify.NET.Quantities.Units.Base
             if (FactorToBase == 0 || to.FactorToBase == 0)
             {
                 throw new InvalidOperationException($"There is no known conversion from {this} to {to}");
+            }
+
+            if (OffsetToBase != Rational128.Zero || to.OffsetToBase != Rational128.Zero)
+            {
+                T offset = T.CreateChecked((OffsetToBase - to.OffsetToBase) / to.FactorToBase);
+
+                if (FactorToBase == to.FactorToBase)
+                {
+                    return value + offset;
+                }
+
+                return (value * T.CreateChecked(FactorToBase / to.FactorToBase)) + offset;
             }
 
             if (FactorToBase == to.FactorToBase)
@@ -543,7 +572,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <exception cref="ArgumentException"></exception>
         public static TUnit CreateCustomUnit(string abbreviation, string name, double factorToBase)
         {
-            var unit = TUnit.BaseUnit.Create(abbreviation, name, factorToBase, false);
+            var unit = TUnit.BaseUnit.Create(abbreviation, name, factorToBase, Rational128.Zero, false);
             if (!UnitCache.TryAdd(abbreviation, unit))
             {
                 throw new ArgumentException($"Unit with abbreviation {abbreviation} already exists.");
@@ -837,9 +866,10 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
         /// <param name="factor"></param>
+        /// <param name="offset"></param>
         /// <param name="isPrefixAllowed"></param>
         /// <returns></returns>
-        protected abstract TUnit Create(string abbreviation, string name, Rational128 factor, bool isPrefixAllowed);
+        protected abstract TUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed);
 
         /// <summary>
         /// Creates a new unit.
@@ -847,10 +877,11 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
         /// <param name="factor"></param>
+        /// <param name="offset"></param>
         /// <param name="source"></param>
         /// <param name="prefixPower"></param>
         /// <returns></returns>
-        protected abstract TUnit Create(string abbreviation, string name, Rational128 factor, TUnit source, int prefixPower);
+        protected abstract TUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, TUnit source, int prefixPower);
 
         /// <summary>
         /// Creates a new unit.

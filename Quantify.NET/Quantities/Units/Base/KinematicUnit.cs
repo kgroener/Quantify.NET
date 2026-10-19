@@ -113,7 +113,13 @@ namespace Quantify.NET.Quantities.Units.Base
         public static TCompositeBuilder Astronomical { get; } = LengthUnit.AstronomicalUnit;
 
         /// <inheritdoc/>
-        protected override TSelf Create(string abbreviation, string name, Rational128 factor, TSelf source, int prefixPower)
+        protected override TSelf Create(
+            string abbreviation,
+            string name,
+            Rational128 factor,
+            Rational128 offset,
+            TSelf source,
+            int prefixPower)
         {
             throw new NotSupportedException("KinematicUnit does not support creating new instances with a prefix. Use the constructor instead.");
         }

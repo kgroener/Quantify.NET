@@ -33,9 +33,9 @@ namespace Quantify.NET.Quantities.Units
         public static MassUnit Pound { get; } = new("lb", "pound", new Rational128(45359237, 100000000), false);
 
         /// <summary>
-        /// The ounce is a unit of mass, where 1 ounce is equal to 0.02834952 kilograms.
+        /// The ounce is a unit of mass, where 1 ounce is equal to 1/16 pound (0.028349523125 kilograms).
         /// </summary>
-        public static MassUnit Ounce { get; } = new("oz", "ounce", new Rational128(354369, 12500000), false);
+        public static MassUnit Ounce { get; } = new("oz", "ounce", new Rational128(45359237, 1600000000), false);
 
         /// <inheritdoc />
         public static MassUnit SIBaseUnit { get; } = Kilo.Gram;

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -49,18 +50,18 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         [UnitAlias("BTU")]
         [Prefixable]
-        public static HeatUnit Btu { get; } = new("Btu", "British thermal unit", 1055.05585, true);
+        public static HeatUnit Btu { get; } = new("Btu", "British thermal unit", new Rational128(21101117, 20000), true);
 
         /// <summary>
         ///   The calorie is a unit of energy, equal to approximately 4.184 joules.
         /// </summary>
         [Prefixable]
-        public static HeatUnit Calorie { get; } = new("cal", "calorie", 4.184, true);
+        public static HeatUnit Calorie { get; } = new("cal", "calorie", new Rational128(523, 125), true);
 
         /// <summary>
         ///  The erg is a unit of energy, equal to 10^-7 joules.
         /// </summary>
-        public static HeatUnit Erg { get; } = new("erg", "erg", 1e-7, false);
+        public static HeatUnit Erg { get; } = new("erg", "erg", new Rational128(1, 10000000), false);
 
         /// <summary>
         ///     Foe is an acronym of 'Fifty-one-ergs', also called a 'Bethe (B)', and is used to express the large amount of energy

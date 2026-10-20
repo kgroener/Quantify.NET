@@ -4,6 +4,7 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Quantify.NET.Numerics;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
@@ -13,7 +14,7 @@ namespace Quantify.NET.Quantities.Units.Base
     /// <typeparam name="TSelf"></typeparam>
     /// <typeparam name="TCompositeBuilder"></typeparam>
     public abstract record KinematicUnit<TSelf, TCompositeBuilder> :
-        PrefixableUnit<TSelf, double, KinematicUnit<TSelf, TCompositeBuilder>.CompositeUnitBuilder<None, TSelf>, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>
+        PrefixableUnit<TSelf, KinematicUnit<TSelf, TCompositeBuilder>.CompositeUnitBuilder<None, TSelf>, LengthUnit.IPrefixableLengthUnits<TCompositeBuilder>>
         where TCompositeBuilder : ICompositeUnitBuilder<TCompositeBuilder, LengthUnit, TimeUnit>
         where TSelf : KinematicUnit<TSelf, TCompositeBuilder>, IUnitMetadata<TSelf>, ICompositeUnit<LengthUnit, TimeUnit>
     {
@@ -23,8 +24,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
         /// <param name="factorToBase"></param>
-        /// <param name="isPrefixAllowed"></param>
-        protected KinematicUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        protected KinematicUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase, false)
         {
         }
 
@@ -35,7 +35,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="name"></param>
         /// <param name="conversionToSI"></param>
         /// <param name="conversionFromSI"></param>
-        protected KinematicUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
+        protected KinematicUnit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI) : base(
             abbreviation,
             name,
             conversionToSI,
@@ -111,6 +111,18 @@ namespace Quantify.NET.Quantities.Units.Base
         /// Composes a new unit based on AstronomicalUnit
         /// </summary>
         public static TCompositeBuilder Astronomical { get; } = LengthUnit.AstronomicalUnit;
+
+        /// <inheritdoc/>
+        protected override TSelf Create(
+            string abbreviation,
+            string name,
+            Rational128 factor,
+            Rational128 offset,
+            TSelf source,
+            int prefixPower)
+        {
+            throw new NotSupportedException("KinematicUnit does not support creating new instances with a prefix. Use the constructor instead.");
+        }
 
         /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out LengthUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)

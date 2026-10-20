@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using Quantify.NET.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System;
 using System.Collections.Generic;
@@ -116,13 +117,13 @@ namespace Quantify.NET.Quantities.Units
         /// The sievert (Sv) is the SI unit of equivalent dose in the International System of Units (SI). It is defined as the amount of radiation that produces the same biological effect as one gray (Gy) of X-rays or gamma rays.
         /// </summary>
         [Prefixable]
-        public static EquivalentDoseUnit Sievert { get; } = new("Sv", "sievert", 1d, true);
+        public static EquivalentDoseUnit Sievert { get; } = new("Sv", "sievert", 1, true);
 
         /// <summary>
         /// The rem is a unit of equivalent dose in the International System of Units (SI) that is equal to 0.01 sieverts (Sv).
         /// </summary>
         [Prefixable]
-        public static EquivalentDoseUnit RöntgenEquivalentMan { get; } = new("rem", "röntgen equivalent man", 0.01d, true);
+        public static EquivalentDoseUnit RöntgenEquivalentMan { get; } = new("rem", "röntgen equivalent man", new Rational128(1, 100), true);
         
         /// <inheritdoc/>
         public static EquivalentDoseUnit SIBaseUnit { get; } = Meter.Squared.Per.Second.Squared;

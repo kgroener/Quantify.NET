@@ -1,3 +1,4 @@
+﻿using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Attributes;
 using CompositeLinearDensityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
@@ -35,12 +36,12 @@ namespace Quantify.NET.Quantities.Units
         /// Gets the unit of linear density represented in tex, where 1 tex equals 1 grams per 1000 meter.
         /// </summary>
         [Prefixable]
-        public static LinearDensityUnit Tex { get; } = new("tex", "tex", 0.001, true);
+        public static LinearDensityUnit Tex { get; } = new("tex", "tex", new Rational128(1, 1000), true);
 
         /// <summary>
         /// Gets the unit of linear density representing denier, where 1 denier equals 1 grams per 9000 meter.
         /// </summary>
-        public static LinearDensityUnit Denier { get; } = new("den", "denier", 1/9000d, false);
+        public static LinearDensityUnit Denier { get; } = new("den", "denier", new Rational128(1, 9000), false);
 
         /// <inheritdoc/>
         public static LinearDensityUnit SIBaseUnit { get; } = Kilo.Gram.Per.Meter;

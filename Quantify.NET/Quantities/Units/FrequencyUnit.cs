@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using Quantify.NET.Numerics;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -30,7 +31,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The revolutions per minute unit is a unit of frequency equal to 1/60 hertz.
         /// </summary>
-        public static FrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", 1 / 60d, false);
+        public static FrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", new Rational128(1, 60), false);
 
         /// <inheritdoc />
         public static FrequencyUnit SIBaseUnit { get; } = Per.Second;

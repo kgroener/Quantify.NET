@@ -42,4 +42,39 @@ namespace Quantify.NET.Quantities
             return Abserk.Of(value * time, AbserkUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
         }
     }
+
+    /// <summary>
+    /// Abseleration is the third time-integral of displacement
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Abseleration<TValue> : IQuantity<Abseleration<TValue>, TValue, AbselerationUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+        /// <summary>
+        /// Divides abseleration by time resulting in absity.
+        /// </summary>
+        public static Absity<TValue> operator /(Abseleration<TValue> left, Time<TValue> right)
+        {
+            var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
+            return Absity<TValue>.Of(value / time, AbsityUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
+        }
+
+        /// <summary>
+        /// Divides abseleration by absity resulting in time.
+        /// </summary>
+        public static Time<TValue> operator /(Abseleration<TValue> left, Absity<TValue> right)
+        {
+            var (l, r, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right.Value, right.Unit);
+            return Time<TValue>.Of(l / r, timeUnit);
+        }
+
+        /// <summary>
+        /// Multiplies abseleration by time resulting in abserk.
+        /// </summary>
+        public static Abserk<TValue> operator *(Abseleration<TValue> left, Time<TValue> right)
+        {
+            var (value, time, lengthUnit, timeUnit) = ArithmeticHelper.AlignKinematic(left.Value, left.Unit, right);
+            return Abserk<TValue>.Of(value * time, AbserkUnit.CreateFrom(lengthUnit, timeUnit).Simplify());
+        }
+    }
 }

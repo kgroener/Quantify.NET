@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -73,24 +74,24 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         [UnitAlias("BTU")]
         [Prefixable]
-        public static EnergyUnit Btu { get; } = new("Btu", "British thermal unit", 1055.05585, true);
+        public static EnergyUnit Btu { get; } = new("Btu", "British thermal unit", new Rational128(21101117, 20000), true);
 
         /// <summary>
         ///   The calorie is a unit of energy, equal to approximately 4.184 joules.
         /// </summary>
         [Prefixable]
-        public static EnergyUnit Calorie { get; } = new("cal", "calorie", 4.184, true);
+        public static EnergyUnit Calorie { get; } = new("cal", "calorie", new Rational128(523, 125), true);
 
         /// <summary>
         ///   The electronvolt (eV) is a unit of energy, equal to approximately 1.602176634 × 10^-19 joules.
         /// </summary>
         [Prefixable]
-        public static EnergyUnit ElectronVolt { get; } = new("eV", "electronvolt", 1.602176634e-19, true);
+        public static EnergyUnit ElectronVolt { get; } = new("eV", "electronvolt", 1.602176634e-19m, true);
 
         /// <summary>
         ///  The erg is a unit of energy, equal to 10^-7 joules.
         /// </summary>
-        public static EnergyUnit Erg { get; } = new("erg", "erg", 1e-7, false);
+        public static EnergyUnit Erg { get; } = new("erg", "erg", new Rational128(1, 10000000), false);
 
         /// <summary>
         ///     Foe is an acronym of 'Fifty-one-ergs', also called a 'Bethe (B)', and is used to express the large amount of energy
@@ -102,7 +103,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         ///   The foot-pound is a unit of energy, equal to 1.3558179483314004 joules.
         /// </summary>
-        public static EnergyUnit FootPound { get; } = new("ft.lbf", "foot-pound", 1.3558179483314004, false);
+        public static EnergyUnit FootPound { get; } = new("ft.lbf", "foot-pound", new Rational128(3389544870828501, 2500000000000000), false);
 
         /// <summary>
         ///  The joule is the SI unit of energy, where 1 joule is equal to the energy transferred to an object when a force of 1 newton acts on that object in the direction of the force's motion through a distance of 1 metre.

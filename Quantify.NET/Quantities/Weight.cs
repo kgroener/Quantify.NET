@@ -43,4 +43,40 @@ namespace Quantify.NET.Quantities
             return Mass.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
         }
     }
+
+    /// <summary>
+    /// Weight is the force exerted on an object due to gravity. Not to be confused with mass, which is the amount of matter in an object.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Weight<TValue> : IQuantity<Weight<TValue>, TValue, WeightUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+       
+
+        /// <summary>
+        /// Divides a weight by a mass resulting in gravitational acceleration (g = W/m).
+        /// </summary>
+        public static Acceleration<TValue> operator /(Weight<TValue> left, Mass<TValue> right)
+        {
+            if (((ICompositeUnit<MassUnit, AccelerationUnit>)left.Unit).TryGetComponents(out MassUnit? rightUnit, out AccelerationUnit? resultUnit))
+            {
+                return Acceleration<TValue>.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
+            return Acceleration<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AccelerationUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a weight by a gravitational acceleration resulting in mass (m = W/g).
+        /// </summary>
+        public static Mass<TValue> operator /(Weight<TValue> left, Acceleration<TValue> right)
+        {
+            if (((ICompositeUnit<MassUnit, AccelerationUnit>)left.Unit).TryGetComponents(out MassUnit? resultUnit, out AccelerationUnit? rightUnit))
+            {
+                return Mass<TValue>.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
+            return Mass<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MassUnit.BaseUnit);
+        }
+    }
 }

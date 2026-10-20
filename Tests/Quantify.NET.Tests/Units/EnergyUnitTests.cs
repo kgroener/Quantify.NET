@@ -1,6 +1,7 @@
 ﻿using System;
 using Quantify.NET.Quantities.Units;
 using NUnit.Framework;
+using Quantify.NET.Numerics;
 
 namespace Quantify.NET.Tests.Units
 {
@@ -20,7 +21,7 @@ namespace Quantify.NET.Tests.Units
             // Assert
             Assert.That(energyUnit.Abbreviation, Is.EqualTo("kg.m².s⁻²"));
             Assert.That(energyUnit.Name, Is.EqualTo("kilogram meter squared per second squared"));
-            Assert.That(energyUnit.FactorToBase, Is.EqualTo(1));
+            Assert.That(energyUnit.FactorToBase, Is.EqualTo(Rational128.One));
         }
 
         [Test]
@@ -36,7 +37,7 @@ namespace Quantify.NET.Tests.Units
             // Assert
             Assert.That(energyUnit.Abbreviation, Is.EqualTo("N.m"));
             Assert.That(energyUnit.Name, Is.EqualTo("newton meter"));
-            Assert.That(energyUnit.FactorToBase, Is.EqualTo(1));
+            Assert.That(energyUnit.FactorToBase, Is.EqualTo(Rational128.One));
         }
        
         [Test]
@@ -48,7 +49,7 @@ namespace Quantify.NET.Tests.Units
             // Assert
             Assert.That(siBaseUnit.Abbreviation, Is.EqualTo("kg.m².s⁻²"));
             Assert.That(siBaseUnit.Name, Is.EqualTo("kilogram meter squared per second squared"));
-            Assert.That(siBaseUnit.FactorToBase, Is.EqualTo(1));
+            Assert.That(siBaseUnit.FactorToBase, Is.EqualTo(Rational128.One));
         }
 
         [Test]
@@ -60,7 +61,7 @@ namespace Quantify.NET.Tests.Units
             // Assert
             Assert.That(unit.Abbreviation, Is.EqualTo("kJ"));
             Assert.That(unit.Name, Is.EqualTo("kilojoule"));
-            Assert.That(unit.FactorToBase, Is.EqualTo(1000));
+            Assert.That(unit.FactorToBase, Is.EqualTo(new Rational128(1000)));
         }
 
         [Test]

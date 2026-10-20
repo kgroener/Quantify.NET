@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Attributes;
+﻿using Quantify.NET.Numerics;
+using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -37,7 +38,7 @@ namespace Quantify.NET.Quantities.Units
         ///     The degree Fahrenheit (°F) is a temperature scale on which the freezing point of water is at 32°, and the boiling
         ///     point is at 212°.
         /// </summary>
-        public static TemperatureDifferenceUnit DegreesFahrenheit { get; } = new("°F", "degree Fahrenheit", 5d / 9d, false);
+        public static TemperatureDifferenceUnit DegreesFahrenheit { get; } = new("°F", "degree Fahrenheit", new Rational128(5, 9), false);
 
         /// <summary>
         ///     The degree Rankine (°R) is a temperature scale on which the freezing point of water is at 491.67°, and the boiling
@@ -45,19 +46,19 @@ namespace Quantify.NET.Quantities.Units
         ///     difference of one Rankine degree is defined as equal to one Fahrenheit degree.
         /// </summary>
         [UnitAlias("°Ra")]
-        public static TemperatureDifferenceUnit DegreesRankine { get; } = new("°R", "degree Rankine", 5 / 9d, false);
+        public static TemperatureDifferenceUnit DegreesRankine { get; } = new("°R", "degree Rankine", new Rational128(5, 9), false);
 
         /// <summary>
         ///     The degree Rømer (°Rø) is a temperature scale on which the freezing point of water is at 7.5°, and the boiling
         ///     point is at 60°.
         /// </summary>
-        public static TemperatureDifferenceUnit DegreesRømer { get; } = new("°Rø", "degree Rømer", 40 / 21d, false);
+        public static TemperatureDifferenceUnit DegreesRømer { get; } = new("°Rø", "degree Rømer", new Rational128(40, 21), false);
 
         /// <summary>
         ///     The degree Réaumur (°Ré) is a temperature scale on which the freezing point of water is at 0°, and the boiling
         ///     point is at 80°.
         /// </summary>
-        public static TemperatureDifferenceUnit DegreesRéaumur { get; } = new("°Ré", "degree Réamur", 5 / 4d, false);
+        public static TemperatureDifferenceUnit DegreesRéaumur { get; } = new("°Ré", "degree Réamur", new Rational128(5, 4), false);
 
         /// <summary>
         ///     The degree Delisle (°D) is a temperature scale on which the boiling point of water is at 0°, and the freezing point
@@ -70,7 +71,7 @@ namespace Quantify.NET.Quantities.Units
         ///     The degree Newton (°N) is a temperature scale on which the freezing point of water is at 0°, and the boiling point
         ///     is at 33°.
         /// </summary>
-        public static TemperatureDifferenceUnit DegreesNewton { get; } = new("°N", "degree Newton", 100 / 33d, false);
+        public static TemperatureDifferenceUnit DegreesNewton { get; } = new("°N", "degree Newton", new Rational128(100, 33), false);
 
         
 

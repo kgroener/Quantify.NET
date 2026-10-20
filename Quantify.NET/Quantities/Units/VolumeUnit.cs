@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -20,27 +21,27 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         [UnitAlias("L")]
         [Prefixable]
-        public static VolumeUnit Liter { get; } = new VolumeUnit("l", "liter", 1E-3, true);
+        public static VolumeUnit Liter { get; } = new VolumeUnit("l", "liter", new Rational128(1, 1000), true);
 
         /// <summary>
         /// The cubic centimeter unit
         /// </summary>
-        public static VolumeUnit CubicCentimeter { get; } = new VolumeUnit("cc", "cubic centimeter", 1E-6, true);
+        public static VolumeUnit CubicCentimeter { get; } = new VolumeUnit("cc", "cubic centimeter", new Rational128(1, 1000000), true);
         
         /// <summary>
         /// The metric cup
         /// </summary>
-        public static VolumeUnit Cup { get; } = new VolumeUnit("c", "cup", 0.000250, false);
+        public static VolumeUnit Cup { get; } = new VolumeUnit("c", "cup", new Rational128(1, 4000), false);
 
         /// <summary>
         /// The metric tablespoon
         /// </summary>
-        public static VolumeUnit Tablespoon { get; } = new VolumeUnit("tbsp", "tablespoon", 0.000015, false);
+        public static VolumeUnit Tablespoon { get; } = new VolumeUnit("tbsp", "tablespoon", new Rational128(3, 200000), false);
 
         /// <summary>
         /// The metric teaspoon
         /// </summary>
-        public static VolumeUnit Teaspoon { get; } = new VolumeUnit("tsp", "teaspoon", 0.000005, false);
+        public static VolumeUnit Teaspoon { get; } = new VolumeUnit("tsp", "teaspoon", new Rational128(1, 200000), false);
 
         /// <summary>
         /// The imperial volume units
@@ -306,62 +307,62 @@ namespace Quantify.NET.Quantities.Units
             /// <summary>
             /// The imperial gallon
             /// </summary>
-            public VolumeUnit Gallon { get; } = new VolumeUnit("gal", "gallon", 0.00454609, false);
+            public VolumeUnit Gallon { get; } = new VolumeUnit("gal", "gallon", new Rational128(454609, 100000000), false);
 
             /// <summary>
             /// The imperial quart, defined as one-fourth of an imperial gallon
             /// </summary>
-            public VolumeUnit Quart { get; } = new VolumeUnit("qt", "quart", 0.0011365225, false);
+            public VolumeUnit Quart { get; } = new VolumeUnit("qt", "quart", new Rational128(454609, 400000000), false);
 
             /// <summary>
             /// The imperial pint defined as one-eighth of a imperial gallon
             /// </summary>
-            public VolumeUnit Pint { get; } = new VolumeUnit("pt", "pint", 0.00056826125, false);
+            public VolumeUnit Pint { get; } = new VolumeUnit("pt", "pint", new Rational128(454609, 800000000), false);
 
             /// <summary>
             /// The imperial cup
             /// </summary>
-            public VolumeUnit Cup { get; } = new VolumeUnit("c (imperial)", "imperial cup", 0.00017047837500000002, false);
+            public VolumeUnit Cup { get; } = new VolumeUnit("c (imperial)", "imperial cup", new Rational128(1363827, 8000000000), false);
 
             /// <summary>
             /// The imperial gill
             /// </summary>
-            public VolumeUnit Gill { get; } = new VolumeUnit("gi", "imperial gill", 0.0001420653125, false);
+            public VolumeUnit Gill { get; } = new VolumeUnit("gi", "imperial gill", new Rational128(454609, 3200000000), false);
 
             /// <summary>
             /// The imperial fluid ounce
             /// </summary>
-            public VolumeUnit FluidOunce { get; } = new VolumeUnit("fl oz", "imperial fluid ounce", 0.0000284130625, false);
+            public VolumeUnit FluidOunce { get; } = new VolumeUnit("fl oz", "imperial fluid ounce", new Rational128(454609, 16000000000), false);
 
             /// <summary>
             /// The imperial fluid dram
             /// </summary>
-            public VolumeUnit FluidDram { get; } = new VolumeUnit("fl dr", "fluid dram", 0.0000036966911953125, false);
+            public VolumeUnit FluidDram { get; } = new VolumeUnit("fl dr", "fluid dram", new Rational128(473176473, 128000000000000), false);
 
             /// <summary>
             /// The imperial tablespoon
             /// </summary>
-            public VolumeUnit Tablespoon { get; } = new VolumeUnit("tbsp (imperial)", "imperial tablespoon", 1.420653125E-05, false);
+            public VolumeUnit Tablespoon { get; } = new VolumeUnit("tbsp (imperial)", "imperial tablespoon", new Rational128(454609, 32000000000), false);
 
             /// <summary>
             /// The imperial teaspoon
             /// </summary>
-            public VolumeUnit Teaspoon { get; } = new VolumeUnit("tsp (imperial)", "imperial teaspoon", 3.5516328125E-06, false);
+            public VolumeUnit Teaspoon { get; } = new VolumeUnit("tsp (imperial)", "imperial teaspoon", new Rational128(454609, 128000000000), false);
 
             /// <summary>
             /// The imperial minim
             /// </summary>
-            public VolumeUnit Minim { get; } = new VolumeUnit("min", "imperial minim", 5.919388020833334e-08, false);
+            public VolumeUnit Minim { get; } = new VolumeUnit("min", "imperial minim", new Rational128(454609, 7680000000000), false);
 
             /// <summary>
             /// The imperial peck
             /// </summary>
-            public VolumeUnit Peck { get; } = new VolumeUnit("pk", "imperial peck", 0.00880976754172, false);
+            public VolumeUnit Peck { get; } = new VolumeUnit("pk", "imperial peck", new Rational128(220244188543, 25000000000000), false);
 
             /// <summary>
             /// The imperial bushel
             /// </summary>
-            public VolumeUnit Bushel { get; } = new VolumeUnit("bu", "imperial bushel", 0.03523907016688, false);
+            public VolumeUnit Bushel { get; } = new VolumeUnit("bu", "imperial bushel", new Rational128(220244188543, 6250000000000), false);
         }
 
         /// <summary>
@@ -372,102 +373,102 @@ namespace Quantify.NET.Quantities.Units
             /// <summary>
             /// The US gallon (liquid)
             /// </summary>
-            public VolumeUnit LiquidGallon { get; } = new VolumeUnit("US gal (liquid)", "US gallon (liquid)", 0.003785411784, false);
+            public VolumeUnit LiquidGallon { get; } = new VolumeUnit("US gal (liquid)", "US gallon (liquid)", new Rational128(473176473, 125000000000), false);
 
             /// <summary>
             /// The US gallon (dry)
             /// </summary>
-            public VolumeUnit DryGallon { get; } = new VolumeUnit("US gal (dry)", "US gallon (dry)", 0.00440488377086, false);
+            public VolumeUnit DryGallon { get; } = new VolumeUnit("US gal (dry)", "US gallon (dry)", new Rational128(220244188543, 50000000000000), false);
 
             /// <summary>
             /// The US customary quart (liquid), defined as one-fourth of a US gallon (liquid)
             /// </summary>
-            public VolumeUnit LiquidQuart { get; } = new VolumeUnit("US qt (liquid)", "US quart (liquid)", 0.000946352946, false);
+            public VolumeUnit LiquidQuart { get; } = new VolumeUnit("US qt (liquid)", "US quart (liquid)", new Rational128(473176473, 500000000000), false);
 
             /// <summary>
             /// The US customary quart (dry)
             /// </summary>
-            public VolumeUnit DryQuart { get; } = new VolumeUnit("US qt (dry)", "US quart (dry)", 0.001101220942715, false);
+            public VolumeUnit DryQuart { get; } = new VolumeUnit("US qt (dry)", "US quart (dry)", new Rational128(220244188543, 200000000000000), false);
 
             /// <summary>
             /// The US customary pint (liquid) defined as one-eighth of a US gallon
             /// </summary>
-            public VolumeUnit LiquidPint { get; } = new VolumeUnit("US pt (liquid)", "US pint (liquid)", 0.000473176473, false);
+            public VolumeUnit LiquidPint { get; } = new VolumeUnit("US pt (liquid)", "US pint (liquid)", new Rational128(473176473, 1000000000000), false);
 
             /// <summary>
             /// The US customary pint (dry)
             /// </summary>
-            public VolumeUnit DryPint { get; } = new VolumeUnit("US pt (dry)", "US pint (dry)", 0.0005506104713575, false);
+            public VolumeUnit DryPint { get; } = new VolumeUnit("US pt (dry)", "US pint (dry)", new Rational128(220244188543, 400000000000000), false);
 
             /// <summary>
             /// The US customary cup is equal to half of a US liquid pint
             /// </summary>
-            public VolumeUnit Cup { get; } = new VolumeUnit("US c", "US cup", 0.0002365885, false);
+            public VolumeUnit Cup { get; } = new VolumeUnit("US c", "US cup", new Rational128(473177, 2000000000), false);
 
             /// <summary>
             /// The legal cup currently used in the United States for nutrition labelling is defined in United States law as 240 ml.
             /// </summary>
-            public static VolumeUnit LegalCup { get; } = new VolumeUnit("US c (legal)", "US legal cup", 0.000240, false);
+            public static VolumeUnit LegalCup { get; } = new VolumeUnit("US c (legal)", "US legal cup", new Rational128(3, 12500), false);
 
             /// <summary>
             /// The US customary gill, defined as one-fourth of a US liquid pint (4 US fluid ounces) ≈ 118.29411825 mL.
             /// </summary>
-            public VolumeUnit Gill { get; } = new VolumeUnit("US gi", "US gill", 0.00011829411825, false);
+            public VolumeUnit Gill { get; } = new VolumeUnit("US gi", "US gill", new Rational128(473176473, 4000000000000), false);
 
             /// <summary>
             /// The US customary fluid ounce, defined as 1/128 of a US liquid gallon ≈ 29.5735295625 mL.
             /// </summary>
-            public VolumeUnit FluidOunce { get; } = new VolumeUnit("US fl oz", "US fluid ounce", 0.0000295735295625, false);
+            public VolumeUnit FluidOunce { get; } = new VolumeUnit("US fl oz", "US fluid ounce", new Rational128(473176473, 16000000000000), false);
 
             /// <summary>
             /// The US fluid dram, historically defined as 1/8 of a US fluid ounce (apothecaries). Approx. 3.5516328125 mL.
             /// </summary>
-            public VolumeUnit FluidDram { get; } = new VolumeUnit("US fl dr", "US fluid dram", 0.0000035516328125, false);
+            public VolumeUnit FluidDram { get; } = new VolumeUnit("US fl dr", "US fluid dram", new Rational128(454609, 128000000000), false);
 
             /// <summary>
             /// The US customary tablespoon, defined as 3 US teaspoons or 1/16 US cup ≈ 14.78676478125 mL.
             /// </summary>
-            public VolumeUnit Tablespoon { get; } = new VolumeUnit("US tbsp", "US tablespoon", 0.00001478676478125, false);
+            public VolumeUnit Tablespoon { get; } = new VolumeUnit("US tbsp", "US tablespoon", new Rational128(473176473, 32000000000000), false);
 
             /// <summary>
             /// The US customary teaspoon, standard culinary measure ≈ 4.92892159375 mL.
             /// </summary>
-            public VolumeUnit Teaspoon { get; } = new VolumeUnit("US tsp", "US teaspoon", 0.00000492892159375, false);
+            public VolumeUnit Teaspoon { get; } = new VolumeUnit("US tsp", "US teaspoon", new Rational128(157725491, 32000000000000), false);
 
             /// <summary>
             /// The US minim, defined as 1/60 of a US fluid dram ≈ 0.061611519921875 mL.
             /// </summary>
-            public VolumeUnit Minim { get; } = new VolumeUnit("US min", "US minim", 6.1611519921875E-08, false);
+            public VolumeUnit Minim { get; } = new VolumeUnit("US min", "US minim", new Rational128(157725491, 2560000000000000), false);
 
             /// <summary>
             /// The US peck (dry), equal to 1/4 US bushel or 8 US dry quarts ≈ 8.80976754172 L.
             /// </summary>
-            public VolumeUnit Peck { get; } = new VolumeUnit("US pk", "US peck", 0.00880976754172, false);
+            public VolumeUnit Peck { get; } = new VolumeUnit("US pk", "US peck", new Rational128(220244188543, 25000000000000), false);
 
             /// <summary>
             /// The US bushel (dry), defined as 2150.42 cubic inches ≈ 35.23907016688 L.
             /// </summary>
-            public VolumeUnit Bushel { get; } = new VolumeUnit("US bu", "US bushel", 0.03523907016688, false);
+            public VolumeUnit Bushel { get; } = new VolumeUnit("US bu", "US bushel", new Rational128(220244188543, 6250000000000), false);
 
             /// <summary>
             /// The US liquid barrel, defined as 31.5 US gallons ≈ 119.240471196 L.
             /// </summary>
-            public VolumeUnit LiquidBarrel { get; } = new VolumeUnit("bbl (liquid)", "barrel (liquid)", 0.119240471196, false);
+            public VolumeUnit LiquidBarrel { get; } = new VolumeUnit("bbl (liquid)", "barrel (liquid)", new Rational128(29810117799, 250000000000), false);
 
             /// <summary>
             /// The US oil barrel, defined as 42 US gallons ≈ 158.987294928 L.
             /// </summary>
-            public VolumeUnit OilBarrel { get; } = new VolumeUnit("bbl (oil)", "barrel (oil)", 0.158987294928, false);
+            public VolumeUnit OilBarrel { get; } = new VolumeUnit("bbl (oil)", "barrel (oil)", new Rational128(9936705933, 62500000000), false);
 
             /// <summary>
             /// The US dry barrel, historically used for dry commodities ≈ 115.627123584 L.
             /// </summary>
-            public VolumeUnit DryBarrel { get; } = new VolumeUnit("bbl (dry)", "barrel (dry)", 0.115627123584, false);
+            public VolumeUnit DryBarrel { get; } = new VolumeUnit("bbl (dry)", "barrel (dry)", new Rational128(903336903, 7812500000), false);
 
             /// <summary>
             /// The US hogshead, commonly 63 US gallons (e.g. for wine) ≈ 238.480942392 L.
             /// </summary>
-            public VolumeUnit Hogshead { get; } = new VolumeUnit("hogshead", "hogshead", 0.238480942392, false);
+            public VolumeUnit Hogshead { get; } = new VolumeUnit("hogshead", "hogshead", new Rational128(29810117799, 125000000000), false);
         }
     }
 }

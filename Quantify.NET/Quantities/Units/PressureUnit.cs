@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -54,7 +55,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The torr is a unit of pressure equal to 133.32236842105263 pascals.
         /// </summary>
-        public static PressureUnit Torr { get; } = new("torr", "torr", 133.32236842105263, false);
+        public static PressureUnit Torr { get; } = new("torr", "torr", new Rational128(13332236842105263, 100000000000000), false);
 
         /// <summary>
         /// The atmosphere is a unit of pressure equal to 101,325 pascals. It is the average atmospheric pressure at sea level.
@@ -70,19 +71,19 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The pound-force per square inch is a unit of pressure equal to 6894.757293168361 pascals.
         /// </summary>
-        public static PressureUnit PSI { get; } = new("psi", "pound-force per square inch", 6894.757293168361, false);
+        public static PressureUnit PSI { get; } = new("psi", "pound-force per square inch", new Rational128(6894757293168361, 1000000000000), false);
 
         /// <summary>
         /// The meter of water is a unit of pressure equal to 9,806.65 pascals.
         /// </summary>
         [Prefixable]
-        public static PressureUnit MeterWater { get; } = new("mH₂O", "meter of water", 9806.65, true);
+        public static PressureUnit MeterWater { get; } = new("mH₂O", "meter of water", new Rational128(196133, 20), true);
 
         /// <summary>
         /// The meter of mercury is a unit of pressure equal to 133,322.387415 pascals.
         /// </summary>
         [Prefixable]
-        public static PressureUnit MeterMercury { get; } = new("mHg", "meter of mercury", 133322.387415, true);
+        public static PressureUnit MeterMercury { get; } = new("mHg", "meter of mercury", new Rational128(26664477483, 200000), true);
 
         /// <summary>
         /// The inch of water is a unit of pressure equal to 249.08890833333334 pascals.

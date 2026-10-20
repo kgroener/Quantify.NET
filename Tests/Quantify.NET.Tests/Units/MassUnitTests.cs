@@ -2,6 +2,7 @@
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
 using System.Linq;
+using Quantify.NET.Numerics;
 
 namespace Quantify.NET.Tests.Units
 {
@@ -38,7 +39,7 @@ namespace Quantify.NET.Tests.Units
             var unit = MassUnit.Kilo.Gram;
             Assert.That(unit.Abbreviation, Is.EqualTo("kg"));
             Assert.That(unit.Name, Is.EqualTo("kilogram"));
-            Assert.That(unit.FactorToBase, Is.EqualTo(1.0));
+            Assert.That(unit.FactorToBase, Is.EqualTo(Rational128.One));
             Assert.That(unit.IsMetricPrefixAllowed, Is.False);
         }
 
@@ -66,15 +67,15 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void CreateCustomUnit_CreatesCustomUnit()
         {
-            var customUnit = MassUnit.CreateCustomUnit("cu", "custom", 1.337);
+            var customUnit = MassUnit.CreateCustomUnit("cu", "custom", 42);
 
             Assert.That(customUnit.Abbreviation, Is.EqualTo("cu"));
             Assert.That(customUnit.Name, Is.EqualTo("custom"));
-            Assert.That(customUnit.FactorToBase, Is.EqualTo(1.337));
+            Assert.That(customUnit.FactorToBase, Is.EqualTo(new Rational128(42)));
             Assert.That(customUnit.IsMetricPrefixAllowed, Is.False);
 
             var value  = customUnit.Convert(1000, MassUnit.BaseUnit);
-            Assert.That(value, Is.EqualTo(1337));
+            Assert.That(value, Is.EqualTo(42000));
         }
     }
 }

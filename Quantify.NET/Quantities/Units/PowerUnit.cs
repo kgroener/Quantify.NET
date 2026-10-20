@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.EnergyUnit;
@@ -117,7 +118,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The horsepower is a unit of power equal to 745.699872 watts.
         /// </summary>
-        public static PowerUnit Horsepower { get; } = new("hp", "horsepower", 745.699872, false);
+        public static PowerUnit Horsepower { get; } = new("hp", "horsepower", new Rational128(23303121, 31250), false);
 
         /// <summary>
         /// The metric horsepower is a unit of power equal to 735.49875 watts.
@@ -133,7 +134,7 @@ namespace Quantify.NET.Quantities.Units
         [UnitAlias("ch")]
         [UnitAlias("CP")]
         [UnitAlias("к.с.")]
-        public static PowerUnit MetricHorsepower { get; } = new("hpₘ", "metric horsepower", 735.49875, false);
+        public static PowerUnit MetricHorsepower { get; } = new("hpₘ", "metric horsepower", new Rational128(588399, 800), false);
 
         /// <summary>
         /// The watt is the SI unit of power, where 1 watt is equal to 1 joule per second.
@@ -145,7 +146,7 @@ namespace Quantify.NET.Quantities.Units
         /// The decibel-milliwatt is a logarithmic scale unit of power. Where 0 dBm is equal to 1 milliwatt and a 10 dBm increase is equal to a ten-fold increase in power.
         /// </summary>
         [NonCompositeUnit]
-        public static PowerUnit DecibelMilliwatt { get; } = new("dBm", "decibel-milliwatt", d => Math.Pow(10, d / 10) / 1000, w => (10 * Math.Log10(w)) + 30);
+        public static PowerUnit DecibelMilliwatt { get; } = new("dBm", "decibel-milliwatt", d => Rational128.Pow(10, d / 10) / 1000, w => (10 * Rational128.Log10(w)) + 30);
 
 
         static ICompositeUnit<EnergyUnit, TimeUnit> ICompositeUnit<EnergyUnit, TimeUnit>.CreateFrom(EnergyUnit unit1, TimeUnit unit2)

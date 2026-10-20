@@ -11,9 +11,11 @@ A library to make usages of quantities easier and safer.
 - **Extensive unit support**: Quantify.NET supports almost all imaginable units for each supported quantity. This includes common units like meter, kilogram, second, and many more. Using the unit builders, almost all units can dynamically be build. Still missing a unit? Just create a new unit by calling for example `LengthUnit.CreateCustomUnit` and pass the unit name and the conversion factor to the base unit. Or alternatively create an issue to add the unit to the library.
 - **Complex unit builders**: Quantify.NET supports building complex units. For example, the SI unit of Power can be described as kg * m^2 / s\^-3 and can be build using Quantify.NET using `PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed`.
 - **Unit conversion**: Quantify.NET can convert quantities to other units. This is done by using the `ConvertTo` method.
+- **High precision**: Quantify.NET uses rational numbers to represent quantities. This means that quantities can be represented with high precision and without rounding errors.
 - **Parsing**: Quantify.NET supports parsing of quantities and units. This can be done using the `Parse` or `TryParse` methods.
-- **Arithmetic operations**: Quantities support arithmetic operations on quantities. This includes addition, subtraction, multiplication and division. 
+- **Arithmetic operations**: Quantities support arithmetic operations on quantities. This includes addition, subtraction, multiplication and division.
 - **Comparison**: Quantities can be compared with each other with respect to units. (e.g. 5 cm == 0.05 m)
+- **Formatting**: Quantities and units can be formatted using standard .NET formatting strings. This includes formatting of the value and the unit.
 
 ## Installation
 
@@ -298,6 +300,73 @@ Quantify.NET is licensed under the MIT License. See [LICENSE](LICENSE.md) for de
 
 ## Benchmarks
 
+### Rational number types
+
+``` ini
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9448/25H2/2025Update/HudsonValley2)
+Intel Core Ultra 7 255H 2.00GHz, 1 CPU, 16 logical and 16 physical cores
+.NET SDK 10.0.400
+  [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), X64 RyuJIT x86-64-v3
+```
+
+Rational16
+| Method     | Mean      | Error    | StdDev   | Gen0   | Allocated |
+|----------- |----------:|---------:|---------:|-------:|----------:|
+| Add        | 194.04 ns | 2.994 ns | 2.654 ns |      - |         - |
+| Multiply   | 131.47 ns | 1.504 ns | 1.407 ns |      - |         - |
+| Divide     | 127.42 ns | 2.527 ns | 2.482 ns |      - |         - |
+| Compare    |  25.02 ns | 0.490 ns | 0.819 ns |      - |         - |
+| FromDouble | 413.65 ns | 5.340 ns | 4.459 ns | 0.0319 |     402 B |
+| ToDouble   |  12.97 ns | 0.256 ns | 0.314 ns |      - |         - |
+| Format     | 483.91 ns | 7.613 ns | 7.121 ns | 0.0029 |      40 B |
+
+Rational32
+| Method     | Mean      | Error    | StdDev   | Gen0   | Allocated |
+|----------- |----------:|---------:|---------:|-------:|----------:|
+| Add        |  25.73 ns | 0.507 ns | 0.623 ns |      - |         - |
+| Multiply   | 212.00 ns | 3.068 ns | 2.870 ns | 0.0036 |      46 B |
+| Divide     | 179.06 ns | 3.502 ns | 3.276 ns | 0.0029 |      37 B |
+| Compare    |  23.86 ns | 0.404 ns | 0.378 ns |      - |         - |
+| FromDouble | 460.56 ns | 5.455 ns | 4.835 ns | 0.0391 |     492 B |
+| ToDouble   |  11.88 ns | 0.237 ns | 0.253 ns |      - |         - |
+| Format     | 245.95 ns | 2.487 ns | 2.205 ns | 0.0038 |      51 B |
+
+Rational64
+| Method     | Mean      | Error     | StdDev    | Gen0   | Allocated |
+|----------- |----------:|----------:|----------:|-------:|----------:|
+| Add        |  25.36 ns |  0.481 ns |  0.450 ns |      - |         - |
+| Multiply   | 348.59 ns |  5.344 ns |  4.999 ns | 0.0215 |     271 B |
+| Divide     | 295.65 ns |  4.793 ns |  4.483 ns | 0.0186 |     234 B |
+| Compare    |  23.69 ns |  0.452 ns |  0.444 ns |      - |         - |
+| FromDouble | 324.23 ns |  5.201 ns |  4.865 ns | 0.0215 |     273 B |
+| ToDouble   |  11.90 ns |  0.182 ns |  0.162 ns |      - |         - |
+| Format     | 642.41 ns | 12.738 ns | 24.542 ns | 0.0048 |      64 B |
+
+Rational128
+| Method     | Mean        | Error     | StdDev     | Gen0   | Allocated |
+|----------- |------------:|----------:|-----------:|-------:|----------:|
+| Add        |    26.09 ns |  0.518 ns |   0.822 ns |      - |         - |
+| Multiply   |   992.23 ns | 18.624 ns |  20.701 ns |      - |         - |
+| Divide     |   184.65 ns |  3.669 ns |   4.899 ns | 0.0031 |      39 B |
+| Compare    |    24.98 ns |  0.447 ns |   0.374 ns |      - |         - |
+| FromDouble |    81.96 ns |  1.128 ns |   0.942 ns |      - |         - |
+| ToDouble   |    12.23 ns |  0.244 ns |   0.343 ns |      - |         - |
+| Format     | 3,261.76 ns | 64.469 ns | 109.474 ns | 0.1945 |    2480 B |
+
+Rational256
+| Method     | Mean        | Error     | StdDev    | Gen0   | Allocated |
+|----------- |------------:|----------:|----------:|-------:|----------:|
+| Add        |    33.53 ns |  0.635 ns |  0.594 ns |      - |         - |
+| Multiply   |   243.45 ns |  4.284 ns |  4.008 ns |      - |         - |
+| Divide     |   229.93 ns |  4.231 ns |  4.527 ns |      - |         - |
+| Compare    |    38.22 ns |  0.723 ns |  0.774 ns |      - |         - |
+| FromDouble |    84.39 ns |  1.196 ns |  1.060 ns |      - |         - |
+| ToDouble   |    17.36 ns |  0.341 ns |  0.531 ns |      - |         - |
+| Format     | 3,231.67 ns | 63.358 ns | 70.422 ns | 0.1945 |    2480 B |
+
+
+### Quantities
 ``` ini
 
 BenchmarkDotNet=v0.13.1, OS=Windows 10.0.26100

@@ -47,4 +47,39 @@ namespace Quantify.NET.Quantities
             return Length.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, LengthUnit.BaseUnit);
         }
     }
+
+    /// <summary>
+    /// The electric dipole moment is a measure of the separation of positive and negative electrical charges within a system: that is, a measure of the system's overall polarity.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct ElectricDipoleMoment<TValue> : IQuantity<ElectricDipoleMoment<TValue>, TValue, ElectricDipoleMomentUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+
+        /// <summary>
+        /// Divides an electric dipole moment by a length resulting in electric charge (q = p/d).
+        /// </summary>
+        public static ElectricCharge<TValue> operator /(ElectricDipoleMoment<TValue> left, Length<TValue> right)
+        {
+            if (((ICompositeUnit<ElectricChargeUnit, LengthUnit>)left.Unit).TryGetComponents(out ElectricChargeUnit? resultUnit, out LengthUnit? rightUnit))
+            {
+                return ElectricCharge<TValue>.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
+            return ElectricCharge<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricChargeUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric dipole moment by an electric charge resulting in length (d = p/q).
+        /// </summary>
+        public static Length<TValue> operator /(ElectricDipoleMoment<TValue> left, ElectricCharge<TValue> right)
+        {
+            if (((ICompositeUnit<ElectricChargeUnit, LengthUnit>)left.Unit).TryGetComponents(out ElectricChargeUnit? rightUnit, out LengthUnit? resultUnit))
+            {
+                return Length<TValue>.Of(left.Value / right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
+            return Length<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, LengthUnit.BaseUnit);
+        }
+    }
 }

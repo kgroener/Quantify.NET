@@ -54,4 +54,47 @@ namespace Quantify.NET.Quantities
             return Area.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaUnit.BaseUnit);
         }
     }
+
+    /// <summary>
+    /// In radiometry, irradiance is the radiant flux received by a surface per unit area.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Irradiance<TValue> : IQuantity<Irradiance<TValue>, TValue, IrradianceUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+
+        /// <summary>
+        /// Multiplies an irradiance by an area resulting in radiant power (P = E*A).
+        /// </summary>
+        public static Power<TValue> operator *(Irradiance<TValue> left, Area<TValue> right)
+        {
+            if (((ICompositeUnit<PowerUnit, AreaUnit>)left.Unit).TryGetComponents(out PowerUnit? resultUnit, out AreaUnit? rightUnit))
+            {
+                return Power<TValue>.Of(left.Value * right.ConvertTo(rightUnit).Value, resultUnit.Simplify());
+            }
+
+            return Power<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an area by an irradiance resulting in radiant power (P = A*E).
+        /// </summary>
+        public static Power<TValue> operator *(Area<TValue> left, Irradiance<TValue> right)
+        {
+            if (((ICompositeUnit<PowerUnit, AreaUnit>)right.Unit).TryGetComponents(out PowerUnit? resultUnit, out AreaUnit? leftUnit))
+            {
+                return Power<TValue>.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
+            }
+
+            return Power<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, PowerUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a radiant power by an irradiance resulting in area (A = P/E).
+        /// </summary>
+        public static Area<TValue> operator /(Power<TValue> left, Irradiance<TValue> right)
+        {
+            return Area<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, AreaUnit.BaseUnit);
+        }
+    }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 
@@ -21,7 +22,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         ///     The pound-mole (lb-mol) is an imperial or US customary unit of amount of substance.
         /// </summary>
-        public static AmountOfSubstanceUnit PoundMole { get; } = new("lb-mol", "pound-mole", 453.59237, false);
+        public static AmountOfSubstanceUnit PoundMole { get; } = new("lb-mol", "pound-mole", new Rational128(45359237, 100000), false);
 
         /// <summary>
         ///     The Avogadro number is the number of atoms, ions, or molecules in one mole of a substance.

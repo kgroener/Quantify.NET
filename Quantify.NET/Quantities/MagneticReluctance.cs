@@ -37,4 +37,37 @@ namespace Quantify.NET.Quantities
             return MagneticFlux.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MagneticFluxUnit.BaseUnit);
         }
     }
+
+    /// <summary>
+    /// Magnetic reluctance measures the opposition to magnetic flux in a magnetic circuit.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct MagneticReluctance<TValue> : IQuantity<MagneticReluctance<TValue>, TValue, MagneticReluctanceUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+
+        /// <summary>
+        /// Multiplies a reluctance by a magnetic flux resulting in magnetomotive force in ampere-turns (F = R*Phi).
+        /// </summary>
+        public static ElectricCurrent<TValue> operator *(MagneticReluctance<TValue> left, MagneticFlux<TValue> right)
+        {
+            return ElectricCurrent<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies a magnetic flux by a reluctance resulting in magnetomotive force in ampere-turns (F = Phi*R).
+        /// </summary>
+        public static ElectricCurrent<TValue> operator *(MagneticFlux<TValue> left, MagneticReluctance<TValue> right)
+        {
+            return ElectricCurrent<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a magnetomotive force by a reluctance resulting in magnetic flux (Phi = F/R).
+        /// </summary>
+        public static MagneticFlux<TValue> operator /(ElectricCurrent<TValue> left, MagneticReluctance<TValue> right)
+        {
+            return MagneticFlux<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, MagneticFluxUnit.BaseUnit);
+        }
+    }
 }

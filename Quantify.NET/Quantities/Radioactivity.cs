@@ -29,4 +29,29 @@ namespace Quantify.NET.Quantities
             return left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value;
         }
     }
+
+    /// <summary>
+    /// Radioactivity is the number of nuclear decays per unit of time.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Radioactivity<TValue> : IQuantity<Radioactivity<TValue>, TValue, RadioactivityUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+
+        /// <summary>
+        /// Multiplies an activity by a time resulting in the (dimensionless) number of decays for a constant activity (N = A*t).
+        /// </summary>
+        public static TValue operator *(Radioactivity<TValue> left, Time<TValue> right)
+        {
+            return left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value;
+        }
+
+        /// <summary>
+        /// Multiplies a time by an activity resulting in the (dimensionless) number of decays for a constant activity (N = t*A).
+        /// </summary>
+        public static TValue operator *(Time<TValue> left, Radioactivity<TValue> right)
+        {
+            return left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value;
+        }
+    }
 }

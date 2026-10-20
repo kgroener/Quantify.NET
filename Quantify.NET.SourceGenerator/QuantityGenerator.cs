@@ -36,7 +36,7 @@ namespace Quantify.NET.SourceGenerator
 
             string source = Sources.GetQuantitySource(quantity);
 
-            spc.AddSource($"{quantity.Name}.g.cs", SourceText.From(source, Encoding.UTF8));
+            spc.AddSource($"{quantity.HintName}.g.cs", SourceText.From(source, Encoding.UTF8));
         }
 
         private static QuantityToGenerate? GetQuantityToGenerate(SemanticModel semanticModel, SyntaxNode targetNode)
@@ -65,15 +65,21 @@ namespace Quantify.NET.SourceGenerator
             var unitNamespace = unitSymbol.GetFullNamespace();
             var unitName = unitSymbol.Name;
 
+            var declaration = symbol.IsGenericType
+                ? $"{name}<{string.Join(", ", symbol.TypeParameters.Select(t => t.Name))}>"
+                : name;
+
             return new QuantityToGenerate
             {
                 Name = name,
+                Declaration = declaration,
+                HintName = symbol.IsGenericType ? $"{name}`{symbol.Arity}" : name,
                 Namespace = namespaceValue,
-                TSelf = typeArguments[0].GetFullyQualifiedMetadataName(),
-                TValue = typeArguments[1].GetFullyQualifiedMetadataName(),
-                TUnit = unitSymbol.GetFullyQualifiedMetadataName(),
-                TDelta = typeArguments[3].GetFullyQualifiedMetadataName(),
-                TDeltaUnit = typeArguments[4].GetFullyQualifiedMetadataName(),
+                TSelf = typeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TValue = typeArguments[1].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TUnit = unitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TDelta = typeArguments[3].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TDeltaUnit = typeArguments[4].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 UnitNamespace = unitNamespace,
                 UnitName = unitName
             };

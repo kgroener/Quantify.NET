@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
@@ -19,7 +19,7 @@ using System.Globalization;
 
 namespace #{NAMESPACE}#
 {
-    public readonly partial struct #{QUANTITY_NAME}#
+    public readonly partial struct #{QUANTITY_DECLARATION}#
     {
         /// <summary>
         /// Creates a default instance of #{QUANTITY_NAME}#.
@@ -51,31 +51,31 @@ namespace #{NAMESPACE}#
         string IQuantity<#{QUANTITY_VALUE}#>.Unit => Unit.Abbreviation;
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# Of(#{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit)
+        public static #{QUANTITY_TYPE}# Of(#{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit)
         {
-            return new #{QUANTITY_NAME}#(value, unit);
+            return new #{QUANTITY_TYPE}#(value, unit);
         }
 
         /// <inheritdoc />
-        public #{QUANTITY_NAME}# ConvertTo(#{QUANTITY_UNIT}# unit)
+        public #{QUANTITY_TYPE}# ConvertTo(#{QUANTITY_UNIT}# unit)
         {
             return Of(Unit.Convert(Value, unit), unit);
         }
 
         /// <inheritdoc />
-        public #{QUANTITY_NAME}# ConvertToBaseUnit()
+        public #{QUANTITY_TYPE}# ConvertToBaseUnit()
         {
             return Of(Unit.Convert(Value, #{QUANTITY_UNIT}#.BaseUnit), #{QUANTITY_UNIT}#.BaseUnit);
         }
 
         /// <inheritdoc />
-        public #{QUANTITY_NAME}# ConvertToSIUnit()
+        public #{QUANTITY_TYPE}# ConvertToSIUnit()
         {
             return Of(Unit.Convert(Value, #{QUANTITY_UNIT}#.SIBaseUnit), #{QUANTITY_UNIT}#.SIBaseUnit);
         }
 
         /// <inheritdoc />
-        public int CompareTo(#{QUANTITY_NAME}# other)
+        public int CompareTo(#{QUANTITY_TYPE}# other)
         {
             var converted = other.ConvertTo(Unit);
 
@@ -84,13 +84,13 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        public bool IsSameAs(#{QUANTITY_NAME}# other)
+        public bool IsSameAs(#{QUANTITY_TYPE}# other)
         {
-            return this.IsSameAs<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(other);
+            return this.IsSameAs<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(other);
         }
 
         /// <inheritdoc />
-        public bool Equals(#{QUANTITY_NAME}# other)
+        public bool Equals(#{QUANTITY_TYPE}# other)
         {
             return Value.IsEqualWithinTolerance(other.Value) && Unit.Equals(other.Unit);
         }
@@ -98,7 +98,7 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public override bool Equals(object? obj)
         {
-            if (obj is #{QUANTITY_NAME}# q)
+            if (obj is #{QUANTITY_TYPE}# q)
             {
                 return Equals(q);
             }
@@ -115,159 +115,159 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public override string ToString()
         {
-            return this.ToString<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(null, null);
+            return this.ToString<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(null, null);
         }
 
         /// <inheritdoc />
         public string ToString(string format)
         {
-            return this.ToString<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, null);
+            return this.ToString<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, null);
         }
 
         /// <inheritdoc />
         public string ToString(CultureInfo culture)
         {
-            return this.ToString<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(null, culture);
+            return this.ToString<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(null, culture);
         }
 
         /// <inheritdoc />
         public string ToString(string format, CultureInfo culture)
         {
-            return this.ToString<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, culture);
+            return this.ToString<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, culture);
         }
 
         /// <inheritdoc />
         public string ToString(string? format, IFormatProvider? formatProvider)
         {
-            return this.ToString<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, formatProvider);
+            return this.ToString<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, formatProvider);
         }
 
         /// <inheritdoc />
         public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
-            return this.TryFormat<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(destination, out charsWritten, format, provider);
+            return this.TryFormat<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(destination, out charsWritten, format, provider);
         }
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# Parse(string s)
+        public static #{QUANTITY_TYPE}# Parse(string s)
         {
-            return QuantityHelper.Parse<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, null);
+            return QuantityHelper.Parse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, null);
         }
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# Parse(string s, CultureInfo culture)
+        public static #{QUANTITY_TYPE}# Parse(string s, CultureInfo culture)
         {
-            return QuantityHelper.Parse<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, culture);
+            return QuantityHelper.Parse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, culture);
         }
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# Parse(string s, IFormatProvider? provider)
+        public static #{QUANTITY_TYPE}# Parse(string s, IFormatProvider? provider)
         {
-            return QuantityHelper.Parse<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider);
+            return QuantityHelper.Parse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider);
         }
 
         /// <inheritdoc />
-        public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out #{QUANTITY_NAME}# result)
+        public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
         {
-            return QuantityHelper.TryParse<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, null, out result);
+            return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, null, out result);
         }
 
         /// <inheritdoc />
-        public static bool TryParse([NotNullWhen(true)] string? s, CultureInfo culture, [MaybeNullWhen(false)] out #{QUANTITY_NAME}# result)
+        public static bool TryParse([NotNullWhen(true)] string? s, CultureInfo culture, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
         {
-            return QuantityHelper.TryParse<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, culture, out result);
+            return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, culture, out result);
         }
 
         /// <inheritdoc />
-        public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{QUANTITY_NAME}# result)
+        public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
         {
-            return QuantityHelper.TryParse<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider, out result);
+            return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider, out result);
         }
 
         /// <inheritdoc />
-        public static bool operator ==(#{QUANTITY_NAME}# left, #{QUANTITY_NAME}# right)
+        public static bool operator ==(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
         {
             return left.IsSameAs(right);
         }
 
         /// <inheritdoc />
-        public static bool operator !=(#{QUANTITY_NAME}# left, #{QUANTITY_NAME}# right)
+        public static bool operator !=(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
         {
             return !left.IsSameAs(right);
         }
 
         /// <inheritdoc />
-        public static bool operator <(#{QUANTITY_NAME}# left, #{QUANTITY_NAME}# right)
+        public static bool operator <(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
         {
             return left.CompareTo(right) < 0;
         }
 
         /// <inheritdoc />
-        public static bool operator >(#{QUANTITY_NAME}# left, #{QUANTITY_NAME}# right)
+        public static bool operator >(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
         {
             return left.CompareTo(right) > 0;
         }
 
         /// <inheritdoc />
-        public static bool operator <=(#{QUANTITY_NAME}# left, #{QUANTITY_NAME}# right)
+        public static bool operator <=(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
         {
             return left.CompareTo(right) <= 0;
         }
 
         /// <inheritdoc />
-        public static bool operator >=(#{QUANTITY_NAME}# left, #{QUANTITY_NAME}# right)
+        public static bool operator >=(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
         {
             return left.CompareTo(right) >= 0;
         }
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# operator *(#{QUANTITY_NAME}# left, #{QUANTITY_VALUE}# right)
+        public static #{QUANTITY_TYPE}# operator *(#{QUANTITY_TYPE}# left, #{QUANTITY_VALUE}# right)
         {
-            return new #{QUANTITY_NAME}#(left.Value * right, left.Unit);
+            return new #{QUANTITY_TYPE}#(left.Value * right, left.Unit);
         }
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# operator /(#{QUANTITY_NAME}# left, #{QUANTITY_VALUE}# right)
+        public static #{QUANTITY_TYPE}# operator /(#{QUANTITY_TYPE}# left, #{QUANTITY_VALUE}# right)
         {
-            return new #{QUANTITY_NAME}#(left.Value / right, left.Unit);
+            return new #{QUANTITY_TYPE}#(left.Value / right, left.Unit);
         }
 
         /// <inheritdoc />
-        public static Ratio<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#> operator /(#{QUANTITY_NAME}# left, #{QUANTITY_NAME}# right)
+        public static Ratio<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#> operator /(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
         {
-            return new Ratio<#{QUANTITY_NAME}#, #{QUANTITY_VALUE}#>(left.Value / right.ConvertTo(left.Unit).Value);
+            return new Ratio<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#>(left.Value / right.ConvertTo(left.Unit).Value);
         }
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# operator +(#{QUANTITY_NAME}# left, #{QUANTITY_DELTA}# right)
-        {
-            var delta = right.ConvertTo(left.Unit.AsDelta<#{QUANTITY_DELTA_UNIT}#>());
-
-            return new #{QUANTITY_NAME}#(left.Value + delta.Value, left.Unit);
-        }
-
-        /// <inheritdoc />
-        public static #{QUANTITY_NAME}# operator -(#{QUANTITY_NAME}# left, #{QUANTITY_DELTA}# right)
+        public static #{QUANTITY_TYPE}# operator +(#{QUANTITY_TYPE}# left, #{QUANTITY_DELTA}# right)
         {
             var delta = right.ConvertTo(left.Unit.AsDelta<#{QUANTITY_DELTA_UNIT}#>());
 
-            return new #{QUANTITY_NAME}#(left.Value - delta.Value, left.Unit);
+            return new #{QUANTITY_TYPE}#(left.Value + delta.Value, left.Unit);
         }
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# operator +(#{QUANTITY_NAME}# left, #{QUANTITY_VALUE}# right)
+        public static #{QUANTITY_TYPE}# operator -(#{QUANTITY_TYPE}# left, #{QUANTITY_DELTA}# right)
         {
-            return new #{QUANTITY_NAME}#(left.Value + right, left.Unit);
+            var delta = right.ConvertTo(left.Unit.AsDelta<#{QUANTITY_DELTA_UNIT}#>());
+
+            return new #{QUANTITY_TYPE}#(left.Value - delta.Value, left.Unit);
         }
 
         /// <inheritdoc />
-        public static #{QUANTITY_NAME}# operator -(#{QUANTITY_NAME}# left, #{QUANTITY_VALUE}# right)
+        public static #{QUANTITY_TYPE}# operator +(#{QUANTITY_TYPE}# left, #{QUANTITY_VALUE}# right)
         {
-            return new #{QUANTITY_NAME}#(left.Value - right, left.Unit);
+            return new #{QUANTITY_TYPE}#(left.Value + right, left.Unit);
         }
 
         /// <inheritdoc />
-        public static explicit operator #{QUANTITY_VALUE}#(#{QUANTITY_NAME}# self)
+        public static #{QUANTITY_TYPE}# operator -(#{QUANTITY_TYPE}# left, #{QUANTITY_VALUE}# right)
+        {
+            return new #{QUANTITY_TYPE}#(left.Value - right, left.Unit);
+        }
+
+        /// <inheritdoc />
+        public static explicit operator #{QUANTITY_VALUE}#(#{QUANTITY_TYPE}# self)
         {
             return self.Value;
         }
@@ -283,6 +283,7 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Numerics;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -292,11 +293,15 @@ using static #{NAMESPACE}#.#{UNIT_NAME}#;
 namespace #{NAMESPACE}#
 {
     public partial record #{UNIT_NAME}# : 
-        PrefixableUnit<#{UNIT_NAME}#, #{VALUE_TYPE}#, CompositeUnitBuilder, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
+        PrefixableUnit<#{UNIT_NAME}#, CompositeUnitBuilder, IPrefixable#{UNIT_NAME}#s<#{UNIT_NAME}#>>, 
         IUnitMetadata<#{UNIT_NAME}#>,
         IStatic#{UNIT_NAME}#s<#{UNIT_NAME}#>
     {
-        private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, bool isPrefixAllowed, #{UNIT_NAME}#? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, isPrefixAllowed, source, prefixPower)
+        {
+        }
+
+        private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, #{VALUE_TYPE}# offsetToBase, bool isPrefixAllowed, #{UNIT_NAME}#? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, offsetToBase, isPrefixAllowed, source, prefixPower)
         {
         }
 
@@ -305,9 +310,15 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, bool isPrefixAllowed)
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, #{VALUE_TYPE}# offset, bool isPrefixAllowed)
         {
-            return new #{UNIT_NAME}#(abbreviation, name, factor, isPrefixAllowed);
+            return new #{UNIT_NAME}#(abbreviation, name, factor, offset, isPrefixAllowed);
+        }
+
+        /// <inheritdoc />
+        protected override #{UNIT_NAME}# Create(string abbreviation, string name, #{VALUE_TYPE}# factor, #{VALUE_TYPE}# offset, #{UNIT_NAME}# source, int prefixPower)
+        {
+            return new #{UNIT_NAME}#(abbreviation, name, factor, offset, false, source, prefixPower);
         }
 
         /// <inheritdoc />
@@ -651,7 +662,9 @@ namespace #{NAMESPACE}#
             var builder = new StringBuilder(QuantitySource);
             var source = builder
                 .Replace("#{NAMESPACE}#", quantity.Namespace!)
+                .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)
                 .Replace("#{QUANTITY_NAME}#", quantity.Name!)
+                .Replace("#{QUANTITY_TYPE}#", quantity.TSelf!)
                 .Replace("#{QUANTITY_VALUE}#", quantity.TValue!)
                 .Replace("#{QUANTITY_UNIT}#", quantity.TUnit!)
                 .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
@@ -713,7 +726,7 @@ namespace #{NAMESPACE}#
             var source = builder
                 .Replace("#{NAMESPACE}#", unit.Namespace!)
                 .Replace("#{UNIT_NAME}#", unit.Name!)
-                .Replace("#{VALUE_TYPE}#", unit.ValueType)
+                .Replace("#{VALUE_TYPE}#", unit.ValueType!)
                 .Replace("#{NON_PREFIXABLE_UNITS}#", nonPrefixableUnitProperties.ToString())
                 .Replace("#{PREFIXABLE_UNITS}#", prefixableUnitProperties.ToString())
                 .Replace("#{COMPOSITE_UNIT_INTERFACES}#", compositeUnitInterfaces.ToString())

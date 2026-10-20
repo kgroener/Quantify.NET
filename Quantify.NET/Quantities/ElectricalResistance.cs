@@ -77,4 +77,70 @@ namespace Quantify.NET.Quantities
             return ElectricalResistivity.Of(left.Value * right.Value, ElectricalResistivityUnit.CreateFrom(right.Unit, left.Unit).Simplify());
         }
     }
+
+    /// <summary>
+    /// The electrical resistance of an object is a measure of its opposition to the flow of electric current.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct ElectricalResistance<TValue> : IQuantity<ElectricalResistance<TValue>, TValue, ElectricalResistanceUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+        /// <summary>
+        /// Multiplies the electrical resistance by electric current resulting in electric potential difference
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static ElectricPotentialDifference<TValue> operator *(ElectricalResistance<TValue> left, ElectricCurrent<TValue> right)
+        {
+            var leftBase = left.ConvertToBaseUnit();
+            var rightBase = right.ConvertToBaseUnit();
+
+            return ElectricPotentialDifference<TValue>.Of(leftBase.Value * rightBase.Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Inverses the electrical resistance resulting in electrical conductance
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static ElectricalConductance<TValue> operator /(TValue left, ElectricalResistance<TValue> right)
+        {
+            var baseRight = right.ConvertToBaseUnit(); 
+            return ElectricalConductance<TValue>.Of(left / baseRight.Value, ElectricalConductanceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electric current by an electrical resistance resulting in electric potential difference (V = I*R).
+        /// </summary>
+        public static ElectricPotentialDifference<TValue> operator *(ElectricCurrent<TValue> left, ElectricalResistance<TValue> right)
+        {
+            return ElectricPotentialDifference<TValue>.Of(left.ConvertToBaseUnit().Value * right.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides an electric potential difference by an electrical resistance resulting in electric current (I = V/R).
+        /// </summary>
+        public static ElectricCurrent<TValue> operator /(ElectricPotentialDifference<TValue> left, ElectricalResistance<TValue> right)
+        {
+            return ElectricCurrent<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ElectricCurrentUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Multiplies an electrical resistance by a length resulting in electrical resistivity (ohm*m).
+        /// </summary>
+        public static ElectricalResistivity<TValue> operator *(ElectricalResistance<TValue> left, Length<TValue> right)
+        {
+            return ElectricalResistivity<TValue>.Of(left.Value * right.Value, ElectricalResistivityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+        }
+
+        /// <summary>
+        /// Multiplies a length by an electrical resistance resulting in electrical resistivity (ohm*m).
+        /// </summary>
+        public static ElectricalResistivity<TValue> operator *(Length<TValue> left, ElectricalResistance<TValue> right)
+        {
+            return ElectricalResistivity<TValue>.Of(left.Value * right.Value, ElectricalResistivityUnit.CreateFrom(right.Unit, left.Unit).Simplify());
+        }
+    }
 }

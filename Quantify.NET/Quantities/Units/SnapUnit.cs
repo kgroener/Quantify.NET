@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -20,11 +21,11 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<SnapUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
-        private SnapUnit(string abbreviation, string name, double factorToBase, bool isPrefixAllowed) : base(abbreviation, name, factorToBase, isPrefixAllowed)
+        private SnapUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }
 
-        private SnapUnit(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI) : base(
+        private SnapUnit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI) : base(
             abbreviation,
             name,
             conversionToSI,
@@ -53,8 +54,7 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAdd(abbreviation, abr => new SnapUnit(
                 abr,
                 $"{length.Name} per {time.Name} to the fourth power",
-                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                false));
+                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -68,13 +68,13 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        protected override SnapUnit Create(string abbreviation, string name, double factor, bool isPrefixAllowed)
+        protected override SnapUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
-            return new SnapUnit(abbreviation, name, factor, isPrefixAllowed);
+            return new SnapUnit(abbreviation, name, factor);
         }
 
         /// <inheritdoc />
-        protected override SnapUnit Create(string abbreviation, string name, Func<double, double> conversionToSI, Func<double, double> conversionFromSI)
+        protected override SnapUnit Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
         {
             return new SnapUnit(abbreviation, name, conversionToSI, conversionFromSI);
         }

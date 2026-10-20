@@ -38,12 +38,16 @@ namespace Quantify.NET.Tests.Quantities
 
             var convertedBack = convertedTo.ConvertTo((TemperatureUnit)unitFrom);
 
-            Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+            // Intermediate values such as 274.15 are not exactly representable in binary, so the round-trip error is bounded by their precision.
+            double magnitude = Math.Max(Math.Abs(valueFrom), Math.Abs(expectedValue));
+            double tolerance = Math.BitIncrement(magnitude) - magnitude;
+
+            Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(tolerance));
 
             var to = new Temperature(expectedValue, (TemperatureUnit)unitTo);
             var convertedFrom = to.ConvertTo((TemperatureUnit)unitFrom);
 
-            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
+            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(tolerance));
         }
 
         [TestCase(10, "K", "+", 15, "K", 25, "K")]

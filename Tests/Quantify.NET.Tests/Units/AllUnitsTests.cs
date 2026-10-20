@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using Quantify.NET.Extensions;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -73,7 +74,7 @@ namespace Quantify.NET.Tests.Units
                             Assert.That(unit1, Is.Not.Null, method.ToString);
                             Assert.That(unit1, Is.SameAs(unit2), method.ToString);
 
-                            Assert.That(unit1.FactorToBase, Is.EqualTo(1), $"Factor to base of {unit1} (created by {method}) is not equal to 1");
+                            Assert.That(unit1.FactorToBase, Is.EqualTo(Rational128.One), $"Factor to base of {unit1} (created by {method}) is not equal to 1");
                         }
                     }
                 });
@@ -81,7 +82,7 @@ namespace Quantify.NET.Tests.Units
 
         public static IEnumerable<TestCaseData> GetAllUnitTypes(string prefix)
         {
-            foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
+            foreach (var unitType in typeof(Unit<>).Assembly.GetTypes())
             {
                 if (!unitType.IsClass || unitType.Namespace != "Quantify.NET.Quantities.Units" || !unitType.Name.EndsWith("Unit"))
                 {
@@ -94,7 +95,7 @@ namespace Quantify.NET.Tests.Units
 
         public static IEnumerable<TestCaseData> GetAllUnits()
         {
-            foreach (var unitType in typeof(Unit<,>).Assembly.GetTypes())
+            foreach (var unitType in typeof(Unit<>).Assembly.GetTypes())
             {
                 if (!unitType.IsClass || unitType.Namespace != "Quantify.NET.Quantities.Units" || !unitType.Name.EndsWith("Unit"))
                 {

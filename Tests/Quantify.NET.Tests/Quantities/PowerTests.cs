@@ -38,12 +38,27 @@ namespace Quantify.NET.Tests.Quantities
 
             var convertedBack = convertedTo.ConvertTo((PowerUnit)unitFrom);
 
-            Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+            // A ULP tolerance is meaningless around zero, the exact logarithm of a non-exact double (e.g. 0.001) is not exactly zero
+            if (valueFrom == 0)
+            {
+                Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1E-15));
+            }
+            else
+            {
+                Assert.That(convertedBack.Value, Is.EqualTo(valueFrom).Within(1).Ulps);
+            }
 
             var to = new Power(expectedValue, (PowerUnit)unitTo);
             var convertedFrom = to.ConvertTo((PowerUnit)unitFrom);
 
-            Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
+            if (valueFrom == 0)
+            {
+                Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(1E-15));
+            }
+            else
+            {
+                Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
+            }
         }
     }
 }

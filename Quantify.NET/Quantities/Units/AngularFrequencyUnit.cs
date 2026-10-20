@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Quantify.NET.Numerics;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -21,7 +22,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The revolutions per minute unit is a unit of angular frequency equal to 1/30 radians per second.
         /// </summary>
-        public static AngularFrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", Math.PI / 30d, false);
+        public static AngularFrequencyUnit RevolutionsPerMinute { get; } = new("rpm", "revolutions per minute", Rational128.Pi / 30, false);
 
         /// <inheritdoc />
         public static CompositeAngularFrequencyUnitBuilder Radian { get; } = AngleUnit.Radian;

@@ -85,6 +85,7 @@ namespace Quantify.NET.Quantities.Units
         {
             /// <inheritdoc/>
             public CompositeMolarConcentrationUnitBuilder Mole => AmountOfSubstanceUnit.Mole.GetPrefixedUnit(_prefix);
+            /// <inheritdoc/>
             public CompositeMolarConcentrationUnitBuilder PoundMole => AmountOfSubstanceUnit.PoundMole.GetPrefixedUnit(_prefix);
         }
 

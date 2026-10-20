@@ -53,4 +53,50 @@ namespace Quantify.NET.Quantities
             return Time.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, TimeUnit.BaseUnit);
         }
     }
+
+    /// <summary>
+    /// Represents the quantity of length, the extent of something along its greatest dimension or the extent of space between two points. The SI unit is the meter (m).
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct Length<TValue> : IQuantity<Length<TValue>, TValue, LengthUnit>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+    {
+        /// <summary>
+        /// Multiplies two lengths to get an area.
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Area<TValue> operator *(Length<TValue> left, Length<TValue> right)
+        {
+            var unit = left.Unit;
+            var convertedRight = right.ConvertTo(unit);
+
+            return Area<TValue>.Of(left.Value * convertedRight.Value, AreaUnit.CreateFrom(unit).Simplify());
+        }
+
+        /// <summary>
+        /// Divides a length by a time to get a velocity.
+        /// </summary>
+        /// <param name="left"></param>
+        /// <param name="right"></param>
+        /// <returns></returns>
+        public static Velocity<TValue> operator /(Length<TValue> left, Time<TValue> right)
+        {
+            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            {
+                return Velocity<TValue>.Of(left.Value / right.Value, VelocityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+            }
+
+            return Velocity<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, VelocityUnit.BaseUnit);
+        }
+
+        /// <summary>
+        /// Divides a length by a velocity resulting in time (t = s/v).
+        /// </summary>
+        public static Time<TValue> operator /(Length<TValue> left, Velocity<TValue> right)
+        {
+            return Time<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, TimeUnit.BaseUnit);
+        }
+    }
 }

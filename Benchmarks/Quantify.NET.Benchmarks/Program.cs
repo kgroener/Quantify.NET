@@ -1,4 +1,7 @@
 ﻿using System;
+using BenchmarkDotNet.Configs;
+using BenchmarkDotNet.Exporters;
+using BenchmarkDotNet.Exporters.Json;
 using Quantify.NET.Quantities;
 using BenchmarkDotNet.Running;
 using Quantify.NET.Benchmarks.Benchmarks;
@@ -9,17 +12,11 @@ namespace Quantify.NET.Benchmarks
     {
         public static void Main(string[] args)
         {
-            if (args.Length > 0)
-            {
-                BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
-                return;
-            }
+            var config = DefaultConfig.Instance
+                .AddExporter(JsonExporter.Full)
+                .AddExporter(MarkdownExporter.GitHub);
 
-            BenchmarkRunner.Run<UnitConversionBenchmarks>();
-            BenchmarkRunner.Run<UnitParsingBenchmarks>();
-            BenchmarkRunner.Run<QuantityCreationBenchmarks>();
-
-            Console.ReadKey();
+            BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, config);
         }
     }
 }

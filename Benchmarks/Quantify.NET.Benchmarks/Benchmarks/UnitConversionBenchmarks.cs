@@ -1,48 +1,50 @@
-﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Mathematics;
 using System;
-using System.Collections.Generic;
 using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Benchmarks.Benchmarks
 {
     [MemoryDiagnoser]
     [RankColumn(NumeralSystem.Stars)]
-    public class UnitConversionBenchmarks
+    [GenericTypeArguments(typeof(Mass), typeof(MassUnit))]
+    [GenericTypeArguments(typeof(Power), typeof(PowerUnit))]
+    [GenericTypeArguments(typeof(Pop), typeof(PopUnit))]
+    [GenericTypeArguments(typeof(Density), typeof(DensityUnit))]
+    [GenericTypeArguments(typeof(ElectricPotentialDifference), typeof(ElectricPotentialDifferenceUnit))]
+    public class UnitConversionBenchmarks<TQuantity, TUnit>
+        where TQuantity : struct, IQuantity<TQuantity, double, TUnit>
+        where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
     {
-        private Power _unit;
+        private const int COUNT = 256;
+        private TQuantity _quantity = TQuantity.Of(Math.PI, TUnit.BaseUnit);
+        private TUnit[] _units = [];
 
-        [ParamsSource(nameof(Units))]
-        public PowerUnit UnitFrom { get; set; }
+        [ParamsSource(nameof(Kinds))]
+        public UnitKind Kind { get; set; }
 
-        public IEnumerable<PowerUnit> Units
-        {
-            get
-            {
-                return [
-                    PowerUnit.Watt,
-                    PowerUnit.Joule.Per.Second,
-                    PowerUnit.Horsepower,
-                    PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed,
-                    ];
-            }
-        }
-
-        [Benchmark]
-        [ArgumentsSource(nameof(Units))]
-        public Power ConvertUnit(PowerUnit unitTo)
-        {
-            return _unit.ConvertTo(unitTo);
-        }
-
-        
+        public static UnitKind[] Kinds => BenchmarkUnits.AllKinds;
 
         [GlobalSetup]
-        public void CreateUnit()
+        public void Setup()
         {
-            var rand = new Random();
-            _unit = new Power((rand.NextDouble() - 0.5) * 10000, UnitFrom);
+            _units = BenchmarkUnits.GetRandomUnits<TUnit>(new Random(42), COUNT, Kind);
+            _quantity = TQuantity.Of(Math.PI, TUnit.BaseUnit);
+        }
+
+        [Benchmark(OperationsPerInvoke = COUNT)]
+        public TQuantity ConvertUnit()
+        {
+            for (int i = 0; i < COUNT; i++)
+            {
+                var unitTo = _units[i];
+                _quantity = _quantity.ConvertTo(unitTo);
+            }
+
+            return _quantity;
         }
     }
 }

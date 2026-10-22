@@ -286,13 +286,6 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Weight|N|Weight is the force exerted on an object due to gravity. Not to be confused with mass, which is the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Weight)
 |Work|J|Work is a measure of energy transfer that occurs when an object is moved over a distance by an external force.|[link](https://en.wikipedia.org/wiki/Work_(physics))
 
-### Roadmap
-
-- Add all quantities from https://en.wikipedia.org/wiki/List_of_physical_quantities
-- Add more unit tests
-- Add more parsing and serialization features
-- Add multi-language support
-
 ## License
 
 Quantify.NET is licensed under the MIT License. See [LICENSE](LICENSE.md) for details.
@@ -300,110 +293,85 @@ Quantify.NET is licensed under the MIT License. See [LICENSE](LICENSE.md) for de
 
 ## Benchmarks
 
-### Rational number types
-
 ``` ini
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9448/25H2/2025Update/HudsonValley2)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9711/25H2/2025Update/HudsonValley2)
 Intel Core Ultra 7 255H 2.00GHz, 1 CPU, 16 logical and 16 physical cores
-.NET SDK 10.0.400
+.NET SDK 10.0.402
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), X64 RyuJIT x86-64-v3
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), X64 RyuJIT x86-64-v3
 ```
 
-Rational16
-| Method     | Mean      | Error    | StdDev   | Gen0   | Allocated |
-|----------- |----------:|---------:|---------:|-------:|----------:|
-| Add        | 194.04 ns | 2.994 ns | 2.654 ns |      - |         - |
-| Multiply   | 131.47 ns | 1.504 ns | 1.407 ns |      - |         - |
-| Divide     | 127.42 ns | 2.527 ns | 2.482 ns |      - |         - |
-| Compare    |  25.02 ns | 0.490 ns | 0.819 ns |      - |         - |
-| FromDouble | 413.65 ns | 5.340 ns | 4.459 ns | 0.0319 |     402 B |
-| ToDouble   |  12.97 ns | 0.256 ns | 0.314 ns |      - |         - |
-| Format     | 483.91 ns | 7.613 ns | 7.121 ns | 0.0029 |      40 B |
+### Numeric types (mean time / allocated)
 
-Rational32
-| Method     | Mean      | Error    | StdDev   | Gen0   | Allocated |
-|----------- |----------:|---------:|---------:|-------:|----------:|
-| Add        |  25.73 ns | 0.507 ns | 0.623 ns |      - |         - |
-| Multiply   | 212.00 ns | 3.068 ns | 2.870 ns | 0.0036 |      46 B |
-| Divide     | 179.06 ns | 3.502 ns | 3.276 ns | 0.0029 |      37 B |
-| Compare    |  23.86 ns | 0.404 ns | 0.378 ns |      - |         - |
-| FromDouble | 460.56 ns | 5.455 ns | 4.835 ns | 0.0391 |     492 B |
-| ToDouble   |  11.88 ns | 0.237 ns | 0.253 ns |      - |         - |
-| Format     | 245.95 ns | 2.487 ns | 2.205 ns | 0.0038 |      51 B |
+| Method     | double   | Rational16 | Rational32 | Rational64 | Rational128 | Rational256 |
+|----------- |---------:|-----------:|-----------:|-----------:|------------:|------------:|
+| Add        | 0.41 ns  | 172.23 ns  | 24.29 ns   | 32.49 ns   | 24.34 ns    | 30.90 ns    |
+| Multiply   | 0.40 ns  | 126.34 ns  | 206.64 ns / 46 B | 344.59 ns / 271 B | 865.47 ns | 218.94 ns |
+| Divide     | 0.73 ns  | 127.43 ns  | 177.12 ns / 37 B | 289.62 ns / 234 B | 152.98 ns / 39 B | 195.15 ns |
+| Compare    | 0.42 ns  | 22.85 ns   | 25.02 ns   | 25.40 ns   | 23.46 ns    | 36.00 ns    |
+| FromDouble | 0.25 ns  | 361.02 ns / 402 B | 417.55 ns / 492 B | 309.52 ns / 273 B | 71.50 ns | 73.73 ns |
+| ToDouble   | 0.34 ns  | 13.65 ns   | 18.87 ns   | 19.44 ns   | 21.29 ns / 64 B | 28.39 ns / 64 B |
+| Format     | 88.86 ns / 64 B | 445.81 ns / 40 B | 195.97 ns / 51 B | 708.61 ns / 64 B | 2,750.84 ns / 2480 B | 2,753.60 ns / 2480 B |
 
-Rational64
-| Method     | Mean      | Error     | StdDev    | Gen0   | Allocated |
-|----------- |----------:|----------:|----------:|-------:|----------:|
-| Add        |  25.36 ns |  0.481 ns |  0.450 ns |      - |         - |
-| Multiply   | 348.59 ns |  5.344 ns |  4.999 ns | 0.0215 |     271 B |
-| Divide     | 295.65 ns |  4.793 ns |  4.483 ns | 0.0186 |     234 B |
-| Compare    |  23.69 ns |  0.452 ns |  0.444 ns |      - |         - |
-| FromDouble | 324.23 ns |  5.201 ns |  4.865 ns | 0.0215 |     273 B |
-| ToDouble   |  11.90 ns |  0.182 ns |  0.162 ns |      - |         - |
-| Format     | 642.41 ns | 12.738 ns | 24.542 ns | 0.0048 |      64 B |
+Values without an allocation have no heap allocations.
 
-Rational128
-| Method     | Mean        | Error     | StdDev     | Gen0   | Allocated |
-|----------- |------------:|----------:|-----------:|-------:|----------:|
-| Add        |    26.09 ns |  0.518 ns |   0.822 ns |      - |         - |
-| Multiply   |   992.23 ns | 18.624 ns |  20.701 ns |      - |         - |
-| Divide     |   184.65 ns |  3.669 ns |   4.899 ns | 0.0031 |      39 B |
-| Compare    |    24.98 ns |  0.447 ns |   0.374 ns |      - |         - |
-| FromDouble |    81.96 ns |  1.128 ns |   0.942 ns |      - |         - |
-| ToDouble   |    12.23 ns |  0.244 ns |   0.343 ns |      - |         - |
-| Format     | 3,261.76 ns | 64.469 ns | 109.474 ns | 0.1945 |    2480 B |
+### Quantity backing types (mean time / allocated)
 
-Rational256
-| Method     | Mean        | Error     | StdDev    | Gen0   | Allocated |
-|----------- |------------:|----------:|----------:|-------:|----------:|
-| Add        |    33.53 ns |  0.635 ns |  0.594 ns |      - |         - |
-| Multiply   |   243.45 ns |  4.284 ns |  4.008 ns |      - |         - |
-| Divide     |   229.93 ns |  4.231 ns |  4.527 ns |      - |         - |
-| Compare    |    38.22 ns |  0.723 ns |  0.774 ns |      - |         - |
-| FromDouble |    84.39 ns |  1.196 ns |  1.060 ns |      - |         - |
-| ToDouble   |    17.36 ns |  0.341 ns |  0.531 ns |      - |         - |
-| Format     | 3,231.67 ns | 63.358 ns | 70.422 ns | 0.1945 |    2480 B |
+| Method          | double          | float           | Rational64      | Rational128     |
+|---------------- |----------------:|----------------:|----------------:|----------------:|
+| Add_SameUnit    | 196.9 ns / 64 B | 148.7 ns        | 148.1 ns        | 208.7 ns        |
+| Add_MixedUnit   | 757.9 ns / 244 B | 274.1 ns / 32 B | 549.6 ns / 32 B | 1,634.7 ns      |
+| ConvertTo       | 760.2 ns / 244 B | 262.0 ns / 32 B | 292.1 ns / 32 B | 542.7 ns        |
+| Multiply_ToArea | 790.3 ns / 364 B | 326.3 ns / 152 B | 594.2 ns / 152 B | 1,733.6 ns / 56 B |
+| Compare         | 773.3 ns / 244 B | 309.2 ns / 32 B | 687.3 ns / 185 B | 1,732.8 ns / 277 B |
 
+### Unit conversion (`ConvertUnit`, mean time)
 
-### Quantities
-``` ini
+| Quantity                    | Simple    | Prefixed   | Composite  | Mixed      |
+|---------------------------- |----------:|-----------:|-----------:|-----------:|
+| Density                     | 103.8 ns  | 106.4 ns   | 2,275.3 ns | 2,224.6 ns |
+| ElectricPotentialDifference | 560.3 ns  | 1,626.9 ns | 2,537.3 ns | 2,680.0 ns |
+| Mass                        | 636.7 ns  | 1,244.9 ns | 98.9 ns    | 1,270.5 ns |
+| Pop                         | 97.4 ns   | 97.3 ns    | 1,255.3 ns | 1,328.9 ns |
+| Power                       | 542.4 ns  | 2,181.6 ns | 2,179.3 ns | 2,254.0 ns |
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.26100
-13th Gen Intel Core i7-13700K, 1 CPU, 24 logical and 16 physical cores
-.NET SDK=9.0.201
-  [Host]     : .NET 9.0.3 (9.0.325.11113), X64 RyuJIT
-  DefaultJob : .NET 9.0.3 (9.0.325.11113), X64 RyuJIT
+### Unit parsing (`ParseUnit`, mean time / allocated)
 
+| Unit                            | Simple           | Prefixed         | Composite           | Mixed               |
+|-------------------------------- |-----------------:|-----------------:|--------------------:|--------------------:|
+| DensityUnit                     | 223.1 ns / 192 B | 218.6 ns / 192 B | 10,971.6 ns / 2200 B | 11,075.1 ns / 2200 B |
+| ElectricPotentialDifferenceUnit | 1,246 ns / 648 B | 1,464 ns / 648 B | 7,226 ns / 2035 B   | 7,032 ns / 2033 B   |
+| MassUnit                        | 1,680 ns / 656 B | 1,552 ns / 656 B | 1,186 ns / 656 B    | 1,523 ns / 656 B    |
+| PopUnit                         | 204.9 ns / 192 B | 201.0 ns / 192 B | 6,943.5 ns / 2144 B | 6,894.5 ns / 2144 B |
+| PowerUnit                       | 1,210.4 ns / 584 B | 817.3 ns / 584 B | 7,175.4 ns / 2584 B | 6,684.5 ns / 2580 B |
 
-```
-|      Method |  UnitFrom |    unitTo |     Mean |    Error |   StdDev |    Rank | Allocated |
-|------------ |---------- |---------- |---------:|---------:|---------:|--------:|----------:|
-| **ConvertUnit** |     **J.s⁻¹** |     **J.s⁻¹** | **32.51 ns** | **0.273 ns** | **0.256 ns** |    ******** |         **-** |
-| **ConvertUnit** |     **J.s⁻¹** |         **W** | **31.49 ns** | **0.190 ns** | **0.178 ns** |     ******* |         **-** |
-| **ConvertUnit** |     **J.s⁻¹** |        **hp** | **32.43 ns** | **0.113 ns** | **0.105 ns** |    ******** |         **-** |
-| **ConvertUnit** |     **J.s⁻¹** | **kg.m².s⁻³** | **34.38 ns** | **0.159 ns** | **0.148 ns** |  ********** |         **-** |
-| **ConvertUnit** |         **W** |     **J.s⁻¹** | **31.56 ns** | **0.187 ns** | **0.175 ns** |     ******* |         **-** |
-| **ConvertUnit** |         **W** |         **W** | **28.43 ns** | **0.115 ns** | **0.108 ns** |       ***** |         **-** |
-| **ConvertUnit** |         **W** |        **hp** | **30.42 ns** | **0.128 ns** | **0.114 ns** |      ****** |         **-** |
-| **ConvertUnit** |         **W** | **kg.m².s⁻³** | **32.95 ns** | **0.228 ns** | **0.213 ns** |    ******** |         **-** |
-| **ConvertUnit** |        **hp** |     **J.s⁻¹** | **32.16 ns** | **0.246 ns** | **0.230 ns** |    ******** |         **-** |
-| **ConvertUnit** |        **hp** |         **W** | **30.12 ns** | **0.183 ns** | **0.171 ns** |      ****** |         **-** |
-| **ConvertUnit** |        **hp** |        **hp** | **30.28 ns** | **0.171 ns** | **0.152 ns** |      ****** |         **-** |
-| **ConvertUnit** |        **hp** | **kg.m².s⁻³** | **34.83 ns** | **0.312 ns** | **0.291 ns** |  ********** |         **-** |
-| **ConvertUnit** | **kg.m².s⁻³** |     **J.s⁻¹** | **34.76 ns** | **0.305 ns** | **0.285 ns** |  ********** |         **-** |
-| **ConvertUnit** | **kg.m².s⁻³** |         **W** | **33.63 ns** | **0.114 ns** | **0.101 ns** |   ********* |         **-** |
-| **ConvertUnit** | **kg.m².s⁻³** |        **hp** | **32.95 ns** | **0.162 ns** | **0.144 ns** |    ******** |         **-** |
-| **ConvertUnit** | **kg.m².s⁻³** | **kg.m².s⁻³** | **36.40 ns** | **0.314 ns** | **0.294 ns** | *********** |         **-** |
+### Quantity parsing (`Parse`, invariant culture, mean time)
 
+| Quantity | Simple     | Prefixed | Composite   | Mixed       |
+|--------- |-----------:|---------:|------------:|------------:|
+| Density  | 267.3 ns   | 253.0 ns | 11,397.4 ns | 11,078.4 ns |
+| Length   | 2,851 ns   | 2,203 ns | 1,685 ns    | 2,484 ns    |
+| Mass     | 1,612 ns   | 1,500 ns | 1,120 ns    | 1,504 ns    |
+| Power    | 1,387.5 ns | 966.2 ns | 8,039.7 ns  | 7,663.6 ns  |
 
-|          Method |                 func |           str |     Mean |    Error |   StdDev | Rank |  Gen 0 | Allocated |
-|---------------- |--------------------- |-------------- |---------:|---------:|---------:|-----:|-------:|----------:|
-|       **ParseUnit** | **Syste(...)Unit] [79]** |        **Gy.s⁻¹** | **13.51 ns** | **0.140 ns** | **0.131 ns** |   ****** | **0.0020** |      **32 B** |
-|       **ParseUnit** | **Syste(...)Unit] [79]** |       **Gy.wk⁻¹** | **14.02 ns** | **0.117 ns** | **0.103 ns** |  ******* | **0.0020** |      **32 B** |
-|       **ParseUnit** | **Syste(...)Unit] [79]** |        **J.cs⁻¹** | **13.45 ns** | **0.117 ns** | **0.104 ns** |   ****** | **0.0020** |      **32 B** |
-|       **ParseUnit** | **Syste(...)Unit] [79]** | **dat.Gpc².ns⁻¹** | **13.58 ns** | **0.176 ns** | **0.165 ns** |   ****** | **0.0020** |      **32 B** |
-|       **ParseUnit** | **Syste(...)Unit] [79]** |     **kg.m².s⁻³** | **13.11 ns** | **0.123 ns** | **0.115 ns** |    ***** | **0.0020** |      **32 B** |
-|       **ParseUnit** | **Syste(...)Unit] [79]** |         **r.m⁻¹** | **12.74 ns** | **0.099 ns** | **0.083 ns** |    ***** | **0.0020** |      **32 B** |
-|       **ParseUnit** | **Syste(...)Unit] [79]** |           **s⁻¹** | **13.20 ns** | **0.186 ns** | **0.174 ns** |    ***** | **0.0020** |      **32 B** |
-|       **ParseUnit** | **Syste(...)Unit] [79]** |         **°.s⁻¹** | **12.86 ns** | **0.191 ns** | **0.179 ns** |    ***** | **0.0020** |      **32 B** |
+Results for other cultures are within a few percent of the invariant culture.
+
+### JSON serialization (mean time / allocated)
+
+| Method             | Object format          | String format          |
+|------------------- |-----------------------:|-----------------------:|
+| Serialize_Single   | 169.8 ns / 104 B       | 135.5 ns / 192 B       |
+| Deserialize_Single | 2,147.1 ns / 864 B     | 2,073.1 ns / 896 B     |
+| Serialize_Array    | 15,053.2 ns / 11288 B  | 13,736.5 ns / 21344 B  |
+| Deserialize_Array  | 344,801.0 ns / 113936 B | 319,343.9 ns / 119312 B |
+
+### Cold start (mean time)
+
+| Scenario            | Mean     |
+|-------------------- |---------:|
+| ConvertTo           | 12.65 ms |
+| ParseQuantity       | 18.82 ms |
+| Units_Length        | 23.45 ms |
+| ParseUnit_Composite | 26.45 ms |
+| Units_Power         | 35.97 ms |
+| FluentCompositeUnit | 38.57 ms |

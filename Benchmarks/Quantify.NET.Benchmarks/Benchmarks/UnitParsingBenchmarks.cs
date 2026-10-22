@@ -1,45 +1,51 @@
 ﻿using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Mathematics;
-using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Globalization;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Benchmarks.Benchmarks
 {
     [MemoryDiagnoser]
     [RankColumn(NumeralSystem.Stars)]
-    public class UnitParsingBenchmarks
+    [GenericTypeArguments(typeof(MassUnit))]
+    [GenericTypeArguments(typeof(PowerUnit))]
+    [GenericTypeArguments(typeof(PopUnit))]
+    [GenericTypeArguments(typeof(DensityUnit))]
+    [GenericTypeArguments(typeof(ElectricPotentialDifferenceUnit))]
+    public class UnitParsingBenchmarks<TUnit>
+        where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
     {
-        public UnitParsingBenchmarks()
-        {
-            
-        }
+        private const    int      COUNT        = 256;
+        private readonly string[] _unitStrings = new string[COUNT];
 
-        public IEnumerable<object[]> UnitParsers
+        [ParamsSource(nameof(Kinds))]
+        public UnitKind Kind { get; set; }
+
+        public static UnitKind[] Kinds => BenchmarkUnits.AllKinds;
+
+        [GlobalSetup]
+        public void Setup()
         {
-            get
+            var random = new Random(42);
+            var randomUnits = BenchmarkUnits.GetRandomUnits<TUnit>(random, COUNT, Kind);
+            for (int i = 0; i < COUNT; i++)
             {
-                yield return [(Func<string, IUnit>)((s) => PowerUnit.Parse(s)), "kg.m².s⁻³"];
-                yield return [(Func<string, IUnit>)((s) => PowerUnit.Parse(s)), "J.cs⁻¹"];
-                yield return [(Func<string, IUnit>)((s) => FrequencyUnit.Parse(s)), "s⁻¹"];
-                yield return [(Func<string, IUnit>)((s) => AngularFrequencyUnit.Parse(s)), "r.m⁻¹"];
-                yield return [(Func<string, IUnit>)((s) => AngularFrequencyUnit.Parse(s)), "°.s⁻¹"];
-                yield return [(Func<string, IUnit>)((s) => AbsorbedDoseRateUnit.Parse(s)), "Gy.s⁻¹"];
-                yield return [(Func<string, IUnit>)((s) => AbsorbedDoseRateUnit.Parse(s)), "Gy.wk⁻¹"];
-                yield return [(Func<string, IUnit>)((s) => AngularMomentumUnit.Parse(s)), "dat.Gpc².ns⁻¹"];
+                _unitStrings[i] = randomUnits[i].Abbreviation;
             }
         }
 
-        [Benchmark]
-        [ArgumentsSource(nameof(UnitParsers))]
-        public IUnit ParseUnit(Func<string, IUnit> func, string str)
+        [Benchmark(OperationsPerInvoke = COUNT)]
+        public TUnit ParseUnit()
         {
-            return func(str);
+            TUnit unit = null;
+            for (int i = 0; i < COUNT; i++)
+            {
+                unit = TUnit.Parse(_unitStrings[i], CultureInfo.InvariantCulture);
+            }
+
+            return unit;
         }
     }
 }

@@ -7,10 +7,7 @@ using Quantify.NET.Numerics;
 namespace Quantify.NET.Benchmarks.Benchmarks
 {
     [MemoryDiagnoser]
-    //[GenericTypeArguments(typeof(Half))]
-    //[GenericTypeArguments(typeof(float))]
-    //[GenericTypeArguments(typeof(double))]
-    //[GenericTypeArguments(typeof(decimal))]
+    [GenericTypeArguments(typeof(double))]
     [GenericTypeArguments(typeof(Rational16))]
     [GenericTypeArguments(typeof(Rational32))]
     [GenericTypeArguments(typeof(Rational64))]

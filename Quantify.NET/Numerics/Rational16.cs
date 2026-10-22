@@ -41,6 +41,15 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc cref="Rational{TInt}.Exponent"/>
         public int Exponent => _value.Exponent;
 
+        /// <inheritdoc />
+        BigInteger IRationalValue.MaxComponent => MaxComponent;
+
+        /// <inheritdoc />
+        public static IRationalValue Create(BigInteger a, BigInteger b)
+        {
+            return new Rational16(Rational<sbyte>.Create(a, b, 0));
+        }
+
         int IRationalValue.Exponent => _value.Exponent;
 
         /// <summary>The underlying generic rational value</summary>

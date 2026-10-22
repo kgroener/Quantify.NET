@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Globalization;
 using System.Numerics;
+using System.Reflection;
 using System.Runtime.InteropServices;
+using Quantify.NET.Numerics;
 
 namespace Quantify.NET.Extensions
 {
@@ -50,6 +53,11 @@ namespace Quantify.NET.Extensions
                 return CompareHalfULP(ulpTolerance, ah, bh);
             }
 
+            if (a is IRationalValue ra  && b is IRationalValue rb)
+            {
+                return IsRationalEqualWithinTolerance<T>(ulpTolerance, ra, rb);
+            }
+
             // Generic comparison
             var expLength = a.GetExponentByteCount();
             var sigLength = a.GetSignificandByteCount();
@@ -57,8 +65,10 @@ namespace Quantify.NET.Extensions
             var bytesa = new byte[expLength + sigLength].AsSpan();
             var bytesb = new byte[expLength + sigLength].AsSpan();
 
-            if (a.TryWriteExponentLittleEndian(bytesa.Slice(sigLength), out var _) && a.TryWriteSignificandLittleEndian(bytesa, out var _)
-                && b.TryWriteExponentLittleEndian(bytesb.Slice(sigLength), out var _) && b.TryWriteSignificandLittleEndian(bytesb, out var _))
+            if (a.TryWriteExponentLittleEndian(bytesa[sigLength..], out var _) 
+                && a.TryWriteSignificandLittleEndian(bytesa, out var _) 
+                && b.TryWriteExponentLittleEndian(bytesb[sigLength..], out var _) 
+                && b.TryWriteSignificandLittleEndian(bytesb, out var _))
             {
                 var ai = new BigInteger(bytesa);
                 var bi = new BigInteger(bytesb);
@@ -68,6 +78,34 @@ namespace Quantify.NET.Extensions
 
             // last resort try to convert it to double and compare
             return CompareDoubleULP(ulpTolerance, double.CreateChecked(a), double.CreateChecked(b));
+        }
+
+        // A rational value n/d * 2^e is the closest fraction with components of at most MaxComponent, so the spacing
+        // to neighbouring representable values is approximately 2^e / (d * MaxComponent). That spacing is used as one ULP.
+        private static bool IsRationalEqualWithinTolerance<T>(uint ulpTolerance, IRationalValue ra, IRationalValue rb) where T : IFloatingPoint<T>
+        {
+            var exponentA = ra.Exponent;
+            var exponentB = rb.Exponent;
+
+            // Canonical fractions lie in [1, 2), so exponents differing by more than one means a factor of at least two
+            if (Math.Abs(exponentA - exponentB) > 1)
+            {
+                return false;
+            }
+
+            var na = BigInteger.Abs(ra.NumeratorValue);
+            var da = ra.DenominatorValue;
+            var nb = BigInteger.Abs(rb.NumeratorValue);
+            var db = rb.DenominatorValue;
+
+            var minExponent = Math.Min(exponentA, exponentB);
+            var maxExponent = Math.Max(exponentA, exponentB);
+
+            // |a - b| = difference / (da * db) * 2^minExponent
+            var difference = BigInteger.Abs(((na * db) << (exponentA - minExponent)) - ((nb * da) << (exponentB - minExponent)));
+
+            // ULP = 2^maxExponent / (min(da, db) * MaxComponent)
+            return difference * ra.MaxComponent * BigInteger.Min(da, db) <= ((ulpTolerance * da * db) << (maxExponent - minExponent));
         }
 
         private static bool CompareDoubleULP(uint ulpTolerance, double ad, double bd)

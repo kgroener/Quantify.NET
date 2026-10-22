@@ -25,6 +25,19 @@ namespace Quantify.NET.Numerics
         /// The exponent of the binary scaling factor: value = numerator / denominator * 2^exponent
         /// </summary>
         int Exponent { get; }
+
+        /// <summary>
+        /// Gets the maximum supported value of a component.
+        /// </summary>
+        BigInteger MaxComponent { get; }
+
+        /// <summary>
+        /// Creates a rational value from two integer components and an exponent.   
+        /// </summary>
+        /// <param name="a">First integer component of the rational value.</param>
+        /// <param name="b">Second integer component of the rational value.</param>
+        /// <returns>An IRationalValue instance representing the specified components.</returns>
+        static abstract IRationalValue Create(BigInteger a, BigInteger b);
     }
 
     /// <summary>
@@ -47,7 +60,7 @@ namespace Quantify.NET.Numerics
         /// <summary>
         /// Gets the maximum supported value of a component.
         /// </summary>
-        static abstract TInt MaxComponent { get; }
+        new static abstract TInt MaxComponent { get; }
     }
 
     /// <summary>
@@ -301,6 +314,9 @@ namespace Quantify.NET.Numerics
         public static Rational<TInt> Epsilon => new(TInt.One, TInt.One, MinExponent, true);
 
         /// <summary>Gets the largest numerator or denominator magnitude of the significand fraction</summary>
+        BigInteger IRationalValue.MaxComponent => BigInteger.CreateTruncating(MaxU);
+
+        /// <summary>Gets the largest numerator or denominator magnitude of the significand fraction</summary>
         public static TInt MaxComponent => TInt.CreateTruncating(MaxU);
 
         /// <summary>Gets the closest representable approximation of pi</summary>
@@ -321,6 +337,11 @@ namespace Quantify.NET.Numerics
         #endregion
 
         #region Creation and approximation
+
+        static IRationalValue IRationalValue.Create(BigInteger numerator, BigInteger denominator)
+        {
+            return Create(numerator, denominator, 0);
+        }
 
         /// <summary>
         ///     Creates the closest representable value for <paramref name="numerator"/> / <paramref name="denominator"/> * 2^<paramref name="exponent"/>

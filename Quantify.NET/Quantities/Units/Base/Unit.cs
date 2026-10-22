@@ -135,7 +135,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             lock (CustomUnitsLock)
             {
-                return _unitsCache = BaseUnits.Value.Concat(CustomUnits).ToArray();
+                return _unitsCache = [.. BaseUnits.Value, .. CustomUnits];
             }
         }
 
@@ -309,7 +309,7 @@ namespace Quantify.NET.Quantities.Units.Base
             var abbreviation = $"{prefix.SymbolPrefix}{Abbreviation}";
             if (!UnitCache.ContainsKey(abbreviation))
             {
-                var existingUnit = TUnit.GetUnits().SingleOrDefault(u => u.Abbreviation == abbreviation);
+                var existingUnit = TUnit.GetDeclaredUnits().SingleOrDefault(u => u.Abbreviation == abbreviation);
 
                 if (existingUnit != null)
                 {
@@ -1062,7 +1062,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private static TUnit[] GenerateUnits()
         {
-            var units = TUnit.GetUnits();
+            var units = TUnit.GetDeclaredUnits();
 
             foreach (var unit in units)
             {

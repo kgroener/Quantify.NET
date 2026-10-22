@@ -45,32 +45,32 @@ namespace Quantify.NET.Quantities.Units
         ///     difference of one Rankine degree is defined as equal to one Fahrenheit degree.
         /// </summary>
         [UnitAlias("°Ra")]
-        public static TemperatureUnit DegreesRankine { get; } = new("°R", "degree Rankine", r => r * new Rational128(5, 9), k => k * new Rational128(9, 5));
+        public static TemperatureUnit DegreesRankine { get; } = new("°R", "degree Rankine", new Rational128(5, 9), Rational128.Zero, false);
 
         /// <summary>
         ///     The degree Rømer (°Rø) is a temperature scale on which the freezing point of water is at 7.5°, and the boiling
         ///     point is at 60°.
         /// </summary>
-        public static TemperatureUnit DegreesRømer { get; } = new("°Rø", "degree Rømer", ro => (ro * new Rational128(40, 21)) + new Rational128(36241, 140), k => (k * new Rational128(21, 40)) - new Rational128(108723, 800));
+        public static TemperatureUnit DegreesRømer { get; } = new("°Rø", "degree Rømer", new Rational128(40, 21), new Rational128(36241, 140), false);
 
         /// <summary>
         ///     The degree Réaumur (°Ré) is a temperature scale on which the freezing point of water is at 0°, and the boiling
         ///     point is at 80°.
         /// </summary>
-        public static TemperatureUnit DegreesRéaumur { get; } = new("°Ré", "degree Réamur", re => (re * new Rational128(5, 4)) + new Rational128(27315, 100), k => (k * new Rational128(4, 5)) - new Rational128(5463, 25));
+        public static TemperatureUnit DegreesRéaumur { get; } = new("°Ré", "degree Réamur", new Rational128(5, 4), new Rational128(27315, 100), false);
 
         /// <summary>
         ///     The degree Delisle (°D) is a temperature scale on which the boiling point of water is at 0°, and the freezing point
         ///     is at 150°. Unlike most other temperature scales, higher measurements in degrees Delisle are colder, while lower
         ///     measurements are warmer.
         /// </summary>
-        public static TemperatureUnit DegreesDelisle { get; } = new("°D", "degree Delisle", d => new Rational128(37315, 100) - (d * new Rational128(2, 3)), k => new Rational128(22389, 40) - (k * new Rational128(3, 2)));
+        public static TemperatureUnit DegreesDelisle { get; } = new("°D", "degree Delisle", new Rational128(-2, 3), new Rational128(37315, 100), false);
 
         /// <summary>
         ///     The degree Newton (°N) is a temperature scale on which the freezing point of water is at 0°, and the boiling point
         ///     is at 33°.
         /// </summary>
-        public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", n => (n * new Rational128(100, 33)) + new Rational128(27315, 100), k => (k * new Rational128(33, 100)) - new Rational128(180279, 2000));
+        public static TemperatureUnit DegreesNewton { get; } = new("°N", "degree Newton", new Rational128(100, 33), new Rational128(27315, 100), false);
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(temperature: 1);

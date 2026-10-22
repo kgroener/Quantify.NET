@@ -66,7 +66,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static VelocityUnit[] IUnitMetadata<VelocityUnit>.GetUnits()
+        static VelocityUnit[] IUnitMetadata<VelocityUnit>.GetDeclaredUnits()
         {
             return [MilesPerHour];
         }

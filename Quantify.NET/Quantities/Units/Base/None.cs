@@ -58,7 +58,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return this;
         }
 
-        static None[] IUnitMetadata<None>.GetUnits()
+        static None[] IUnitMetadata<None>.GetDeclaredUnits()
         {
             return [];
         }

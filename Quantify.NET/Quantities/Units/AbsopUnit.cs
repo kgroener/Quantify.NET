@@ -50,7 +50,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static AbsopUnit[] IUnitMetadata<AbsopUnit>.GetUnits()
+        static AbsopUnit[] IUnitMetadata<AbsopUnit>.GetDeclaredUnits()
         {
             return [];
         }

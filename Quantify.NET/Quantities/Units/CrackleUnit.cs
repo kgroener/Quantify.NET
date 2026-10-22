@@ -57,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static CrackleUnit[] IUnitMetadata<CrackleUnit>.GetUnits()
+        static CrackleUnit[] IUnitMetadata<CrackleUnit>.GetDeclaredUnits()
         {
             return [];
         }

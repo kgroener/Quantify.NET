@@ -49,7 +49,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static AbselerationUnit[] IUnitMetadata<AbselerationUnit>.GetUnits()
+        static AbselerationUnit[] IUnitMetadata<AbselerationUnit>.GetDeclaredUnits()
         {
             return [];
         }

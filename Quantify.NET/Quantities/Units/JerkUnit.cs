@@ -69,7 +69,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static JerkUnit[] IUnitMetadata<JerkUnit>.GetUnits()
+        static JerkUnit[] IUnitMetadata<JerkUnit>.GetDeclaredUnits()
         {
             return [];
         }

@@ -57,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static AccelerationUnit[] IUnitMetadata<AccelerationUnit>.GetUnits()
+        static AccelerationUnit[] IUnitMetadata<AccelerationUnit>.GetDeclaredUnits()
         {
             return [];
         }

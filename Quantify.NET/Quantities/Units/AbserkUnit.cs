@@ -45,7 +45,7 @@ namespace Quantify.NET.Quantities.Units
                     length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
         }
 
-        static AbserkUnit[] IUnitMetadata<AbserkUnit>.GetUnits()
+        static AbserkUnit[] IUnitMetadata<AbserkUnit>.GetDeclaredUnits()
         {
             return [];
         }

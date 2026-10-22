@@ -59,7 +59,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc/>
-        static AbsackleUnit[] IUnitMetadata<AbsackleUnit>.GetUnits()
+        static AbsackleUnit[] IUnitMetadata<AbsackleUnit>.GetDeclaredUnits()
         {
             return [];
         }

@@ -62,7 +62,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static SnapUnit[] IUnitMetadata<SnapUnit>.GetUnits()
+        static SnapUnit[] IUnitMetadata<SnapUnit>.GetDeclaredUnits()
         {
             return [];
         }

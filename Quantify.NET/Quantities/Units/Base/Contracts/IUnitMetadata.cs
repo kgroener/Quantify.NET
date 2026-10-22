@@ -30,6 +30,12 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// </summary>
         public static abstract Dimensions Dimensions { get; }
 
-        internal static abstract TUnit[] GetUnits();
+        /// <summary>
+        /// Gets the units declared by the implementing type.
+        /// </summary>
+        /// <remarks>Each implementing type provides its own declaration for this static abstract
+        /// member.</remarks>
+        /// <returns>An array containing the declared units.</returns>
+        internal static abstract TUnit[] GetDeclaredUnits();
     }
 }

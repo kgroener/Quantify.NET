@@ -47,7 +47,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static AbsementUnit[] IUnitMetadata<AbsementUnit>.GetUnits()
+        static AbsementUnit[] IUnitMetadata<AbsementUnit>.GetDeclaredUnits()
         {
             return [];
         }

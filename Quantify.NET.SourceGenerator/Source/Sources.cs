@@ -328,7 +328,7 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        static #{UNIT_NAME}#[] IUnitMetadata<#{UNIT_NAME}#>.GetUnits()
+        static #{UNIT_NAME}#[] IUnitMetadata<#{UNIT_NAME}#>.GetDeclaredUnits()
         {
             return [
                 #{UNITS}#]; 

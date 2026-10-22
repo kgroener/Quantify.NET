@@ -62,7 +62,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static PopUnit[] IUnitMetadata<PopUnit>.GetUnits()
+        static PopUnit[] IUnitMetadata<PopUnit>.GetDeclaredUnits()
         {
             return [];
         }

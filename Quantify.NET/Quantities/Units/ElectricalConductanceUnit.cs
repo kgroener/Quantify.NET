@@ -1,13 +1,7 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using CompositeElectricalConductanceUnitFromTimeUnitBuilder =
     Quantify.NET.Quantities.Units.Base.Composition.CubedUnitBuilder<
         Quantify.NET.Quantities.Units.TimeUnit,

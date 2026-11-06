@@ -1,10 +1,6 @@
 ﻿using Quantify.NET.Numerics;
 using Quantify.NET.Attributes;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Diagnostics.Metrics;
-using System.Text;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 

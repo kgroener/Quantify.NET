@@ -2,8 +2,6 @@
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using static Quantify.NET.Quantities.Units.AmountOfSubstanceUnit;
-
 using CompositeMolarConcentrationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.AmountOfSubstanceUnit,
     Quantify.NET.Quantities.Units.VolumeUnit,

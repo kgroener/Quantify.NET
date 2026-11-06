@@ -1,13 +1,7 @@
 ﻿using Quantify.NET.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using CompositeEquivalentDoseUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.EnergyUnit,
         Quantify.NET.Quantities.Units.MassUnit,

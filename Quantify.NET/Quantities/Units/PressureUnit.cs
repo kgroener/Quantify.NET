@@ -1,10 +1,5 @@
 ﻿using Quantify.NET.Numerics;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -32,7 +27,6 @@ using CompositePressureUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
                Quantify.NET.Quantities.Units.PressureUnit>>>>;
 
 using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units
 {

@@ -1,9 +1,7 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
-using System.Numerics;
 using Quantify.NET.Numerics;
-using Quantify.NET.Values;
 
 namespace Quantify.NET.Quantities.Units.Base.Composition
 {

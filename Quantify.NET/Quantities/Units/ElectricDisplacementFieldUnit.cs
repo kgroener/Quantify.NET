@@ -4,7 +4,6 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
-using System.Diagnostics.Metrics;
 using CompositeElectricDisplacementFieldUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.ElectricChargeUnit,
     Quantify.NET.Quantities.Units.AreaUnit,

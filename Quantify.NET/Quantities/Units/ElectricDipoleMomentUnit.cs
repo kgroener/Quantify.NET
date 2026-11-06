@@ -2,13 +2,7 @@
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using ElectricDipoleMomentUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
     Quantify.NET.Quantities.Units.ElectricChargeUnit,
     Quantify.NET.Quantities.Units.ElectricDipoleMomentUnit>;

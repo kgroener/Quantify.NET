@@ -1,14 +1,17 @@
 ﻿using System;
-using System.Globalization;
 using System.Numerics;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using Quantify.NET.Numerics;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Extensions
 {
     internal static class IFloatingPointExtensions
     {
+
+        public static Power As<T>(this double value, PowerUnit unit) => Power.Of(value, unit);
+
         public static bool IsEqualWithinTolerance<T>(this T a, T b, T? absoluteTolerance = default, uint ulpTolerance = 5)
             where T : IFloatingPoint<T>
         {

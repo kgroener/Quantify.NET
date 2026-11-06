@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.Numerics;
-using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using Quantify.NET.Values;
 

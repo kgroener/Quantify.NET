@@ -1,7 +1,4 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
-
-namespace Quantify.NET.Quantities.Units.Base.Composition
+﻿namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     /// <summary>
     /// A builder for creating prefixed composite units.

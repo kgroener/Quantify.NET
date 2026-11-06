@@ -13,5 +13,6 @@
         public string? TDeltaUnit { get; set; }
         public string? UnitNamespace { get; internal set; }
         public string? UnitName { get; internal set; }
+        public string? TValueConstraints { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -47,6 +47,93 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly object CustomUnitsLock = new();
 
         private static TUnit[]? _unitsCache;
+
+        // ReSharper disable once StaticMemberInGenericType
+        private static readonly ConcurrentDictionary<ConversionKey, LinearConversion> LinearConversions = new();
+
+        // ReSharper disable once StaticMemberInGenericType
+        private static readonly ConcurrentDictionary<ConversionKey, TUnit> CompositeCache = new();
+
+        // Most recently used conversion from this unit; validated by reference so record copies never reuse it
+        private LinearConversion? _lastConversion;
+
+        private readonly struct ConversionKey(object from, object to) : IEquatable<ConversionKey>
+        {
+            private readonly object _from = from;
+            private readonly object _to = to;
+
+            public bool Equals(ConversionKey other) => ReferenceEquals(_from, other._from) && ReferenceEquals(_to, other._to);
+
+            public override bool Equals(object? obj) => obj is ConversionKey other && Equals(other);
+
+            public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(_from), RuntimeHelpers.GetHashCode(_to));
+        }
+
+        /// <summary>
+        ///     A cached linear conversion (value * factor + offset), with factor and offset stored as unevaluated double-double pairs.
+        ///     This keeps the result within rounding of the exact rational conversion, without rational arithmetic at runtime.
+        /// </summary>
+        private sealed class LinearConversion
+        {
+            private readonly double _factorHigh;
+            private readonly double _factorLow;
+            private readonly double _offsetHigh;
+            private readonly double _offsetLow;
+            private readonly bool _isSimpleScale;
+
+            public LinearConversion(object from, object to)
+            {
+                From = from;
+                To = to;
+                IsLinear = false;
+            }
+
+            public LinearConversion(object from, object to, double factorHigh, double factorLow, double offsetHigh, double offsetLow)
+            {
+                From = from;
+                To = to;
+                IsLinear = true;
+                _factorHigh = factorHigh;
+                _factorLow = factorLow;
+                _offsetHigh = offsetHigh;
+                _offsetLow = offsetLow;
+                _isSimpleScale = factorLow == 0d && offsetHigh == 0d && offsetLow == 0d;
+            }
+
+            public object From { get; }
+            public object To { get; }
+            public bool IsLinear { get; }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public double Apply(double value)
+            {
+                // A single multiplication by an exactly representable factor is correctly rounded
+                if (_isSimpleScale)
+                {
+                    return value * _factorHigh;
+                }
+
+                var product = value * _factorHigh;
+                if (!double.IsFinite(product))
+                {
+                    return product + _offsetHigh;
+                }
+
+                // Error-free product plus the contribution of the low part of the factor
+                var productError = Math.FusedMultiplyAdd(value, _factorHigh, -product) + (value * _factorLow);
+                if (_offsetHigh == 0d && _offsetLow == 0d)
+                {
+                    return product + productError;
+                }
+
+                // Error-free sum of the product and the high part of the offset
+                var sum = product + _offsetHigh;
+                var virtualOffset = sum - product;
+                var sumError = (product - (sum - virtualOffset)) + (_offsetHigh - virtualOffset);
+
+                return sum + (sumError + productError + _offsetLow);
+            }
+        }
 
         static Unit()
         {
@@ -438,6 +525,61 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
         public double Convert(double value, TUnit to)
+        {
+            LinearConversion? conversion = _lastConversion;
+            if (conversion is null || !ReferenceEquals(conversion.From, this) || !ReferenceEquals(conversion.To, to))
+            {
+                conversion = GetLinearConversion(to);
+                _lastConversion = conversion;
+            }
+
+            return conversion.IsLinear ? conversion.Apply(value) : ConvertExact(value, to);
+        }
+
+        internal bool IsLinearConversion(TUnit to) => GetLinearConversion(to).IsLinear;
+
+        private LinearConversion GetLinearConversion(TUnit to)
+        {
+            var key = new ConversionKey(this, to);
+            if (LinearConversions.TryGetValue(key, out LinearConversion? conversion))
+            {
+                return conversion;
+            }
+
+            conversion = CreateLinearConversion(to);
+            return LinearConversions.GetOrAdd(key, conversion);
+        }
+
+        private LinearConversion CreateLinearConversion(TUnit to)
+        {
+            if (Conversions.ContainsKey((Abbreviation, to.Abbreviation)) ||
+                Conversions.ContainsKey((Abbreviation, TUnit.BaseUnit.Abbreviation)) ||
+                Conversions.ContainsKey((TUnit.BaseUnit.Abbreviation, to.Abbreviation)) ||
+                FactorToBase == Rational128.Zero ||
+                to.FactorToBase == Rational128.Zero)
+            {
+                return new LinearConversion(this, to);
+            }
+
+            Rational128 factor = FactorToBase / to.FactorToBase;
+            Rational128 offset = (OffsetToBase - to.OffsetToBase) / to.FactorToBase;
+
+            var factorHigh = (double)factor;
+            var offsetHigh = (double)offset;
+            var factorLow = double.IsFinite(factorHigh) ? (double)(factor - (Rational128)factorHigh) : 0d;
+            var offsetLow = double.IsFinite(offsetHigh) ? (double)(offset - (Rational128)offsetHigh) : 0d;
+
+            return new LinearConversion(this, to, factorHigh, factorLow, offsetHigh, offsetLow);
+        }
+
+        /// <summary>
+        ///     Converts the value to the specified unit using exact rational arithmetic.
+        /// </summary>
+        /// <param name="value"></param>
+        /// <param name="to"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        internal double ConvertExact(double value, TUnit to)
         {
             if (Conversions.TryGetValue((Abbreviation, to.Abbreviation), out Func<Rational128, Rational128>? conversion))
             {
@@ -904,6 +1046,24 @@ namespace Quantify.NET.Quantities.Units.Base
             return UnitCache.GetOrAdd(abbreviation, creation);
         }
 
+        /// <summary>
+        /// Gets or adds the unit composed from the given component unit, keyed by the component instance.
+        /// Avoids building the composite abbreviation on every call once the composition is known.
+        /// </summary>
+        /// <param name="component"></param>
+        /// <param name="creation"></param>
+        /// <returns></returns>
+        protected static TUnit GetOrAddComposite<TComponent>(TComponent component, Func<TComponent, TUnit> creation)
+            where TComponent : class
+        {
+            var key = new ConversionKey(component, typeof(TComponent));
+            if (CompositeCache.TryGetValue(key, out TUnit? unit))
+            {
+                return unit;
+            }
+
+            return CompositeCache.GetOrAdd(key, creation(component));
+        }
         private static bool IsCompositeUnitType(Type i)
         {
             if (!i.IsGenericType)

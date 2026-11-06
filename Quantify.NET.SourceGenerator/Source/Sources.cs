@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
@@ -271,6 +271,8 @@ namespace #{NAMESPACE}#
         {
             return self.Value;
         }
+
+        #{GENERIC_QUANTITY_METHODS}#
     }
 }
 ";
@@ -657,9 +659,80 @@ namespace #{NAMESPACE}#
 }
 ";
 
+
+
+        public static string? GetQuantityExtensionsSource(QuantityToGenerate quantity)
+        {
+            var builder = new StringBuilder();
+            builder.AppendLine(
+                """
+                using System.Numerics;
+                using Quantify.NET.Quantities;
+                using Quantify.NET.Quantities.Units;
+                
+                namespace Quantify.NET.Extensions
+                {
+                    public static partial class QuantityExtensions
+                    {
+                        /// <summary>
+                        /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
+                        /// </summary>
+                        public static #{QUANTITY_TYPE}# As#{QUANTITY_GENERIC_TYPE}#(this #{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit) 
+                            #{VALUE_TYPE_CONSTRAINTS}#
+                            => #{QUANTITY_TYPE}#.Of(value, unit);
+                    }
+                }                      
+                """);
+
+
+            if (quantity.TValue?.StartsWith("T") == true)
+            {
+                builder.Replace("#{QUANTITY_GENERIC_TYPE}#", $"<{quantity.TValue}>");
+            }
+            else
+            {
+                return null;
+            }
+
+            return builder
+                .Replace("#{NAMESPACE}#", quantity.Namespace!)
+                .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)
+                .Replace("#{QUANTITY_NAME}#", quantity.Name!)
+                .Replace("#{QUANTITY_TYPE}#", quantity.TSelf!)
+                .Replace("#{QUANTITY_VALUE}#", quantity.TValue!)
+                .Replace("#{VALUE_TYPE_CONSTRAINTS}#", quantity.TValueConstraints!)
+                .Replace("#{QUANTITY_UNIT}#", quantity.TUnit!)
+                .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
+                .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit!)
+                .ToString();
+        }
+
         public static string GetQuantitySource(QuantityToGenerate quantity)
         {
             var builder = new StringBuilder(QuantitySource);
+
+            if (quantity.TValue?.StartsWith("T") == true)
+            {
+                builder.Replace("#{GENERIC_QUANTITY_METHODS}#",
+                    """
+                    /// <summary>
+                            /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
+                            /// </summary>
+                            public static implicit operator #{QUANTITY_NAME}#(#{QUANTITY_TYPE}# value) => new #{QUANTITY_NAME}#(double.CreateChecked(value.Value), value.Unit);
+                            
+                            /// <summary>
+                            /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
+                            /// </summary>
+                            public static explicit operator #{QUANTITY_TYPE}#(#{QUANTITY_NAME}# value) => Of(#{QUANTITY_VALUE}#.CreateChecked(value.Value), value.Unit);
+                            
+                    """);
+            }
+            else
+            {
+                builder.Replace("#{GENERIC_QUANTITY_METHODS}#", string.Empty);
+            }
+
+
             var source = builder
                 .Replace("#{NAMESPACE}#", quantity.Namespace!)
                 .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)

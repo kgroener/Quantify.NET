@@ -14,7 +14,7 @@ namespace Quantify.NET.Quantities
     /// Half-life is the time required for a quantity to reduce to half its initial value.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct HalfLife : IQuantity<HalfLife, double, TimeUnit>
+    public readonly partial struct HalfLife : IQuantity<HalfLife, double, HalfLifeUnit>
     {
     }
 
@@ -22,7 +22,7 @@ namespace Quantify.NET.Quantities
     /// Half-life is the time required for a quantity to reduce to half its initial value.
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct HalfLife<TValue> : IQuantity<HalfLife<TValue>, TValue, TimeUnit>
+    public readonly partial struct HalfLife<TValue> : IQuantity<HalfLife<TValue>, TValue, HalfLifeUnit>
         where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
     {
     }

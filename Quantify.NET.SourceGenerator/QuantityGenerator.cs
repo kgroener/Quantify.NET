@@ -35,8 +35,13 @@ namespace Quantify.NET.SourceGenerator
             }
 
             string source = Sources.GetQuantitySource(quantity);
-
             spc.AddSource($"{quantity.HintName}.g.cs", SourceText.From(source, Encoding.UTF8));
+
+            string? extensionsSource = Sources.GetQuantityExtensionsSource(quantity);
+            if (extensionsSource is not null)
+            {
+                spc.AddSource($"{quantity.HintName}.Extensions.g.cs", SourceText.From(extensionsSource, Encoding.UTF8));
+            }
         }
 
         private static QuantityToGenerate? GetQuantityToGenerate(SemanticModel semanticModel, SyntaxNode targetNode)
@@ -69,6 +74,9 @@ namespace Quantify.NET.SourceGenerator
                 ? $"{name}<{string.Join(", ", symbol.TypeParameters.Select(t => t.Name))}>"
                 : name;
 
+            var typeConstraints = string.Join(" ", symbol.TypeParameters
+                .Select(t => $"where {t.Name} : {(t.HasValueTypeConstraint ? "struct, " : "")}{(t.HasReferenceTypeConstraint ? "class, " : "")}{string.Join(", ", t.ConstraintTypes)}"));
+
             return new QuantityToGenerate
             {
                 Name = name,
@@ -80,6 +88,7 @@ namespace Quantify.NET.SourceGenerator
                 TUnit = unitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 TDelta = typeArguments[3].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 TDeltaUnit = typeArguments[4].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TValueConstraints = typeConstraints,
                 UnitNamespace = unitNamespace,
                 UnitName = unitName
             };

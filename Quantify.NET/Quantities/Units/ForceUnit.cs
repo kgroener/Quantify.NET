@@ -1,5 +1,4 @@
 ﻿using Quantify.NET.Numerics;
-using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;

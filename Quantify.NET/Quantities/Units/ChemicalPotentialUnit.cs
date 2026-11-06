@@ -1,7 +1,6 @@
 ﻿using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System;
 using System.Diagnostics.CodeAnalysis;
 
 using CompositeChemicalPotentialUnitFromEnergyUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<

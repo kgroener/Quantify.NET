@@ -3,7 +3,6 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
 using System.Diagnostics.CodeAnalysis;
 
 using CompositeCapacitanceUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<

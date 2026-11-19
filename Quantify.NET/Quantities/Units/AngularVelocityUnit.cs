@@ -71,14 +71,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AngularVelocityUnit CreateFrom(AngleUnit angle, TimeUnit time)
         {
-            var abbreviation = $"{angle.Abbreviation}.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AngularVelocityUnit(
-                    abr,
-                    $"{angle.Name} per {time.Name}",
-                    angle.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(angle, time, static (angleUnit, timeUnit) =>
+            {
+                var abbreviation = $"{angleUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AngularVelocityUnit(
+                        abr,
+                        $"{angleUnit.Name} per {timeUnit.Name}",
+                        angleUnit.FactorToBase / timeUnit.FactorToBase,
+                        false));
+            });
         }
 
 

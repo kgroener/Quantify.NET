@@ -1,0 +1,106 @@
+using System;
+using System.Collections;
+using NUnit.Framework;
+using Quantify.NET.Extensions;
+using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+
+namespace Quantify.NET.Tests.Units
+{
+    public class UnitMetadataAndCompositionTests
+    {
+        [Test]
+        public void Metadata_ExposesRuntimeUnitInformation()
+        {
+            var metadata = LengthUnit.Meter.Metadata;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(metadata, Is.SameAs(LengthUnit.Foot.Metadata));
+                Assert.That(metadata.UnitType, Is.EqualTo(typeof(LengthUnit)));
+                Assert.That(metadata.SIBaseUnit, Is.SameAs(LengthUnit.SIBaseUnit));
+                Assert.That(metadata.BaseUnit, Is.SameAs(LengthUnit.BaseUnit));
+                Assert.That(metadata.Dimensions, Is.EqualTo(LengthUnit.Dimensions));
+                Assert.That(metadata.Units, Does.Contain(LengthUnit.Meter));
+            });
+        }
+
+        [Test]
+        public void AllUnits_ReturnsImmutableCatalog()
+        {
+            var units = (IList)LengthUnit.AllUnits;
+
+            Assert.That(units.IsReadOnly, Is.True);
+            Assert.Throws<NotSupportedException>(() => units.Add(LengthUnit.Meter));
+        }
+
+        [Test]
+        public void Components_DescribeComposedAndAtomicUnits()
+        {
+            var composed = ForceUnit.CreateFrom(MassUnit.Kilo.Gram, AccelerationUnit.Meter.Per.Second.Squared);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(composed.IsComposite, Is.True);
+                Assert.That(composed.Components, Is.EqualTo(new IUnit[] { MassUnit.Kilo.Gram, LengthUnit.Meter, TimeUnit.Second }));
+                Assert.That(composed.TryGetComponents(out var components), Is.True);
+                Assert.That(components, Is.EqualTo(composed.Components));
+                Assert.That(((IList)components!).IsReadOnly, Is.True);
+                Assert.Throws<NotSupportedException>(() => ((IList)components).Add(LengthUnit.Meter));
+
+                Assert.That(LengthUnit.Meter.IsComposite, Is.False);
+                Assert.That(LengthUnit.Meter.Components, Is.EqualTo(new IUnit[] { LengthUnit.Meter }));
+                Assert.That(LengthUnit.Meter.TryGetComponents(out _), Is.False);
+            });
+        }
+
+        [Test]
+        public void CompositeFactories_AreAvailableThroughGenericConstraints()
+        {
+            var forceFromAcceleration = Compose<ForceUnit, MassUnit, AccelerationUnit>(MassUnit.Kilo.Gram, AccelerationUnit.Meter.Per.Second.Squared);
+            var forceFromBaseUnits = Compose<ForceUnit, MassUnit, LengthUnit, TimeUnit>(MassUnit.Kilo.Gram, LengthUnit.Meter, TimeUnit.Second);
+            var centrifugalForce = Compose<CentrifugalForceUnit, MassUnit, LengthUnit, AngleUnit, TimeUnit>(MassUnit.Kilo.Gram, LengthUnit.Meter, AngleUnit.Radian, TimeUnit.Second);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(forceFromAcceleration, Is.SameAs(ForceUnit.CreateFrom(MassUnit.Kilo.Gram, AccelerationUnit.Meter.Per.Second.Squared)));
+                Assert.That(forceFromBaseUnits, Is.SameAs(ForceUnit.CreateFrom(MassUnit.Kilo.Gram, LengthUnit.Meter, TimeUnit.Second)));
+                Assert.That(centrifugalForce, Is.SameAs(CentrifugalForceUnit.CreateFrom(MassUnit.Kilo.Gram, LengthUnit.Meter, AngleUnit.Radian, TimeUnit.Second)));
+            });
+        }
+
+        [Test]
+        public void IsSI_RecognizesExactlyOneSiBaseDimension()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(LengthUnit.Dimensions.IsSI(), Is.True);
+                Assert.That(TemperatureUnit.Dimensions.IsSI(), Is.True);
+                Assert.That(AmountOfSubstanceUnit.Dimensions.IsSI(), Is.True);
+                Assert.That(default(Dimensions).IsSI(), Is.False);
+                Assert.That(AngleUnit.Dimensions.IsSI(), Is.False);
+                Assert.That(AccelerationUnit.Dimensions.IsSI(), Is.False);
+            });
+        }
+
+        private static TComposite Compose<TComposite, TUnit1, TUnit2>(TUnit1 unit1, TUnit2 unit2)
+            where TComposite : class, ICompositeUnit<TUnit1, TUnit2>
+        {
+            return (TComposite)TComposite.CreateFrom(unit1, unit2);
+        }
+
+        private static TComposite Compose<TComposite, TUnit1, TUnit2, TUnit3>(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3)
+            where TComposite : class, ICompositeUnit<TUnit1, TUnit2, TUnit3>
+        {
+            return (TComposite)TComposite.CreateFrom(unit1, unit2, unit3);
+        }
+
+        private static TComposite Compose<TComposite, TUnit1, TUnit2, TUnit3, TUnit4>(TUnit1 unit1, TUnit2 unit2, TUnit3 unit3, TUnit4 unit4)
+            where TComposite : class, ICompositeUnit<TUnit1, TUnit2, TUnit3, TUnit4>
+        {
+            return (TComposite)TComposite.CreateFrom(unit1, unit2, unit3, unit4);
+        }
+    }
+}

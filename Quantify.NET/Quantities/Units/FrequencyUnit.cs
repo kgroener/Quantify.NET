@@ -36,7 +36,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static FrequencyUnit SIBaseUnit { get; } = Per.Second;
         /// <inheritdoc />
-        public static FrequencyUnit BaseUnit { get; } = Per.Second;
+        public static FrequencyUnit BaseUnit { get; } = Hertz;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(-1);
 

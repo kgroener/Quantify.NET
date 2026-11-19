@@ -1,5 +1,4 @@
 ﻿using Quantify.NET.Numerics;
-using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -95,14 +94,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AngularFrequencyUnit CreateFrom(AngleUnit angle, TimeUnit time)
         {
-            var abbreviation = $"{angle.Abbreviation}.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AngularFrequencyUnit(
-                    abr,
-                    $"{angle.Name} per {time.Name}",
-                    angle.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(angle, time, static (angleUnit, timeUnit) =>
+            {
+                var abbreviation = $"{angleUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AngularFrequencyUnit(
+                        abr,
+                        $"{angleUnit.Name} per {timeUnit.Name}",
+                        angleUnit.FactorToBase / timeUnit.FactorToBase,
+                        false));
+            });
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

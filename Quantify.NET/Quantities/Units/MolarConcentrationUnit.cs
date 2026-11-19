@@ -2,8 +2,6 @@
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using static Quantify.NET.Quantities.Units.AmountOfSubstanceUnit;
-
 using CompositeMolarConcentrationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.AmountOfSubstanceUnit,
     Quantify.NET.Quantities.Units.VolumeUnit,
@@ -41,14 +39,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static MolarConcentrationUnit CreateFrom(AmountOfSubstanceUnit amount, VolumeUnit volume)
         {
-            var abbreviation = volume.TryGetLengthComponent(out var length)
-                ? $"{amount.Abbreviation}.{length.Abbreviation}⁻³"
-                : $"{amount.Abbreviation}.{volume.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new MolarConcentrationUnit(
-                abr,
-                $"{amount.Name} per {volume.Name}",
-                amount.FactorToBase / volume.FactorToBase,
-                false));
+            return GetOrAddComposite(amount, volume, static (amountUnit, volumeUnit) =>
+            {
+                var abbreviation = volumeUnit.TryGetLengthComponent(out var length)
+                    ? $"{amountUnit.Abbreviation}.{length.Abbreviation}⁻³"
+                    : $"{amountUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new MolarConcentrationUnit(
+                    abr,
+                    $"{amountUnit.Name} per {volumeUnit.Name}",
+                    amountUnit.FactorToBase / volumeUnit.FactorToBase,
+                    false));
+            });
         }
 
         /// <summary>
@@ -56,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static MolarConcentrationUnit CreateFrom(AmountOfSubstanceUnit amount, LengthUnit length)
         {
-            return CreateFrom(amount, VolumeUnit.CreateFrom(length));
+            return GetOrAddComposite(amount, length, static (amountUnit, lengthUnit) => CreateFrom(amountUnit, VolumeUnit.CreateFrom(lengthUnit)));
         }
 
         static ICompositeUnit<AmountOfSubstanceUnit, VolumeUnit> ICompositeUnit<AmountOfSubstanceUnit, VolumeUnit>.CreateFrom(AmountOfSubstanceUnit unit1, VolumeUnit unit2)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -9,8 +9,10 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Quantify.NET.Extensions;
 using Quantify.NET.Numerics;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -47,6 +49,150 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly object CustomUnitsLock = new();
 
         private static TUnit[]? _unitsCache;
+
+        // ReSharper disable once StaticMemberInGenericType
+        private static IReadOnlyList<TUnit>? _allUnitsCache;
+
+        // ReSharper disable once StaticMemberInGenericType
+        private static LinearConversionCache LinearConversions = new();
+
+        // ReSharper disable once StaticMemberInGenericType
+        private static readonly ConcurrentDictionary<ConversionKey, TUnit> CompositeCache = new();
+
+        // Most recently used conversion from this unit; validated by reference so record copies never reuse it
+        private LinearConversion? _lastConversion;
+
+        private sealed class LinearConversionCache
+        {
+            public object Generation { get; } = new();
+            public ConcurrentDictionary<ConversionKey, LinearConversion> Entries { get; } = new();
+        }
+
+        private readonly struct ConversionKey : IEquatable<ConversionKey>
+        {
+            private readonly object  _u1;
+            private readonly object _u2;
+            private readonly object? _u3;
+            private readonly object? _u4;
+
+            private readonly int _dimensions;
+
+            public ConversionKey(object u1, object u2)
+            {
+                _u1         = u1;
+                _u2         = u2;
+                _u3         = null;
+                _u4         = null;
+                _dimensions = 2;
+            }
+
+            public ConversionKey(object u1, object u2, object u3)
+            {
+                _u1 = u1;
+                _u2 = u2;
+                _u3 = u3;
+                _u4 = null;
+                _dimensions = 3;
+            }
+
+            public ConversionKey(object u1, object u2, object u3, object u4)
+            {
+                _u1         = u1;
+                _u2         = u2;
+                _u3         = u3;
+                _u4         = u4;
+                _dimensions = 4;
+            }
+
+            public bool Equals(ConversionKey other)
+            {
+                if (other._dimensions != _dimensions)
+                {
+                    return false;
+                }
+
+                return _dimensions switch
+                {
+                    2 => ReferenceEquals(_u1, other._u1) && ReferenceEquals(_u2, other._u2),
+                    3 => ReferenceEquals(_u1, other._u1) && ReferenceEquals(_u2, other._u2) && ReferenceEquals(_u3, other._u3),
+                    4 => ReferenceEquals(_u1, other._u1) && ReferenceEquals(_u2, other._u2) && ReferenceEquals(_u3, other._u3) && ReferenceEquals(_u4, other._u4),
+                    _ => false
+                };
+            }
+
+            public override bool Equals(object? obj) => obj is ConversionKey other && Equals(other);
+
+            public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(_u1), RuntimeHelpers.GetHashCode(_u2), RuntimeHelpers.GetHashCode(_u3), RuntimeHelpers.GetHashCode(_u4));
+        }
+
+        /// <summary>
+        ///     A cached linear conversion (value * factor + offset), with factor and offset stored as unevaluated double-double pairs.
+        ///     This keeps the result within rounding of the exact rational conversion, without rational arithmetic at runtime.
+        /// </summary>
+        private sealed class LinearConversion
+        {
+            private readonly double _factorHigh;
+            private readonly double _factorLow;
+            private readonly double _offsetHigh;
+            private readonly double _offsetLow;
+            private readonly bool _isSimpleScale;
+
+            public LinearConversion(object from, object to, object generation)
+            {
+                From = from;
+                To = to;
+                Generation = generation;
+                IsLinear = false;
+            }
+
+            public LinearConversion(object from, object to, object generation, double factorHigh, double factorLow, double offsetHigh, double offsetLow)
+            {
+                From = from;
+                To = to;
+                Generation = generation;
+                IsLinear = true;
+                _factorHigh = factorHigh;
+                _factorLow = factorLow;
+                _offsetHigh = offsetHigh;
+                _offsetLow = offsetLow;
+                _isSimpleScale = factorLow == 0d && offsetHigh == 0d && offsetLow == 0d;
+            }
+
+            public object From { get; }
+            public object To { get; }
+            public object Generation { get; }
+            public bool IsLinear { get; }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public double Apply(double value)
+            {
+                // A single multiplication by an exactly representable factor is correctly rounded
+                if (_isSimpleScale)
+                {
+                    return value * _factorHigh;
+                }
+
+                var product = value * _factorHigh;
+                if (!double.IsFinite(product))
+                {
+                    return product + _offsetHigh;
+                }
+
+                // Error-free product plus the contribution of the low part of the factor
+                var productError = Math.FusedMultiplyAdd(value, _factorHigh, -product) + (value * _factorLow);
+                if (_offsetHigh == 0d && _offsetLow == 0d)
+                {
+                    return product + productError;
+                }
+
+                // Error-free sum of the product and the high part of the offset
+                var sum = product + _offsetHigh;
+                var virtualOffset = sum - product;
+                var sumError = (product - (sum - virtualOffset)) + (_offsetHigh - virtualOffset);
+
+                return sum + (sumError + productError + _offsetLow);
+            }
+        }
 
         static Unit()
         {
@@ -124,27 +270,61 @@ namespace Quantify.NET.Quantities.Units.Base
 
             AddConversion((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
             AddConversion((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
-            Conversions.TryAdd((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
-            Conversions.TryAdd((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
+            TryAddConversion((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
+            TryAddConversion((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
         /// <inheritdoc />
         public static TUnit[] Units => _unitsCache ?? BuildUnitsCache();
 
+        /// <summary>
+        /// Gets an immutable view of all currently registered units.
+        /// </summary>
+        public static IReadOnlyList<TUnit> AllUnits
+        {
+            get
+            {
+                if (_allUnitsCache is not null)
+                {
+                    return _allUnitsCache;
+                }
+
+                BuildUnitsCache();
+                return _allUnitsCache!;
+            }
+        }
+
         private static TUnit[] BuildUnitsCache()
         {
             lock (CustomUnitsLock)
             {
-                return _unitsCache = BaseUnits.Value.Concat(CustomUnits).ToArray();
+                var units = new TUnit[BaseUnits.Value.Length + CustomUnits.Count];
+                BaseUnits.Value.CopyTo(units, 0);
+                CustomUnits.CopyTo(units, BaseUnits.Value.Length);
+                _unitsCache = units;
+                _allUnitsCache = Array.AsReadOnly((TUnit[])units.Clone());
+                return units;
             }
         }
 
         private static void AddConversion((string, string) key, Func<Rational128, Rational128> conversion)
         {
-            if (!Conversions.TryAdd(key, conversion))
+            if (!TryAddConversion(key, conversion))
             {
                 throw new ArgumentException($"A conversion from {key.Item1} to {key.Item2} is already registered.");
             }
+        }
+
+        private static bool TryAddConversion((string, string) key, Func<Rational128, Rational128> conversion)
+        {
+            if (!Conversions.TryAdd(key, conversion))
+            {
+                return false;
+            }
+
+            // In-flight lookups may still populate the old dictionary, but cannot populate the new generation.
+            Interlocked.Exchange(ref LinearConversions, new LinearConversionCache());
+            return true;
         }
 
         internal bool IsMetricPrefixAllowed { get; }
@@ -154,6 +334,39 @@ namespace Quantify.NET.Quantities.Units.Base
         internal TUnit PrefixSource { get; }
 
         Rational128 IUnit.FactorToBase => FactorToBase;
+
+        /// <inheritdoc />
+        public IUnitMetadata Metadata => UnitMetadata<TUnit>.Instance;
+
+        /// <inheritdoc />
+        public IReadOnlyList<IUnit> Components
+        {
+            get
+            {
+                if (TryGetComponents(Abbreviation, out IUnit[]? components, out _))
+                {
+                    return Array.AsReadOnly(components);
+                }
+
+                return Array.AsReadOnly<IUnit>([(TUnit)this]);
+            }
+        }
+
+        /// <inheritdoc />
+        public bool IsComposite => TryGetComponents(Abbreviation, out _, out _);
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out IReadOnlyList<IUnit>? components)
+        {
+            if (TryGetComponents(Abbreviation, out IUnit[]? componentArray, out _))
+            {
+                components = Array.AsReadOnly(componentArray);
+                return true;
+            }
+
+            components = null;
+            return false;
+        }
 
         /// <inheritdoc />
         public virtual bool Equals(Unit<TUnit>? other)
@@ -235,6 +448,12 @@ namespace Quantify.NET.Quantities.Units.Base
             return ParseInternal(s, provider);
         }
 
+        /// <inheritdoc />
+        public static TUnit Parse(ReadOnlySpan<char> s, IFormatProvider? provider = null)
+        {
+            return ParseInternal(s, provider);
+        }
+
         /// <summary>
         ///     Tries to parse a string into a unit.
         /// </summary>
@@ -244,15 +463,21 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
         {
-            bool success = TryParseInternal(s, provider, out var r);
-            if (success)
-            {
-                result = r!;
-                return true;
-            }
+            return TryParseInternal(s, provider, out result);
+        }
 
-            result = null;
-            return false;
+        /// <inheritdoc />
+        public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
+        {
+            return TryParseInternal(s, provider, out result);
+        }
+
+        /// <summary>
+        /// Tries to parse a character span using the current culture.
+        /// </summary>
+        public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out TUnit result)
+        {
+            return TryParseInternal(s, null, out result);
         }
 
         /// <summary>
@@ -309,7 +534,7 @@ namespace Quantify.NET.Quantities.Units.Base
             var abbreviation = $"{prefix.SymbolPrefix}{Abbreviation}";
             if (!UnitCache.ContainsKey(abbreviation))
             {
-                var existingUnit = TUnit.GetUnits().SingleOrDefault(u => u.Abbreviation == abbreviation);
+                var existingUnit = TUnit.GetDeclaredUnits().SingleOrDefault(u => u.Abbreviation == abbreviation);
 
                 if (existingUnit != null)
                 {
@@ -417,7 +642,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
             else
             {
-                formatted = UnitFormatter.Format(Abbreviation, Name, format.ToString());
+                formatted = UnitFormatter.Format(Abbreviation, Name, format);
             }
 
             if (formatted.AsSpan().TryCopyTo(destination))
@@ -438,6 +663,68 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
         public double Convert(double value, TUnit to)
+        {
+            var cache = Volatile.Read(ref LinearConversions);
+            LinearConversion? conversion = _lastConversion;
+            if (conversion is null || !ReferenceEquals(conversion.Generation, cache.Generation) || !ReferenceEquals(conversion.From, this) || !ReferenceEquals(conversion.To, to))
+            {
+                conversion = GetLinearConversion(to, cache);
+                _lastConversion = conversion;
+            }
+
+            return conversion.IsLinear ? conversion.Apply(value) : ConvertExact(value, to);
+        }
+
+        internal bool IsLinearConversion(TUnit to) => GetLinearConversion(to, Volatile.Read(ref LinearConversions)).IsLinear;
+
+        private LinearConversion GetLinearConversion(TUnit to, LinearConversionCache cache)
+        {
+            var key = new ConversionKey(this, to);
+            if (cache.Entries.TryGetValue(key, out LinearConversion? conversion))
+            {
+                return conversion;
+            }
+
+            conversion = CreateLinearConversion(to, cache.Generation);
+            return cache.Entries.GetOrAdd(key, conversion);
+        }
+
+        private LinearConversion CreateLinearConversion(TUnit to, object generation)
+        {
+            if (Conversions.ContainsKey((Abbreviation, to.Abbreviation)) ||
+                Conversions.ContainsKey((Abbreviation, TUnit.BaseUnit.Abbreviation)) ||
+                Conversions.ContainsKey((TUnit.BaseUnit.Abbreviation, to.Abbreviation)) ||
+                FactorToBase == Rational128.Zero ||
+                to.FactorToBase == Rational128.Zero)
+            {
+                return new LinearConversion(this, to, generation);
+            }
+
+            Rational128 factor = FactorToBase / to.FactorToBase;
+            Rational128 offset = (OffsetToBase - to.OffsetToBase) / to.FactorToBase;
+
+            var factorHigh = (double)factor;
+            var offsetHigh = (double)offset;
+
+            if (!double.IsFinite(factorHigh) || !double.IsFinite(offsetHigh))
+            {
+                return new LinearConversion(this, to, generation);
+            }
+
+            var factorLow = (double)(factor - factorHigh);
+            var offsetLow = (double)(offset - offsetHigh);
+
+            return new LinearConversion(this, to, generation, factorHigh, factorLow, offsetHigh, offsetLow);
+        }
+
+        /// <summary>
+        ///     Converts the value to the specified unit using exact rational arithmetic.
+        /// </summary>
+        /// <param name="value"></param>
+        /// <param name="to"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        internal double ConvertExact(double value, TUnit to)
         {
             if (Conversions.TryGetValue((Abbreviation, to.Abbreviation), out Func<Rational128, Rational128>? conversion))
             {
@@ -553,6 +840,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         /// <summary>
         ///     Registers an explicit conversion from one unit to another.
+        ///     Subsequent conversions use the registration, including conversions routed through the base unit.
         /// </summary>
         /// <param name="from"></param>
         /// <param name="to"></param>
@@ -560,6 +848,7 @@ namespace Quantify.NET.Quantities.Units.Base
         public static void RegisterExplicitConversion(TUnit from, TUnit to, Func<Rational128, Rational128> conversion)
         {
             AddConversion((from.Abbreviation, to.Abbreviation), conversion);
+            ArithmeticHelper.ClearSimplificationCache<TUnit>();
         }
 
         /// <summary>
@@ -586,8 +875,10 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
 
                 _unitsCache = null;
+                _allUnitsCache = null;
             }
 
+            ArithmeticHelper.ClearSimplificationCache<TUnit>();
             return unit;
         }
 
@@ -857,7 +1148,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 return components;
             }
 
-            return [this];
+            return [(TUnit)this];
         }
 
         /// <summary>
@@ -904,6 +1195,79 @@ namespace Quantify.NET.Quantities.Units.Base
             return UnitCache.GetOrAdd(abbreviation, creation);
         }
 
+        /// <summary>
+        /// Gets or adds the unit composed from the given component unit, keyed by the component instance.
+        /// Avoids building the composite abbreviation on every call once the composition is known.
+        /// </summary>
+        /// <param name="component"></param>
+        /// <param name="creation"></param>
+        /// <returns></returns>
+        protected static TUnit GetOrAddComposite<TComponent>(TComponent component, Func<TComponent, TUnit> creation)
+            where TComponent : class
+        {
+            var key = new ConversionKey(component, typeof(TComponent));
+            if (CompositeCache.TryGetValue(key, out TUnit? unit))
+            {
+                return unit;
+            }
+
+            return CompositeCache.GetOrAdd(key, creation(component));
+        }
+
+        /// <summary>
+        /// Gets or adds the unit composed of two component units, keyed by their instances.
+        /// Avoids rebuilding composite abbreviations and names on repeated dimensional arithmetic.
+        /// </summary>
+        protected static TUnit GetOrAddComposite<TComponent1, TComponent2>(TComponent1 component1, TComponent2 component2, Func<TComponent1, TComponent2, TUnit> creation)
+            where TComponent1 : class
+            where TComponent2 : class
+        {
+            var key = new ConversionKey(component1, component2);
+            if (CompositeCache.TryGetValue(key, out TUnit? unit))
+            {
+                return unit;
+            }
+
+            return CompositeCache.GetOrAdd(key, creation(component1, component2));
+        }
+
+        /// <summary>
+        /// Gets or adds the unit composed of three component units, keyed by their instances.
+        /// Avoids rebuilding composite abbreviations and names on repeated dimensional arithmetic.
+        /// </summary>
+        protected static TUnit GetOrAddComposite<TComponent1, TComponent2, TComponent3>(TComponent1 component1, TComponent2 component2, TComponent3 component3, Func<TComponent1, TComponent2, TComponent3, TUnit> creation)
+            where TComponent1 : class
+            where TComponent2 : class
+            where TComponent3 : class
+        {
+            var key = new ConversionKey(component1, component2, component3);
+            if (CompositeCache.TryGetValue(key, out TUnit? unit))
+            {
+                return unit;
+            }
+
+            return CompositeCache.GetOrAdd(key, creation(component1, component2, component3));
+        }
+
+        /// <summary>
+        /// Gets or adds the unit composed of four component units, keyed by their instances.
+        /// Avoids rebuilding composite abbreviations and names on repeated dimensional arithmetic.
+        /// </summary>
+        protected static TUnit GetOrAddComposite<TComponent1, TComponent2, TComponent3, TComponent4>(TComponent1 component1, TComponent2 component2, TComponent3 component3, TComponent4 component4, Func<TComponent1, TComponent2, TComponent3, TComponent4, TUnit> creation)
+            where TComponent1 : class
+            where TComponent2 : class
+            where TComponent3 : class
+            where TComponent4 : class
+        {
+            var key = new ConversionKey(component1, component2, component3, component4);
+            if (CompositeCache.TryGetValue(key, out TUnit? unit))
+            {
+                return unit;
+            }
+
+            return CompositeCache.GetOrAdd(key, creation(component1, component2, component3, component4));
+        }
+
         private static bool IsCompositeUnitType(Type i)
         {
             if (!i.IsGenericType)
@@ -923,31 +1287,31 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private static bool TryParseInternal([NotNullWhen(true)] string? s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
         {
-            if (string.IsNullOrEmpty(s))
+            return TryParseInternal(s.AsSpan(), formatProvider, out unit);
+        }
+
+        private static bool TryParseInternal(ReadOnlySpan<char> s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            s = s.Trim();
+            if (s.IsEmpty)
             {
                 unit = null;
                 return false;
             }
 
-            if (formatProvider is null)
-            {
-                if (UnitCache.TryGetValue(s, out unit))
-                {
-                    return true;
-                }
-            }
-
-            var frmt = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
-            s = s.Trim();
-
-            unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, s) == 0 || frmt.CompareInfo.Compare(u.Name, s) == 0);
-
-            if (unit != null)
+            if (TUnit.TryParseDeclaredUnit(s, formatProvider, out unit))
             {
                 return true;
             }
 
-            if (TryGetComponents(s, out _, out unit))
+            var culture = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
+            if (TryFindKnownUnit(s, culture.CompareInfo, matchName: true, out unit))
+            {
+                return true;
+            }
+
+            var unitText = s.ToString();
+            if (TryGetComponents(unitText, out _, out unit))
             {
                 return true;
             }
@@ -955,22 +1319,21 @@ namespace Quantify.NET.Quantities.Units.Base
             // ASCII micro prefix: "um" -> "µm". Only applied when the remainder is a known unit, so canonical matches always take precedence.
             if (s.Length > 1 && s[0] == 'u')
             {
-                var micro = MetricUnitPrefix.Micro.SymbolPrefix + s[1..];
-                unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, micro) == 0);
-                if (unit != null)
+                var micro = MetricUnitPrefix.Micro.SymbolPrefix + unitText[1..];
+                if (TryFindKnownUnit(micro.AsSpan(), culture.CompareInfo, matchName: false, out unit))
                 {
                     return true;
                 }
             }
 
-            var normalized = NormalizeAsciiNotation(s);
-            if (normalized is null || normalized == s)
+            var normalized = NormalizeAsciiNotation(unitText);
+            if (normalized is null || normalized == unitText)
             {
+                unit = null;
                 return false;
             }
 
-            unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, normalized) == 0);
-            if (unit != null)
+            if (TryFindKnownUnit(normalized.AsSpan(), culture.CompareInfo, matchName: false, out unit))
             {
                 return true;
             }
@@ -980,8 +1343,34 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
-            var microNormalized = NormalizeAsciiNotation(s, replaceAsciiMicro: true);
+            var microNormalized = NormalizeAsciiNotation(unitText, replaceAsciiMicro: true);
             return microNormalized is not null && microNormalized != normalized && TryGetComponents(microNormalized, out _, out unit);
+        }
+
+        private static bool TryFindKnownUnit(ReadOnlySpan<char> s, CompareInfo compareInfo, bool matchName, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            foreach (var candidate in BaseUnits.Value)
+            {
+                if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0 ||
+                    (matchName && compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0))
+                {
+                    unit = candidate;
+                    return true;
+                }
+            }
+
+            foreach (var candidate in UnitCache.Values)
+            {
+                if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0 ||
+                    (matchName && compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0))
+                {
+                    unit = candidate;
+                    return true;
+                }
+            }
+
+            unit = null;
+            return false;
         }
 
         /// <summary>
@@ -1062,7 +1451,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private static TUnit[] GenerateUnits()
         {
-            var units = TUnit.GetUnits();
+            var units = TUnit.GetDeclaredUnits();
 
             foreach (var unit in units)
             {
@@ -1077,6 +1466,16 @@ namespace Quantify.NET.Quantities.Units.Base
             if (!TryParseInternal(s, formatProvider, out var unit))
             {
                 throw new ArgumentException($"Unit {s} is not recognized as a valid unit for {typeof(TUnit)}");
+            }
+
+            return unit;
+        }
+
+        private static TUnit ParseInternal(ReadOnlySpan<char> s, IFormatProvider? formatProvider)
+        {
+            if (!TryParseInternal(s, formatProvider, out var unit))
+            {
+                throw new ArgumentException($"Unit {s.ToString()} is not recognized as a valid unit for {typeof(TUnit)}");
             }
 
             return unit;

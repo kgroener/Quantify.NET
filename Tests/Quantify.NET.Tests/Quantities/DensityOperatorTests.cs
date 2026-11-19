@@ -45,5 +45,25 @@ namespace Quantify.NET.Tests.Quantities
 
             OperatorAssert.IsExpected(mass / rho, 0.0025, "m³");
         }
+
+        [Test]
+        public void Mass_DividedByVolume_CreatesEquivalentDensity()
+        {
+            var mass = new Mass(2, MassUnit.Kilo.Gram);
+            var volume = new Volume(4, VolumeUnit.Liter);
+
+            var result = mass / volume;
+
+            Assert.That(result.ConvertTo(KgPerCubicMeter).Value, Is.EqualTo(500).Within(1).Ulps);
+        }
+
+        [Test]
+        public void DensityUnit_CreateFrom_ReusesComponentCachedUnit()
+        {
+            var first = DensityUnit.CreateFrom(MassUnit.Kilo.Gram, VolumeUnit.Liter);
+            var second = DensityUnit.CreateFrom(MassUnit.Kilo.Gram, VolumeUnit.Liter);
+
+            Assert.That(second, Is.SameAs(first));
+        }
     }
 }

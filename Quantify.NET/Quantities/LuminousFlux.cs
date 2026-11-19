@@ -1,12 +1,7 @@
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Numerics;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using Quantify.NET.Attributes;
-using System.Threading.Tasks;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 

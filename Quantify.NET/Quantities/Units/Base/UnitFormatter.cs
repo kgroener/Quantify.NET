@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,9 +24,9 @@ namespace Quantify.NET.Quantities.Units.Base
     {
         private const string SuperscriptDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
-        public static string Format(string abbreviation, string name, string? format)
+        public static string Format(string abbreviation, string name, ReadOnlySpan<char> format)
         {
-            if (string.IsNullOrEmpty(format))
+            if (format.IsEmpty)
             {
                 return abbreviation;
             }
@@ -45,8 +46,18 @@ namespace Quantify.NET.Quantities.Units.Base
 
             if ((fraction || separator != ".") && !abbreviation.Contains('/'))
             {
-                var tokens = abbreviation.Split('.').Select(ParseToken).ToList();
-                result = fraction ? FormatFraction(tokens, separator) : string.Join(separator, tokens.Select(t => FormatToken(t.Unit, t.Power)));
+                // Fast path: the overwhelming majority of units are a single token (e.g. "m", "kg", "Hz"), so
+                // avoid the Split/LINQ pipeline below and parse/format that single token directly.
+                if (abbreviation.IndexOf('.') < 0)
+                {
+                    var (unit, power) = ParseToken(abbreviation);
+                    result = fraction && power < 0 ? $"1/{FormatToken(unit, -power)}" : FormatToken(unit, power);
+                }
+                else
+                {
+                    var tokens = abbreviation.Split('.').Select(ParseToken).ToList();
+                    result = fraction ? FormatFraction(tokens, separator) : string.Join(separator, tokens.Select(t => FormatToken(t.Unit, t.Power)));
+                }
             }
 
             return ascii ? ToAscii(result) : result;
@@ -95,6 +106,23 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private static string ToAscii(string value)
         {
+            // Fast path: most abbreviations (e.g. "m", "kg", "N") contain no characters that need ASCII
+            // conversion at all, so avoid allocating a StringBuilder for them.
+            bool needsConversion = false;
+            foreach (char c in value)
+            {
+                if (c == '⁻' || c == '·' || c == 'µ' || c == 'μ' || SuperscriptDigits.Contains(c))
+                {
+                    needsConversion = true;
+                    break;
+                }
+            }
+
+            if (!needsConversion)
+            {
+                return value;
+            }
+
             var builder = new StringBuilder(value.Length + 4);
             for (int i = 0; i < value.Length; i++)
             {

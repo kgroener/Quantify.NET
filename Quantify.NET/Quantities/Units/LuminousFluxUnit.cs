@@ -56,14 +56,17 @@ namespace Quantify.NET.Quantities.Units
         /// units.</returns>
         public static LuminousFluxUnit CreateFrom(LuminousIntensityUnit unit1, SolidAngleUnit unit2)
         {
-            string abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new LuminousFluxUnit(
-                    abr,
-                    $"{unit1.Name} {unit2.Name}",
-                    unit1.FactorToBase * unit2.FactorToBase,
-                    false));
+            return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
+            {
+                string abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new LuminousFluxUnit(
+                        abr,
+                        $"{u1.Name} {u2.Name}",
+                        u1.FactorToBase * u2.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<LuminousIntensityUnit, SolidAngleUnit> ICompositeUnit<LuminousIntensityUnit, SolidAngleUnit>.CreateFrom(LuminousIntensityUnit unit1, SolidAngleUnit unit2)

@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.Numerics;
-using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using Quantify.NET.Values;
 
@@ -26,7 +25,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
         IEquatable<TSelf>,
         IComparable<TSelf>,
         ISpanFormattable,
-        IParsable<TSelf>
+        ISpanParsable<TSelf>
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit>
         where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
         where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>

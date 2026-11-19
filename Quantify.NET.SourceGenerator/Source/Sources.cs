@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
@@ -77,6 +77,21 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public int CompareTo(#{QUANTITY_TYPE}# other)
         {
+            if (Unit is null && other.Unit is null)
+            {
+                return Value.CompareTo(other.Value);
+            }
+
+            if (Unit is null)
+            {
+                return -1;
+            }
+
+            if (other.Unit is null)
+            {
+                return 1;
+            }
+
             var converted = other.ConvertTo(Unit);
 
             bool isAlmostEqual = Value.IsEqualWithinTolerance(converted.Value);
@@ -86,12 +101,22 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public bool IsSameAs(#{QUANTITY_TYPE}# other)
         {
+            if (Unit is null || other.Unit is null)
+            {
+                return Unit is null && other.Unit is null && Value.IsEqualWithinTolerance(other.Value);
+            }
+
             return this.IsSameAs<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(other);
         }
 
         /// <inheritdoc />
         public bool Equals(#{QUANTITY_TYPE}# other)
         {
+            if (Unit is null || other.Unit is null)
+            {
+                return Unit is null && other.Unit is null && Value.IsEqualWithinTolerance(other.Value);
+            }
+
             return Value.IsEqualWithinTolerance(other.Value) && Unit.Equals(other.Unit);
         }
 
@@ -167,6 +192,28 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
+        public static #{QUANTITY_TYPE}# Parse(ReadOnlySpan<char> s, IFormatProvider? provider)
+        {
+            return QuantityHelper.Parse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider);
+        }
+
+        /// <summary>
+        /// Parses a character span using the current culture.
+        /// </summary>
+        public static #{QUANTITY_TYPE}# Parse(ReadOnlySpan<char> s)
+        {
+            return Parse(s, null);
+        }
+
+        /// <summary>
+        /// Parses a character span using the specified culture.
+        /// </summary>
+        public static #{QUANTITY_TYPE}# Parse(ReadOnlySpan<char> s, CultureInfo culture)
+        {
+            return Parse(s, (IFormatProvider)culture);
+        }
+
+        /// <inheritdoc />
         public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
         {
             return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, null, out result);
@@ -182,6 +229,28 @@ namespace #{NAMESPACE}#
         public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
         {
             return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider, out result);
+        }
+
+        /// <inheritdoc />
+        public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
+        {
+            return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider, out result);
+        }
+
+        /// <summary>
+        /// Tries to parse a character span using the current culture.
+        /// </summary>
+        public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
+        {
+            return TryParse(s, null, out result);
+        }
+
+        /// <summary>
+        /// Tries to parse a character span using the specified culture.
+        /// </summary>
+        public static bool TryParse(ReadOnlySpan<char> s, CultureInfo culture, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
+        {
+            return TryParse(s, (IFormatProvider)culture, out result);
         }
 
         /// <inheritdoc />
@@ -271,6 +340,8 @@ namespace #{NAMESPACE}#
         {
             return self.Value;
         }
+
+        #{GENERIC_QUANTITY_METHODS}#
     }
 }
 ";
@@ -328,10 +399,18 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        static #{UNIT_NAME}#[] IUnitMetadata<#{UNIT_NAME}#>.GetUnits()
+        static #{UNIT_NAME}#[] IUnitMetadata<#{UNIT_NAME}#>.GetDeclaredUnits()
         {
             return [
                 #{UNITS}#]; 
+        }
+
+        static bool IUnitMetadata<#{UNIT_NAME}#>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{UNIT_NAME}# result)
+        {
+            var compareInfo = (provider as CultureInfo ?? CultureInfo.CurrentCulture).CompareInfo;
+            #{DECLARED_UNIT_PARSER}#
+            result = null;
+            return false;
         }
 
         /// <summary>
@@ -657,9 +736,80 @@ namespace #{NAMESPACE}#
 }
 ";
 
+
+
+        public static string? GetQuantityExtensionsSource(QuantityToGenerate quantity)
+        {
+            var builder = new StringBuilder();
+            builder.AppendLine(
+                """
+                using System.Numerics;
+                using Quantify.NET.Quantities;
+                using Quantify.NET.Quantities.Units;
+                
+                namespace Quantify.NET.Extensions
+                {
+                    public static partial class QuantityExtensions
+                    {
+                        /// <summary>
+                        /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
+                        /// </summary>
+                        public static #{QUANTITY_TYPE}# As#{QUANTITY_GENERIC_TYPE}#(this #{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit) 
+                            #{VALUE_TYPE_CONSTRAINTS}#
+                            => #{QUANTITY_TYPE}#.Of(value, unit);
+                    }
+                }                      
+                """);
+
+
+            if (quantity.TValue?.StartsWith("T") == true)
+            {
+                builder.Replace("#{QUANTITY_GENERIC_TYPE}#", $"<{quantity.TValue}>");
+            }
+            else
+            {
+                return null;
+            }
+
+            return builder
+                .Replace("#{NAMESPACE}#", quantity.Namespace!)
+                .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)
+                .Replace("#{QUANTITY_NAME}#", quantity.Name!)
+                .Replace("#{QUANTITY_TYPE}#", quantity.TSelf!)
+                .Replace("#{QUANTITY_VALUE}#", quantity.TValue!)
+                .Replace("#{VALUE_TYPE_CONSTRAINTS}#", quantity.TValueConstraints!)
+                .Replace("#{QUANTITY_UNIT}#", quantity.TUnit!)
+                .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
+                .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit!)
+                .ToString();
+        }
+
         public static string GetQuantitySource(QuantityToGenerate quantity)
         {
             var builder = new StringBuilder(QuantitySource);
+
+            if (quantity.TValue?.StartsWith("T") == true)
+            {
+                builder.Replace("#{GENERIC_QUANTITY_METHODS}#",
+                    """
+                    /// <summary>
+                            /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
+                            /// </summary>
+                            public static implicit operator #{QUANTITY_NAME}#(#{QUANTITY_TYPE}# value) => new #{QUANTITY_NAME}#(double.CreateChecked(value.Value), value.Unit);
+                            
+                            /// <summary>
+                            /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
+                            /// </summary>
+                            public static explicit operator #{QUANTITY_TYPE}#(#{QUANTITY_NAME}# value) => Of(#{QUANTITY_VALUE}#.CreateChecked(value.Value), value.Unit);
+                            
+                    """);
+            }
+            else
+            {
+                builder.Replace("#{GENERIC_QUANTITY_METHODS}#", string.Empty);
+            }
+
+
             var source = builder
                 .Replace("#{NAMESPACE}#", quantity.Namespace!)
                 .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)
@@ -710,17 +860,31 @@ namespace #{NAMESPACE}#
             }
 
             var unitsStringBuilder = new StringBuilder();
+            var declaredUnitParser = new StringBuilder();
+            var parserIndex = 0;
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
-                unitsStringBuilder.Append(u).Append(", ");
+                AppendUnit(u);
                 foreach (var alias in unit.AliasUnits[u])
                 {
                     string aliasName = alias.Name != null ? $"\"{alias.Name}\"" : "null";
-                    unitsStringBuilder.Append($"{u}.GetAlias(\"{alias.Abbreviation}\", {aliasName})").Append(", ");
+                    AppendUnit($"{u}.GetAlias(\"{alias.Abbreviation}\", {aliasName})");
                 }
 
                 unitsStringBuilder.AppendLine().Append("                ");
+            }
+
+            void AppendUnit(string expression)
+            {
+                unitsStringBuilder.Append(expression).Append(", ");
+                declaredUnitParser.AppendLine($"var unit{parserIndex} = {expression};").Append("            ");
+                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, unit{parserIndex}.Abbreviation.AsSpan(), CompareOptions.None) == 0 || compareInfo.Compare(s, unit{parserIndex}.Name.AsSpan(), CompareOptions.None) == 0)").Append("            ");
+                declaredUnitParser.AppendLine("{").Append("                ");
+                declaredUnitParser.AppendLine($"result = unit{parserIndex};").Append("                ");
+                declaredUnitParser.AppendLine("return true;").Append("            ");
+                declaredUnitParser.AppendLine("}").Append("            ");
+                parserIndex++;
             }
 
             var source = builder
@@ -732,6 +896,7 @@ namespace #{NAMESPACE}#
                 .Replace("#{COMPOSITE_UNIT_INTERFACES}#", compositeUnitInterfaces.ToString())
                 .Replace("#{PREFIXABLE_UNIT_IMPLEMENTATIONS}#", prefixableUnitImplementations.ToString())
                 .Replace("#{UNITS}#", unitsStringBuilder.ToString())
+                .Replace("#{DECLARED_UNIT_PARSER}#", declaredUnitParser.ToString())
                 .ToString();
 
             return source;

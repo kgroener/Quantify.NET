@@ -24,9 +24,14 @@ namespace Quantify.NET.Quantities
         public static Area operator *(Length left, Length right)
         {
             var unit = left.Unit;
-            var convertedRight = right.ConvertTo(unit);
+            var rightValue = ReferenceEquals(unit, right.Unit)
+                ? right.Value
+                : right.ConvertTo(unit).Value;
+            var areaUnit = ReferenceEquals(unit, LengthUnit.SIBaseUnit)
+                ? AreaUnit.SIBaseUnit
+                : AreaUnit.CreateFrom(unit).Simplify();
 
-            return Area.Of(left.Value * convertedRight.Value, AreaUnit.CreateFrom(unit).Simplify());
+            return Area.Of(left.Value * rightValue, areaUnit);
         }
 
         /// <summary>
@@ -70,9 +75,14 @@ namespace Quantify.NET.Quantities
         public static Area<TValue> operator *(Length<TValue> left, Length<TValue> right)
         {
             var unit = left.Unit;
-            var convertedRight = right.ConvertTo(unit);
+            var rightValue = ReferenceEquals(unit, right.Unit)
+                ? right.Value
+                : right.ConvertTo(unit).Value;
+            var areaUnit = ReferenceEquals(unit, LengthUnit.Meter)
+                ? AreaUnit.SIBaseUnit
+                : AreaUnit.CreateFrom(unit).Simplify();
 
-            return Area<TValue>.Of(left.Value * convertedRight.Value, AreaUnit.CreateFrom(unit).Simplify());
+            return Area<TValue>.Of(left.Value * rightValue, areaUnit);
         }
 
         /// <summary>

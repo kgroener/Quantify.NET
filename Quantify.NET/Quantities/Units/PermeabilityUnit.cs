@@ -77,14 +77,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static PermeabilityUnit CreateFrom(InductanceUnit inductance, LengthUnit length)
         {
-            var abbreviation = $"{inductance.Abbreviation}.{length.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PermeabilityUnit(
-                    abr,
-                    $"{inductance.Name} per {length.Name}",
-                    inductance.FactorToBase / length.FactorToBase,
-                    false));
+            return GetOrAddComposite(inductance, length, static (inductanceUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{inductanceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PermeabilityUnit(
+                        abr,
+                        $"{inductanceUnit.Name} per {lengthUnit.Name}",
+                        inductanceUnit.FactorToBase / lengthUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -92,14 +95,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static PermeabilityUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit current)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}.{time.Abbreviation}⁻².{current.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PermeabilityUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} per {time.Name} squared per {current.Name} squared",
-                    mass.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * current.FactorToBase * current.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, current, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻².{component4.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PermeabilityUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name} squared per {component4.Name} squared",
+                        component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<InductanceUnit, LengthUnit> ICompositeUnit<InductanceUnit, LengthUnit>.CreateFrom(InductanceUnit unit1, LengthUnit unit2)

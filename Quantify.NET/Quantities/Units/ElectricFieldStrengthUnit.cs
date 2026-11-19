@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -119,14 +114,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricFieldStrengthUnit CreateFrom(ElectricPotentialDifferenceUnit electricPotentialDifference, LengthUnit length)
         {
-            var abbreviation = $"{electricPotentialDifference.Abbreviation}.{length.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricFieldStrengthUnit(
-                    abr,
-                    $"{electricPotentialDifference.Name} per {length.Name}",
-                    electricPotentialDifference.FactorToBase / length.FactorToBase,
-                    false));
+            return GetOrAddComposite(electricPotentialDifference, length, static (electricPotentialDifferenceUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{electricPotentialDifferenceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricFieldStrengthUnit(
+                        abr,
+                        $"{electricPotentialDifferenceUnit.Name} per {lengthUnit.Name}",
+                        electricPotentialDifferenceUnit.FactorToBase / lengthUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -139,14 +137,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricFieldStrengthUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}.{time.Abbreviation}⁻³.{electricCurrent.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricFieldStrengthUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} per {time.Name} cubed {electricCurrent.Name}",
-                    mass.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricFieldStrengthUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name} cubed {component4.Name}",
+                        component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -157,14 +158,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricFieldStrengthUnit CreateFrom(ForceUnit force, ElectricChargeUnit electricCharge)
         {
-            var abbreviation = $"{force.Abbreviation}.{electricCharge.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricFieldStrengthUnit(
-                    abr,
-                    $"{force.Name} per {electricCharge.Name}",
-                    force.FactorToBase / electricCharge.FactorToBase,
-                    false));
+            return GetOrAddComposite(force, electricCharge, static (forceUnit, electricChargeUnit) =>
+            {
+                var abbreviation = $"{forceUnit.Abbreviation}.{electricChargeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricFieldStrengthUnit(
+                        abr,
+                        $"{forceUnit.Name} per {electricChargeUnit.Name}",
+                        forceUnit.FactorToBase / electricChargeUnit.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3, ElectricCurrentUnit unit4)

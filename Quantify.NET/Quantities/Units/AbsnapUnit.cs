@@ -36,13 +36,16 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static AbsnapUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁵";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbsnapUnit(
-                    abr,
-                    $"{length.Name} {time.Name} to the fifth power",
-                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁵";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbsnapUnit(
+                        abr,
+                        $"{lengthUnit.Name} {timeUnit.Name} to the fifth power",
+                        lengthUnit.FactorToBase * (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -50,7 +53,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static AbsnapUnit[] IUnitMetadata<AbsnapUnit>.GetUnits()
+        static AbsnapUnit[] IUnitMetadata<AbsnapUnit>.GetDeclaredUnits()
         {
             return [];
         }

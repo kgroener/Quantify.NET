@@ -1,9 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using System.Diagnostics.Metrics;
-using System.Runtime.CompilerServices;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using CompositeVolumeFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.VolumeUnit,
@@ -138,8 +135,11 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static VolumeFlowUnit CreateFrom(VolumeUnit unit1, TimeUnit unit2)
         {
-            var abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new VolumeFlowUnit(abr, $"{unit1.Name} per {unit2.Name}", unit1.FactorToBase / unit2.FactorToBase, false));
+            return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
+            {
+                var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new VolumeFlowUnit(abr, $"{u1.Name} per {u2.Name}", u1.FactorToBase / u2.FactorToBase, false));
+            });
         }
 
         /// <summary>
@@ -150,12 +150,15 @@ namespace Quantify.NET.Quantities.Units
         /// <returns>A cached or newly created <see cref="VolumeFlowUnit"/> representing cubic <paramref name="unit1"/> per <paramref name="unit2"/>.</returns>
         public static VolumeFlowUnit CreateFrom(LengthUnit unit1, TimeUnit unit2)
         {
-            var abbreviation = $"{unit1.Abbreviation}³.{unit2.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new VolumeFlowUnit(
-                abr,
-                $"cubic {unit1.Name} per {unit2.Name}",
-                unit1.FactorToBase * unit1.FactorToBase * unit1.FactorToBase / unit2.FactorToBase,
-                false));
+            return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
+            {
+                var abbreviation = $"{u1.Abbreviation}³.{u2.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new VolumeFlowUnit(
+                    abr,
+                    $"cubic {u1.Name} per {u2.Name}",
+                    u1.FactorToBase * u1.FactorToBase * u1.FactorToBase / u2.FactorToBase,
+                    false));
+            });
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

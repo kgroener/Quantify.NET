@@ -116,7 +116,7 @@ namespace Quantify.NET.Quantities
         /// <param name="v"></param>
         public static implicit operator Voltage(ElectricPotentialDifference v)
         {
-            return new Voltage(v.Value, v.Unit);
+            return Voltage.Of(v.ConvertToBaseUnit().Value, VoltageUnit.BaseUnit);
         }
 
         /// <summary>
@@ -179,7 +179,7 @@ namespace Quantify.NET.Quantities
         /// <param name="v"></param>
         public static implicit operator Voltage<TValue>(ElectricPotentialDifference<TValue> v)
         {
-            return new Voltage<TValue>(v.Value, v.Unit);
+            return Voltage<TValue>.Of(v.ConvertToBaseUnit().Value, VoltageUnit.BaseUnit);
         }
 
         /// <summary>
@@ -208,7 +208,7 @@ namespace Quantify.NET.Quantities
     ///     Voltage is commonly used to describe an <see cref="ElectricPotentialDifference" />
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct Voltage : IQuantity<Voltage, double, ElectricPotentialDifferenceUnit>
+    public readonly partial struct Voltage : IQuantity<Voltage, double, VoltageUnit>
     {
         /// <summary>
         ///     Implicitly converts this quantity to the electric potential difference type
@@ -216,7 +216,7 @@ namespace Quantify.NET.Quantities
         /// <param name="v"></param>
         public static implicit operator ElectricPotentialDifference(Voltage v)
         {
-            return new ElectricPotentialDifference(v.Value, v.Unit);
+            return ElectricPotentialDifference.Of(v.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
         }
     }
 
@@ -224,7 +224,7 @@ namespace Quantify.NET.Quantities
     ///     Voltage is commonly used to describe an <see cref="ElectricPotentialDifference{TValue}" />
     /// </summary>
     [GeneratedQuantity]
-    public readonly partial struct Voltage<TValue> : IQuantity<Voltage<TValue>, TValue, ElectricPotentialDifferenceUnit>
+    public readonly partial struct Voltage<TValue> : IQuantity<Voltage<TValue>, TValue, VoltageUnit>
         where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
     {
         /// <summary>
@@ -233,7 +233,7 @@ namespace Quantify.NET.Quantities
         /// <param name="v"></param>
         public static implicit operator ElectricPotentialDifference<TValue>(Voltage<TValue> v)
         {
-            return new ElectricPotentialDifference<TValue>(v.Value, v.Unit);
+            return ElectricPotentialDifference<TValue>.Of(v.ConvertToBaseUnit().Value, ElectricPotentialDifferenceUnit.BaseUnit);
         }
     }
 }

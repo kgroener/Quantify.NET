@@ -1,13 +1,7 @@
 ﻿using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using CompositeCompressibilityUnitFromAreaBuilder =
     Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.AreaUnit,
@@ -159,13 +153,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static CompressibilityUnit CreateFrom(AreaUnit area, ForceUnit force)
         {
-            var abbreviation = $"{area.Abbreviation}.{force.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                    abr => new CompressibilityUnit(
-                    abr,
-                    $"{area.Name} per {force.Name}",
-                    area.FactorToBase / force.FactorToBase,
-                    false));
+            return GetOrAddComposite(area, force, static (areaUnit, forceUnit) =>
+            {
+                var abbreviation = $"{areaUnit.Abbreviation}.{forceUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                        abr => new CompressibilityUnit(
+                        abr,
+                        $"{areaUnit.Name} per {forceUnit.Name}",
+                        areaUnit.FactorToBase / forceUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -176,7 +173,7 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static CompressibilityUnit CreateFrom(LengthUnit length, ForceUnit force)
         {
-            return CreateFrom(AreaUnit.CreateFrom(length), force);
+            return GetOrAddComposite(length, force, static (lengthUnit, forceUnit) => CreateFrom(AreaUnit.CreateFrom(lengthUnit), forceUnit));
         }
 
         /// <summary>
@@ -188,13 +185,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static CompressibilityUnit CreateFrom(LengthUnit length, TimeUnit time, MassUnit mass)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}².{mass.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                abr => new CompressibilityUnit(
-                    abr,
-                    $"{length.Name} {time.Name} squared per {mass.Name}",
-                    length.FactorToBase * time.FactorToBase * time.FactorToBase / mass.FactorToBase,
-                    false));
+            return GetOrAddComposite(length, time, mass, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                    abr => new CompressibilityUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<LengthUnit, ForceUnit> ICompositeUnit<LengthUnit, ForceUnit>.CreateFrom(LengthUnit unit1, ForceUnit unit2)

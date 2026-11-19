@@ -1,6 +1,5 @@
 ﻿using System;
 using Quantify.NET.Numerics;
-using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base
@@ -58,7 +57,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return this;
         }
 
-        static None[] IUnitMetadata<None>.GetUnits()
+        static None[] IUnitMetadata<None>.GetDeclaredUnits()
         {
             return [];
         }

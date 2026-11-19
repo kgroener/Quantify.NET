@@ -139,7 +139,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Energy(6.62607015e-34, EnergyUnit.BaseUnit);
             var right = new Frequency(1, FrequencyUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 6.62607015e-34, "J.s");
+            OperatorAssert.IsExpected(left / right, 6.62607015e-34, "J.Hz⁻¹");
         }
 
         [Test]

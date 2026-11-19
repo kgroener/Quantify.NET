@@ -63,14 +63,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static ThermalResistivityUnit CreateFrom(TemperatureDifferenceUnit temperature, LengthUnit length, PowerUnit power)
         {
-            var abbreviation = $"{temperature.Abbreviation}.{length.Abbreviation}.{power.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ThermalResistivityUnit(
-                    abr,
-                    $"{temperature.Name} {length.Name} per {power.Name}",
-                    temperature.FactorToBase * length.FactorToBase / power.FactorToBase,
-                    false));
+            return GetOrAddComposite(temperature, length, power, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ThermalResistivityUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<IntermediateComposedUnit<TemperatureDifferenceUnit, LengthUnit>, PowerUnit> ICompositeUnit<IntermediateComposedUnit<TemperatureDifferenceUnit, LengthUnit>, PowerUnit>.CreateFrom(

@@ -60,14 +60,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static PressureGradientUnit CreateFrom(PressureUnit pressure, LengthUnit length)
         {
-            var abbreviation = $"{pressure.Abbreviation}.{length.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PressureGradientUnit(
-                    abr,
-                    $"{pressure.Name} per {length.Name}",
-                    pressure.FactorToBase / length.FactorToBase,
-                    false));
+            return GetOrAddComposite(pressure, length, static (pressureUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{pressureUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PressureGradientUnit(
+                        abr,
+                        $"{pressureUnit.Name} per {lengthUnit.Name}",
+                        pressureUnit.FactorToBase / lengthUnit.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<PressureUnit, LengthUnit> ICompositeUnit<PressureUnit, LengthUnit>.CreateFrom(PressureUnit unit1, LengthUnit unit2)

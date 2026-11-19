@@ -1,14 +1,8 @@
 ﻿using Quantify.NET.Attributes;
-using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using CompositeElectricalResistanceUnitFromMassUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
     Quantify.NET.Quantities.Units.MassUnit, 
     Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
@@ -85,14 +79,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricalResistanceUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻³.{electricCurrent.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricalResistanceUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} cubed {electricCurrent.Name} squared",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase * electricCurrent.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricalResistanceUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} cubed {component4.Name} squared",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3, ElectricCurrentUnit unit4)

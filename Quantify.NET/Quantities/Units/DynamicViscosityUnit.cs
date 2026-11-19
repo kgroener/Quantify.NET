@@ -127,22 +127,25 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static DynamicViscosityUnit CreateFrom(PressureUnit pressure, TimeUnit time)
         {
-            if (pressure.TryGetComponents(out ForceUnit? force, out AreaUnit? area))
+            return GetOrAddComposite(pressure, time, static (pressureUnit, timeUnit) =>
             {
-                return CreateFrom(force, time, area);
-            }
+                if (pressureUnit.TryGetComponents(out ForceUnit? force, out AreaUnit? area))
+                {
+                    return CreateFrom(force, timeUnit, area);
+                }
 
-            if (pressure.TryGetComponents(out MassUnit? mass, out LengthUnit? length, out _))
-            {
-                return CreateFrom(mass, length, time);
-            }
+                if (pressureUnit.TryGetComponents(out MassUnit? mass, out LengthUnit? length, out _))
+                {
+                    return CreateFrom(mass, length, timeUnit);
+                }
 
-            var abbreviation = $"{pressure.Abbreviation}.{time.Abbreviation}";
-            return GetOrAdd(abbreviation, abr => new DynamicViscosityUnit(
-                abr,
-                $"{pressure.Name} {time.Name}",
-                pressure.FactorToBase * time.FactorToBase,
-                false));
+                var abbreviation = $"{pressureUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                return GetOrAdd(abbreviation, abr => new DynamicViscosityUnit(
+                    abr,
+                    $"{pressureUnit.Name} {timeUnit.Name}",
+                    pressureUnit.FactorToBase * timeUnit.FactorToBase,
+                    false));
+            });
         }
 
         /// <summary>
@@ -154,12 +157,15 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static DynamicViscosityUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}⁻¹.{time.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new DynamicViscosityUnit(
-                abr,
-                $"{mass.Name} per {length.Name} {time.Name}",
-                mass.FactorToBase / (length.FactorToBase * time.FactorToBase),
-                false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new DynamicViscosityUnit(
+                    abr,
+                    $"{component1.Name} per {component2.Name} {component3.Name}",
+                    component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase),
+                    false));
+            });
         }
 
         /// <summary>
@@ -171,12 +177,15 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static DynamicViscosityUnit CreateFrom(ForceUnit force, TimeUnit time, AreaUnit area)
         {
-            var abbreviation = $"{force.Abbreviation}.{time.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new DynamicViscosityUnit(
-                abr,
-                $"{force.Name} {time.Name} per {area.Name}",
-                force.FactorToBase * time.FactorToBase / area.FactorToBase,
-                false));
+            return GetOrAddComposite(force, time, area, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new DynamicViscosityUnit(
+                    abr,
+                    $"{component1.Name} {component2.Name} per {component3.Name}",
+                    component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                    false));
+            });
         }
 
         /// <summary>
@@ -188,7 +197,10 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static DynamicViscosityUnit CreateFrom(ForceUnit force, TimeUnit time, LengthUnit length)
         {
-            return CreateFrom(force, time, AreaUnit.CreateFrom(length));
+            return GetOrAddComposite(force, time, length, static (component1, component2, component3) =>
+            {
+                return CreateFrom(component1, component2, AreaUnit.CreateFrom(component3));
+            });
         }
 
         static ICompositeUnit<PressureUnit, TimeUnit> ICompositeUnit<PressureUnit, TimeUnit>.CreateFrom(PressureUnit unit1, TimeUnit unit2)

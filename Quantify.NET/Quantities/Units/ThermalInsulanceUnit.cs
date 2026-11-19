@@ -126,7 +126,10 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static ThermalInsulanceUnit CreateFrom(LengthUnit length, TemperatureDifferenceUnit temperature, PowerUnit power)
         {
-            return CreateFrom(AreaUnit.CreateFrom(length), temperature, power);
+            return GetOrAddComposite(length, temperature, power, static (component1, component2, component3) =>
+            {
+                return CreateFrom(AreaUnit.CreateFrom(component1), component2, component3);
+            });
         }
 
         /// <summary>
@@ -134,14 +137,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static ThermalInsulanceUnit CreateFrom(AreaUnit area, TemperatureDifferenceUnit temperature, PowerUnit power)
         {
-            var abbreviation = $"{area.Abbreviation}.{temperature.Abbreviation}.{power.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ThermalInsulanceUnit(
-                    abr,
-                    $"{area.Name} {temperature.Name} per {power.Name}",
-                    area.FactorToBase * temperature.FactorToBase / power.FactorToBase,
-                    false));
+            return GetOrAddComposite(area, temperature, power, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ThermalInsulanceUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<AreaUnit, TemperatureDifferenceUnit, PowerUnit> ICompositeUnit<AreaUnit, TemperatureDifferenceUnit, PowerUnit>.CreateFrom(AreaUnit unit1, TemperatureDifferenceUnit unit2, PowerUnit unit3)

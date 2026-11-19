@@ -50,11 +50,14 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static SnapUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻⁴";
-            return GetOrAdd(abbreviation, abr => new SnapUnit(
-                abr,
-                $"{length.Name} per {time.Name} to the fourth power",
-                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻⁴";
+                return GetOrAdd(abbreviation, abr => new SnapUnit(
+                    abr,
+                    $"{lengthUnit.Name} per {timeUnit.Name} to the fourth power",
+                    lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -62,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static SnapUnit[] IUnitMetadata<SnapUnit>.GetUnits()
+        static SnapUnit[] IUnitMetadata<SnapUnit>.GetDeclaredUnits()
         {
             return [];
         }

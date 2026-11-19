@@ -36,16 +36,19 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static AbserkUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁴";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbserkUnit(
-                    abr,
-                    $"{length.Name} {time.Name} to the fourth power",
-                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁴";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbserkUnit(
+                        abr,
+                        $"{lengthUnit.Name} {timeUnit.Name} to the fourth power",
+                        lengthUnit.FactorToBase * (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+            });
         }
 
-        static AbserkUnit[] IUnitMetadata<AbserkUnit>.GetUnits()
+        static AbserkUnit[] IUnitMetadata<AbserkUnit>.GetDeclaredUnits()
         {
             return [];
         }

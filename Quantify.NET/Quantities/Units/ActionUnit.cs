@@ -132,20 +132,23 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ActionUnit CreateFrom(EnergyUnit energy, FrequencyUnit frequency)
         {
-            // Avoid units like "Joule per per second"
-            if (frequency.TryGetTimeComponent(out var time))
+            return GetOrAddComposite(energy, frequency, static (energyUnit, frequencyUnit) =>
             {
-                return CreateFrom(energy, time);
-            }
+                // Avoid units like "Joule per per second"
+                if (frequencyUnit.TryGetTimeComponent(out var time))
+                {
+                    return CreateFrom(energyUnit, time);
+                }
 
-            var abbreviation = $"{energy.Abbreviation}.{frequency.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ActionUnit(
-                    abr,
-                    $"{energy.Name} per {frequency.Name}",
-                    energy.FactorToBase / frequency.FactorToBase,
-                    false));
+                var abbreviation = $"{energyUnit.Abbreviation}.{frequencyUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ActionUnit(
+                        abr,
+                        $"{energyUnit.Name} per {frequencyUnit.Name}",
+                        energyUnit.FactorToBase / frequencyUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -156,14 +159,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ActionUnit CreateFrom(EnergyUnit energy, TimeUnit time)
         {
-            var abbreviation = $"{energy.Abbreviation}.{time.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ActionUnit(
-                    abr,
-                    $"{energy.Name} {time.Name}",
-                    energy.FactorToBase * time.FactorToBase,
-                    false));
+            return GetOrAddComposite(energy, time, static (energyUnit, timeUnit) =>
+            {
+                var abbreviation = $"{energyUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ActionUnit(
+                        abr,
+                        $"{energyUnit.Name} {timeUnit.Name}",
+                        energyUnit.FactorToBase * timeUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -175,14 +181,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ActionUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ActionUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name}",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ActionUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

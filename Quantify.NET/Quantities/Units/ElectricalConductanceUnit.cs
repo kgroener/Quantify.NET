@@ -1,13 +1,7 @@
 ﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using CompositeElectricalConductanceUnitFromTimeUnitBuilder =
     Quantify.NET.Quantities.Units.Base.Composition.CubedUnitBuilder<
         Quantify.NET.Quantities.Units.TimeUnit,
@@ -106,14 +100,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricalConductanceUnit CreateFrom(TimeUnit time, ElectricCurrentUnit electricCurrent, MassUnit mass, LengthUnit length)
         {
-            var abbreviation = $"{mass.Abbreviation}⁻¹.{length.Abbreviation}⁻².{time.Abbreviation}³.{electricCurrent.Abbreviation}²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricalConductanceUnit(
-                    abr,
-                    $"{time.Name} cubed {electricCurrent.Name} squared per {mass.Name} {length.Name} squared",
-                     time.FactorToBase * time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase * electricCurrent.FactorToBase / (mass.FactorToBase * length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(time, electricCurrent, mass, length, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻².{component1.Abbreviation}³.{component2.Abbreviation}²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricalConductanceUnit(
+                        abr,
+                        $"{component1.Name} cubed {component2.Name} squared per {component3.Name} {component4.Name} squared",
+                         component1.FactorToBase * component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit> ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>.CreateFrom(TimeUnit unit1, ElectricCurrentUnit unit2, MassUnit unit3, LengthUnit unit4)

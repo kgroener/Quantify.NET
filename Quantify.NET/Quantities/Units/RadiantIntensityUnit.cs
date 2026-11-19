@@ -45,14 +45,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static RadiantIntensityUnit CreateFrom(PowerUnit power, SolidAngleUnit solidAngle)
         {
-            var abbreviation = $"{power.Abbreviation}.{solidAngle.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new RadiantIntensityUnit(
-                    abr,
-                    $"{power.Name} per {solidAngle.Name}",
-                    power.FactorToBase / solidAngle.FactorToBase,
-                    false));
+            return GetOrAddComposite(power, solidAngle, static (powerUnit, solidAngleUnit) =>
+            {
+                var abbreviation = $"{powerUnit.Abbreviation}.{solidAngleUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new RadiantIntensityUnit(
+                        abr,
+                        $"{powerUnit.Name} per {solidAngleUnit.Name}",
+                        powerUnit.FactorToBase / solidAngleUnit.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<PowerUnit, SolidAngleUnit> ICompositeUnit<PowerUnit, SolidAngleUnit>.CreateFrom(PowerUnit unit1, SolidAngleUnit unit2)

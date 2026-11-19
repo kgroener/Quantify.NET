@@ -110,14 +110,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MagneticReluctanceUnit CreateFrom(TimeUnit time, ElectricCurrentUnit electricCurrent, MassUnit mass, LengthUnit length)
         {
-            var abbreviation = $"{mass.Abbreviation}⁻¹.{length.Abbreviation}⁻².{time.Abbreviation}².{electricCurrent.Abbreviation}²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MagneticReluctanceUnit(
-                    abr,
-                    $"{time.Name} squared {electricCurrent.Name} squared per {mass.Name} {length.Name} squared",
-                    (time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase * electricCurrent.FactorToBase) / (mass.FactorToBase * length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(time, electricCurrent, mass, length, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻².{component1.Abbreviation}².{component2.Abbreviation}²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MagneticReluctanceUnit(
+                        abr,
+                        $"{component1.Name} squared {component2.Name} squared per {component3.Name} {component4.Name} squared",
+                        (component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase) / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit> ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit>.CreateFrom(IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit> unit1, LengthUnit unit2)

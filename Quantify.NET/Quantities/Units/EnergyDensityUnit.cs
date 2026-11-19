@@ -2,7 +2,6 @@
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
 using System.Diagnostics.CodeAnalysis;
 using CompositeEnergyDensityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.EnergyUnit,
@@ -86,14 +85,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static EnergyDensityUnit CreateFrom(EnergyUnit energy, LengthUnit length)
         {
-            var abbreviation = $"{energy.Abbreviation}.{length.Abbreviation}⁻³";
-            return GetOrAdd(
-                abbreviation,
-                abr => new EnergyDensityUnit(
-                    abr,
-                    $"{energy.Name} per {length.Name} cubed",
-                    energy.FactorToBase / (length.FactorToBase * length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(energy, length, static (energyUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{energyUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻³";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new EnergyDensityUnit(
+                        abr,
+                        $"{energyUnit.Name} per {lengthUnit.Name} cubed",
+                        energyUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -104,19 +106,22 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static EnergyDensityUnit CreateFrom(EnergyUnit energy, VolumeUnit volume)
         {
-            if (volume.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(energy, volume, static (energyUnit, volumeUnit) =>
             {
-                return CreateFrom(energy, length);
-            }
+                if (volumeUnit.TryGetLengthComponent(out var length))
+                {
+                    return CreateFrom(energyUnit, length);
+                }
 
-            var abbreviation = $"{energy.Abbreviation}.{volume.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new EnergyDensityUnit(
-                    abr,
-                    $"{energy.Name} per {volume.Name}",
-                    energy.FactorToBase / volume.FactorToBase,
-                    false));
+                var abbreviation = $"{energyUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new EnergyDensityUnit(
+                        abr,
+                        $"{energyUnit.Name} per {volumeUnit.Name}",
+                        energyUnit.FactorToBase / volumeUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -128,14 +133,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static EnergyDensityUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}⁻¹.{time.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new EnergyDensityUnit(
-                    abr,
-                    $"{mass.Name} per {length.Name} {time.Name} squared",
-                    mass.FactorToBase / (length.FactorToBase * time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new EnergyDensityUnit(
+                        abr,
+                        $"{component1.Name} per {component2.Name} {component3.Name} squared",
+                        component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<EnergyUnit, VolumeUnit> ICompositeUnit<EnergyUnit, VolumeUnit>.CreateFrom(EnergyUnit unit1, VolumeUnit unit2)

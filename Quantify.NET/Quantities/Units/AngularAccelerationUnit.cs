@@ -1,5 +1,4 @@
-﻿using System;
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -74,14 +73,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AngularAccelerationUnit CreateFrom(AngleUnit angle, TimeUnit time)
         {
-            var abbreviation = $"{angle.Abbreviation}.{time.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AngularAccelerationUnit(
-                    abr,
-                    $"{angle.Name} per {time.Name} squared",
-                    angle.FactorToBase / (time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(angle, time, static (angleUnit, timeUnit) =>
+            {
+                var abbreviation = $"{angleUnit.Abbreviation}.{timeUnit.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AngularAccelerationUnit(
+                        abr,
+                        $"{angleUnit.Name} per {timeUnit.Name} squared",
+                        angleUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase),
+                        false));
+            });
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

@@ -40,12 +40,15 @@ namespace Quantify.NET.Quantities.Units
         /// specified electric current and length units.</returns>
         public static MagneticFieldStrengthUnit CreateFrom(ElectricCurrentUnit unit1, LengthUnit unit2)
         {
-            var abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, (abr) => new MagneticFieldStrengthUnit(
-                abr,
-                $"{unit1.Name} per {unit2.Name}",
-                unit1.FactorToBase / unit2.FactorToBase,
-                false));
+            return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
+            {
+                var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, (abr) => new MagneticFieldStrengthUnit(
+                    abr,
+                    $"{u1.Name} per {u2.Name}",
+                    u1.FactorToBase / u2.FactorToBase,
+                    false));
+            });
         }
 
         static ICompositeUnit<ElectricCurrentUnit, LengthUnit> ICompositeUnit<ElectricCurrentUnit, LengthUnit>.CreateFrom(ElectricCurrentUnit unit1, LengthUnit unit2)

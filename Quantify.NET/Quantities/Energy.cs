@@ -388,12 +388,12 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Action<TValue> operator /(Energy<TValue> left, Frequency<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.TryGetTimeComponent(out var time))
             {
-                return Action<TValue>.Of(left.Value / right.Value, ActionUnit.CreateFrom(left.Unit, right.Unit).Simplify());
+                return Action<TValue>.Of(left.Value / right.Value, ActionUnit.CreateFrom(left.Unit, time).Simplify());
             }
 
-            return Action<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, ActionUnit.BaseUnit);
+            return Action<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToSIUnit().Value, ActionUnit.BaseUnit);
         }
 
         /// <summary>

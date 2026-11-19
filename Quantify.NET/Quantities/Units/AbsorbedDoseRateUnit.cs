@@ -1,5 +1,4 @@
-﻿using System;
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -182,14 +181,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AbsorbedDoseRateUnit CreateFrom(AbsorbedDoseUnit absorbedDose, TimeUnit time)
         {
-            var abbreviation = $"{absorbedDose.Abbreviation}.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbsorbedDoseRateUnit(
-                    abr,
-                    $"{absorbedDose.Name} per {time.Name}",
-                    absorbedDose.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(absorbedDose, time, static (absorbedDoseUnit, timeUnit) =>
+            {
+                var abbreviation = $"{absorbedDoseUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbsorbedDoseRateUnit(
+                        abr,
+                        $"{absorbedDoseUnit.Name} per {timeUnit.Name}",
+                        absorbedDoseUnit.FactorToBase / timeUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -201,14 +203,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AbsorbedDoseRateUnit CreateFrom(EnergyUnit energy, MassUnit mass, TimeUnit time)
         {
-            var abbreviation = $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbsorbedDoseRateUnit(
-                    abr,
-                    $"{energy.Name} per {mass.Name} {time.Name}",
-                    energy.FactorToBase / (mass.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(energy, mass, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbsorbedDoseRateUnit(
+                        abr,
+                        $"{component1.Name} per {component2.Name} {component3.Name}",
+                        component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -219,14 +224,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AbsorbedDoseRateUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}².{time.Abbreviation}⁻³";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbsorbedDoseRateUnit(
-                    abr,
-                    $"{length.Name} squared per {time.Name} cubed",
-                    length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻³";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbsorbedDoseRateUnit(
+                        abr,
+                        $"{lengthUnit.Name} squared per {timeUnit.Name} cubed",
+                        lengthUnit.FactorToBase * lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)

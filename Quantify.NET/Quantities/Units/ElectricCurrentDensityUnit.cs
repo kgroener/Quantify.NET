@@ -1,7 +1,6 @@
 ﻿using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System;
 using System.Diagnostics.CodeAnalysis;
 
 using CompositeElectricCurrentDensityUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
@@ -41,17 +40,20 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricCurrentDensityUnit CreateFrom(ElectricCurrentUnit electricCurrent, AreaUnit area)
         {
-            if (area.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(electricCurrent, area, static (electricCurrentUnit, areaUnit) =>
             {
-                return CreateFrom(electricCurrent, length);
-            }
+                if (areaUnit.TryGetLengthComponent(out var length))
+                {
+                    return CreateFrom(electricCurrentUnit, length);
+                }
 
-            var abbreviation = $"{electricCurrent.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new ElectricCurrentDensityUnit(
-                abr,
-                $"{electricCurrent.Name} per {area.Name}",
-                electricCurrent.FactorToBase / area.FactorToBase,
-                false));
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new ElectricCurrentDensityUnit(
+                    abr,
+                    $"{electricCurrentUnit.Name} per {areaUnit.Name}",
+                    electricCurrentUnit.FactorToBase / areaUnit.FactorToBase,
+                    false));
+            });
         }
 
         /// <summary>
@@ -62,12 +64,15 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricCurrentDensityUnit CreateFrom(ElectricCurrentUnit electricCurrent, LengthUnit length)
         {
-            var abbreviation = $"{electricCurrent.Abbreviation}.{length.Abbreviation}⁻²";
-            return GetOrAdd(abbreviation, abr => new ElectricCurrentDensityUnit(
-                abr,
-                $"{electricCurrent.Name} per {length.Name} squared",
-                electricCurrent.FactorToBase / (length.FactorToBase * length.FactorToBase),
-                false));
+            return GetOrAddComposite(electricCurrent, length, static (electricCurrentUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                return GetOrAdd(abbreviation, abr => new ElectricCurrentDensityUnit(
+                    abr,
+                    $"{electricCurrentUnit.Name} per {lengthUnit.Name} squared",
+                    electricCurrentUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                    false));
+            });
         }
 
         static ICompositeUnit<ElectricCurrentUnit, AreaUnit> ICompositeUnit<ElectricCurrentUnit, AreaUnit>.CreateFrom(ElectricCurrentUnit unit1, AreaUnit unit2)

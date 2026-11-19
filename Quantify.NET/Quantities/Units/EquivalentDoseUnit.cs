@@ -1,13 +1,7 @@
 ﻿using Quantify.NET.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using CompositeEquivalentDoseUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.EnergyUnit,
         Quantify.NET.Quantities.Units.MassUnit,
@@ -144,13 +138,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static EquivalentDoseUnit CreateFrom(EnergyUnit energy, MassUnit mass)
         {
-            var abbreviation = $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                (abr) => new EquivalentDoseUnit(
-                    abr, 
-                    $"{energy.Name} per {mass.Name}",
-                    energy.FactorToBase / mass.FactorToBase, 
-                    false));
+            return GetOrAddComposite(energy, mass, static (energyUnit, massUnit) =>
+            {
+                var abbreviation = $"{energyUnit.Abbreviation}.{massUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                    (abr) => new EquivalentDoseUnit(
+                        abr,
+                        $"{energyUnit.Name} per {massUnit.Name}",
+                        energyUnit.FactorToBase / massUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -161,14 +158,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static EquivalentDoseUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}².{time.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new EquivalentDoseUnit(
-                    abr,
-                    $"{length.Name} squared per {time.Name} squared",
-                    length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new EquivalentDoseUnit(
+                        abr,
+                        $"{lengthUnit.Name} squared per {timeUnit.Name} squared",
+                        lengthUnit.FactorToBase * lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<EnergyUnit, MassUnit> ICompositeUnit<EnergyUnit, MassUnit>.CreateFrom(EnergyUnit unit1, MassUnit unit2)

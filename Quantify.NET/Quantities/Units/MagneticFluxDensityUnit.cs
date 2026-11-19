@@ -81,19 +81,22 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MagneticFluxDensityUnit CreateFrom(MagneticFluxUnit magneticFlux, AreaUnit area)
         {
-            if (area.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(magneticFlux, area, static (magneticFluxUnit, areaUnit) =>
             {
-                return CreateFrom(magneticFlux, length);
-            }
+                if (areaUnit.TryGetLengthComponent(out var length))
+                {
+                    return CreateFrom(magneticFluxUnit, length);
+                }
 
-            var abbreviation = $"{magneticFlux.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MagneticFluxDensityUnit(
-                    abr,
-                    $"{magneticFlux.Name} per {area.Name}",
-                    magneticFlux.FactorToBase / area.FactorToBase,
-                    false));
+                var abbreviation = $"{magneticFluxUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MagneticFluxDensityUnit(
+                        abr,
+                        $"{magneticFluxUnit.Name} per {areaUnit.Name}",
+                        magneticFluxUnit.FactorToBase / areaUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -104,14 +107,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MagneticFluxDensityUnit CreateFrom(MagneticFluxUnit magneticFlux, LengthUnit length)
         {
-            var abbreviation = $"{magneticFlux.Abbreviation}.{length.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MagneticFluxDensityUnit(
-                    abr,
-                    $"{magneticFlux.Name} per {length.Name} squared",
-                    magneticFlux.FactorToBase / (length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(magneticFlux, length, static (magneticFluxUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{magneticFluxUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MagneticFluxDensityUnit(
+                        abr,
+                        $"{magneticFluxUnit.Name} per {lengthUnit.Name} squared",
+                        magneticFluxUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<MagneticFluxUnit, AreaUnit> ICompositeUnit<MagneticFluxUnit, AreaUnit>.CreateFrom(MagneticFluxUnit unit1, AreaUnit unit2)
@@ -134,14 +140,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MagneticFluxDensityUnit CreateFrom(MassUnit mass, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{mass.Abbreviation}.{time.Abbreviation}⁻².{electricCurrent.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MagneticFluxDensityUnit(
-                    abr,
-                    $"{mass.Name} per {time.Name} squared {electricCurrent.Name}",
-                    mass.FactorToBase / (time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, time, electricCurrent, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻².{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MagneticFluxDensityUnit(
+                        abr,
+                        $"{component1.Name} per {component2.Name} squared {component3.Name}",
+                        component1.FactorToBase / (component2.FactorToBase * component2.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, TimeUnit, ElectricCurrentUnit> ICompositeUnit<MassUnit, TimeUnit, ElectricCurrentUnit>.CreateFrom(MassUnit unit1, TimeUnit unit2, ElectricCurrentUnit unit3)

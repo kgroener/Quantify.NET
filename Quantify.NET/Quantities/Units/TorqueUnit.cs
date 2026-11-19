@@ -89,14 +89,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static TorqueUnit CreateFrom(ForceUnit force, LengthUnit length)
         {
-            var abbreviation = $"{force.Abbreviation}.{length.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new TorqueUnit(
-                    abr,
-                    $"{force.Name} {length.Name}",
-                    force.FactorToBase * length.FactorToBase,
-                    false));
+            return GetOrAddComposite(force, length, static (forceUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{forceUnit.Abbreviation}.{lengthUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new TorqueUnit(
+                        abr,
+                        $"{forceUnit.Name} {lengthUnit.Name}",
+                        forceUnit.FactorToBase * lengthUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -108,14 +111,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static TorqueUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new TorqueUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} squared",
-                    mass.FactorToBase * (length.FactorToBase * length.FactorToBase) / (time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new TorqueUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} squared",
+                        component1.FactorToBase * (component2.FactorToBase * component2.FactorToBase) / (component3.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<ForceUnit, LengthUnit> ICompositeUnit<ForceUnit, LengthUnit>.CreateFrom(ForceUnit unit1, LengthUnit unit2)

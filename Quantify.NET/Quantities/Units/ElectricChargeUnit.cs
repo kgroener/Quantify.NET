@@ -25,14 +25,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricChargeUnit CreateFrom(ElectricCurrentUnit electricCurrent, TimeUnit time)
         {
-            var abbreviation = $"{electricCurrent.Abbreviation}.{time.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricChargeUnit(
-                    abr,
-                    $"{electricCurrent.Name} {time.Name}",
-                    electricCurrent.FactorToBase * time.FactorToBase,
-                    false));
+            return GetOrAddComposite(electricCurrent, time, static (electricCurrentUnit, timeUnit) =>
+            {
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricChargeUnit(
+                        abr,
+                        $"{electricCurrentUnit.Name} {timeUnit.Name}",
+                        electricCurrentUnit.FactorToBase * timeUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <inheritdoc />

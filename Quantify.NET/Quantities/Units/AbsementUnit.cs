@@ -33,13 +33,16 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static AbsementUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbsementUnit(
-                    abr,
-                    $"{length.Name} {time.Name}",
-                    length.FactorToBase * time.FactorToBase));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbsementUnit(
+                        abr,
+                        $"{lengthUnit.Name} {timeUnit.Name}",
+                        lengthUnit.FactorToBase * timeUnit.FactorToBase));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)
@@ -47,7 +50,7 @@ namespace Quantify.NET.Quantities.Units
             return CreateFrom(unit1, unit2);
         }
 
-        static AbsementUnit[] IUnitMetadata<AbsementUnit>.GetUnits()
+        static AbsementUnit[] IUnitMetadata<AbsementUnit>.GetDeclaredUnits()
         {
             return [];
         }

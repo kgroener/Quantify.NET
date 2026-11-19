@@ -42,12 +42,15 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MagnetizationUnit CreateFrom(ElectricCurrentUnit electricCurrent, LengthUnit length)
         {
-            var abbreviation = $"{electricCurrent.Abbreviation}.{length.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new MagnetizationUnit(
-                abr,
-                $"{electricCurrent.Name} per {length.Name}",
-                electricCurrent.FactorToBase / length.FactorToBase,
-                false));
+            return GetOrAddComposite(electricCurrent, length, static (electricCurrentUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new MagnetizationUnit(
+                    abr,
+                    $"{electricCurrentUnit.Name} per {lengthUnit.Name}",
+                    electricCurrentUnit.FactorToBase / lengthUnit.FactorToBase,
+                    false));
+            });
         }
 
         static ICompositeUnit<ElectricCurrentUnit, LengthUnit> ICompositeUnit<ElectricCurrentUnit, LengthUnit>.CreateFrom(ElectricCurrentUnit unit1, LengthUnit unit2)

@@ -1,10 +1,6 @@
 ﻿using Quantify.NET.Numerics;
 using Quantify.NET.Attributes;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Diagnostics.Metrics;
-using System.Text;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -80,12 +76,15 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MassConcentrationUnit CreateFrom(MassUnit unit1, MassUnit unit2)
         {
-            var abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new MassConcentrationUnit(
-                abr,
-                $"{unit1.Name} per {unit2.Name}",
-                unit1.FactorToBase / unit2.FactorToBase,
-                false));
+            return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
+            {
+                var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new MassConcentrationUnit(
+                    abr,
+                    $"{u1.Name} per {u2.Name}",
+                    u1.FactorToBase / u2.FactorToBase,
+                    false));
+            });
         }
 
         static ICompositeUnit<MassUnit, MassUnit> ICompositeUnit<MassUnit, MassUnit>.CreateFrom(MassUnit unit1, MassUnit unit2)

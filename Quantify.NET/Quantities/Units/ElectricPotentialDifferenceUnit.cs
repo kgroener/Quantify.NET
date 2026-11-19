@@ -100,14 +100,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricPotentialDifferenceUnit CreateFrom(EnergyUnit energy, ElectricChargeUnit electricCharge)
         {
-            var abbreviation = $"{energy.Abbreviation}.{electricCharge.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricPotentialDifferenceUnit(
-                    abr,
-                    $"{energy.Name} per {electricCharge.Name}",
-                    energy.FactorToBase / electricCharge.FactorToBase,
-                    false));
+            return GetOrAddComposite(energy, electricCharge, static (energyUnit, electricChargeUnit) =>
+            {
+                var abbreviation = $"{energyUnit.Abbreviation}.{electricChargeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricPotentialDifferenceUnit(
+                        abr,
+                        $"{energyUnit.Name} per {electricChargeUnit.Name}",
+                        energyUnit.FactorToBase / electricChargeUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -121,14 +124,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricPotentialDifferenceUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻³.{electricCurrent.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricPotentialDifferenceUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} cubed {electricCurrent.Name}",
-                    (mass.FactorToBase * length.FactorToBase * length.FactorToBase) / (time.FactorToBase * time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricPotentialDifferenceUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} cubed {component4.Name}",
+                        (component1.FactorToBase * component2.FactorToBase * component2.FactorToBase) / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         /// <inheritdoc />

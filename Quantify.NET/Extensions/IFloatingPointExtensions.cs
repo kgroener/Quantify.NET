@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Quantify.NET.Numerics;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Extensions
 {
@@ -50,6 +53,11 @@ namespace Quantify.NET.Extensions
                 return CompareHalfULP(ulpTolerance, ah, bh);
             }
 
+            if (a is IRationalValue ra  && b is IRationalValue rb)
+            {
+                return IsRationalEqualWithinTolerance<T>(ulpTolerance, ra, rb);
+            }
+
             // Generic comparison
             var expLength = a.GetExponentByteCount();
             var sigLength = a.GetSignificandByteCount();
@@ -57,8 +65,10 @@ namespace Quantify.NET.Extensions
             var bytesa = new byte[expLength + sigLength].AsSpan();
             var bytesb = new byte[expLength + sigLength].AsSpan();
 
-            if (a.TryWriteExponentLittleEndian(bytesa.Slice(sigLength), out var _) && a.TryWriteSignificandLittleEndian(bytesa, out var _)
-                && b.TryWriteExponentLittleEndian(bytesb.Slice(sigLength), out var _) && b.TryWriteSignificandLittleEndian(bytesb, out var _))
+            if (a.TryWriteExponentLittleEndian(bytesa[sigLength..], out var _) 
+                && a.TryWriteSignificandLittleEndian(bytesa, out var _) 
+                && b.TryWriteExponentLittleEndian(bytesb[sigLength..], out var _) 
+                && b.TryWriteSignificandLittleEndian(bytesb, out var _))
             {
                 var ai = new BigInteger(bytesa);
                 var bi = new BigInteger(bytesb);
@@ -68,6 +78,47 @@ namespace Quantify.NET.Extensions
 
             // last resort try to convert it to double and compare
             return CompareDoubleULP(ulpTolerance, double.CreateChecked(a), double.CreateChecked(b));
+        }
+
+        private static bool IsRationalEqualWithinTolerance<T>(uint ulpTolerance, IRationalValue ra, IRationalValue rb) where T : IFloatingPoint<T>
+        {
+            var exponentA = ra.Exponent;
+            var exponentB = rb.Exponent;
+
+            // Nonzero significands are in [1, 2) except at the maximum exponent, where they can only be larger.
+            if (Math.Abs(exponentA - exponentB) > 1)
+            {
+                return false;
+            }
+
+            var na = BigInteger.Abs(ra.NumeratorValue);
+            var da = ra.DenominatorValue;
+            var nb = BigInteger.Abs(rb.NumeratorValue);
+            var db = rb.DenominatorValue;
+
+            var minExponent = Math.Min(exponentA, exponentB);
+            var maxExponent = Math.Max(exponentA, exponentB);
+
+            // |a - b| = difference / (da * db) * 2^minExponent
+            var difference = BigInteger.Abs(((na * db) << (exponentA - minExponent)) - ((nb * da) << (exponentB - minExponent)));
+
+            var maxComponent = ra.MaxComponent;
+            var spacingDenominator = BigInteger.Min(
+                GetRationalSpacingDenominator(na, da, maxComponent),
+                GetRationalSpacingDenominator(nb, db, maxComponent));
+
+            // One ULP is approximately 2^maxExponent / spacingDenominator.
+            return difference * spacingDenominator <= ((ulpTolerance * da * db) << (maxExponent - minExponent));
+        }
+
+        private static BigInteger GetRationalSpacingDenominator(BigInteger numerator, BigInteger denominator, BigInteger maxComponent)
+        {
+            // For an extended significand n/d, a nearby fraction of similar size reaches the numerator limit
+            // at a denominator of about floor(MaxComponent * d / n), rather than MaxComponent.
+            var neighborDenominatorLimit = numerator >= (denominator << 1)
+                ? maxComponent * denominator / numerator
+                : maxComponent;
+            return denominator * neighborDenominatorLimit;
         }
 
         private static bool CompareDoubleULP(uint ulpTolerance, double ad, double bd)

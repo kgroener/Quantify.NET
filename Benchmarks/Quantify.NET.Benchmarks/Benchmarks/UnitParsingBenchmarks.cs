@@ -19,6 +19,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
     {
         private const    int      COUNT        = 256;
         private readonly string[] _unitStrings = new string[COUNT];
+        private readonly string[] _invalidUnitStrings = new string[COUNT];
 
         [ParamsSource(nameof(Kinds))]
         public UnitKind Kind { get; set; }
@@ -33,6 +34,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
             for (int i = 0; i < COUNT; i++)
             {
                 _unitStrings[i] = randomUnits[i].Abbreviation;
+                _invalidUnitStrings[i] = $"not-a-unit-{i}";
             }
         }
 
@@ -46,6 +48,25 @@ namespace Quantify.NET.Benchmarks.Benchmarks
             }
 
             return unit;
+        }
+
+        /// <summary>
+        /// The failing path: an unrecognized abbreviation, measured via <c>TryParse</c> rather than the
+        /// exception-throwing <c>Parse</c> used by <see cref="ParseUnit"/>.
+        /// </summary>
+        [Benchmark(OperationsPerInvoke = COUNT)]
+        public int TryParseUnit_Invalid()
+        {
+            var count = 0;
+            for (int i = 0; i < COUNT; i++)
+            {
+                if (!TUnit.TryParse(_invalidUnitStrings[i], CultureInfo.InvariantCulture, out _))
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
     }
 }

@@ -17,6 +17,11 @@ namespace Quantify.NET.Quantities.Base
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
+            if (quantity.Unit is null || other.Unit is null)
+            {
+                return quantity.Unit is null && other.Unit is null && quantity.Value.IsEqualWithinTolerance(other.Value);
+            }
+
             if (TValue.IsNaN(quantity.Value) || TValue.IsNaN(other.Value))
             {
                 return false;
@@ -148,9 +153,20 @@ namespace Quantify.NET.Quantities.Base
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
+            ArgumentNullException.ThrowIfNull(s);
+            return Parse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(s.AsSpan(), provider);
+        }
+
+        public static TQuantity Parse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(ReadOnlySpan<char> s, IFormatProvider? provider)
+            where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
+            where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
+        {
             if (!TryParse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(s, provider, out var result))
             {
-                throw new ArgumentException($"'{s}' is not recognized as a valid quantity of {typeof(TQuantity)}");
+                throw new ArgumentException($"'{s.ToString()}' is not recognized as a valid quantity of {typeof(TQuantity)}");
             }
 
             return result;
@@ -163,18 +179,26 @@ namespace Quantify.NET.Quantities.Base
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
-            if (string.IsNullOrWhiteSpace(s))
+            return TryParse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(s.AsSpan(), provider, out result);
+        }
+
+        public static bool TryParse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(ReadOnlySpan<char> s, IFormatProvider? provider, out TQuantity result)
+            where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
+            where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
+        {
+            var span = s.Trim();
+            if (span.IsEmpty)
             {
                 result = default;
                 return false;
             }
 
-            s = s.Trim();
-
             var nfi = NumberFormatInfo.GetInstance(provider);
 
             int i = 0;
-            var span = s.AsSpan();
 
             if (span.StartsWith(nfi.NegativeSign, StringComparison.Ordinal))
             {
@@ -221,7 +245,7 @@ namespace Quantify.NET.Quantities.Base
                 return false;
             }
 
-            if (!TUnit.TryParse(span[i..].ToString(), provider, out var unit))
+            if (!TUnit.TryParse(span[i..], provider, out var unit))
             {
                 result = default;
                 return false;

@@ -65,5 +65,24 @@ namespace Quantify.NET.Benchmarks.Benchmarks
 
             return length;
         }
+
+        /// <summary>
+        /// The zero-allocation <see cref="ISpanFormattable.TryFormat"/> path, formatting directly into a
+        /// stack-allocated buffer instead of allocating a <see cref="string"/> as <see cref="ToStringFormatted"/>
+        /// and <see cref="Interpolated"/> do. Establishes a baseline for future formatting optimizations.
+        /// </summary>
+        [Benchmark(OperationsPerInvoke = COUNT)]
+        public int TryFormat_Span()
+        {
+            Span<char> buffer = stackalloc char[64];
+            var length = 0;
+            for (var i = 0; i < COUNT; i++)
+            {
+                _quantities[i].TryFormat(buffer, out var written, Format, CultureInfo.InvariantCulture);
+                length += written;
+            }
+
+            return length;
+        }
     }
 }

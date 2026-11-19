@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Quantify.NET.Extensions;
 using Quantify.NET.Numerics;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -322,6 +323,12 @@ namespace Quantify.NET.Quantities.Units.Base
             return ParseInternal(s, provider);
         }
 
+        /// <inheritdoc />
+        public static TUnit Parse(ReadOnlySpan<char> s, IFormatProvider? provider = null)
+        {
+            return ParseInternal(s, provider);
+        }
+
         /// <summary>
         ///     Tries to parse a string into a unit.
         /// </summary>
@@ -331,15 +338,21 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
         {
-            bool success = TryParseInternal(s, provider, out var r);
-            if (success)
-            {
-                result = r!;
-                return true;
-            }
+            return TryParseInternal(s, provider, out result);
+        }
 
-            result = null;
-            return false;
+        /// <inheritdoc />
+        public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
+        {
+            return TryParseInternal(s, provider, out result);
+        }
+
+        /// <summary>
+        /// Tries to parse a character span using the current culture.
+        /// </summary>
+        public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out TUnit result)
+        {
+            return TryParseInternal(s, null, out result);
         }
 
         /// <summary>
@@ -702,6 +715,7 @@ namespace Quantify.NET.Quantities.Units.Base
         public static void RegisterExplicitConversion(TUnit from, TUnit to, Func<Rational128, Rational128> conversion)
         {
             AddConversion((from.Abbreviation, to.Abbreviation), conversion);
+            ArithmeticHelper.ClearSimplificationCache<TUnit>();
         }
 
         /// <summary>
@@ -730,6 +744,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 _unitsCache = null;
             }
 
+            ArithmeticHelper.ClearSimplificationCache<TUnit>();
             return unit;
         }
 
@@ -1064,6 +1079,24 @@ namespace Quantify.NET.Quantities.Units.Base
 
             return CompositeCache.GetOrAdd(key, creation(component));
         }
+
+        /// <summary>
+        /// Gets or adds the unit composed from two component units, keyed by their instances.
+        /// Avoids rebuilding composite abbreviations and names on repeated dimensional arithmetic.
+        /// </summary>
+        protected static TUnit GetOrAddComposite<TComponent1, TComponent2>(TComponent1 component1, TComponent2 component2, Func<TComponent1, TComponent2, TUnit> creation)
+            where TComponent1 : class
+            where TComponent2 : class
+        {
+            var key = new ConversionKey(component1, component2);
+            if (CompositeCache.TryGetValue(key, out TUnit? unit))
+            {
+                return unit;
+            }
+
+            return CompositeCache.GetOrAdd(key, creation(component1, component2));
+        }
+
         private static bool IsCompositeUnitType(Type i)
         {
             if (!i.IsGenericType)
@@ -1083,31 +1116,31 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private static bool TryParseInternal([NotNullWhen(true)] string? s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
         {
-            if (string.IsNullOrEmpty(s))
+            return TryParseInternal(s.AsSpan(), formatProvider, out unit);
+        }
+
+        private static bool TryParseInternal(ReadOnlySpan<char> s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            s = s.Trim();
+            if (s.IsEmpty)
             {
                 unit = null;
                 return false;
             }
 
-            if (formatProvider is null)
-            {
-                if (UnitCache.TryGetValue(s, out unit))
-                {
-                    return true;
-                }
-            }
-
-            var frmt = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
-            s = s.Trim();
-
-            unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, s) == 0 || frmt.CompareInfo.Compare(u.Name, s) == 0);
-
-            if (unit != null)
+            if (TUnit.TryParseDeclaredUnit(s, formatProvider, out unit))
             {
                 return true;
             }
 
-            if (TryGetComponents(s, out _, out unit))
+            var culture = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
+            if (TryFindKnownUnit(s, culture.CompareInfo, matchName: true, out unit))
+            {
+                return true;
+            }
+
+            var unitText = s.ToString();
+            if (TryGetComponents(unitText, out _, out unit))
             {
                 return true;
             }
@@ -1115,22 +1148,21 @@ namespace Quantify.NET.Quantities.Units.Base
             // ASCII micro prefix: "um" -> "µm". Only applied when the remainder is a known unit, so canonical matches always take precedence.
             if (s.Length > 1 && s[0] == 'u')
             {
-                var micro = MetricUnitPrefix.Micro.SymbolPrefix + s[1..];
-                unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, micro) == 0);
-                if (unit != null)
+                var micro = MetricUnitPrefix.Micro.SymbolPrefix + unitText[1..];
+                if (TryFindKnownUnit(micro.AsSpan(), culture.CompareInfo, matchName: false, out unit))
                 {
                     return true;
                 }
             }
 
-            var normalized = NormalizeAsciiNotation(s);
-            if (normalized is null || normalized == s)
+            var normalized = NormalizeAsciiNotation(unitText);
+            if (normalized is null || normalized == unitText)
             {
+                unit = null;
                 return false;
             }
 
-            unit = BaseUnits.Value.Concat(UnitCache.Values).FirstOrDefault(u => frmt.CompareInfo.Compare(u.Abbreviation, normalized) == 0);
-            if (unit != null)
+            if (TryFindKnownUnit(normalized.AsSpan(), culture.CompareInfo, matchName: false, out unit))
             {
                 return true;
             }
@@ -1140,8 +1172,34 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
-            var microNormalized = NormalizeAsciiNotation(s, replaceAsciiMicro: true);
+            var microNormalized = NormalizeAsciiNotation(unitText, replaceAsciiMicro: true);
             return microNormalized is not null && microNormalized != normalized && TryGetComponents(microNormalized, out _, out unit);
+        }
+
+        private static bool TryFindKnownUnit(ReadOnlySpan<char> s, CompareInfo compareInfo, bool matchName, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            foreach (var candidate in BaseUnits.Value)
+            {
+                if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0 ||
+                    (matchName && compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0))
+                {
+                    unit = candidate;
+                    return true;
+                }
+            }
+
+            foreach (var candidate in UnitCache.Values)
+            {
+                if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0 ||
+                    (matchName && compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0))
+                {
+                    unit = candidate;
+                    return true;
+                }
+            }
+
+            unit = null;
+            return false;
         }
 
         /// <summary>
@@ -1237,6 +1295,16 @@ namespace Quantify.NET.Quantities.Units.Base
             if (!TryParseInternal(s, formatProvider, out var unit))
             {
                 throw new ArgumentException($"Unit {s} is not recognized as a valid unit for {typeof(TUnit)}");
+            }
+
+            return unit;
+        }
+
+        private static TUnit ParseInternal(ReadOnlySpan<char> s, IFormatProvider? formatProvider)
+        {
+            if (!TryParseInternal(s, formatProvider, out var unit))
+            {
+                throw new ArgumentException($"Unit {s.ToString()} is not recognized as a valid unit for {typeof(TUnit)}");
             }
 
             return unit;

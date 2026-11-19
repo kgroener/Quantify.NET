@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
@@ -10,19 +11,44 @@ namespace Quantify.NET.Quantities.Base
 {
     internal static class ArithmeticHelper
     {
+        private static class SimplifiedUnitCache<TUnit>
+            where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
+        {
+            public static readonly ConcurrentDictionary<string, TUnit> Cache = new();
+        }
+
+        internal static void ClearSimplificationCache<TUnit>()
+            where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
+        {
+            SimplifiedUnitCache<TUnit>.Cache.Clear();
+        }
+
         /// <summary>
         /// Replaces a composed unit (e.g. N.m or kJ.s⁻¹) by an equivalent named unit, with or without metric prefix (e.g. J or kW), if one exists.
         /// </summary>
         public static TUnit Simplify<TUnit>(this TUnit unit)
             where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
         {
+            if (string.IsNullOrEmpty(unit.Abbreviation))
+            {
+                return unit;
+            }
+
+            var cache = SimplifiedUnitCache<TUnit>.Cache;
+            if (cache.TryGetValue(unit.Abbreviation, out var cached))
+            {
+                return cached;
+            }
+
             if (!IsComposed(unit.Abbreviation))
             {
+                cache.TryAdd(unit.Abbreviation, unit);
                 return unit;
             }
 
             if (unit.Abbreviation == TUnit.BaseUnit.Abbreviation)
             {
+                cache.TryAdd(unit.Abbreviation, TUnit.BaseUnit);
                 return TUnit.BaseUnit;
             }
 
@@ -30,6 +56,7 @@ namespace Quantify.NET.Quantities.Base
             TUnit? preferred = TryGetPrefixed(TUnit.BaseUnit, factor) ?? TryGetPrefixed(TUnit.SIBaseUnit, factor);
             if (preferred is not null)
             {
+                cache.TryAdd(unit.Abbreviation, preferred);
                 return preferred;
             }
 
@@ -43,6 +70,7 @@ namespace Quantify.NET.Quantities.Base
 
                 if (IsSameFactor(candidate.Convert(1d, TUnit.SIBaseUnit), factor))
                 {
+                    cache.TryAdd(unit.Abbreviation, candidate);
                     return candidate;
                 }
 
@@ -59,7 +87,9 @@ namespace Quantify.NET.Quantities.Base
                 }
             }
 
-            return prefixedMatch ?? unit;
+            var simplified = prefixedMatch ?? unit;
+            cache.TryAdd(unit.Abbreviation, simplified);
+            return simplified;
         }
 
         private static TUnit? TryGetPrefixed<TUnit>(TUnit unit, double factor)

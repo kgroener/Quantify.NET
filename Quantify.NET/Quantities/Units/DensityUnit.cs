@@ -50,14 +50,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static DensityUnit CreateFrom(MassUnit mass, VolumeUnit volume)
         {
-            var abbreviation = volume.TryGetLengthComponent(out var length)
-                ? $"{mass.Abbreviation}.{length.Abbreviation}⁻³"
-                : $"{mass.Abbreviation}.{volume.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new DensityUnit(
-                abr,
-                $"{mass.Name} per {volume.Name}",
-                mass.FactorToBase / volume.FactorToBase,
-                false));
+            return GetOrAddComposite(mass, volume, static (massUnit, volumeUnit) =>
+            {
+                var abbreviation = volumeUnit.TryGetLengthComponent(out var length)
+                    ? $"{massUnit.Abbreviation}.{length.Abbreviation}⁻³"
+                    : $"{massUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new DensityUnit(
+                    abr,
+                    $"{massUnit.Name} per {volumeUnit.Name}",
+                    massUnit.FactorToBase / volumeUnit.FactorToBase,
+                    false));
+            });
         }
 
         /// <summary>

@@ -23,6 +23,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         private const int COUNT = 256;
 
         private readonly string[] _inputs = new string[COUNT];
+        private readonly string[] _invalidInputs = new string[COUNT];
         private CultureInfo _culture = CultureInfo.InvariantCulture;
 
         [ParamsSource(nameof(Kinds))]
@@ -43,6 +44,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
             {
                 var value = Math.Round(random.NextDouble() * 1000, 3);
                 _inputs[i] = $"{value.ToString(_culture)} {units[i].Abbreviation}";
+                _invalidInputs[i] = $"{value.ToString(_culture)} not-a-unit-{i}";
             }
         }
 
@@ -65,6 +67,48 @@ namespace Quantify.NET.Benchmarks.Benchmarks
             for (var i = 0; i < COUNT; i++)
             {
                 if (TQuantity.TryParse(_inputs[i], _culture, out _))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// The failing path of <see cref="TryParse"/>, i.e. recognizable numeric value followed by an
+        /// unknown unit abbreviation. Establishes the cost of rejecting bad input, as opposed to the
+        /// happy path measured by <see cref="TryParse"/> above.
+        /// </summary>
+        [Benchmark(OperationsPerInvoke = COUNT)]
+        public int TryParse_Invalid()
+        {
+            var count = 0;
+            for (var i = 0; i < COUNT; i++)
+            {
+                if (!TQuantity.TryParse(_invalidInputs[i], _culture, out _))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// The cost of the exception-throwing path of <see cref="Parse"/> when given invalid input.
+        /// </summary>
+        [Benchmark(OperationsPerInvoke = COUNT)]
+        public int Parse_Invalid()
+        {
+            var count = 0;
+            for (var i = 0; i < COUNT; i++)
+            {
+                try
+                {
+                    TQuantity.Parse(_invalidInputs[i], _culture);
+                }
+                catch (ArgumentException)
                 {
                     count++;
                 }

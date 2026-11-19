@@ -77,6 +77,21 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public int CompareTo(#{QUANTITY_TYPE}# other)
         {
+            if (Unit is null && other.Unit is null)
+            {
+                return Value.CompareTo(other.Value);
+            }
+
+            if (Unit is null)
+            {
+                return -1;
+            }
+
+            if (other.Unit is null)
+            {
+                return 1;
+            }
+
             var converted = other.ConvertTo(Unit);
 
             bool isAlmostEqual = Value.IsEqualWithinTolerance(converted.Value);
@@ -86,12 +101,22 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public bool IsSameAs(#{QUANTITY_TYPE}# other)
         {
+            if (Unit is null || other.Unit is null)
+            {
+                return Unit is null && other.Unit is null && Value.IsEqualWithinTolerance(other.Value);
+            }
+
             return this.IsSameAs<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(other);
         }
 
         /// <inheritdoc />
         public bool Equals(#{QUANTITY_TYPE}# other)
         {
+            if (Unit is null || other.Unit is null)
+            {
+                return Unit is null && other.Unit is null && Value.IsEqualWithinTolerance(other.Value);
+            }
+
             return Value.IsEqualWithinTolerance(other.Value) && Unit.Equals(other.Unit);
         }
 
@@ -167,6 +192,28 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
+        public static #{QUANTITY_TYPE}# Parse(ReadOnlySpan<char> s, IFormatProvider? provider)
+        {
+            return QuantityHelper.Parse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider);
+        }
+
+        /// <summary>
+        /// Parses a character span using the current culture.
+        /// </summary>
+        public static #{QUANTITY_TYPE}# Parse(ReadOnlySpan<char> s)
+        {
+            return Parse(s, null);
+        }
+
+        /// <summary>
+        /// Parses a character span using the specified culture.
+        /// </summary>
+        public static #{QUANTITY_TYPE}# Parse(ReadOnlySpan<char> s, CultureInfo culture)
+        {
+            return Parse(s, (IFormatProvider)culture);
+        }
+
+        /// <inheritdoc />
         public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
         {
             return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, null, out result);
@@ -182,6 +229,28 @@ namespace #{NAMESPACE}#
         public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
         {
             return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider, out result);
+        }
+
+        /// <inheritdoc />
+        public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
+        {
+            return QuantityHelper.TryParse<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(s, provider, out result);
+        }
+
+        /// <summary>
+        /// Tries to parse a character span using the current culture.
+        /// </summary>
+        public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
+        {
+            return TryParse(s, null, out result);
+        }
+
+        /// <summary>
+        /// Tries to parse a character span using the specified culture.
+        /// </summary>
+        public static bool TryParse(ReadOnlySpan<char> s, CultureInfo culture, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
+        {
+            return TryParse(s, (IFormatProvider)culture, out result);
         }
 
         /// <inheritdoc />
@@ -334,6 +403,14 @@ namespace #{NAMESPACE}#
         {
             return [
                 #{UNITS}#]; 
+        }
+
+        static bool IUnitMetadata<#{UNIT_NAME}#>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{UNIT_NAME}# result)
+        {
+            var compareInfo = (provider as CultureInfo ?? CultureInfo.CurrentCulture).CompareInfo;
+            #{DECLARED_UNIT_PARSER}#
+            result = null;
+            return false;
         }
 
         /// <summary>
@@ -783,17 +860,31 @@ namespace #{NAMESPACE}#
             }
 
             var unitsStringBuilder = new StringBuilder();
+            var declaredUnitParser = new StringBuilder();
+            var parserIndex = 0;
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
-                unitsStringBuilder.Append(u).Append(", ");
+                AppendUnit(u);
                 foreach (var alias in unit.AliasUnits[u])
                 {
                     string aliasName = alias.Name != null ? $"\"{alias.Name}\"" : "null";
-                    unitsStringBuilder.Append($"{u}.GetAlias(\"{alias.Abbreviation}\", {aliasName})").Append(", ");
+                    AppendUnit($"{u}.GetAlias(\"{alias.Abbreviation}\", {aliasName})");
                 }
 
                 unitsStringBuilder.AppendLine().Append("                ");
+            }
+
+            void AppendUnit(string expression)
+            {
+                unitsStringBuilder.Append(expression).Append(", ");
+                declaredUnitParser.AppendLine($"var unit{parserIndex} = {expression};").Append("            ");
+                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, unit{parserIndex}.Abbreviation.AsSpan(), CompareOptions.None) == 0 || compareInfo.Compare(s, unit{parserIndex}.Name.AsSpan(), CompareOptions.None) == 0)").Append("            ");
+                declaredUnitParser.AppendLine("{").Append("                ");
+                declaredUnitParser.AppendLine($"result = unit{parserIndex};").Append("                ");
+                declaredUnitParser.AppendLine("return true;").Append("            ");
+                declaredUnitParser.AppendLine("}").Append("            ");
+                parserIndex++;
             }
 
             var source = builder
@@ -805,6 +896,7 @@ namespace #{NAMESPACE}#
                 .Replace("#{COMPOSITE_UNIT_INTERFACES}#", compositeUnitInterfaces.ToString())
                 .Replace("#{PREFIXABLE_UNIT_IMPLEMENTATIONS}#", prefixableUnitImplementations.ToString())
                 .Replace("#{UNITS}#", unitsStringBuilder.ToString())
+                .Replace("#{DECLARED_UNIT_PARSER}#", declaredUnitParser.ToString())
                 .ToString();
 
             return source;

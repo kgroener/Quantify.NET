@@ -11,7 +11,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
     ///    Represents a unit of measure.
     /// </summary>
     /// <typeparam name="TSelf"></typeparam>
-    public interface IUnit<TSelf> : IUnit, ISpanFormattable, IParsable<TSelf>
+    public interface IUnit<TSelf> : IUnit, ISpanFormattable, ISpanParsable<TSelf>
         where TSelf : IUnit<TSelf>,
                       IUnitMetadata<TSelf>
     {

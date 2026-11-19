@@ -9,6 +9,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
     /// <summary>
     /// Arithmetic on quantities compared against raw <see cref="double"/> arithmetic (baseline).
     /// </summary>
+    [Config(typeof(ReliableConfig))]
     [MemoryDiagnoser]
     [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
     [CategoriesColumn]

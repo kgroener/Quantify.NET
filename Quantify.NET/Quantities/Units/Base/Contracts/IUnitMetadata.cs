@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
@@ -7,7 +8,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
     /// Indicates metadata about a unit of measure.
     /// </summary>
     /// <typeparam name="TUnit"></typeparam>
-    public interface IUnitMetadata<TUnit> : IParsable<TUnit>, IUnit
+    public interface IUnitMetadata<TUnit> : ISpanParsable<TUnit>, IUnit
         where TUnit : IUnitMetadata<TUnit>
     {
         /// <summary>
@@ -37,5 +38,14 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// member.</remarks>
         /// <returns>An array containing the declared units.</returns>
         internal static abstract TUnit[] GetDeclaredUnits();
+
+        /// <summary>
+        /// Tries to parse a declared unit without enumerating the complete unit collection.
+        /// </summary>
+        internal static virtual bool TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
+        {
+            result = default;
+            return false;
+        }
     }
 }

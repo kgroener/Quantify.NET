@@ -11,6 +11,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
     /// <summary>
     /// Formatting of quantities with the documented format specifiers, per unit kind.
     /// </summary>
+    [Config(typeof(ReliableConfig))]
     [MemoryDiagnoser]
     [GenericTypeArguments(typeof(Length), typeof(LengthUnit))]
     [GenericTypeArguments(typeof(Density), typeof(DensityUnit))]

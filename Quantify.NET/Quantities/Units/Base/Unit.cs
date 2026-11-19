@@ -562,7 +562,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
             else
             {
-                formatted = UnitFormatter.Format(Abbreviation, Name, format.ToString());
+                formatted = UnitFormatter.Format(Abbreviation, Name, format);
             }
 
             if (formatted.AsSpan().TryCopyTo(destination))

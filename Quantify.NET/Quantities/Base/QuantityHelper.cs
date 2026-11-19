@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Globalization;
 using System.Numerics;
 using Quantify.NET.Extensions;
@@ -65,7 +66,7 @@ namespace Quantify.NET.Quantities.Base
         {
             if (format is null or "" or "{V} {U}")
             {
-                return $"{quantity.Value.ToString(string.Empty, formatProvider)} {quantity.Unit.ToString(string.Empty, formatProvider)}";
+                return FormatValueAndUnitToString<TValue, TUnit>(quantity.Value, quantity.Unit, default, default, formatProvider);
             }
 
             if (!format.Contains('{'))
@@ -74,7 +75,7 @@ namespace Quantify.NET.Quantities.Base
                 var separatorIndex = format.IndexOf('|');
                 var shortValueFormat = separatorIndex < 0 ? format : format[..separatorIndex];
                 var shortUnitFormat = separatorIndex < 0 ? string.Empty : format[(separatorIndex + 1)..];
-                return $"{quantity.Value.ToString(shortValueFormat, formatProvider)} {quantity.Unit.ToString(shortUnitFormat, formatProvider)}";
+                return FormatValueAndUnitToString<TValue, TUnit>(quantity.Value, quantity.Unit, shortValueFormat, shortUnitFormat, formatProvider);
             }
 
             string valueFormat = string.Empty;
@@ -124,6 +125,37 @@ namespace Quantify.NET.Quantities.Base
 
             charsWritten = 0;
             return false;
+        }
+
+        /// <summary>
+        ///     Formats "{value} {unit}" into a single allocated string, avoiding the intermediate
+        ///     value/unit string allocations that string interpolation would otherwise require.
+        /// </summary>
+        private static string FormatValueAndUnitToString<TValue, TUnit>(TValue value, TUnit unit, ReadOnlySpan<char> valueFormat, ReadOnlySpan<char> unitFormat, IFormatProvider? provider)
+            where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
+            where TValue : struct, IFloatingPoint<TValue>
+        {
+            Span<char> buffer = stackalloc char[64];
+            if (TryFormatValueAndUnit(value, unit, buffer, out int charsWritten, valueFormat, unitFormat, provider))
+            {
+                return new string(buffer[..charsWritten]);
+            }
+
+            var rented = ArrayPool<char>.Shared.Rent(256);
+            try
+            {
+                while (!TryFormatValueAndUnit(value, unit, rented, out charsWritten, valueFormat, unitFormat, provider))
+                {
+                    ArrayPool<char>.Shared.Return(rented);
+                    rented = ArrayPool<char>.Shared.Rent(rented.Length * 2);
+                }
+
+                return new string(rented, 0, charsWritten);
+            }
+            finally
+            {
+                ArrayPool<char>.Shared.Return(rented);
+            }
         }
 
         private static bool TryFormatValueAndUnit<TValue, TUnit>(TValue value, TUnit unit, Span<char> destination, out int charsWritten, ReadOnlySpan<char> valueFormat, ReadOnlySpan<char> unitFormat, IFormatProvider? provider)

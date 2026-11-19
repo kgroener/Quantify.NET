@@ -102,4 +102,20 @@ namespace Quantify.NET.Tests.Extensions
             Assert.That(infinity.IsEqualWithinTolerance(T.One), Is.False);
         }
     }
+
+    public class IFloatingPointExtensionsRational16Tests
+    {
+        [TestCase(3840, true)] // One step below 3968
+        [TestCase(3328, true)] // Five steps below 3968
+        [TestCase(3200, false)] // Six steps below 3968
+        public void Test_IsEqualWithinTolerance_MaximumExponent_UsesExtendedSignificandSpacing(int value, bool expected)
+        {
+            var a = (Rational16)Rational16.Create(value, 1);
+            var b = Rational16.MaxValue;
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(a.IsEqualWithinTolerance(b), Is.EqualTo(expected));
+            Assert.That(b.IsEqualWithinTolerance(a), Is.EqualTo(expected));
+        }
+    }
 }

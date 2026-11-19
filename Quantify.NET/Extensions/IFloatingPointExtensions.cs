@@ -9,9 +9,6 @@ namespace Quantify.NET.Extensions
 {
     internal static class IFloatingPointExtensions
     {
-
-        public static Power As<T>(this double value, PowerUnit unit) => Power.Of(value, unit);
-
         public static bool IsEqualWithinTolerance<T>(this T a, T b, T? absoluteTolerance = default, uint ulpTolerance = 5)
             where T : IFloatingPoint<T>
         {
@@ -83,14 +80,12 @@ namespace Quantify.NET.Extensions
             return CompareDoubleULP(ulpTolerance, double.CreateChecked(a), double.CreateChecked(b));
         }
 
-        // A rational value n/d * 2^e is the closest fraction with components of at most MaxComponent, so the spacing
-        // to neighbouring representable values is approximately 2^e / (d * MaxComponent). That spacing is used as one ULP.
         private static bool IsRationalEqualWithinTolerance<T>(uint ulpTolerance, IRationalValue ra, IRationalValue rb) where T : IFloatingPoint<T>
         {
             var exponentA = ra.Exponent;
             var exponentB = rb.Exponent;
 
-            // Canonical fractions lie in [1, 2), so exponents differing by more than one means a factor of at least two
+            // Nonzero significands are in [1, 2) except at the maximum exponent, where they can only be larger.
             if (Math.Abs(exponentA - exponentB) > 1)
             {
                 return false;
@@ -107,8 +102,23 @@ namespace Quantify.NET.Extensions
             // |a - b| = difference / (da * db) * 2^minExponent
             var difference = BigInteger.Abs(((na * db) << (exponentA - minExponent)) - ((nb * da) << (exponentB - minExponent)));
 
-            // ULP = 2^maxExponent / (min(da, db) * MaxComponent)
-            return difference * ra.MaxComponent * BigInteger.Min(da, db) <= ((ulpTolerance * da * db) << (maxExponent - minExponent));
+            var maxComponent = ra.MaxComponent;
+            var spacingDenominator = BigInteger.Min(
+                GetRationalSpacingDenominator(na, da, maxComponent),
+                GetRationalSpacingDenominator(nb, db, maxComponent));
+
+            // One ULP is approximately 2^maxExponent / spacingDenominator.
+            return difference * spacingDenominator <= ((ulpTolerance * da * db) << (maxExponent - minExponent));
+        }
+
+        private static BigInteger GetRationalSpacingDenominator(BigInteger numerator, BigInteger denominator, BigInteger maxComponent)
+        {
+            // For an extended significand n/d, a nearby fraction of similar size reaches the numerator limit
+            // at a denominator of about floor(MaxComponent * d / n), rather than MaxComponent.
+            var neighborDenominatorLimit = numerator >= (denominator << 1)
+                ? maxComponent * denominator / numerator
+                : maxComponent;
+            return denominator * neighborDenominatorLimit;
         }
 
         private static bool CompareDoubleULP(uint ulpTolerance, double ad, double bd)

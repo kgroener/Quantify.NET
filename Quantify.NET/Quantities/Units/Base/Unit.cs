@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Quantify.NET.Extensions;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Base;
@@ -53,13 +54,19 @@ namespace Quantify.NET.Quantities.Units.Base
         private static IReadOnlyList<TUnit>? _allUnitsCache;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly ConcurrentDictionary<ConversionKey, LinearConversion> LinearConversions = new();
+        private static LinearConversionCache LinearConversions = new();
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly ConcurrentDictionary<ConversionKey, TUnit> CompositeCache = new();
 
         // Most recently used conversion from this unit; validated by reference so record copies never reuse it
         private LinearConversion? _lastConversion;
+
+        private sealed class LinearConversionCache
+        {
+            public object Generation { get; } = new();
+            public ConcurrentDictionary<ConversionKey, LinearConversion> Entries { get; } = new();
+        }
 
         private readonly struct ConversionKey : IEquatable<ConversionKey>
         {
@@ -130,17 +137,19 @@ namespace Quantify.NET.Quantities.Units.Base
             private readonly double _offsetLow;
             private readonly bool _isSimpleScale;
 
-            public LinearConversion(object from, object to)
+            public LinearConversion(object from, object to, object generation)
             {
                 From = from;
                 To = to;
+                Generation = generation;
                 IsLinear = false;
             }
 
-            public LinearConversion(object from, object to, double factorHigh, double factorLow, double offsetHigh, double offsetLow)
+            public LinearConversion(object from, object to, object generation, double factorHigh, double factorLow, double offsetHigh, double offsetLow)
             {
                 From = from;
                 To = to;
+                Generation = generation;
                 IsLinear = true;
                 _factorHigh = factorHigh;
                 _factorLow = factorLow;
@@ -151,6 +160,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             public object From { get; }
             public object To { get; }
+            public object Generation { get; }
             public bool IsLinear { get; }
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -260,8 +270,8 @@ namespace Quantify.NET.Quantities.Units.Base
 
             AddConversion((abbreviation, TUnit.SIBaseUnit.Abbreviation), conversionToSI);
             AddConversion((TUnit.SIBaseUnit.Abbreviation, abbreviation), conversionFromSI);
-            Conversions.TryAdd((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
-            Conversions.TryAdd((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
+            TryAddConversion((abbreviation, TUnit.BaseUnit.Abbreviation), conversionToSI);
+            TryAddConversion((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
         /// <inheritdoc />
@@ -299,10 +309,22 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private static void AddConversion((string, string) key, Func<Rational128, Rational128> conversion)
         {
-            if (!Conversions.TryAdd(key, conversion))
+            if (!TryAddConversion(key, conversion))
             {
                 throw new ArgumentException($"A conversion from {key.Item1} to {key.Item2} is already registered.");
             }
+        }
+
+        private static bool TryAddConversion((string, string) key, Func<Rational128, Rational128> conversion)
+        {
+            if (!Conversions.TryAdd(key, conversion))
+            {
+                return false;
+            }
+
+            // In-flight lookups may still populate the old dictionary, but cannot populate the new generation.
+            Interlocked.Exchange(ref LinearConversions, new LinearConversionCache());
+            return true;
         }
 
         internal bool IsMetricPrefixAllowed { get; }
@@ -642,31 +664,32 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <exception cref="InvalidOperationException"></exception>
         public double Convert(double value, TUnit to)
         {
+            var cache = Volatile.Read(ref LinearConversions);
             LinearConversion? conversion = _lastConversion;
-            if (conversion is null || !ReferenceEquals(conversion.From, this) || !ReferenceEquals(conversion.To, to))
+            if (conversion is null || !ReferenceEquals(conversion.Generation, cache.Generation) || !ReferenceEquals(conversion.From, this) || !ReferenceEquals(conversion.To, to))
             {
-                conversion = GetLinearConversion(to);
+                conversion = GetLinearConversion(to, cache);
                 _lastConversion = conversion;
             }
 
             return conversion.IsLinear ? conversion.Apply(value) : ConvertExact(value, to);
         }
 
-        internal bool IsLinearConversion(TUnit to) => GetLinearConversion(to).IsLinear;
+        internal bool IsLinearConversion(TUnit to) => GetLinearConversion(to, Volatile.Read(ref LinearConversions)).IsLinear;
 
-        private LinearConversion GetLinearConversion(TUnit to)
+        private LinearConversion GetLinearConversion(TUnit to, LinearConversionCache cache)
         {
             var key = new ConversionKey(this, to);
-            if (LinearConversions.TryGetValue(key, out LinearConversion? conversion))
+            if (cache.Entries.TryGetValue(key, out LinearConversion? conversion))
             {
                 return conversion;
             }
 
-            conversion = CreateLinearConversion(to);
-            return LinearConversions.GetOrAdd(key, conversion);
+            conversion = CreateLinearConversion(to, cache.Generation);
+            return cache.Entries.GetOrAdd(key, conversion);
         }
 
-        private LinearConversion CreateLinearConversion(TUnit to)
+        private LinearConversion CreateLinearConversion(TUnit to, object generation)
         {
             if (Conversions.ContainsKey((Abbreviation, to.Abbreviation)) ||
                 Conversions.ContainsKey((Abbreviation, TUnit.BaseUnit.Abbreviation)) ||
@@ -674,7 +697,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 FactorToBase == Rational128.Zero ||
                 to.FactorToBase == Rational128.Zero)
             {
-                return new LinearConversion(this, to);
+                return new LinearConversion(this, to, generation);
             }
 
             Rational128 factor = FactorToBase / to.FactorToBase;
@@ -685,13 +708,13 @@ namespace Quantify.NET.Quantities.Units.Base
 
             if (!double.IsFinite(factorHigh) || !double.IsFinite(offsetHigh))
             {
-                return new LinearConversion(this, to);
+                return new LinearConversion(this, to, generation);
             }
 
             var factorLow = (double)(factor - factorHigh);
             var offsetLow = (double)(offset - offsetHigh);
 
-            return new LinearConversion(this, to, factorHigh, factorLow, offsetHigh, offsetLow);
+            return new LinearConversion(this, to, generation, factorHigh, factorLow, offsetHigh, offsetLow);
         }
 
         /// <summary>
@@ -817,6 +840,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         /// <summary>
         ///     Registers an explicit conversion from one unit to another.
+        ///     Subsequent conversions use the registration, including conversions routed through the base unit.
         /// </summary>
         /// <param name="from"></param>
         /// <param name="to"></param>

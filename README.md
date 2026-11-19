@@ -53,6 +53,37 @@ Power powerInDecibelMilliwatts = power.ConvertTo(PowerUnit.DecibelMilliwatt);
 
 ```
 
+### Fluent quantity builders
+
+As an alternative to `Quantity.Of(value, unit)`, Quantify.NET generates a fluent builder API on top of numeric types, so quantities can be built by simply "reading" the unit off a number:
+
+```csharp
+using Quantify.NET.Extensions.Builders;
+using Quantify.NET.Quantities;
+
+// Equivalent to Length.Of(100, LengthUnit.Meter)
+Length<double> length = 100d.Meter;
+
+// A non-generic quantity is also implicitly available
+Length defaultLength = 100d.Meter;
+
+// Metric prefixes are supported too (Kilo, Centi, Milli, Nano, ...)
+Length distance = 100d.Kilo.Meter;
+
+// Derived/composite units can be built by chaining Squared, Cubed and Per
+Area<double> area = 100d.Meter.Squared;
+Volume<double> volume = 100d.Meter.Cubed;
+Velocity<double> velocity = 100d.Meter.Per.Second;
+Acceleration<double> acceleration = 100d.Meter.Per.Second.Squared;
+
+// Which composes just like PowerUnit.Gram.Meter.Squared.Per.Second.Cubed
+Power<double> power = 100d.Gram.Meter.Squared.Per.Second.Cubed;
+```
+
+This API is entirely produced by the source generator: for every registered quantity it discovers the valid unit-composition paths (direct units, metric prefixes, `Squared`/`Cubed`, `Per`, ...) and emits a matching chain of builder types with implicit conversions to the corresponding quantity. This means any new unit or quantity added to the library automatically gets fluent builder support, without any hand-written code. Each generated builder property is documented with the quantity type(s) it produces, so IntelliSense shows what a given chain resolves to.
+
+Requires importing the `Quantify.NET.Extensions.Builders` namespace.
+
 ### Unit metadata and composition
 
 Every unit exposes runtime metadata for its quantity type, including its unit type, dimensions, base units, and an immutable catalog of registered units:

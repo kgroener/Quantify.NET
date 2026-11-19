@@ -736,7 +736,211 @@ namespace #{NAMESPACE}#
 }
 ";
 
+        internal static readonly HashSet<string> MetricPrefixes =
+        [
+            "Quetta", "Ronna", "Yotta", "Zetta", "Exa", "Peta", "Tera", "Giga", "Mega", "Kilo", "Hecto", "Deca",
+            "Deci", "Centi", "Milli", "Micro", "Nano", "Pico", "Femto", "Atto", "Zepto", "Yocto", "Ronto", "Quecto"
+        ];
 
+        private sealed class QuantityBuilderNode
+        {
+            public QuantityBuilderNode(string name, string className)
+            {
+                Name = name;
+                ClassName = className;
+            }
+
+            public string Name { get; }
+            public string ClassName { get; }
+            public Dictionary<string, QuantityBuilderNode> Children { get; } = new(StringComparer.Ordinal);
+            public List<(QuantityToGenerate Quantity, QuantityBuilderPath Path)> Terminals { get; } = new();
+            public bool SupportsPrefix => Terminals.Any(static t => t.Path.PrefixedUnitExpressionFormat is not null) || Children.Values.Any(static c => c.SupportsPrefix);
+        }
+
+        public static string? GetQuantityBuilderExtensionsSource(IReadOnlyList<QuantityToGenerate> quantities)
+        {
+            var roots = new Dictionary<string, QuantityBuilderNode>(StringComparer.Ordinal);
+            foreach (QuantityToGenerate quantity in quantities)
+            {
+                foreach (QuantityBuilderPath path in quantity.BuilderPaths)
+                {
+                    QuantityBuilderNode? node = null;
+                    var className = new StringBuilder();
+                    foreach (string segment in path.Segments)
+                    {
+                        className.Append(segment);
+                        Dictionary<string, QuantityBuilderNode> nodes = node?.Children ?? roots;
+                        if (!nodes.TryGetValue(segment, out QuantityBuilderNode? next))
+                        {
+                            next = new QuantityBuilderNode(segment, className + "Builder");
+                            nodes.Add(segment, next);
+                        }
+
+                        node = next;
+                    }
+
+                    node?.Terminals.Add((quantity, path));
+                }
+            }
+
+            if (roots.Count == 0)
+            {
+                return null;
+            }
+
+            var source = new StringBuilder();
+            source.AppendLine("#nullable enable");
+            source.AppendLine("#pragma warning disable CS1591");
+            source.AppendLine();
+            source.AppendLine("using System;");
+            source.AppendLine("using System.Numerics;");
+            source.AppendLine("using Quantify.NET.Quantities.Units.Base.Composition;");
+            source.AppendLine();
+            source.AppendLine("namespace Quantify.NET.Extensions.Builders");
+            source.AppendLine("{");
+            source.AppendLine("    public static class QuantityBuilderExtensions");
+            source.AppendLine("    {");
+            source.AppendLine("        extension<TValue>(TValue value) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>");
+            source.AppendLine("        {");
+            foreach (QuantityBuilderNode root in roots.Values.OrderBy(static r => r.Name, StringComparer.Ordinal))
+            {
+                AppendQuantityPropertyDocumentation(source, root, "            ");
+                source.AppendLine($"            public {root.ClassName}<TValue> {root.Name} => new(value, MetricUnitPrefix.None);");
+            }
+
+            source.AppendLine();
+            foreach (string prefix in MetricPrefixes)
+            {
+                source.AppendLine($"            public PrefixBuilder<TValue> {prefix} => new(value, MetricUnitPrefix.{prefix});");
+            }
+
+            source.AppendLine("        }");
+            source.AppendLine();
+            source.AppendLine("        public sealed class PrefixBuilder<TValue> where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>");
+            source.AppendLine("        {");
+            source.AppendLine("            private readonly TValue _value;");
+            source.AppendLine("            private readonly MetricUnitPrefix _prefix;");
+            source.AppendLine();
+            source.AppendLine("            internal PrefixBuilder(TValue value, MetricUnitPrefix prefix)");
+            source.AppendLine("            {");
+            source.AppendLine("                _value = value;");
+            source.AppendLine("                _prefix = prefix;");
+            source.AppendLine("            }");
+            source.AppendLine();
+            foreach (QuantityBuilderNode root in roots.Values.Where(static r => r.SupportsPrefix).OrderBy(static r => r.Name, StringComparer.Ordinal))
+            {
+                AppendQuantityPropertyDocumentation(source, root, "            ");
+                source.AppendLine($"            public {root.ClassName}<TValue> {root.Name} => new(_value, _prefix);");
+            }
+
+            source.AppendLine("        }");
+            source.AppendLine();
+            foreach (QuantityBuilderNode root in roots.Values.OrderBy(static r => r.Name, StringComparer.Ordinal))
+            {
+                AppendQuantityBuilderNode(source, root);
+            }
+
+            source.AppendLine("    }");
+            source.AppendLine("}");
+            return source.ToString();
+        }
+
+        private static void AppendQuantityBuilderNode(StringBuilder source, QuantityBuilderNode node)
+        {
+            source.AppendLine($"        public sealed class {node.ClassName}<TValue> where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>");
+            source.AppendLine("        {");
+            source.AppendLine("            private readonly TValue _value;");
+            source.AppendLine("            private readonly MetricUnitPrefix _prefix;");
+            source.AppendLine();
+            source.AppendLine($"            internal {node.ClassName}(TValue value, MetricUnitPrefix prefix)");
+            source.AppendLine("            {");
+            source.AppendLine("                _value = value;");
+            source.AppendLine("                _prefix = prefix;");
+            source.AppendLine("            }");
+
+            foreach (QuantityBuilderNode child in node.Children.Values.OrderBy(static c => c.Name, StringComparer.Ordinal))
+            {
+                source.AppendLine();
+                AppendQuantityPropertyDocumentation(source, child, "            ");
+                source.AppendLine($"            public {child.ClassName}<TValue> {child.Name} => new(_value, _prefix);");
+            }
+
+            foreach (var terminal in node.Terminals
+                         .GroupBy(static t => t.Quantity.GenericQuantityType, StringComparer.Ordinal)
+                         .Select(static g => g.First())
+                         .OrderBy(static t => t.Quantity.GenericQuantityType, StringComparer.Ordinal))
+            {
+                QuantityToGenerate quantity = terminal.Quantity;
+                QuantityBuilderPath path = terminal.Path;
+                string unitType = quantity.TUnit!;
+                string getterName = "Get" + quantity.UnitName;
+                source.AppendLine();
+                source.AppendLine($"            public static implicit operator {quantity.GenericQuantityType}({node.ClassName}<TValue> builder)");
+                source.AppendLine("            {");
+                source.AppendLine($"                return {quantity.GenericQuantityType}.Of(builder._value, builder.{getterName}());");
+                source.AppendLine("            }");
+
+                if (quantity.NonGenericQuantityType is not null)
+                {
+                    source.AppendLine();
+                    source.AppendLine($"            public static implicit operator {quantity.NonGenericQuantityType}({node.ClassName}<TValue> builder)");
+                    source.AppendLine("            {");
+                    source.AppendLine($"                return {quantity.NonGenericQuantityType}.Of(double.CreateChecked(builder._value), builder.{getterName}());");
+                    source.AppendLine("            }");
+                }
+
+                source.AppendLine();
+                source.AppendLine($"            private {unitType} {getterName}()");
+                source.AppendLine("            {");
+                if (path.PrefixedUnitExpressionFormat is not null && path.Segments.Length == 1)
+                {
+                    source.AppendLine($"                return {path.UnitExpression}.GetPrefixedUnit(_prefix);");
+                }
+                else
+                {
+                    source.AppendLine($"                if (_prefix == MetricUnitPrefix.None) return {path.UnitExpression};");
+                    if (path.PrefixedUnitExpressionFormat is not null)
+                    {
+                        foreach (string prefix in MetricPrefixes)
+                        {
+                            source.AppendLine($"                if (_prefix == MetricUnitPrefix.{prefix}) return {string.Format(path.PrefixedUnitExpressionFormat, prefix)};");
+                        }
+                    }
+
+                    source.AppendLine("                throw new InvalidOperationException(\"The selected unit does not support metric prefixes.\");");
+                }
+                source.AppendLine("            }");
+            }
+
+            source.AppendLine("        }");
+            source.AppendLine();
+            foreach (QuantityBuilderNode child in node.Children.Values.OrderBy(static c => c.Name, StringComparer.Ordinal))
+            {
+                AppendQuantityBuilderNode(source, child);
+            }
+        }
+
+        private static void AppendQuantityPropertyDocumentation(StringBuilder source, QuantityBuilderNode node, string indentation)
+        {
+            string[] quantityNames = node.Terminals
+                .Select(static terminal => terminal.Quantity.Name)
+                .Where(static name => name is not null)
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(static name => name, StringComparer.Ordinal)
+                .Select(static name => name!)
+                .ToArray();
+            if (quantityNames.Length == 0)
+            {
+                return;
+            }
+
+            string resultingQuantities = quantityNames.Length == 1
+                ? $"a <see cref=\"{quantityNames[0]}{{TValue}}\"/> or <see cref=\"{quantityNames[0]}\"/> quantity"
+                : $"{string.Join(", ", quantityNames.Select(static name => $"<see cref=\"{name}{{TValue}}\"/>"))} quantities";
+            source.AppendLine($"{indentation}/// <summary>");
+            source.AppendLine($"{indentation}/// Gets a builder that produces {resultingQuantities} when implicitly converted.");
+            source.AppendLine($"{indentation}/// </summary>");
+        }
 
         public static string? GetQuantityExtensionsSource(QuantityToGenerate quantity)
         {

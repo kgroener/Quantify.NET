@@ -14,5 +14,8 @@
         public string? UnitNamespace { get; internal set; }
         public string? UnitName { get; internal set; }
         public string? TValueConstraints { get; set; }
+        public string? GenericQuantityType { get; internal set; }
+        public string? NonGenericQuantityType { get; internal set; }
+        public QuantityBuilderPath[] BuilderPaths { get; internal set; } = System.Array.Empty<QuantityBuilderPath>();
     }
 }

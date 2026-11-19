@@ -337,84 +337,157 @@ Quantify.NET is licensed under the MIT License. See [LICENSE](LICENSE.md) for de
 ## Benchmarks
 
 ``` ini
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9711/25H2/2025Update/HudsonValley2)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.9911/25H2/2025Update/HudsonValley2)
 Intel Core Ultra 7 255H 2.00GHz, 1 CPU, 16 logical and 16 physical cores
-.NET SDK 10.0.402
-  [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), X64 RyuJIT x86-64-v3
-  DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), X64 RyuJIT x86-64-v3
+.NET SDK 11.0.100
+  [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v3
 ```
 
 ### Numeric types (mean time / allocated)
 
 | Method     | double   | Rational16 | Rational32 | Rational64 | Rational128 | Rational256 |
 |----------- |---------:|-----------:|-----------:|-----------:|------------:|------------:|
-| Add        | 0.41 ns  | 172.23 ns  | 24.29 ns   | 32.49 ns   | 24.34 ns    | 30.90 ns    |
-| Multiply   | 0.40 ns  | 126.34 ns  | 206.64 ns / 46 B | 344.59 ns / 271 B | 865.47 ns | 218.94 ns |
-| Divide     | 0.73 ns  | 127.43 ns  | 177.12 ns / 37 B | 289.62 ns / 234 B | 152.98 ns / 39 B | 195.15 ns |
-| Compare    | 0.42 ns  | 22.85 ns   | 25.02 ns   | 25.40 ns   | 23.46 ns    | 36.00 ns    |
-| FromDouble | 0.25 ns  | 361.02 ns / 402 B | 417.55 ns / 492 B | 309.52 ns / 273 B | 71.50 ns | 73.73 ns |
-| ToDouble   | 0.34 ns  | 13.65 ns   | 18.87 ns   | 19.44 ns   | 21.29 ns / 64 B | 28.39 ns / 64 B |
-| Format     | 88.86 ns / 64 B | 445.81 ns / 40 B | 195.97 ns / 51 B | 708.61 ns / 64 B | 2,750.84 ns / 2480 B | 2,753.60 ns / 2480 B |
+| Add        | 0.43 ns  | 189.96 ns  | 26.98 ns   | 26.96 ns   | 26.25 ns    | 33.48 ns    |
+| Multiply   | 0.44 ns  | 135.32 ns  | 214.33 ns / 46 B | 345.06 ns / 271 B | 949.28 ns | 230.46 ns |
+| Divide     | 0.82 ns  | 126.60 ns  | 184.66 ns / 37 B | 289.87 ns / 234 B | 165.95 ns / 39 B | 229.72 ns |
+| Compare    | 0.45 ns  | 33.71 ns   | 24.33 ns   | 24.09 ns   | 25.24 ns    | 41.94 ns    |
+| FromDouble | 0.27 ns  | 421.12 ns / 402 B | 452.04 ns / 492 B | 355.50 ns / 273 B | 78.13 ns | 82.81 ns |
+| ToDouble   | 0.36 ns  | 15.04 ns   | 14.06 ns   | 14.59 ns   | 24.49 ns / 64 B | 34.13 ns / 64 B |
+| Format     | 96.07 ns / 64 B | 476.90 ns / 40 B | 236.13 ns / 51 B | 603.60 ns / 64 B | 3,024.79 ns / 2480 B | 3,155.27 ns / 2480 B |
 
 Values without an allocation have no heap allocations.
 
 ### Quantity backing types (mean time / allocated)
 
-| Method          | double          | float           | Rational64      | Rational128     |
-|---------------- |----------------:|----------------:|----------------:|----------------:|
-| Add_SameUnit    | 196.9 ns / 64 B | 148.7 ns        | 148.1 ns        | 208.7 ns        |
-| Add_MixedUnit   | 757.9 ns / 244 B | 274.1 ns / 32 B | 549.6 ns / 32 B | 1,634.7 ns      |
-| ConvertTo       | 760.2 ns / 244 B | 262.0 ns / 32 B | 292.1 ns / 32 B | 542.7 ns        |
-| Multiply_ToArea | 790.3 ns / 364 B | 326.3 ns / 152 B | 594.2 ns / 152 B | 1,733.6 ns / 56 B |
-| Compare         | 773.3 ns / 244 B | 309.2 ns / 32 B | 687.3 ns / 185 B | 1,732.8 ns / 277 B |
+| Method          | double   | float    | Rational64 | Rational128 |
+|---------------- |---------:|---------:|-----------:|------------:|
+| Add_SameUnit    | 2.43 ns  | 2.80 ns  | 150.9 ns   | 226.4 ns    |
+| Add_MixedUnit   | 2.91 ns  | 2.99 ns / 32 B | 567.3 ns / 32 B | 1,733.4 ns |
+| ConvertTo       | 2.33 ns  | 2.40 ns / 32 B | 301.0 ns / 32 B | 520.9 ns   |
+| Multiply_ToArea | 3.06 ns  | 3.28 ns / 32 B | 597.0 ns / 32 B | 1,776.9 ns |
+| Compare         | 6.52 ns  | 7.54 ns  | 708.3 ns / 185 B | 1,882.4 ns / 277 B |
+
+### Quantity arithmetic (mean time, grouped by operation)
+
+| Method                | Category    | Mean      | Allocated |
+|---------------------- |------------ |----------:|----------:|
+| Add_Double            | Add         | 0.46 ns   | -         |
+| Add_SameUnit          | Add         | 1.46 ns   | -         |
+| Add_MixedUnit         | Add         | 1.98 ns   | -         |
+| Subtract_Double       | Subtract    | 0.46 ns   | -         |
+| Subtract_MixedUnit    | Subtract    | 1.91 ns   | -         |
+| MultiplyScalar_Double | Scalar      | 0.47 ns   | -         |
+| MultiplyScalar        | Scalar      | 0.57 ns   | -         |
+| Divide_Double         | NewQuantity | 0.92 ns   | -         |
+| LengthTimesLength     | NewQuantity | 2.14 ns   | -         |
+| MassDividedByVolume   | NewQuantity | 15.44 ns  | -         |
+
+All quantity arithmetic is allocation-free, typically within 2-4x of the raw primitive (`double`) operation.
+
+### Quantity comparison (mean time)
+
+| Method           | Same unit | Mixed units |
+|----------------- |----------:|------------:|
+| LessThan_Double  | 0.59 ns   | 0.61 ns     |
+| LessThan         | 4.30 ns   | 5.25 ns     |
+| Equality         | 8.66 ns   | 11.89 ns    |
+| CompareTo        | 3.12 ns   | 5.47 ns     |
+
+### Composite unit creation (mean time / allocated)
+
+| Method             | Mean     | Allocated |
+|------------------- |---------:|----------:|
+| Fluent_Density     | 82.4 ns  | 272 B     |
+| Fluent_Power       | 88.1 ns  | 464 B     |
+| CreateFrom_Density | 8.1 ns   | -         |
+| CreateFrom_Pop     | 7.8 ns   | -         |
+
 
 ### Unit conversion (`ConvertUnit`, mean time)
 
-| Quantity                    | Simple    | Prefixed   | Composite  | Mixed      |
-|---------------------------- |----------:|-----------:|-----------:|-----------:|
-| Density                     | 103.8 ns  | 106.4 ns   | 2,275.3 ns | 2,224.6 ns |
-| ElectricPotentialDifference | 560.3 ns  | 1,626.9 ns | 2,537.3 ns | 2,680.0 ns |
-| Mass                        | 636.7 ns  | 1,244.9 ns | 98.9 ns    | 1,270.5 ns |
-| Pop                         | 97.4 ns   | 97.3 ns    | 1,255.3 ns | 1,328.9 ns |
-| Power                       | 542.4 ns  | 2,181.6 ns | 2,179.3 ns | 2,254.0 ns |
+| Quantity                    | Simple   | Prefixed | Composite | Mixed    |
+|---------------------------- |---------:|---------:|----------:|---------:|
+| Density                     | 2.22 ns  | 2.22 ns  | 7.35 ns   | 7.41 ns  |
+| ElectricPotentialDifference | 7.01 ns  | 11.13 ns | 8.15 ns   | 8.53 ns  |
+| Mass                        | 7.40 ns  | 10.75 ns | 2.25 ns   | 10.31 ns |
+| Pop                         | 2.22 ns  | 2.20 ns  | 7.63 ns   | 7.24 ns  |
+| Power                       | 10.05 ns | 841.9 ns / 1230 B | 7.99 ns | 115.1 ns / 155 B |
+
+All linear conversions are allocation-free and run in single-digit nanoseconds. `Power`'s `Prefixed` and
+`Mixed` cases involve a non-linear (affine) conversion step, which allocates.
+
+### Unit conversion linearity (mean time / allocated)
+
+| Method              | Mean         | Allocated |
+|-------------------- |-------------:|----------:|
+| ConvertTo_Linear    | 1.58 ns      | -         |
+| ConvertTo_NonLinear | 11,871.2 ns  | 15,246 B  |
+
+Linear conversions (the overwhelming majority of unit conversions) are ~7,500x faster than non-linear/affine
+ones, which require building an intermediate composite expression.
 
 ### Unit parsing (`ParseUnit`, mean time / allocated)
 
-| Unit                            | Simple           | Prefixed         | Composite           | Mixed               |
-|-------------------------------- |-----------------:|-----------------:|--------------------:|--------------------:|
-| DensityUnit                     | 223.1 ns / 192 B | 218.6 ns / 192 B | 10,971.6 ns / 2200 B | 11,075.1 ns / 2200 B |
-| ElectricPotentialDifferenceUnit | 1,246 ns / 648 B | 1,464 ns / 648 B | 7,226 ns / 2035 B   | 7,032 ns / 2033 B   |
-| MassUnit                        | 1,680 ns / 656 B | 1,552 ns / 656 B | 1,186 ns / 656 B    | 1,523 ns / 656 B    |
-| PopUnit                         | 204.9 ns / 192 B | 201.0 ns / 192 B | 6,943.5 ns / 2144 B | 6,894.5 ns / 2144 B |
-| PowerUnit                       | 1,210.4 ns / 584 B | 817.3 ns / 584 B | 7,175.4 ns / 2584 B | 6,684.5 ns / 2580 B |
+| Unit                            | Simple           | Prefixed         | Composite        | Mixed            |
+|-------------------------------- |-----------------:|-----------------:|------------------:|------------------:|
+| DensityUnit                     | 199.6 ns / 88 B   | 197.9 ns / 88 B   | 9,418.1 ns / 2096 B | 9,808.3 ns / 2096 B |
+| ElectricPotentialDifferenceUnit | 33.0 ns / -       | 645.1 ns / -      | 6,349.3 ns / 1574 B | 5,902.0 ns / 1444 B |
+| MassUnit                        | 55.2 ns / -       | 676.3 ns / -      | 324.5 ns / -       | 676.4 ns / -       |
+| PopUnit                         | 195.5 ns / 88 B   | 193.0 ns / 88 B   | 6,561.7 ns / 2040 B | 6,540.8 ns / 2040 B |
+| PowerUnit                       | 237.8 ns / 171 B  | 850.0 ns / 384 B  | 7,011.6 ns / 2757 B | 6,622.3 ns / 2449 B |
 
 ### Quantity parsing (`Parse`, invariant culture, mean time)
 
-| Quantity | Simple     | Prefixed | Composite   | Mixed       |
-|--------- |-----------:|---------:|------------:|------------:|
-| Density  | 267.3 ns   | 253.0 ns | 11,397.4 ns | 11,078.4 ns |
-| Length   | 2,851 ns   | 2,203 ns | 1,685 ns    | 2,484 ns    |
-| Mass     | 1,612 ns   | 1,500 ns | 1,120 ns    | 1,504 ns    |
-| Power    | 1,387.5 ns | 966.2 ns | 8,039.7 ns  | 7,663.6 ns  |
+| Quantity | Simple   | Prefixed  | Composite | Mixed    |
+|--------- |---------:|----------:|----------:|---------:|
+| Density  | 260.4 ns | 255.5 ns  | 10,365.6 ns | 10,293.0 ns |
+| Length   | 325.5 ns | 1,316.3 ns | 70.7 ns  | 997.8 ns |
+| Mass     | 103.9 ns | 838.6 ns  | 413.7 ns | 794.4 ns |
+| Power    | 282.3 ns | 922.1 ns  | 7,628.4 ns | 6,604.0 ns |
 
 Results for other cultures are within a few percent of the invariant culture.
 
+### Span-based parsing (mean time)
+
+| Method                   | Category         | Mean     | Ratio vs. string |
+|------------------------- |----------------- |---------:|------------------:|
+| Quantity_Parse_String    | QuantityParse    | 56.8 ns  | 1.00              |
+| Quantity_Parse_Span      | QuantityParse    | 58.0 ns  | 1.02              |
+| Quantity_TryParse_String | QuantityTryParse | 51.0 ns  | 1.00              |
+| Quantity_TryParse_Span   | QuantityTryParse | 44.0 ns  | 0.86              |
+| Unit_Parse_String        | UnitParse        | 8.0 ns   | 1.00              |
+| Unit_Parse_Span          | UnitParse        | 15.1 ns  | 1.89              |
+| Unit_TryParse_String     | UnitTryParse     | 7.2 ns   | 1.00              |
+| Unit_TryParse_Span       | UnitTryParse     | 7.1 ns   | 0.99              |
+
+### Quantity formatting (mean time / allocated, `Length`, simple unit)
+
+| Format       | ToString         | Interpolated  | TryFormat (span) |
+|------------- |-----------------:|--------------:|------------------:|
+| (default)    | 99.9 ns / 66 B    | 100.6 ns / 66 B | 86.9 ns / -      |
+| `{V:F1} {U}` | 570.9 ns / 1621 B | 97.9 ns / 66 B  | 595.3 ns / 1669 B |
+| `{V} {U:n}`  | 622.2 ns / 1775 B | 100.2 ns / 66 B | 626.7 ns / 1815 B |
+| `\|f`        | 117.1 ns / 90 B   | 100.1 ns / 66 B | 100.1 ns / -     |
+| `F1`         | 89.4 ns / 42 B    | 111.4 ns / 66 B | 77.7 ns / -      |
+| `F1\|af`     | 121.6 ns / 106 B  | 107.9 ns / 66 B | 93.3 ns / -      |
+
 ### JSON serialization (mean time / allocated)
 
-| Method             | Object format          | String format          |
-|------------------- |-----------------------:|-----------------------:|
-| Serialize_Single   | 169.8 ns / 104 B       | 135.5 ns / 192 B       |
-| Deserialize_Single | 2,147.1 ns / 864 B     | 2,073.1 ns / 896 B     |
-| Serialize_Array    | 15,053.2 ns / 11288 B  | 13,736.5 ns / 21344 B  |
-| Deserialize_Array  | 344,801.0 ns / 113936 B | 319,343.9 ns / 119312 B |
+| Method             | Object format            | String format            |
+|------------------- |-------------------------:|-------------------------:|
+| Serialize_Single   | 189.1 ns / 104 B         | 146.0 ns / 136 B         |
+| Deserialize_Single | 1,028.7 ns / 96 B        | 798.6 ns / 64 B          |
+| Serialize_Array    | 15,907.5 ns / 11288 B    | 14,723.0 ns / 15544 B    |
+| Deserialize_Array  | 353,653.3 ns / 103536 B  | 325,231.0 ns / 100688 B  |
 
 ### Cold start (mean time)
 
 | Scenario            | Mean     |
 |-------------------- |---------:|
-| ConvertTo           | 12.65 ms |
-| ParseQuantity       | 18.82 ms |
-| Units_Length        | 23.45 ms |
-| ParseUnit_Composite | 26.45 ms |
-| Units_Power         | 35.97 ms |
-| FluentCompositeUnit | 38.57 ms |
+| ConvertTo           | 15.37 ms |
+| ParseQuantity       | 20.77 ms |
+| Units_Length        | 25.03 ms |
+| ParseUnit_Composite | 33.57 ms |
+| FluentCompositeUnit | 37.98 ms |
+| Units_Power         | 43.78 ms |

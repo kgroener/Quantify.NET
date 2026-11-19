@@ -223,14 +223,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PowerUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻³";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PowerUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} cubed",
-                    mass.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻³";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PowerUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} cubed",
+                        component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -241,14 +244,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PowerUnit CreateFrom(EnergyUnit energy, TimeUnit time)
         {
-            var abbreviation = $"{energy.Abbreviation}.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PowerUnit(
-                    abr,
-                    $"{energy.Name} per {time.Name}",
-                    energy.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(energy, time, static (energyUnit, timeUnit) =>
+            {
+                var abbreviation = $"{energyUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PowerUnit(
+                        abr,
+                        $"{energyUnit.Name} per {timeUnit.Name}",
+                        energyUnit.FactorToBase / timeUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -259,14 +265,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PowerUnit CreateFrom(ElectricPotentialDifferenceUnit electricPotential, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{electricPotential.Abbreviation}.{electricCurrent.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PowerUnit(
-                    abr,
-                    $"{electricPotential.Name} {electricCurrent.Name}",
-                    electricPotential.FactorToBase * electricCurrent.FactorToBase,
-                    false));
+            return GetOrAddComposite(electricPotential, electricCurrent, static (electricPotentialUnit, electricCurrentUnit) =>
+            {
+                var abbreviation = $"{electricPotentialUnit.Abbreviation}.{electricCurrentUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PowerUnit(
+                        abr,
+                        $"{electricPotentialUnit.Name} {electricCurrentUnit.Name}",
+                        electricPotentialUnit.FactorToBase * electricCurrentUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -277,14 +286,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PowerUnit CreateFrom(ForceUnit force, VelocityUnit velocity)
         {
-            var abbreviation = $"{force.Abbreviation}.{velocity.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PowerUnit(
-                    abr,
-                    $"{force.Name} {velocity.Name}",
-                    force.FactorToBase * velocity.FactorToBase,
-                    false));
+            return GetOrAddComposite(force, velocity, static (forceUnit, velocityUnit) =>
+            {
+                var abbreviation = $"{forceUnit.Abbreviation}.{velocityUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PowerUnit(
+                        abr,
+                        $"{forceUnit.Name} {velocityUnit.Name}",
+                        forceUnit.FactorToBase * velocityUnit.FactorToBase,
+                        false));
+            });
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

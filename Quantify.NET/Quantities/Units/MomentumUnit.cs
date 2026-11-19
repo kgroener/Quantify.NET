@@ -53,14 +53,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static MomentumUnit CreateFrom(MassUnit mass, VelocityUnit velocity)
         {
-            var abbreviation = $"{mass.Abbreviation}.{velocity.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MomentumUnit(
-                    abr,
-                    $"{mass.Name} {velocity.Name}",
-                    mass.FactorToBase * velocity.FactorToBase,
-                    false));
+            return GetOrAddComposite(mass, velocity, static (massUnit, velocityUnit) =>
+            {
+                var abbreviation = $"{massUnit.Abbreviation}.{velocityUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MomentumUnit(
+                        abr,
+                        $"{massUnit.Name} {velocityUnit.Name}",
+                        massUnit.FactorToBase * velocityUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -68,14 +71,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static MomentumUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MomentumUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} per {time.Name}",
-                    mass.FactorToBase * length.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MomentumUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, VelocityUnit> ICompositeUnit<MassUnit, VelocityUnit>.CreateFrom(MassUnit unit1, VelocityUnit unit2)

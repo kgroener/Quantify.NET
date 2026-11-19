@@ -36,13 +36,16 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static AbsopUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁷";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbsopUnit(
-                    abr,
-                    $"{length.Name} {time.Name} to the seventh power",
-                    length.FactorToBase * (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁷";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbsopUnit(
+                        abr,
+                        $"{lengthUnit.Name} {timeUnit.Name} to the seventh power",
+                        lengthUnit.FactorToBase * (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)

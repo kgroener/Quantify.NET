@@ -34,5 +34,14 @@ namespace Quantify.NET.Tests.Quantities
             OperatorAssert.IsExpected(action * frequency, expected, expectedUnit);
             OperatorAssert.IsExpected(frequency * action, expected, expectedUnit);
         }
+
+        [Test]
+        public void ActionUnit_CreateFromThreeComponents_ReusesComponentCachedUnit()
+        {
+            var first = ActionUnit.CreateFrom(MassUnit.Kilo.Gram, LengthUnit.Meter, TimeUnit.Second);
+            var second = ActionUnit.CreateFrom(MassUnit.Kilo.Gram, LengthUnit.Meter, TimeUnit.Second);
+
+            Assert.That(second, Is.SameAs(first));
+        }
     }
 }

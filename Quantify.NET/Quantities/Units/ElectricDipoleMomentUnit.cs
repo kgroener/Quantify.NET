@@ -112,13 +112,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricDipoleMomentUnit CreateFrom(ElectricChargeUnit electricCharge, LengthUnit length)
         {
-            var abbreviation = $"{electricCharge.Abbreviation}.{length.Abbreviation}";
-            return GetOrAdd(abbreviation,
-                abr => new ElectricDipoleMomentUnit(
-                abr,
-                $"{electricCharge.Name} {length.Name}",
-                electricCharge.FactorToBase * length.FactorToBase,
-                false));
+            return GetOrAddComposite(electricCharge, length, static (electricChargeUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{electricChargeUnit.Abbreviation}.{lengthUnit.Abbreviation}";
+                return GetOrAdd(abbreviation,
+                    abr => new ElectricDipoleMomentUnit(
+                    abr,
+                    $"{electricChargeUnit.Name} {lengthUnit.Name}",
+                    electricChargeUnit.FactorToBase * lengthUnit.FactorToBase,
+                    false));
+            });
         }
 
         /// <summary>
@@ -130,13 +133,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricDipoleMomentUnit CreateFrom(LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}.{electricCurrent.Abbreviation}";
-            return GetOrAdd(abbreviation,
-                abr => new ElectricDipoleMomentUnit(
-                abr,
-                $"{length.Name} {time.Name} {electricCurrent.Name}",
-                length.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase,
-                false));
+            return GetOrAddComposite(length, time, electricCurrent, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}";
+                return GetOrAdd(abbreviation,
+                    abr => new ElectricDipoleMomentUnit(
+                    abr,
+                    $"{component1.Name} {component2.Name} {component3.Name}",
+                    component1.FactorToBase * component2.FactorToBase * component3.FactorToBase,
+                    false));
+            });
         }
 
         static ICompositeUnit<ElectricChargeUnit, LengthUnit> ICompositeUnit<ElectricChargeUnit, LengthUnit>.CreateFrom(ElectricChargeUnit unit1, LengthUnit unit2)

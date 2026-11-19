@@ -84,14 +84,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ImpulseUnit CreateFrom(ForceUnit force, TimeUnit time)
         {
-            var abbreviation = $"{force.Abbreviation}.{time.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ImpulseUnit(
-                    abr,
-                    $"{force.Name} {time.Name}",
-                    force.FactorToBase * time.FactorToBase,
-                    false));
+            return GetOrAddComposite(force, time, static (forceUnit, timeUnit) =>
+            {
+                var abbreviation = $"{forceUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ImpulseUnit(
+                        abr,
+                        $"{forceUnit.Name} {timeUnit.Name}",
+                        forceUnit.FactorToBase * timeUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -103,14 +106,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ImpulseUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ImpulseUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} per {time.Name}",
-                    mass.FactorToBase * length.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ImpulseUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<ForceUnit, TimeUnit> ICompositeUnit<ForceUnit, TimeUnit>.CreateFrom(ForceUnit unit1, TimeUnit unit2)

@@ -57,14 +57,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static TemperatureGradientUnit CreateFrom(TemperatureDifferenceUnit temperature, LengthUnit length)
         {
-            var abbreviation = $"{temperature.Abbreviation}.{length.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new TemperatureGradientUnit(
-                    abr,
-                    $"{temperature.Name} per {length.Name}",
-                    temperature.FactorToBase / length.FactorToBase,
-                    false));
+            return GetOrAddComposite(temperature, length, static (temperatureUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{temperatureUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new TemperatureGradientUnit(
+                        abr,
+                        $"{temperatureUnit.Name} per {lengthUnit.Name}",
+                        temperatureUnit.FactorToBase / lengthUnit.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<TemperatureDifferenceUnit, LengthUnit> ICompositeUnit<TemperatureDifferenceUnit, LengthUnit>.CreateFrom(TemperatureDifferenceUnit unit1, LengthUnit unit2)

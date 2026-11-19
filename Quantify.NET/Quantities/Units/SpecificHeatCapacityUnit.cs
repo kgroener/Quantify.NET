@@ -52,14 +52,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static SpecificHeatCapacityUnit CreateFrom(HeatUnit heat, TemperatureDifferenceUnit temperature, MassUnit mass)
         {
-            var abbreviation = $"{heat.Abbreviation}.{temperature.Abbreviation}⁻¹.{mass.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new SpecificHeatCapacityUnit(
-                    abr,
-                    $"{heat.Name} per {temperature.Name} per {mass.Name}",
-                    heat.FactorToBase / (temperature.FactorToBase * mass.FactorToBase),
-                    false));
+            return GetOrAddComposite(heat, temperature, mass, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new SpecificHeatCapacityUnit(
+                        abr,
+                        $"{component1.Name} per {component2.Name} per {component3.Name}",
+                        component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<IntermediateComposedUnit<HeatUnit, TemperatureDifferenceUnit>, MassUnit> ICompositeUnit<IntermediateComposedUnit<HeatUnit, TemperatureDifferenceUnit>, MassUnit>.CreateFrom(

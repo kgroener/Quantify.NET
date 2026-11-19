@@ -97,13 +97,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ChemicalPotentialUnit CreateFrom(EnergyUnit energy, AmountOfSubstanceUnit amountOfSubstance)
         {
-            var abbreviation = $"{energy.Abbreviation}.{amountOfSubstance.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, (abr) =>
-                new ChemicalPotentialUnit(
-                    abr,
-                    $"{energy.Name} per {amountOfSubstance.Name}",
-                    energy.FactorToBase / amountOfSubstance.FactorToBase,
-                    false));
+            return GetOrAddComposite(energy, amountOfSubstance, static (energyUnit, amountOfSubstanceUnit) =>
+            {
+                var abbreviation = $"{energyUnit.Abbreviation}.{amountOfSubstanceUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, (abr) =>
+                    new ChemicalPotentialUnit(
+                        abr,
+                        $"{energyUnit.Name} per {amountOfSubstanceUnit.Name}",
+                        energyUnit.FactorToBase / amountOfSubstanceUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -116,13 +119,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ChemicalPotentialUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, AmountOfSubstanceUnit amountOfSubstance)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻².{amountOfSubstance.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, (abr) =>
-                new ChemicalPotentialUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} squared {amountOfSubstance.Name}",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * amountOfSubstance.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, amountOfSubstance, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻².{component4.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, (abr) =>
+                    new ChemicalPotentialUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} squared {component4.Name}",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<EnergyUnit, AmountOfSubstanceUnit> ICompositeUnit<EnergyUnit, AmountOfSubstanceUnit>.CreateFrom(EnergyUnit unit1, AmountOfSubstanceUnit unit2)

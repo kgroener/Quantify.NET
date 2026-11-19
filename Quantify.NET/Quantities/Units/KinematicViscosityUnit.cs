@@ -96,14 +96,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static KinematicViscosityUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}².{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new KinematicViscosityUnit(
-                    abr,
-                    $"{length.Name} squared per {time.Name}",
-                    length.FactorToBase * length.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new KinematicViscosityUnit(
+                        abr,
+                        $"{lengthUnit.Name} squared per {timeUnit.Name}",
+                        lengthUnit.FactorToBase * lengthUnit.FactorToBase / timeUnit.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)

@@ -71,7 +71,7 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static DensityUnit CreateFrom(MassUnit mass, LengthUnit length)
         {
-            return CreateFrom(mass, VolumeUnit.CreateFrom(length));
+            return GetOrAddComposite(mass, length, static (massUnit, lengthUnit) => CreateFrom(massUnit, VolumeUnit.CreateFrom(lengthUnit)));
         }
 
         static ICompositeUnit<MassUnit, LengthUnit> ICompositeUnit<MassUnit, LengthUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2)

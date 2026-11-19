@@ -94,13 +94,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static EntropyUnit CreateFrom(EnergyUnit energy, TemperatureUnit temperature)
         {
-            var abbreviation = $"{energy.Abbreviation}.{temperature.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                (abr) => new EntropyUnit(
-                    abr, 
-                    $"{energy.Name} per {temperature.Name}",
-                    energy.FactorToBase / temperature.AsDelta<TemperatureDifferenceUnit>().FactorToBase,
-                    false));
+            return GetOrAddComposite(energy, temperature, static (energyUnit, temperatureUnit) =>
+            {
+                var abbreviation = $"{energyUnit.Abbreviation}.{temperatureUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                    (abr) => new EntropyUnit(
+                        abr,
+                        $"{energyUnit.Name} per {temperatureUnit.Name}",
+                        energyUnit.FactorToBase / temperatureUnit.AsDelta<TemperatureDifferenceUnit>().FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -113,13 +116,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static EntropyUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, TemperatureUnit temperature)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻².{temperature.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                (abr) => new EntropyUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} squared {temperature.Name}",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * temperature.AsDelta<TemperatureDifferenceUnit>().FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, temperature, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻².{component4.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                    (abr) => new EntropyUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} squared {component4.Name}",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.AsDelta<TemperatureDifferenceUnit>().FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<EnergyUnit, TemperatureUnit> ICompositeUnit<EnergyUnit, TemperatureUnit>.CreateFrom(EnergyUnit unit1, TemperatureUnit unit2)

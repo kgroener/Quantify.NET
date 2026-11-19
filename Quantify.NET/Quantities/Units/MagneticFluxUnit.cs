@@ -83,16 +83,19 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MagneticFluxUnit CreateFrom(ElectricPotentialUnit electricPotential, TimeUnit time)
         {
-            var abbreviation = $"{electricPotential.Abbreviation}.{time.Abbreviation}";
-            return GetOrAdd(abbreviation,
-                abr =>
-                {
-                    return new MagneticFluxUnit(
-                        abr,
-                        $"{electricPotential.Name} {time.Name}",
-                        electricPotential.FactorToBase * time.FactorToBase,
-                        false);
-                });
+            return GetOrAddComposite(electricPotential, time, static (electricPotentialUnit, timeUnit) =>
+            {
+                var abbreviation = $"{electricPotentialUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                return GetOrAdd(abbreviation,
+                    abr =>
+                    {
+                        return new MagneticFluxUnit(
+                            abr,
+                            $"{electricPotentialUnit.Name} {timeUnit.Name}",
+                            electricPotentialUnit.FactorToBase * timeUnit.FactorToBase,
+                            false);
+                    });
+            });
         }
 
         /// <summary>
@@ -107,16 +110,19 @@ namespace Quantify.NET.Quantities.Units
         /// electric current units.</returns>
         public static MagneticFluxUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻².{electricCurrent.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                abr =>
-                {
-                    return new MagneticFluxUnit(
-                        abr,
-                        $"{mass.Name} {length.Name} squared per {time.Name} squared per {electricCurrent.Name}",
-                        mass.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase),
-                        false);
-                });
+            return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻².{component4.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                    abr =>
+                    {
+                        return new MagneticFluxUnit(
+                            abr,
+                            $"{component1.Name} {component2.Name} squared per {component3.Name} squared per {component4.Name}",
+                            component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
+                            false);
+                    });
+            });
         }
 
         static ICompositeUnit<ElectricPotentialUnit, TimeUnit> ICompositeUnit<ElectricPotentialUnit, TimeUnit>.CreateFrom(ElectricPotentialUnit unit1, TimeUnit unit2)

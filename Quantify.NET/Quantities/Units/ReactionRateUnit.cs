@@ -51,14 +51,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static ReactionRateUnit CreateFrom(AmountOfSubstanceUnit amount, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{amount.Abbreviation}.{length.Abbreviation}⁻³.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ReactionRateUnit(
-                    abr,
-                    $"{amount.Name} per {length.Name} cubed per {time.Name}",
-                    amount.FactorToBase / (length.FactorToBase * length.FactorToBase * length.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(amount, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻³.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ReactionRateUnit(
+                        abr,
+                        $"{component1.Name} per {component2.Name} cubed per {component3.Name}",
+                        component1.FactorToBase / (component2.FactorToBase * component2.FactorToBase * component2.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<IntermediateComposedUnit<AmountOfSubstanceUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<AmountOfSubstanceUnit, LengthUnit>, TimeUnit>.CreateFrom(

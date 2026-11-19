@@ -88,14 +88,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static CentrifugalForceUnit CreateFrom(ForceUnit force, AngleUnit angle)
         {
-            var abbreviation = $"{force.Abbreviation}.{angle.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new CentrifugalForceUnit(
-                    abr,
-                    $"{force.Name} {angle.Name}",
-                    force.FactorToBase * angle.FactorToBase,
-                    false));
+            return GetOrAddComposite(force, angle, static (forceUnit, angleUnit) =>
+            {
+                var abbreviation = $"{forceUnit.Abbreviation}.{angleUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new CentrifugalForceUnit(
+                        abr,
+                        $"{forceUnit.Name} {angleUnit.Name}",
+                        forceUnit.FactorToBase * angleUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -108,14 +111,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static CentrifugalForceUnit CreateFrom(MassUnit mass, LengthUnit length, AngleUnit angle, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}.{angle.Abbreviation}.{time.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new CentrifugalForceUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} {angle.Name} per {time.Name} squared",
-                    mass.FactorToBase * length.FactorToBase * angle.FactorToBase / (time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, angle, time, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}.{component4.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new CentrifugalForceUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} {component3.Name} per {component4.Name} squared",
+                        component1.FactorToBase * component2.FactorToBase * component3.FactorToBase / (component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
 

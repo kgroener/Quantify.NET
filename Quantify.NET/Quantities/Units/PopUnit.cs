@@ -50,11 +50,14 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PopUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻⁶";
-            return GetOrAdd(abbreviation, abr => new PopUnit(
-                abr,
-                $"{length.Name} per {time.Name} to the sixth power",
-                length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase)));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻⁶";
+                return GetOrAdd(abbreviation, abr => new PopUnit(
+                    abr,
+                    $"{lengthUnit.Name} per {timeUnit.Name} to the sixth power",
+                    lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)

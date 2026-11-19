@@ -45,11 +45,14 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static AccelerationUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻²";
-            return GetOrAdd(abbreviation, abr => new AccelerationUnit(
-                abr,
-                $"{length.Name} per {time.Name} squared",
-                length.FactorToBase / (time.FactorToBase * time.FactorToBase)));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻²";
+                return GetOrAdd(abbreviation, abr => new AccelerationUnit(
+                    abr,
+                    $"{lengthUnit.Name} per {timeUnit.Name} squared",
+                    lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase)));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)

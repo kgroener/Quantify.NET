@@ -39,14 +39,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MagneticMomentUnit CreateFrom(ElectricCurrentUnit electricCurrent, AreaUnit area)
         {
-            var abbreviation = $"{electricCurrent.Abbreviation}.{area.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MagneticMomentUnit(
-                    abr,
-                    $"{electricCurrent.Name} {area.Name}",
-                    electricCurrent.FactorToBase * area.FactorToBase,
-                    false));
+            return GetOrAddComposite(electricCurrent, area, static (electricCurrentUnit, areaUnit) =>
+            {
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{areaUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MagneticMomentUnit(
+                        abr,
+                        $"{electricCurrentUnit.Name} {areaUnit.Name}",
+                        electricCurrentUnit.FactorToBase * areaUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -59,14 +62,17 @@ namespace Quantify.NET.Quantities.Units
         /// square of the specified length unit.</returns>
         public static MagneticMomentUnit CreateFrom(ElectricCurrentUnit electricCurrent, LengthUnit length)
         {
-            var abbreviation = $"{electricCurrent.Abbreviation}.{length.Abbreviation}²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MagneticMomentUnit(
-                    abr,
-                    $"{electricCurrent.Name} {length.Name} squared",
-                    electricCurrent.FactorToBase * (length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(electricCurrent, length, static (electricCurrentUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{lengthUnit.Abbreviation}²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MagneticMomentUnit(
+                        abr,
+                        $"{electricCurrentUnit.Name} {lengthUnit.Name} squared",
+                        electricCurrentUnit.FactorToBase * (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<ElectricCurrentUnit, AreaUnit> ICompositeUnit<ElectricCurrentUnit, AreaUnit>.CreateFrom(ElectricCurrentUnit unit1, AreaUnit unit2)

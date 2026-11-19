@@ -95,14 +95,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricChargeDensityUnit CreateFrom(ElectricChargeUnit electricCharge, LengthUnit length)
         {
-            var abbreviation = $"{electricCharge.Abbreviation}.{length.Abbreviation}⁻³";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricChargeDensityUnit(
-                    abr,
-                    $"{electricCharge.Name} per {length.Name} cubed",
-                    electricCharge.FactorToBase / (length.FactorToBase * length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(electricCharge, length, static (electricChargeUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{electricChargeUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻³";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricChargeDensityUnit(
+                        abr,
+                        $"{electricChargeUnit.Name} per {lengthUnit.Name} cubed",
+                        electricChargeUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -113,19 +116,22 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricChargeDensityUnit CreateFrom(ElectricChargeUnit electricCharge, VolumeUnit volume)
         {
-            if (volume.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(electricCharge, volume, static (electricChargeUnit, volumeUnit) =>
             {
-                return CreateFrom(electricCharge, length);
-            }
+                if (volumeUnit.TryGetLengthComponent(out var length))
+                {
+                    return CreateFrom(electricChargeUnit, length);
+                }
 
-            var abbreviation = $"{electricCharge.Abbreviation}.{volume.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricChargeDensityUnit(
-                    abr,
-                    $"{electricCharge.Name} per {volume.Name}",
-                    electricCharge.FactorToBase / volume.FactorToBase,
-                    false));
+                var abbreviation = $"{electricChargeUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricChargeDensityUnit(
+                        abr,
+                        $"{electricChargeUnit.Name} per {volumeUnit.Name}",
+                        electricChargeUnit.FactorToBase / volumeUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -137,14 +143,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricChargeDensityUnit CreateFrom(TimeUnit time, ElectricCurrentUnit electricCurrent, LengthUnit length)
         {
-            var abbreviation = $"{time.Abbreviation}.{electricCurrent.Abbreviation}.{length.Abbreviation}⁻³";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricChargeDensityUnit(
-                    abr,
-                    $"{time.Name} {electricCurrent.Name} per {length.Name} cubed",
-                    time.FactorToBase * electricCurrent.FactorToBase / (length.FactorToBase * length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(time, electricCurrent, length, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻³";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricChargeDensityUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name} cubed",
+                        component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -156,19 +165,22 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricChargeDensityUnit CreateFrom(TimeUnit time, ElectricCurrentUnit electricCurrent, VolumeUnit volume)
         {
-            if (volume.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(time, electricCurrent, volume, static (component1, component2, component3) =>
             {
-                return CreateFrom(time, electricCurrent, length);
-            }
+                if (component3.TryGetLengthComponent(out var length))
+                {
+                    return CreateFrom(component1, component2, length);
+                }
 
-            var abbreviation = $"{time.Abbreviation}.{electricCurrent.Abbreviation}.{volume.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricChargeDensityUnit(
-                    abr,
-                    $"{time.Name} {electricCurrent.Name} per {volume.Name}",
-                    time.FactorToBase * electricCurrent.FactorToBase / volume.FactorToBase,
-                    false));
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricChargeDensityUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<ElectricChargeUnit, LengthUnit> ICompositeUnit<ElectricChargeUnit, LengthUnit>.CreateFrom(ElectricChargeUnit unit1, LengthUnit unit2)

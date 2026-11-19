@@ -46,14 +46,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static MomentOfInertiaUnit CreateFrom(MassUnit mass, LengthUnit length)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new MomentOfInertiaUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase,
-                    false));
+            return GetOrAddComposite(mass, length, static (massUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{massUnit.Abbreviation}.{lengthUnit.Abbreviation}ï¿½";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new MomentOfInertiaUnit(
+                        abr,
+                        $"{massUnit.Name} {lengthUnit.Name} squared",
+                        massUnit.FactorToBase * lengthUnit.FactorToBase * lengthUnit.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, LengthUnit> ICompositeUnit<MassUnit, LengthUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2)

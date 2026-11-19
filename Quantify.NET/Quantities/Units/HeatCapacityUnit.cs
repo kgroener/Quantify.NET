@@ -88,13 +88,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static HeatCapacityUnit CreateFrom(HeatUnit heat, TemperatureDifferenceUnit temperature)
         {
-            var abbreviation = $"{heat.Abbreviation}.{temperature.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                (abr) => new HeatCapacityUnit(
-                    abr,
-                    $"{heat.Name} per {temperature.Name}",
-                    heat.FactorToBase / temperature.FactorToBase,
-                    false));
+            return GetOrAddComposite(heat, temperature, static (heatUnit, temperatureUnit) =>
+            {
+                var abbreviation = $"{heatUnit.Abbreviation}.{temperatureUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                    (abr) => new HeatCapacityUnit(
+                        abr,
+                        $"{heatUnit.Name} per {temperatureUnit.Name}",
+                        heatUnit.FactorToBase / temperatureUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -107,13 +110,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static HeatCapacityUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, TemperatureDifferenceUnit temperature)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻².{temperature.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                (abr) => new HeatCapacityUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} squared {temperature.Name}",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * temperature.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, temperature, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻².{component4.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                    (abr) => new HeatCapacityUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} squared {component4.Name}",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<HeatUnit, TemperatureDifferenceUnit> ICompositeUnit<HeatUnit, TemperatureDifferenceUnit>.CreateFrom(HeatUnit unit1, TemperatureDifferenceUnit unit2)

@@ -34,13 +34,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static JerkUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻³";
-            return GetOrAdd(
-                abbreviation,
-                abr => new JerkUnit(
-                    abr,
-                    $"{length.Name} per {time.Name} cubed",
-                    length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase)));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻³";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new JerkUnit(
+                        abr,
+                        $"{lengthUnit.Name} per {timeUnit.Name} cubed",
+                        lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+            });
         }
 
         /// <inheritdoc />

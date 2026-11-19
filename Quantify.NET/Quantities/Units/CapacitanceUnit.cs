@@ -91,14 +91,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static CapacitanceUnit CreateFrom(ElectricChargeUnit electricCharge, ElectricPotentialUnit electricPotential)
         {
-            var abbreviation = $"{electricCharge.Abbreviation}.{electricPotential.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new CapacitanceUnit(
-                    abr,
-                    $"{electricCharge.Name} per {electricPotential.Name}",
-                    electricCharge.FactorToBase / electricPotential.FactorToBase,
-                    false));
+            return GetOrAddComposite(electricCharge, electricPotential, static (electricChargeUnit, electricPotentialUnit) =>
+            {
+                var abbreviation = $"{electricChargeUnit.Abbreviation}.{electricPotentialUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new CapacitanceUnit(
+                        abr,
+                        $"{electricChargeUnit.Name} per {electricPotentialUnit.Name}",
+                        electricChargeUnit.FactorToBase / electricPotentialUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -111,15 +114,18 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static CapacitanceUnit CreateFrom(ElectricCurrentUnit electricCurrent, TimeUnit time, MassUnit mass, LengthUnit length)
         {
-            var abbreviation = $"{electricCurrent.Abbreviation}².{time.Abbreviation}⁴.{mass.Abbreviation}⁻¹.{length.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new CapacitanceUnit(
-                    abr,
-                    $"{electricCurrent.Name} squared {time.Name} to the fourth power per {mass.Name} {length.Name} squared",
-                    electricCurrent.FactorToBase * electricCurrent.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase
-                    / (mass.FactorToBase * length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(electricCurrent, time, mass, length, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}².{component2.Abbreviation}⁴.{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new CapacitanceUnit(
+                        abr,
+                        $"{component1.Name} squared {component2.Name} to the fourth power per {component3.Name} {component4.Name} squared",
+                        component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase
+                        / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
 

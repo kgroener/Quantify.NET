@@ -30,5 +30,14 @@ namespace Quantify.NET.Tests.Quantities
             OperatorAssert.IsExpected(capacitance * resistance, expectedSecond, expectedUnit);
             OperatorAssert.IsExpected(resistance * capacitance, expectedSecond, expectedUnit);
         }
+
+        [Test]
+        public void CapacitanceUnit_CreateFromFourComponents_ReusesComponentCachedUnit()
+        {
+            var first = CapacitanceUnit.CreateFrom(ElectricCurrentUnit.Ampere, TimeUnit.Second, MassUnit.Kilo.Gram, LengthUnit.Meter);
+            var second = CapacitanceUnit.CreateFrom(ElectricCurrentUnit.Ampere, TimeUnit.Second, MassUnit.Kilo.Gram, LengthUnit.Meter);
+
+            Assert.That(second, Is.SameAs(first));
+        }
     }
 }

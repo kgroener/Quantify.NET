@@ -72,25 +72,28 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static HeatFluxUnit CreateFrom(PowerUnit power, LengthUnit length)
         {
-            var abbreviation = $"{power.Abbreviation}.{length.Abbreviation}⁻²";
-            return GetOrAdd(abbreviation,
-                (abr) =>
-                {
-                    if (power.FactorToBase == 0)
+            return GetOrAddComposite(power, length, static (powerUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{powerUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                return GetOrAdd(abbreviation,
+                    (abr) =>
                     {
-                        return new HeatFluxUnit(
-                        abr,
-                        $"{power.Name} per {length.Name}",
-                        v => power.Convert((v * (length.FactorToBase * length.FactorToBase)), PowerUnit.SIBaseUnit),
-                        v => PowerUnit.SIBaseUnit.Convert(v, power) / (length.FactorToBase * length.FactorToBase));
-                    }
+                        if (powerUnit.FactorToBase == 0)
+                        {
+                            return new HeatFluxUnit(
+                            abr,
+                            $"{powerUnit.Name} per {lengthUnit.Name}",
+                            v => powerUnit.Convert((v * (lengthUnit.FactorToBase * lengthUnit.FactorToBase)), PowerUnit.SIBaseUnit),
+                            v => PowerUnit.SIBaseUnit.Convert(v, powerUnit) / (lengthUnit.FactorToBase * lengthUnit.FactorToBase));
+                        }
 
-                    return new HeatFluxUnit(
-                        abr,
-                        $"{power.Name} per {length.Name} squared",
-                        power.FactorToBase / (length.FactorToBase * length.FactorToBase),
-                        false);
-                });
+                        return new HeatFluxUnit(
+                            abr,
+                            $"{powerUnit.Name} per {lengthUnit.Name} squared",
+                            powerUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                            false);
+                    });
+            });
         }
 
         /// <summary>
@@ -101,30 +104,33 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static HeatFluxUnit CreateFrom(PowerUnit power, AreaUnit area)
         {
-            if (area.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(power, area, static (powerUnit, areaUnit) =>
             {
-                return CreateFrom(power, length);
-            }
-
-            var abbreviation = $"{power.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation,
-                (abr) =>
+                if (areaUnit.TryGetLengthComponent(out var length))
                 {
-                    if (power.FactorToBase == 0)
+                    return CreateFrom(powerUnit, length);
+                }
+
+                var abbreviation = $"{powerUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation,
+                    (abr) =>
                     {
+                        if (powerUnit.FactorToBase == 0)
+                        {
+                            return new HeatFluxUnit(
+                            abr,
+                            $"{powerUnit.Name} per {areaUnit.Name}",
+                            v => powerUnit.Convert((v * areaUnit.FactorToBase), PowerUnit.SIBaseUnit),
+                            v => PowerUnit.SIBaseUnit.Convert(v, powerUnit) / areaUnit.FactorToBase);
+                        }
+
                         return new HeatFluxUnit(
                         abr,
-                        $"{power.Name} per {area.Name}",
-                        v => power.Convert((v * area.FactorToBase), PowerUnit.SIBaseUnit),
-                        v => PowerUnit.SIBaseUnit.Convert(v, power) / area.FactorToBase);
-                    }
-
-                    return new HeatFluxUnit(
-                    abr,
-                    $"{power.Name} per {area.Name}",
-                    power.FactorToBase / area.FactorToBase,
-                    false);
-                });
+                        $"{powerUnit.Name} per {areaUnit.Name}",
+                        powerUnit.FactorToBase / areaUnit.FactorToBase,
+                        false);
+                    });
+            });
         }
 
         /// <summary>
@@ -135,14 +141,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static HeatFluxUnit CreateFrom(MassUnit mass, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{time.Abbreviation}⁻³";
-            return GetOrAdd(abbreviation,
-                (abr) =>
-                new HeatFluxUnit(
-                    abr,
-                    $"{mass.Name} per {time.Name} cubed",
-                    mass.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, time, static (massUnit, timeUnit) =>
+            {
+                var abbreviation = $"{massUnit.Abbreviation}.{timeUnit.Abbreviation}⁻³";
+                return GetOrAdd(abbreviation,
+                    (abr) =>
+                    new HeatFluxUnit(
+                        abr,
+                        $"{massUnit.Name} per {timeUnit.Name} cubed",
+                        massUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<PowerUnit, AreaUnit> ICompositeUnit<PowerUnit, AreaUnit>.CreateFrom(PowerUnit unit1, AreaUnit unit2)

@@ -71,14 +71,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static IlluminanceUnit CreateFrom(LuminousIntensityUnit luminousIntensity, SolidAngleUnit solidAngle, LengthUnit length)
         {
-            var abbreviation = $"{luminousIntensity.Abbreviation}.{solidAngle.Abbreviation}.{length.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new IlluminanceUnit(
-                    abr,
-                    $"{luminousIntensity.Name} {solidAngle.Name} per {length.Name} squared",
-                    luminousIntensity.FactorToBase * solidAngle.FactorToBase / (length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(luminousIntensity, solidAngle, length, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new IlluminanceUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name} squared",
+                        component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -90,19 +93,22 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static IlluminanceUnit CreateFrom(LuminousIntensityUnit luminousIntensity, SolidAngleUnit solidAngle, AreaUnit area)
         {
-            if (area.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(luminousIntensity, solidAngle, area, static (component1, component2, component3) =>
             {
-                return CreateFrom(luminousIntensity, solidAngle, length);
-            }
+                if (component3.TryGetLengthComponent(out var length))
+                {
+                    return CreateFrom(component1, component2, length);
+                }
 
-            var abbreviation = $"{luminousIntensity.Abbreviation}.{solidAngle.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new IlluminanceUnit(
-                    abr,
-                    $"{luminousIntensity.Name} {solidAngle.Name} per {area.Name}",
-                    luminousIntensity.FactorToBase * solidAngle.FactorToBase / area.FactorToBase,
-                    false));
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new IlluminanceUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<LuminousIntensityUnit, SolidAngleUnit, LengthUnit> ICompositeUnit<LuminousIntensityUnit, SolidAngleUnit, LengthUnit>.CreateFrom(LuminousIntensityUnit unit1, SolidAngleUnit unit2, LengthUnit unit3)

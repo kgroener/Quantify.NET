@@ -79,14 +79,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ImpedanceUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻³.{electricCurrent.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ImpedanceUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} cubed {electricCurrent.Name} squared",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase * electricCurrent.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ImpedanceUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} cubed {component4.Name} squared",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3, ElectricCurrentUnit unit4)

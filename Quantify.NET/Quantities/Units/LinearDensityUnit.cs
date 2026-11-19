@@ -63,14 +63,17 @@ namespace Quantify.NET.Quantities.Units
         /// length units.</returns>
         public static LinearDensityUnit CreateFrom(MassUnit unit1, LengthUnit unit2)
         {
-            var abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new LinearDensityUnit(
-                    abr,
-                    $"{unit1.Name} per {unit2.Name}",
-                    unit1.FactorToBase / unit2.FactorToBase,
-                    false));
+            return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
+            {
+                var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new LinearDensityUnit(
+                        abr,
+                        $"{u1.Name} per {u2.Name}",
+                        u1.FactorToBase / u2.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, LengthUnit> ICompositeUnit<MassUnit, LengthUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2)

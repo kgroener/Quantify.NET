@@ -51,14 +51,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AngularMomentumUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AngularMomentumUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name}",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / time.FactorToBase,
-                    false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AngularMomentumUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         /// <inheritdoc />

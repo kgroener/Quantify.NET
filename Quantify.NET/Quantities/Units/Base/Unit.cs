@@ -58,16 +58,61 @@ namespace Quantify.NET.Quantities.Units.Base
         // Most recently used conversion from this unit; validated by reference so record copies never reuse it
         private LinearConversion? _lastConversion;
 
-        private readonly struct ConversionKey(object from, object to) : IEquatable<ConversionKey>
+        private readonly struct ConversionKey : IEquatable<ConversionKey>
         {
-            private readonly object _from = from;
-            private readonly object _to = to;
+            private readonly object  _u1;
+            private readonly object _u2;
+            private readonly object? _u3;
+            private readonly object? _u4;
 
-            public bool Equals(ConversionKey other) => ReferenceEquals(_from, other._from) && ReferenceEquals(_to, other._to);
+            private readonly int _dimensions;
+
+            public ConversionKey(object u1, object u2)
+            {
+                _u1         = u1;
+                _u2         = u2;
+                _u3         = null;
+                _u4         = null;
+                _dimensions = 2;
+            }
+
+            public ConversionKey(object u1, object u2, object u3)
+            {
+                _u1 = u1;
+                _u2 = u2;
+                _u3 = u3;
+                _u4 = null;
+                _dimensions = 3;
+            }
+
+            public ConversionKey(object u1, object u2, object u3, object u4)
+            {
+                _u1         = u1;
+                _u2         = u2;
+                _u3         = u3;
+                _u4         = u4;
+                _dimensions = 4;
+            }
+
+            public bool Equals(ConversionKey other)
+            {
+                if (other._dimensions != _dimensions)
+                {
+                    return false;
+                }
+
+                return _dimensions switch
+                {
+                    2 => ReferenceEquals(_u1, other._u1) && ReferenceEquals(_u2, other._u2),
+                    3 => ReferenceEquals(_u1, other._u1) && ReferenceEquals(_u2, other._u2) && ReferenceEquals(_u3, other._u3),
+                    4 => ReferenceEquals(_u1, other._u1) && ReferenceEquals(_u2, other._u2) && ReferenceEquals(_u3, other._u3) && ReferenceEquals(_u4, other._u4),
+                    _ => false
+                };
+            }
 
             public override bool Equals(object? obj) => obj is ConversionKey other && Equals(other);
 
-            public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(_from), RuntimeHelpers.GetHashCode(_to));
+            public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(_u1), RuntimeHelpers.GetHashCode(_u2), RuntimeHelpers.GetHashCode(_u3), RuntimeHelpers.GetHashCode(_u4));
         }
 
         /// <summary>
@@ -1081,7 +1126,7 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Gets or adds the unit composed from two component units, keyed by their instances.
+        /// Gets or adds the unit composed of two component units, keyed by their instances.
         /// Avoids rebuilding composite abbreviations and names on repeated dimensional arithmetic.
         /// </summary>
         protected static TUnit GetOrAddComposite<TComponent1, TComponent2>(TComponent1 component1, TComponent2 component2, Func<TComponent1, TComponent2, TUnit> creation)
@@ -1095,6 +1140,43 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             return CompositeCache.GetOrAdd(key, creation(component1, component2));
+        }
+
+        /// <summary>
+        /// Gets or adds the unit composed of three component units, keyed by their instances.
+        /// Avoids rebuilding composite abbreviations and names on repeated dimensional arithmetic.
+        /// </summary>
+        protected static TUnit GetOrAddComposite<TComponent1, TComponent2, TComponent3>(TComponent1 component1, TComponent2 component2, TComponent3 component3, Func<TComponent1, TComponent2, TComponent3, TUnit> creation)
+            where TComponent1 : class
+            where TComponent2 : class
+            where TComponent3 : class
+        {
+            var key = new ConversionKey(component1, component2, component3);
+            if (CompositeCache.TryGetValue(key, out TUnit? unit))
+            {
+                return unit;
+            }
+
+            return CompositeCache.GetOrAdd(key, creation(component1, component2, component3));
+        }
+
+        /// <summary>
+        /// Gets or adds the unit composed of four component units, keyed by their instances.
+        /// Avoids rebuilding composite abbreviations and names on repeated dimensional arithmetic.
+        /// </summary>
+        protected static TUnit GetOrAddComposite<TComponent1, TComponent2, TComponent3, TComponent4>(TComponent1 component1, TComponent2 component2, TComponent3 component3, TComponent4 component4, Func<TComponent1, TComponent2, TComponent3, TComponent4, TUnit> creation)
+            where TComponent1 : class
+            where TComponent2 : class
+            where TComponent3 : class
+            where TComponent4 : class
+        {
+            var key = new ConversionKey(component1, component2, component3, component4);
+            if (CompositeCache.TryGetValue(key, out TUnit? unit))
+            {
+                return unit;
+            }
+
+            return CompositeCache.GetOrAdd(key, creation(component1, component2, component3, component4));
         }
 
         private static bool IsCompositeUnitType(Type i)

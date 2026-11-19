@@ -52,13 +52,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static VelocityUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}.{time.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new VelocityUnit(
-                    abr,
-                    $"{length.Name} per {time.Name}",
-                    length.FactorToBase / time.FactorToBase));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new VelocityUnit(
+                        abr,
+                        $"{lengthUnit.Name} per {timeUnit.Name}",
+                        lengthUnit.FactorToBase / timeUnit.FactorToBase));
+            });
         }
 
         static ICompositeUnit<LengthUnit, TimeUnit> ICompositeUnit<LengthUnit, TimeUnit>.CreateFrom(LengthUnit unit1, TimeUnit unit2)

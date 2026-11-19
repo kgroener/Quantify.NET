@@ -68,14 +68,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricDisplacementFieldUnit CreateFrom(ElectricChargeUnit electricCharge, LengthUnit length)
         {
-            var abbreviation = $"{electricCharge.Abbreviation}.{length.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricDisplacementFieldUnit(
-                    abr,
-                    $"{electricCharge.Name} per {length.Name} squared",
-                    electricCharge.FactorToBase / (length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(electricCharge, length, static (electricChargeUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{electricChargeUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricDisplacementFieldUnit(
+                        abr,
+                        $"{electricChargeUnit.Name} per {lengthUnit.Name} squared",
+                        electricChargeUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -86,19 +89,22 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricDisplacementFieldUnit CreateFrom(ElectricChargeUnit electricCharge, AreaUnit area)
         {
-            if (area.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(electricCharge, area, static (electricChargeUnit, areaUnit) =>
             {
-                return CreateFrom(electricCharge, length);
-            }
+                if (areaUnit.TryGetLengthComponent(out var length))
+                {
+                    return CreateFrom(electricChargeUnit, length);
+                }
 
-            var abbreviation = $"{electricCharge.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricDisplacementFieldUnit(
-                    abr,
-                    $"{electricCharge.Name} per {area.Name}",
-                    electricCharge.FactorToBase / area.FactorToBase,
-                    false));
+                var abbreviation = $"{electricChargeUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricDisplacementFieldUnit(
+                        abr,
+                        $"{electricChargeUnit.Name} per {areaUnit.Name}",
+                        electricChargeUnit.FactorToBase / areaUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -110,14 +116,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricDisplacementFieldUnit CreateFrom(ElectricCurrentUnit electricCurrent, TimeUnit time, LengthUnit length)
         {
-            var abbreviation = $"{electricCurrent.Abbreviation}.{time.Abbreviation}.{length.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricDisplacementFieldUnit(
-                    abr,
-                    $"{electricCurrent.Name} {time.Name} per {length.Name} squared",
-                    electricCurrent.FactorToBase * time.FactorToBase / (length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(electricCurrent, time, length, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricDisplacementFieldUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name} squared",
+                        component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -129,19 +138,22 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricDisplacementFieldUnit CreateFrom(ElectricCurrentUnit electricCurrent, TimeUnit time, AreaUnit area)
         {
-            if (area.TryGetLengthComponent(out var length))
+            return GetOrAddComposite(electricCurrent, time, area, static (component1, component2, component3) =>
             {
-                return CreateFrom(electricCurrent, time, length);
-            }
+                if (component3.TryGetLengthComponent(out var length))
+                {
+                    return CreateFrom(component1, component2, length);
+                }
 
-            var abbreviation = $"{electricCurrent.Abbreviation}.{time.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricDisplacementFieldUnit(
-                    abr,
-                    $"{electricCurrent.Name} {time.Name} per {area.Name}",
-                    electricCurrent.FactorToBase * time.FactorToBase / area.FactorToBase,
-                    false));
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricDisplacementFieldUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<ElectricChargeUnit, AreaUnit> ICompositeUnit<ElectricChargeUnit, AreaUnit>.CreateFrom(ElectricChargeUnit unit1, AreaUnit unit2)

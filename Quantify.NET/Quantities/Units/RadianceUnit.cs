@@ -59,14 +59,17 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static RadianceUnit CreateFrom(PowerUnit power, SolidAngleUnit solidAngle, LengthUnit length)
         {
-            var abbreviation = $"{power.Abbreviation}.{solidAngle.Abbreviation}⁻¹.{length.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new RadianceUnit(
-                    abr,
-                    $"{power.Name} per {solidAngle.Name} per {length.Name} squared",
-                    power.FactorToBase / (solidAngle.FactorToBase * length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(power, solidAngle, length, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new RadianceUnit(
+                        abr,
+                        $"{component1.Name} per {component2.Name} per {component3.Name} squared",
+                        component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         static ICompositeUnit<IntermediateComposedUnit<PowerUnit, SolidAngleUnit>, LengthUnit> ICompositeUnit<IntermediateComposedUnit<PowerUnit, SolidAngleUnit>, LengthUnit>.CreateFrom(

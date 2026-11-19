@@ -42,14 +42,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AreaDensityUnit CreateFrom(MassUnit mass, LengthUnit length)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AreaDensityUnit(
-                    abr,
-                    $"{mass.Name} per {length.Name} squared",
-                    mass.FactorToBase / (length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, static (massUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{massUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AreaDensityUnit(
+                        abr,
+                        $"{massUnit.Name} per {lengthUnit.Name} squared",
+                        massUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -60,19 +63,22 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AreaDensityUnit CreateFrom(MassUnit mass, AreaUnit area)
         {
-            if (area.TryGetLengthComponent(out LengthUnit? length))
+            return GetOrAddComposite(mass, area, static (massUnit, areaUnit) =>
             {
-                return CreateFrom(mass, length);
-            }
+                if (areaUnit.TryGetLengthComponent(out LengthUnit? length))
+                {
+                    return CreateFrom(massUnit, length);
+                }
 
-            var abbreviation = $"{mass.Abbreviation}.{area.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AreaDensityUnit(
-                    abr,
-                    $"{mass.Name} per {area.Name}",
-                    mass.FactorToBase / area.FactorToBase,
-                    false));
+                var abbreviation = $"{massUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AreaDensityUnit(
+                        abr,
+                        $"{massUnit.Name} per {areaUnit.Name}",
+                        massUnit.FactorToBase / areaUnit.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, LengthUnit> ICompositeUnit<MassUnit, LengthUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2)

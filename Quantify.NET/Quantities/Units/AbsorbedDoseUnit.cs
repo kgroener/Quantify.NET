@@ -136,14 +136,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AbsorbedDoseUnit CreateFrom(EnergyUnit energy, MassUnit mass)
         {
-            var abbreviation = $"{energy.Abbreviation}.{mass.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbsorbedDoseUnit(
-                    abr,
-                    $"{energy.Name} per {mass.Name}",
-                    energy.FactorToBase / mass.FactorToBase,
-                    false));
+            return GetOrAddComposite(energy, mass, static (energyUnit, massUnit) =>
+            {
+                var abbreviation = $"{energyUnit.Abbreviation}.{massUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbsorbedDoseUnit(
+                        abr,
+                        $"{energyUnit.Name} per {massUnit.Name}",
+                        energyUnit.FactorToBase / massUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -154,14 +157,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static AbsorbedDoseUnit CreateFrom(LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{length.Abbreviation}².{time.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new AbsorbedDoseUnit(
-                    abr,
-                    $"{length.Name} squared per {time.Name} squared",
-                    length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
+            {
+                var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new AbsorbedDoseUnit(
+                        abr,
+                        $"{lengthUnit.Name} squared per {timeUnit.Name} squared",
+                        lengthUnit.FactorToBase * lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase),
+                        false));
+            });
         }
 
         /// <inheritdoc />

@@ -69,19 +69,22 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static PermittivityUnit CreateFrom(CapacitanceUnit capacitance, LengthUnit length)
         {
-            if (capacitance.TryGetComponents(out var current, out var time, out var mass, out var length2))
+            return GetOrAddComposite(capacitance, length, static (capacitanceUnit, lengthUnit) =>
             {
-                return CreateFrom(current, time, mass, length);
-            }
+                if (capacitanceUnit.TryGetComponents(out var current, out var time, out var mass, out var length2))
+                {
+                    return CreateFrom(current, time, mass, lengthUnit);
+                }
 
-            var abbreviation = $"{capacitance.Abbreviation}.{length.Abbreviation}⁻¹";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PermittivityUnit(
-                    abr,
-                    $"{capacitance.Name} per {length.Name}",
-                    capacitance.FactorToBase / length.FactorToBase,
-                    false));
+                var abbreviation = $"{capacitanceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PermittivityUnit(
+                        abr,
+                        $"{capacitanceUnit.Name} per {lengthUnit.Name}",
+                        capacitanceUnit.FactorToBase / lengthUnit.FactorToBase,
+                        false));
+            });
         }
 
         /// <summary>
@@ -89,15 +92,18 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static PermittivityUnit CreateFrom(ElectricCurrentUnit current, TimeUnit time, MassUnit mass, LengthUnit length)
         {
-            var abbreviation = $"{current.Abbreviation}².{time.Abbreviation}⁴.{mass.Abbreviation}⁻¹.{length.Abbreviation}⁻³";
-            return GetOrAdd(
-                abbreviation,
-                abr => new PermittivityUnit(
-                    abr,
-                    $"{current.Name} squared {time.Name} to the fourth power per {mass.Name} {length.Name} cubed",
-                    current.FactorToBase * current.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase * time.FactorToBase
-                    / (mass.FactorToBase * length.FactorToBase * length.FactorToBase * length.FactorToBase),
-                    false));
+            return GetOrAddComposite(current, time, mass, length, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}².{component2.Abbreviation}⁴.{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻³";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new PermittivityUnit(
+                        abr,
+                        $"{component1.Name} squared {component2.Name} to the fourth power per {component3.Name} {component4.Name} cubed",
+                        component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase
+                        / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         /// <inheritdoc/>

@@ -154,7 +154,10 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ForceUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            return CreateFrom(mass, AccelerationUnit.CreateFrom(length, time));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                return CreateFrom(component1, AccelerationUnit.CreateFrom(component2, component3));
+            });
         }
 
         /// <summary>
@@ -165,14 +168,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ForceUnit CreateFrom(MassUnit mass, AccelerationUnit acceleration)
         {
-            var abbreviation = $"{mass.Abbreviation}.{acceleration.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ForceUnit(
-                    abr,
-                    $"{mass.Name} {acceleration.Name}",
-                    mass.FactorToBase * acceleration.FactorToBase,
-                    false));
+            return GetOrAddComposite(mass, acceleration, static (massUnit, accelerationUnit) =>
+            {
+                var abbreviation = $"{massUnit.Abbreviation}.{accelerationUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ForceUnit(
+                        abr,
+                        $"{massUnit.Name} {accelerationUnit.Name}",
+                        massUnit.FactorToBase * accelerationUnit.FactorToBase,
+                        false));
+            });
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

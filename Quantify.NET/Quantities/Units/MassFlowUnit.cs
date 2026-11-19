@@ -52,8 +52,11 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static MassFlowUnit CreateFrom(MassUnit unit1, TimeUnit unit2)
         {
-            var abbreviation = $"{unit1.Abbreviation}.{unit2.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new MassFlowUnit(abr, $"{unit1.Name} per {unit2.Name}", unit1.FactorToBase / unit2.FactorToBase, false));
+            return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
+            {
+                var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => new MassFlowUnit(abr, $"{u1.Name} per {u2.Name}", u1.FactorToBase / u2.FactorToBase, false));
+            });
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit>

@@ -80,14 +80,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricalResistivityUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}³.{time.Abbreviation}⁻³.{electricCurrent.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricalResistivityUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} cubed per {time.Name} cubed {electricCurrent.Name} squared",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase * time.FactorToBase * electricCurrent.FactorToBase * electricCurrent.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}³.{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricalResistivityUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} cubed per {component3.Name} cubed {component4.Name} squared",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
+                        false));
+            });
         }
 
         /// <summary>
@@ -98,14 +101,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static ElectricalResistivityUnit CreateFrom(ElectricalResistanceUnit electricalResistance, LengthUnit length)
         {
-            var abbreviation = $"{electricalResistance.Abbreviation}.{length.Abbreviation}";
-            return GetOrAdd(
-                abbreviation,
-                abr => new ElectricalResistivityUnit(
-                    abr,
-                    $"{electricalResistance.Name} {length.Name}",
-                    electricalResistance.FactorToBase * length.FactorToBase,
-                    false));
+            return GetOrAddComposite(electricalResistance, length, static (electricalResistanceUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{electricalResistanceUnit.Abbreviation}.{lengthUnit.Abbreviation}";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new ElectricalResistivityUnit(
+                        abr,
+                        $"{electricalResistanceUnit.Name} {lengthUnit.Name}",
+                        electricalResistanceUnit.FactorToBase * lengthUnit.FactorToBase,
+                        false));
+            });
         }
 
         static ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3, ElectricCurrentUnit unit4)

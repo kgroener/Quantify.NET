@@ -125,14 +125,17 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static HeatUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time)
         {
-            var abbreviation = $"{mass.Abbreviation}.{length.Abbreviation}².{time.Abbreviation}⁻²";
-            return GetOrAdd(
-                abbreviation,
-                abr => new HeatUnit(
-                    abr,
-                    $"{mass.Name} {length.Name} squared per {time.Name} squared",
-                    mass.FactorToBase * length.FactorToBase * length.FactorToBase / (time.FactorToBase * time.FactorToBase),
-                    false));
+            return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
+            {
+                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻²";
+                return GetOrAdd(
+                    abbreviation,
+                    abr => new HeatUnit(
+                        abr,
+                        $"{component1.Name} {component2.Name} squared per {component3.Name} squared",
+                        component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase),
+                        false));
+            });
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

@@ -68,7 +68,6 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static FrequencyUnit CreateFrom(TimeUnit time)
         {
-            time.TryGetComponents()
             var abbreviation = $"{time.Abbreviation}⁻¹";
             return GetOrAdd(abbreviation, abr => new FrequencyUnit(abr, $"per {time.Name}", 1 / time.FactorToBase, false));
         }

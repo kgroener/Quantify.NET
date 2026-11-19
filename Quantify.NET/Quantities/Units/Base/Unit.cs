@@ -50,6 +50,9 @@ namespace Quantify.NET.Quantities.Units.Base
         private static TUnit[]? _unitsCache;
 
         // ReSharper disable once StaticMemberInGenericType
+        private static IReadOnlyList<TUnit>? _allUnitsCache;
+
+        // ReSharper disable once StaticMemberInGenericType
         private static readonly ConcurrentDictionary<ConversionKey, LinearConversion> LinearConversions = new();
 
         // ReSharper disable once StaticMemberInGenericType
@@ -264,11 +267,33 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <inheritdoc />
         public static TUnit[] Units => _unitsCache ?? BuildUnitsCache();
 
+        /// <summary>
+        /// Gets an immutable view of all currently registered units.
+        /// </summary>
+        public static IReadOnlyList<TUnit> AllUnits
+        {
+            get
+            {
+                if (_allUnitsCache is not null)
+                {
+                    return _allUnitsCache;
+                }
+
+                BuildUnitsCache();
+                return _allUnitsCache!;
+            }
+        }
+
         private static TUnit[] BuildUnitsCache()
         {
             lock (CustomUnitsLock)
             {
-                return _unitsCache = [.. BaseUnits.Value, .. CustomUnits];
+                var units = new TUnit[BaseUnits.Value.Length + CustomUnits.Count];
+                BaseUnits.Value.CopyTo(units, 0);
+                CustomUnits.CopyTo(units, BaseUnits.Value.Length);
+                _unitsCache = units;
+                _allUnitsCache = Array.AsReadOnly((TUnit[])units.Clone());
+                return units;
             }
         }
 
@@ -287,6 +312,39 @@ namespace Quantify.NET.Quantities.Units.Base
         internal TUnit PrefixSource { get; }
 
         Rational128 IUnit.FactorToBase => FactorToBase;
+
+        /// <inheritdoc />
+        public IUnitMetadata Metadata => UnitMetadata<TUnit>.Instance;
+
+        /// <inheritdoc />
+        public IReadOnlyList<IUnit> Components
+        {
+            get
+            {
+                if (TryGetComponents(Abbreviation, out IUnit[]? components, out _))
+                {
+                    return Array.AsReadOnly(components);
+                }
+
+                return Array.AsReadOnly<IUnit>([(TUnit)this]);
+            }
+        }
+
+        /// <inheritdoc />
+        public bool IsComposite => TryGetComponents(Abbreviation, out _, out _);
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out IReadOnlyList<IUnit>? components)
+        {
+            if (TryGetComponents(Abbreviation, out IUnit[]? componentArray, out _))
+            {
+                components = Array.AsReadOnly(componentArray);
+                return true;
+            }
+
+            components = null;
+            return false;
+        }
 
         /// <inheritdoc />
         public virtual bool Equals(Unit<TUnit>? other)
@@ -787,6 +845,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
 
                 _unitsCache = null;
+                _allUnitsCache = null;
             }
 
             ArithmeticHelper.ClearSimplificationCache<TUnit>();
@@ -1059,7 +1118,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 return components;
             }
 
-            return [this];
+            return [(TUnit)this];
         }
 
         /// <summary>

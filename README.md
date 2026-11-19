@@ -52,6 +52,49 @@ Power power = Power.Of(5, PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed);
 Power powerInDecibelMilliwatts = power.ConvertTo(PowerUnit.DecibelMilliwatt);
 
 ```
+
+### Unit metadata and composition
+
+Every unit exposes runtime metadata for its quantity type, including its unit type, dimensions, base units, and an immutable catalog of registered units:
+
+```csharp
+using System.Collections.Generic;
+using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+
+// Get static metadata
+FrequencyUnit siBaseUnit = FrequencyUnit.SIBaseUnit; // FrequencyUnit.Per.Second
+FrequencyUnit baseUnit = FrequencyUnit.BaseUnit;     // FrequencyUnit.Hertz
+Dimensions dimensions = FrequencyUnit.Dimensions; // time⁻¹
+IReadOnlyList<FrequencyUnit> frequencyUnits = FrequencyUnit.AllUnits; // Strongly typed immutable catalog
+
+// Get the metadata via a unit instance
+IUnitMetadata metadata = FrequencyUnit.RevolutionsPerMinute.Metadata;
+
+metadata.UnitType;    // typeof(FrequencyUnit)
+metadata.SIBaseUnit;  // FrequencyUnit.Per.Second
+metadata.BaseUnit;    // FrequencyUnit.Hertz
+metadata.Dimensions;  // time⁻¹
+metadata.Units;       // immutable IReadOnlyList<IUnit>
+
+```
+
+Composite units can be inspected without knowing their arity. Components are flattened to the units used by the canonical composition:
+
+```csharp
+using System.Collections.Generic;
+using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+
+ForceUnit forceUnit = ForceUnit.Kilo.Gram.Meter.Per.Second.Squared;
+
+forceUnit.IsComposite; // true
+forceUnit.Components;  // kg, m, s
+forceUnit.TryGetComponents(out IReadOnlyList<IUnit>? components);
+```
+
+The arity-specific `ICompositeUnit<...>.CreateFrom` factories are public static abstract members, so generic algorithms can create composite units while retaining compile-time component types.
+
 ### Parsing
 
 ```csharp

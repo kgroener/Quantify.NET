@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Quantify.NET.Numerics;
@@ -71,6 +72,28 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// The name of the unit.
         /// </summary>
         string Name { get; }
+
+        /// <summary>
+        /// Gets runtime metadata for the unit's quantity type.
+        /// </summary>
+        IUnitMetadata Metadata { get; }
+
+        /// <summary>
+        /// Gets the units used to compose this unit. Atomic and named units return themselves.
+        /// </summary>
+        IReadOnlyList<IUnit> Components { get; }
+
+        /// <summary>
+        /// Gets whether this unit was composed from one or more other units.
+        /// </summary>
+        bool IsComposite { get; }
+
+        /// <summary>
+        /// Tries to get the units used to compose this unit.
+        /// </summary>
+        /// <param name="components">The component units when this is a composed unit.</param>
+        /// <returns><see langword="true"/> when composition metadata is available.</returns>
+        bool TryGetComponents([NotNullWhen(true)] out IReadOnlyList<IUnit>? components);
 
         internal Rational128 FactorToBase { get; }
     }

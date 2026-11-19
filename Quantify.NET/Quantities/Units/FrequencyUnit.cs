@@ -36,7 +36,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static FrequencyUnit SIBaseUnit { get; } = Per.Second;
         /// <inheritdoc />
-        public static FrequencyUnit BaseUnit { get; } = Per.Second;
+        public static FrequencyUnit BaseUnit { get; } = Hertz;
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(-1);
 
@@ -68,6 +68,7 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static FrequencyUnit CreateFrom(TimeUnit time)
         {
+            time.TryGetComponents()
             var abbreviation = $"{time.Abbreviation}⁻¹";
             return GetOrAdd(abbreviation, abr => new FrequencyUnit(abr, $"per {time.Name}", 1 / time.FactorToBase, false));
         }

@@ -91,7 +91,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// The hash code of the dimensions.
         /// </summary>
         [FieldOffset(0)]
-        public readonly int Hash;
+        public readonly long Hash;
 
         //public bool IsSI()
         //{

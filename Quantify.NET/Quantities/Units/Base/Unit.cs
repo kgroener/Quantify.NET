@@ -682,8 +682,14 @@ namespace Quantify.NET.Quantities.Units.Base
 
             var factorHigh = (double)factor;
             var offsetHigh = (double)offset;
-            var factorLow = double.IsFinite(factorHigh) ? (double)(factor - (Rational128)factorHigh) : 0d;
-            var offsetLow = double.IsFinite(offsetHigh) ? (double)(offset - (Rational128)offsetHigh) : 0d;
+
+            if (!double.IsFinite(factorHigh) || !double.IsFinite(offsetHigh))
+            {
+                return new LinearConversion(this, to);
+            }
+
+            var factorLow = (double)(factor - factorHigh);
+            var offsetLow = (double)(offset - offsetHigh);
 
             return new LinearConversion(this, to, factorHigh, factorLow, offsetHigh, offsetLow);
         }

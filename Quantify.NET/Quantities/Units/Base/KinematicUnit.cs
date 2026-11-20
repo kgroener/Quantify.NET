@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
@@ -46,6 +47,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <summary>
         /// Composes a new unit based on Meter
         /// </summary>
+        [Prefixable]
         public static TCompositeBuilder Meter { get; } = LengthUnit.Meter;
         /// <summary>
         /// Composes a new unit based on Angstrom
@@ -102,6 +104,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <summary>
         /// Composes a new unit based on Parsec
         /// </summary>
+        [Prefixable]
         public static TCompositeBuilder Parsec { get; } = LengthUnit.Parsec;
         /// <summary>
         /// Composes a new unit based on LightYear

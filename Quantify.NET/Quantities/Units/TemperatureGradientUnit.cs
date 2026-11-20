@@ -44,7 +44,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeTemperatureGradientUnitBuilder DegreesNewton { get; } = TemperatureDifferenceUnit.DegreesNewton;
 
         /// <inheritdoc />
-        public static TemperatureGradientUnit SIBaseUnit { get; } = CreateFrom(TemperatureDifferenceUnit.Kelvin, LengthUnit.Meter);
+        public static TemperatureGradientUnit SIBaseUnit { get; } = Kelvin.Per.Meter;
 
         /// <inheritdoc />
         public static TemperatureGradientUnit BaseUnit { get; } = SIBaseUnit;

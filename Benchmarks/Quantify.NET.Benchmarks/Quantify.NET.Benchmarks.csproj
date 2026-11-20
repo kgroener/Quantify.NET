@@ -5,6 +5,7 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>Quantify.NET.Benchmarks</AssemblyName>
     <RootNamespace>Quantify.NET.Benchmarks</RootNamespace>
+    <nullable>enable</nullable>
   </PropertyGroup>
 
   <ItemGroup>

@@ -46,7 +46,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeRadianceUnitBuilder MetricHorsepower { get; } = PowerUnit.MetricHorsepower;
 
         /// <inheritdoc />
-        public static RadianceUnit SIBaseUnit { get; } = CreateFrom(PowerUnit.Watt, SolidAngleUnit.Steradian, LengthUnit.Meter);
+        public static RadianceUnit SIBaseUnit { get; } = Watt.Per.Steradian.Per.Meter.Squared;
 
         /// <inheritdoc />
         public static RadianceUnit BaseUnit { get; } = SIBaseUnit;

@@ -42,6 +42,7 @@ namespace Quantify.NET.Quantities.Units
         ///     One volt is defined as the electric potential between two points of conducting wire when an electric current of one
         ///     ampere dissipates one watt of power between those points.
         /// </summary>
+        [Prefixable]
         public static ElectricPotentialUnit Volt { get; } = new("V", "volt", 1, true);
 
         /// <inheritdoc />

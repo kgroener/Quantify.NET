@@ -57,6 +57,7 @@ namespace Quantify.NET.Quantities.Units
         ///     The coulomb is the SI unit of electric charge and is defined to be equal to the electric charged delivered by 1
         ///     ampere current in 1 second.
         /// </summary>
+        [Prefixable]
         public static ElectricChargeUnit Coulomb { get; } = new("C", "coulomb", 1, true);
 
         /// <summary>
@@ -83,5 +84,17 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(electricCurrent: 1, time: 1);
+
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            ElectricCurrentUnit.IBaseElectricCurrentUnits<CompositeElectricChargeUnitBuilder>
+        {
+            /// <inheritdoc />
+            public CompositeElectricChargeUnitBuilder Ampere => ElectricCurrentUnit.Ampere.GetPrefixedUnit(_prefix);
+        }
+
+        public partial interface IPrefixableElectricChargeUnits<out TCompositeUnit> :
+            ElectricCurrentUnit.IPrefixableBaseElectricCurrentUnits<CompositeElectricChargeUnitBuilder>
+        {
+        }
     }
 }

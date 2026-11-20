@@ -28,6 +28,44 @@ namespace Quantify.NET.Tests.Units
         }
 
         [Test]
+        public void FluentSIBaseUnits_MatchComposedUnits()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(PressureGradientUnit.SIBaseUnit, Is.EqualTo(PressureGradientUnit.CreateFrom(PressureUnit.Pascal, LengthUnit.Meter)));
+                Assert.That(TemperatureGradientUnit.SIBaseUnit, Is.EqualTo(TemperatureGradientUnit.CreateFrom(TemperatureDifferenceUnit.Kelvin, LengthUnit.Meter)));
+                Assert.That(ThermalResistanceUnit.SIBaseUnit, Is.EqualTo(ThermalResistanceUnit.CreateFrom(TemperatureDifferenceUnit.Kelvin, PowerUnit.Watt)));
+                Assert.That(RadiantIntensityUnit.SIBaseUnit, Is.EqualTo(RadiantIntensityUnit.CreateFrom(PowerUnit.Watt, SolidAngleUnit.Steradian)));
+                Assert.That(ThermalConductivityUnit.SIBaseUnit, Is.EqualTo(ThermalConductivityUnit.CreateFrom(PowerUnit.Watt, LengthUnit.Meter, TemperatureDifferenceUnit.Kelvin)));
+                Assert.That(ThermalResistivityUnit.SIBaseUnit, Is.EqualTo(ThermalResistivityUnit.CreateFrom(TemperatureDifferenceUnit.Kelvin, LengthUnit.Meter, PowerUnit.Watt)));
+                Assert.That(ThermalInsulanceUnit.SIBaseUnit, Is.EqualTo(ThermalInsulanceUnit.CreateFrom(LengthUnit.Meter, TemperatureDifferenceUnit.Kelvin, PowerUnit.Watt)));
+                Assert.That(SpecificHeatCapacityUnit.SIBaseUnit, Is.EqualTo(SpecificHeatCapacityUnit.CreateFrom(HeatUnit.Joule, TemperatureDifferenceUnit.Kelvin, MassUnit.SIBaseUnit)));
+                Assert.That(ReactionRateUnit.SIBaseUnit, Is.EqualTo(ReactionRateUnit.CreateFrom(AmountOfSubstanceUnit.Mole, LengthUnit.Meter, TimeUnit.Second)));
+                Assert.That(RadianceUnit.SIBaseUnit, Is.EqualTo(RadianceUnit.CreateFrom(PowerUnit.Watt, SolidAngleUnit.Steradian, LengthUnit.Meter)));
+            });
+        }
+
+        [Test]
+        public void PrefixedElectricAndConcentrationUnits_ComposeCorrectly()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(CapacitanceUnit.Nano.Farad.Abbreviation, Is.EqualTo("nF"));
+                Assert.That(ElectricChargeUnit.Milli.Coulomb.Abbreviation, Is.EqualTo("mC"));
+                Assert.That(ElectricChargeUnit.Milli.Ampere.Hour.Abbreviation, Is.EqualTo("mA.h"));
+                Assert.That(VoltageUnit.Kilo.Volt.Abbreviation, Is.EqualTo("kV"));
+                Assert.That(ElectricPotentialUnit.Kilo.Volt.Abbreviation, Is.EqualTo("kV"));
+                Assert.That(ElectricPotentialDifferenceUnit.Milli.Volt.Abbreviation, Is.EqualTo("mV"));
+
+                Assert.That(ElectricChargeUnit.Milli.Ampere.Hour.Convert(1d, ElectricChargeUnit.Coulomb), Is.EqualTo(3.6d).Within(1e-12));
+                Assert.That(CapacitanceUnit.Micro.Coulomb.Per.Volt.Convert(1d, CapacitanceUnit.Farad), Is.EqualTo(1e-6d).Within(1e-18));
+                Assert.That(CapacitanceUnit.Milli.Ampere.Squared.Second.ToTheFourthPower.Per.Kilo.Gram.Meter.Squared.Convert(1d, CapacitanceUnit.Farad), Is.EqualTo(1e-6d).Within(1e-18));
+                Assert.That(VolumeConcentrationUnit.Milli.Liter.Per.Liter.Convert(1d, VolumeConcentrationUnit.SIBaseUnit), Is.EqualTo(1e-3d).Within(1e-15));
+                Assert.That(VolumeConcentrationUnit.Centi.Meter.Cubed.Per.Meter.Cubed.Convert(1d, VolumeConcentrationUnit.SIBaseUnit), Is.EqualTo(1e-6d).Within(1e-18));
+            });
+        }
+
+        [Test]
         public void AllUnits_ReturnsImmutableCatalog()
         {
             var units = (IList)LengthUnit.AllUnits;

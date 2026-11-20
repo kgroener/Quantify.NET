@@ -121,6 +121,26 @@ namespace Quantify.NET.Tests.Extensions
         }
 
         [Test]
+        public void PrefixedElectricAndConcentrationUnits_CreatePrefixedQuantities()
+        {
+            Capacitance<double> capacitance = 100d.Micro.Farad;
+            ElectricCharge<double> charge = 100d.Milli.Coulomb;
+            ElectricCharge<double> chargeFromCurrent = 100d.Milli.Ampere.Second;
+            Voltage<double> voltage = 100d.Kilo.Volt;
+            ElectricPotential<double> potential = 100d.Kilo.Volt;
+            ElectricPotentialDifference<double> potentialDifference = 100d.Milli.Volt;
+            VolumeConcentration<double> concentration = 100d.Centi.Meter.Cubed.Per.Meter.Cubed;
+
+            Assert.That(capacitance, Is.EqualTo(Capacitance<double>.Of(100d, CapacitanceUnit.Micro.Farad)));
+            Assert.That(charge, Is.EqualTo(ElectricCharge<double>.Of(100d, ElectricChargeUnit.Milli.Coulomb)));
+            Assert.That(chargeFromCurrent, Is.EqualTo(ElectricCharge<double>.Of(100d, ElectricChargeUnit.Milli.Ampere.Second)));
+            Assert.That(voltage, Is.EqualTo(Voltage<double>.Of(100d, VoltageUnit.Kilo.Volt)));
+            Assert.That(potential, Is.EqualTo(ElectricPotential<double>.Of(100d, ElectricPotentialUnit.Kilo.Volt)));
+            Assert.That(potentialDifference, Is.EqualTo(ElectricPotentialDifference<double>.Of(100d, ElectricPotentialDifferenceUnit.Milli.Volt)));
+            Assert.That(concentration, Is.EqualTo(VolumeConcentration<double>.Of(100d, VolumeConcentrationUnit.Centi.Meter.Cubed.Per.Meter.Cubed)));
+        }
+
+        [Test]
         public void CubedUnit_CreatesVolume()
         {
             Volume<double> volume = 100d.Meter.Cubed;

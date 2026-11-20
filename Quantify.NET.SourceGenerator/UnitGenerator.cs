@@ -62,7 +62,7 @@ namespace Quantify.NET.SourceGenerator
                 // Only consider direct properties declared on the unit itself. Nested builder/helper types
                 // (for example CompositeAreaBuilder<TUnitIn, TCompositeUnit>) are implementation details and
                 // must not be treated as unit definitions while generating the synthetic unit source.
-                if (propertySymbol.ContainingType != symbol)
+                if (!SymbolEqualityComparer.Default.Equals(propertySymbol.ContainingType, symbol))
                 {
                     continue;
                 }

@@ -14,6 +14,7 @@ namespace Quantify.NET.Quantities.Units
         ///     One volt is defined as the electric potential difference between two points that will impart one joule of energy
         ///     per coulomb of charge that passes through it.
         /// </summary>
+        [Prefixable]
         public static VoltageUnit Volt { get; } = new("V", "volt", 1, true);
 
         /// <summary>

@@ -110,6 +110,15 @@ namespace Quantify.NET.Quantities.Units
             /// Squares the length unit, continuing the thermal insulance unit chain.
             /// </summary>
             public CompositeThermalInsulanceUnitFromAreaBuilder Squared => AreaUnit.CreateFrom(_length);
+
+            /// <summary>
+            /// Creates a squared-length builder from a length unit.
+            /// </summary>
+            /// <param name="unit">The length unit used to initialize the squared-length builder.</param>
+            public static implicit operator LengthSquaredBuilder(LengthUnit unit)
+            {
+                return new LengthSquaredBuilder(unit);
+            }
         }
 
         /// <inheritdoc />
@@ -180,7 +189,8 @@ namespace Quantify.NET.Quantities.Units
         }
 
         partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
-            AreaUnit.IBaseAreaUnits<CompositeThermalInsulanceUnitFromAreaBuilder>
+            AreaUnit.IBaseAreaUnits<CompositeThermalInsulanceUnitFromAreaBuilder>,
+            LengthUnit.IBaseLengthUnits<LengthSquaredBuilder>
         {
             /// <inheritdoc/>
             public CompositeThermalInsulanceUnitFromAreaBuilder Acre => AreaUnit.Acre.GetPrefixedUnit(_prefix);
@@ -196,9 +206,64 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc/>
             public CompositeThermalInsulanceUnitFromAreaBuilder Hectare => AreaUnit.Hectare.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Mile => LengthUnit.Mile.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Furlong => LengthUnit.Furlong.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Chain => LengthUnit.Chain.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Rod => LengthUnit.Rod.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Pole => LengthUnit.Pole.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Perch => LengthUnit.Perch.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Fathom => LengthUnit.Fathom.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder League => LengthUnit.League.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Yard => LengthUnit.Yard.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Foot => LengthUnit.Foot.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Hand => LengthUnit.Hand.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Inch => LengthUnit.Inch.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder NauticalMile => LengthUnit.NauticalMile.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder LightYear => LengthUnit.LightYear.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public LengthSquaredBuilder Parsec => LengthUnit.Parsec.GetPrefixedUnit(_prefix);
         }
 
         partial interface IPrefixableThermalInsulanceUnits<out TCompositeUnit> :
+            LengthUnit.IPrefixableBaseLengthUnits<LengthSquaredBuilder>,
             AreaUnit.IPrefixableBaseAreaUnits<CompositeThermalInsulanceUnitFromAreaBuilder>
         {
         }

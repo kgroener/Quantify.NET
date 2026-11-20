@@ -805,6 +805,7 @@ namespace #{NAMESPACE}#
             source.AppendLine();
             source.AppendLine("using System;");
             source.AppendLine("using System.Numerics;");
+            source.AppendLine("using Quantify.NET.Quantities;");
             source.AppendLine("using Quantify.NET.Quantities.Units.Base.Composition;");
             source.AppendLine();
             source.AppendLine("namespace Quantify.NET.Extensions.Builders");

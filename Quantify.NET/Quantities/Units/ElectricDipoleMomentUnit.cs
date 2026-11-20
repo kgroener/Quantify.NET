@@ -259,7 +259,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         partial interface IPrefixableElectricDipoleMomentUnits<out TCompositeUnit> :
-            ElectricChargeUnit.IPrefixableElectricChargeUnits<ElectricDipoleMomentUnitBuilder>,
+            ElectricChargeUnit.IPrefixableBaseElectricChargeUnits<ElectricDipoleMomentUnitBuilder>,
             LengthUnit.IPrefixableLengthUnits<ElectricDipoleMomentUnitFromLengthBuilder>
         {
         }

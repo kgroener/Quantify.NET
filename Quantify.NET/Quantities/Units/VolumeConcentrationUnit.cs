@@ -242,5 +242,64 @@ namespace Quantify.NET.Quantities.Units
         {
             return TryGetComponents<LengthUnit, VolumeUnit>(out unit1, out unit2);
         }
+
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            VolumeUnit.IBaseVolumeUnits<CompositeVolumeConcentrationUnitBuilder>,
+            LengthUnit.IBaseLengthUnits<CompositeVolumeConcentrationUnitFromBaseUnitsBuilder>
+        {
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitBuilder Liter => VolumeUnit.Liter.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitBuilder CubicCentimeter => VolumeUnit.CubicCentimeter.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitBuilder Cup => VolumeUnit.Cup.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitBuilder Tablespoon => VolumeUnit.Tablespoon.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitBuilder Teaspoon => VolumeUnit.Teaspoon.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Meter => LengthUnit.Meter.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Parsec => LengthUnit.Parsec.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Angstrom => LengthUnit.Angstrom.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Mile => LengthUnit.Mile.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Furlong => LengthUnit.Furlong.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Chain => LengthUnit.Chain.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Rod => LengthUnit.Rod.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Pole => LengthUnit.Pole.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Perch => LengthUnit.Perch.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Fathom => LengthUnit.Fathom.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder League => LengthUnit.League.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Yard => LengthUnit.Yard.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Foot => LengthUnit.Foot.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Hand => LengthUnit.Hand.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder Inch => LengthUnit.Inch.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder NauticalMile => LengthUnit.NauticalMile.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder LightYear => LengthUnit.LightYear.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeVolumeConcentrationUnitFromBaseUnitsBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix);
+        }
+
+        public partial interface IPrefixableVolumeConcentrationUnits<out TCompositeUnit> :
+            VolumeUnit.IPrefixableBaseVolumeUnits<CompositeVolumeConcentrationUnitBuilder>,
+            LengthUnit.IPrefixableBaseLengthUnits<CompositeVolumeConcentrationUnitFromBaseUnitsBuilder>
+        {
+        }
     }
 }

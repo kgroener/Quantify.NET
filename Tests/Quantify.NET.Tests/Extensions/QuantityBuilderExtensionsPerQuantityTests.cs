@@ -92,6 +92,8 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("AreaDensity_Kilo_GramPerMeterSquared_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Capacitance<double>)Value.Farad), Q.Capacitance<double>.Of(Value, U.CapacitanceUnit.Farad))
                 .SetName("Capacitance_Farad_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Capacitance<double>)Value.Kilo.Farad), Q.Capacitance<double>.Of(Value, U.CapacitanceUnit.Kilo.Farad))
+                .SetName("Capacitance_Kilo_Farad_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.CentrifugalForce<double>)Value.Gram.Meter.Radian.Per.Second.Squared), Q.CentrifugalForce<double>.Of(Value, U.CentrifugalForceUnit.Gram.Meter.Radian.Per.Second.Squared))
                 .SetName("CentrifugalForce_GramMeterRadianPerSecondSquared_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.CentrifugalForce<double>)Value.Kilo.Gram.Meter.Radian.Per.Second.Squared), Q.CentrifugalForce<double>.Of(Value, U.CentrifugalForceUnit.Kilo.Gram.Meter.Radian.Per.Second.Squared))
@@ -136,6 +138,8 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("ElectricalResistivity_Kilo_GramMeterCubedPerSecondCubedAmpereSquared_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricCharge<double>)Value.Coulomb), Q.ElectricCharge<double>.Of(Value, U.ElectricChargeUnit.Coulomb))
                 .SetName("ElectricCharge_Coulomb_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricCharge<double>)Value.Kilo.Coulomb), Q.ElectricCharge<double>.Of(Value, U.ElectricChargeUnit.Kilo.Coulomb))
+                .SetName("ElectricCharge_Kilo_Coulomb_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricChargeDensity<double>)Value.Second.Ampere.Per.Meter.Cubed), Q.ElectricChargeDensity<double>.Of(Value, U.ElectricChargeDensityUnit.Second.Ampere.Per.Meter.Cubed))
                 .SetName("ElectricChargeDensity_SecondAmperePerMeterCubed_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricChargeDensity<double>)Value.Kilo.Second.Ampere.Per.Meter.Cubed), Q.ElectricChargeDensity<double>.Of(Value, U.ElectricChargeDensityUnit.Kilo.Second.Ampere.Per.Meter.Cubed))
@@ -160,14 +164,14 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("ElectricFieldStrength_GramMeterPerSecondCubedAmpere_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricFieldStrength<double>)Value.Kilo.Gram.Meter.Per.Second.Cubed.Ampere), Q.ElectricFieldStrength<double>.Of(Value, U.ElectricFieldStrengthUnit.Kilo.Gram.Meter.Per.Second.Cubed.Ampere))
                 .SetName("ElectricFieldStrength_Kilo_GramMeterPerSecondCubedAmpere_Generic");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotential<double>)Value.Gram.Meter.Squared.Per.Second.Cubed.Ampere), Q.ElectricPotential<double>.Of(Value, U.ElectricPotentialUnit.Gram.Meter.Squared.Per.Second.Cubed.Ampere))
-                .SetName("ElectricPotential_GramMeterSquaredPerSecondCubedAmpere_Generic");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotential<double>)Value.Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere), Q.ElectricPotential<double>.Of(Value, U.ElectricPotentialUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere))
-                .SetName("ElectricPotential_Kilo_GramMeterSquaredPerSecondCubedAmpere_Generic");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotentialDifference<double>)Value.Gram.Meter.Squared.Per.Second.Cubed.Ampere), Q.ElectricPotentialDifference<double>.Of(Value, U.ElectricPotentialDifferenceUnit.Gram.Meter.Squared.Per.Second.Cubed.Ampere))
-                .SetName("ElectricPotentialDifference_GramMeterSquaredPerSecondCubedAmpere_Generic");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotentialDifference<double>)Value.Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere), Q.ElectricPotentialDifference<double>.Of(Value, U.ElectricPotentialDifferenceUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere))
-                .SetName("ElectricPotentialDifference_Kilo_GramMeterSquaredPerSecondCubedAmpere_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotential<double>)Value.Volt), Q.ElectricPotential<double>.Of(Value, U.ElectricPotentialUnit.Volt))
+                .SetName("ElectricPotential_Volt_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotential<double>)Value.Kilo.Volt), Q.ElectricPotential<double>.Of(Value, U.ElectricPotentialUnit.Kilo.Volt))
+                .SetName("ElectricPotential_Kilo_Volt_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotentialDifference<double>)Value.Volt), Q.ElectricPotentialDifference<double>.Of(Value, U.ElectricPotentialDifferenceUnit.Volt))
+                .SetName("ElectricPotentialDifference_Volt_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotentialDifference<double>)Value.Kilo.Volt), Q.ElectricPotentialDifference<double>.Of(Value, U.ElectricPotentialDifferenceUnit.Kilo.Volt))
+                .SetName("ElectricPotentialDifference_Kilo_Volt_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Energy<double>)Value.Btu), Q.Energy<double>.Of(Value, U.EnergyUnit.Btu))
                 .SetName("Energy_Btu_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Energy<double>)Value.Kilo.Btu), Q.Energy<double>.Of(Value, U.EnergyUnit.Kilo.Btu))
@@ -402,14 +406,18 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("Velocity_MeterPerSecond_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity<double>)Value.Kilo.Meter.Per.Second), Q.Velocity<double>.Of(Value, U.VelocityUnit.Kilo.Meter.Per.Second))
                 .SetName("Velocity_Kilo_MeterPerSecond_Generic");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.Voltage<double>)Value.Statvolt), Q.Voltage<double>.Of(Value, U.VoltageUnit.Statvolt))
-                .SetName("Voltage_Statvolt_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Voltage<double>)Value.Volt), Q.Voltage<double>.Of(Value, U.VoltageUnit.Volt))
+                .SetName("Voltage_Volt_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Voltage<double>)Value.Kilo.Volt), Q.Voltage<double>.Of(Value, U.VoltageUnit.Kilo.Volt))
+                .SetName("Voltage_Kilo_Volt_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Volume<double>)Value.Liter), Q.Volume<double>.Of(Value, U.VolumeUnit.Liter))
                 .SetName("Volume_Liter_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Volume<double>)Value.Kilo.Liter), Q.Volume<double>.Of(Value, U.VolumeUnit.Kilo.Liter))
                 .SetName("Volume_Kilo_Liter_Generic");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeConcentration<double>)Value.PartsPerBillion), Q.VolumeConcentration<double>.Of(Value, U.VolumeConcentrationUnit.PartsPerBillion))
-                .SetName("VolumeConcentration_PartsPerBillion_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeConcentration<double>)Value.Meter.Cubed.Per.Meter.Cubed), Q.VolumeConcentration<double>.Of(Value, U.VolumeConcentrationUnit.Meter.Cubed.Per.Meter.Cubed))
+                .SetName("VolumeConcentration_MeterCubedPerMeterCubed_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeConcentration<double>)Value.Kilo.Meter.Cubed.Per.Meter.Cubed), Q.VolumeConcentration<double>.Of(Value, U.VolumeConcentrationUnit.Kilo.Meter.Cubed.Per.Meter.Cubed))
+                .SetName("VolumeConcentration_Kilo_MeterCubedPerMeterCubed_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeFlow<double>)Value.Meter.Cubed.Per.Second), Q.VolumeFlow<double>.Of(Value, U.VolumeFlowUnit.Meter.Cubed.Per.Second))
                 .SetName("VolumeFlow_MeterCubedPerSecond_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeFlow<double>)Value.Kilo.Meter.Cubed.Per.Second), Q.VolumeFlow<double>.Of(Value, U.VolumeFlowUnit.Kilo.Meter.Cubed.Per.Second))
@@ -504,6 +512,8 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("AreaDensity_Kilo_GramPerMeterSquared_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Capacitance)Value.Farad), Q.Capacitance.Of(Value, U.CapacitanceUnit.Farad))
                 .SetName("Capacitance_Farad_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Capacitance)Value.Kilo.Farad), Q.Capacitance.Of(Value, U.CapacitanceUnit.Kilo.Farad))
+                .SetName("Capacitance_Kilo_Farad_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.CentrifugalForce)Value.Gram.Meter.Radian.Per.Second.Squared), Q.CentrifugalForce.Of(Value, U.CentrifugalForceUnit.Gram.Meter.Radian.Per.Second.Squared))
                 .SetName("CentrifugalForce_GramMeterRadianPerSecondSquared_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.CentrifugalForce)Value.Kilo.Gram.Meter.Radian.Per.Second.Squared), Q.CentrifugalForce.Of(Value, U.CentrifugalForceUnit.Kilo.Gram.Meter.Radian.Per.Second.Squared))
@@ -548,6 +558,8 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("ElectricalResistivity_Kilo_GramMeterCubedPerSecondCubedAmpereSquared_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricCharge)Value.Coulomb), Q.ElectricCharge.Of(Value, U.ElectricChargeUnit.Coulomb))
                 .SetName("ElectricCharge_Coulomb_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricCharge)Value.Kilo.Coulomb), Q.ElectricCharge.Of(Value, U.ElectricChargeUnit.Kilo.Coulomb))
+                .SetName("ElectricCharge_Kilo_Coulomb_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricChargeDensity)Value.Second.Ampere.Per.Meter.Cubed), Q.ElectricChargeDensity.Of(Value, U.ElectricChargeDensityUnit.Second.Ampere.Per.Meter.Cubed))
                 .SetName("ElectricChargeDensity_SecondAmperePerMeterCubed_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricChargeDensity)Value.Kilo.Second.Ampere.Per.Meter.Cubed), Q.ElectricChargeDensity.Of(Value, U.ElectricChargeDensityUnit.Kilo.Second.Ampere.Per.Meter.Cubed))
@@ -572,14 +584,14 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("ElectricFieldStrength_GramMeterPerSecondCubedAmpere_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricFieldStrength)Value.Kilo.Gram.Meter.Per.Second.Cubed.Ampere), Q.ElectricFieldStrength.Of(Value, U.ElectricFieldStrengthUnit.Kilo.Gram.Meter.Per.Second.Cubed.Ampere))
                 .SetName("ElectricFieldStrength_Kilo_GramMeterPerSecondCubedAmpere_Default");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotential)Value.Gram.Meter.Squared.Per.Second.Cubed.Ampere), Q.ElectricPotential.Of(Value, U.ElectricPotentialUnit.Gram.Meter.Squared.Per.Second.Cubed.Ampere))
-                .SetName("ElectricPotential_GramMeterSquaredPerSecondCubedAmpere_Default");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotential)Value.Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere), Q.ElectricPotential.Of(Value, U.ElectricPotentialUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere))
-                .SetName("ElectricPotential_Kilo_GramMeterSquaredPerSecondCubedAmpere_Default");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotentialDifference)Value.Gram.Meter.Squared.Per.Second.Cubed.Ampere), Q.ElectricPotentialDifference.Of(Value, U.ElectricPotentialDifferenceUnit.Gram.Meter.Squared.Per.Second.Cubed.Ampere))
-                .SetName("ElectricPotentialDifference_GramMeterSquaredPerSecondCubedAmpere_Default");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotentialDifference)Value.Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere), Q.ElectricPotentialDifference.Of(Value, U.ElectricPotentialDifferenceUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed.Ampere))
-                .SetName("ElectricPotentialDifference_Kilo_GramMeterSquaredPerSecondCubedAmpere_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotential)Value.Volt), Q.ElectricPotential.Of(Value, U.ElectricPotentialUnit.Volt))
+                .SetName("ElectricPotential_Volt_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotential)Value.Kilo.Volt), Q.ElectricPotential.Of(Value, U.ElectricPotentialUnit.Kilo.Volt))
+                .SetName("ElectricPotential_Kilo_Volt_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotentialDifference)Value.Volt), Q.ElectricPotentialDifference.Of(Value, U.ElectricPotentialDifferenceUnit.Volt))
+                .SetName("ElectricPotentialDifference_Volt_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.ElectricPotentialDifference)Value.Kilo.Volt), Q.ElectricPotentialDifference.Of(Value, U.ElectricPotentialDifferenceUnit.Kilo.Volt))
+                .SetName("ElectricPotentialDifference_Kilo_Volt_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Energy)Value.Btu), Q.Energy.Of(Value, U.EnergyUnit.Btu))
                 .SetName("Energy_Btu_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Energy)Value.Kilo.Btu), Q.Energy.Of(Value, U.EnergyUnit.Kilo.Btu))
@@ -814,14 +826,18 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("Velocity_MeterPerSecond_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity)Value.Kilo.Meter.Per.Second), Q.Velocity.Of(Value, U.VelocityUnit.Kilo.Meter.Per.Second))
                 .SetName("Velocity_Kilo_MeterPerSecond_Default");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.Voltage)Value.Statvolt), Q.Voltage.Of(Value, U.VoltageUnit.Statvolt))
-                .SetName("Voltage_Statvolt_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Voltage)Value.Volt), Q.Voltage.Of(Value, U.VoltageUnit.Volt))
+                .SetName("Voltage_Volt_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Voltage)Value.Kilo.Volt), Q.Voltage.Of(Value, U.VoltageUnit.Kilo.Volt))
+                .SetName("Voltage_Kilo_Volt_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Volume)Value.Liter), Q.Volume.Of(Value, U.VolumeUnit.Liter))
                 .SetName("Volume_Liter_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Volume)Value.Kilo.Liter), Q.Volume.Of(Value, U.VolumeUnit.Kilo.Liter))
                 .SetName("Volume_Kilo_Liter_Default");
-            yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeConcentration)Value.PartsPerBillion), Q.VolumeConcentration.Of(Value, U.VolumeConcentrationUnit.PartsPerBillion))
-                .SetName("VolumeConcentration_PartsPerBillion_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeConcentration)Value.Meter.Cubed.Per.Meter.Cubed), Q.VolumeConcentration.Of(Value, U.VolumeConcentrationUnit.Meter.Cubed.Per.Meter.Cubed))
+                .SetName("VolumeConcentration_MeterCubedPerMeterCubed_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeConcentration)Value.Kilo.Meter.Cubed.Per.Meter.Cubed), Q.VolumeConcentration.Of(Value, U.VolumeConcentrationUnit.Kilo.Meter.Cubed.Per.Meter.Cubed))
+                .SetName("VolumeConcentration_Kilo_MeterCubedPerMeterCubed_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeFlow)Value.Meter.Cubed.Per.Second), Q.VolumeFlow.Of(Value, U.VolumeFlowUnit.Meter.Cubed.Per.Second))
                 .SetName("VolumeFlow_MeterCubedPerSecond_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.VolumeFlow)Value.Kilo.Meter.Cubed.Per.Second), Q.VolumeFlow.Of(Value, U.VolumeFlowUnit.Kilo.Meter.Cubed.Per.Second))

@@ -55,6 +55,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The farad is the base unit of capacitance in the International System of Units.
         /// </summary>
+        [Prefixable]
         public static CapacitanceUnit Farad { get; } = new CapacitanceUnit("F", "farad", 1, true);
 
         /// <inheritdoc/>
@@ -168,6 +169,29 @@ namespace Quantify.NET.Quantities.Units
 
             unit1 = null;
             return false;
+        }
+
+        public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
+            ElectricChargeUnit.IBaseElectricChargeUnits<CompositeCapacitanceUnitBuilder>,
+            ElectricCurrentUnit.IBaseElectricCurrentUnits<CompositeCapacitanceUnitFromBaseUnitsBuilder>
+        {
+            /// <inheritdoc />
+            public CompositeCapacitanceUnitBuilder Coulomb => ElectricChargeUnit.Coulomb.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeCapacitanceUnitBuilder Statcoulomb => ElectricChargeUnit.Statcoulomb.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeCapacitanceUnitBuilder Franklin => ElectricChargeUnit.Franklin.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeCapacitanceUnitBuilder ElementaryCharge => ElectricChargeUnit.ElementaryCharge.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc />
+            public CompositeCapacitanceUnitFromBaseUnitsBuilder Ampere => ElectricCurrentUnit.Ampere.GetPrefixedUnit(_prefix);
+        }
+
+        public partial interface IPrefixableCapacitanceUnits<out TCompositeUnit> :
+            ElectricChargeUnit.IPrefixableBaseElectricChargeUnits<CompositeCapacitanceUnitBuilder>,
+            ElectricCurrentUnit.IPrefixableBaseElectricCurrentUnits<CompositeCapacitanceUnitFromBaseUnitsBuilder>
+        {
         }
     }
 }

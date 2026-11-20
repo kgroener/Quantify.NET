@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -63,9 +64,11 @@ namespace Quantify.NET.Benchmarks.Benchmarks
             };
         }
 
+
+        private static readonly SearchValues<char> CompositeChars = SearchValues.Create(".⁻⁰¹²³⁴⁵⁶⁷⁸⁹/");
         private static bool IsComposite(IUnit unit)
         {
-            return unit.Abbreviation.AsSpan().IndexOfAny(".⁻⁰¹²³⁴⁵⁶⁷⁸⁹/") >= 0;
+            return unit.Abbreviation.AsSpan().IndexOfAny(CompositeChars) >= 0;
         }
 
         private static bool IsPrefixed(IUnit unit)
@@ -116,7 +119,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         {
             var property = unitType.GetProperty("Units", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
             return property?.GetValue(null) is Array units
-                ? units.Cast<object>().ToArray()
+                ? [.. units.Cast<object>()]
                 : [];
         }
     }

@@ -47,14 +47,22 @@ namespace Quantify.NET.SourceGenerator
                 return null;
             }
 
-            List<string> prefixableUnits = new List<string>();
-            List<string> nonPrefixableUnits = new List<string>();
-            List<string> nonCompositeUnits = new List<string>();
-            Dictionary<string, List<(string, string?)>> aliasUnits = new Dictionary<string, List<(string, string?)>>();
+            List<string> prefixableUnits = [];
+            List<string> nonPrefixableUnits = [];
+            List<string> nonCompositeUnits = [];
+            var aliasUnits = new Dictionary<string, List<(string, string?)>>();
 
             foreach (var member in symbol.GetMembers())
             {
                 if (member is not IPropertySymbol { IsStatic: true } propertySymbol)
+                {
+                    continue;
+                }
+
+                // Only consider direct properties declared on the unit itself. Nested builder/helper types
+                // (for example CompositeAreaBuilder<TUnitIn, TCompositeUnit>) are implementation details and
+                // must not be treated as unit definitions while generating the synthetic unit source.
+                if (propertySymbol.ContainingType != symbol)
                 {
                     continue;
                 }
@@ -93,7 +101,7 @@ namespace Quantify.NET.SourceGenerator
                                     }
                                 }
 
-                                List<(string, string?)> nestedAliases = new();
+                                List<(string, string?)> nestedAliases = [];
                                 aliasUnits.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}", nestedAliases);
                                 foreach (var attribute in nestedPropertySymbol.GetAttributes())
                                 {
@@ -132,7 +140,7 @@ namespace Quantify.NET.SourceGenerator
                     }
                 }
 
-                List<(string, string?)> aliases = new();
+                List<(string, string?)> aliases = [];
                 aliasUnits.Add(propertySymbol.Name, aliases);
                 var attributes = propertySymbol.GetAttributes();
                 foreach (var attribute in attributes)
@@ -154,13 +162,13 @@ namespace Quantify.NET.SourceGenerator
 
             return new UnitToGenerate
             {
-                Name = name,
-                Namespace = namespaceValue,
-                PrefixableUnits = prefixableUnits.ToArray(),
-                NonPrefixableUnits = nonPrefixableUnits.ToArray(),
-                NonCompositeUnits = nonCompositeUnits.ToArray(),
-                AliasUnits = aliasUnits,
-                ValueType = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "Rational128"
+                Name               = name,
+                Namespace          = namespaceValue,
+                PrefixableUnits    = [.. prefixableUnits],
+                NonPrefixableUnits = [.. nonPrefixableUnits],
+                NonCompositeUnits  = [.. nonCompositeUnits],
+                AliasUnits         = aliasUnits,
+                ValueType          = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "Rational128"
             };
 
         }

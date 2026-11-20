@@ -41,7 +41,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         [Benchmark(OperationsPerInvoke = COUNT)]
         public TUnit ParseUnit()
         {
-            TUnit unit = null;
+            TUnit unit = null!;
             for (int i = 0; i < COUNT; i++)
             {
                 unit = TUnit.Parse(_unitStrings[i], CultureInfo.InvariantCulture);

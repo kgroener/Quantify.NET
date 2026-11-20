@@ -144,7 +144,7 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        public string ToString(string format)
+        public string ToString(string? format)
         {
             return this.ToString<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, null);
         }
@@ -156,7 +156,7 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        public string ToString(string format, CultureInfo culture)
+        public string ToString(string? format, CultureInfo culture)
         {
             return this.ToString<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(format, culture);
         }
@@ -202,7 +202,7 @@ namespace #{NAMESPACE}#
         /// </summary>
         public static #{QUANTITY_TYPE}# Parse(ReadOnlySpan<char> s)
         {
-            return Parse(s, null);
+            return Parse(s, (IFormatProvider?)null);
         }
 
         /// <summary>
@@ -242,7 +242,7 @@ namespace #{NAMESPACE}#
         /// </summary>
         public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out #{QUANTITY_TYPE}# result)
         {
-            return TryParse(s, null, out result);
+            return TryParse(s, (IFormatProvider?)null, out result);
         }
 
         /// <summary>
@@ -753,7 +753,7 @@ namespace #{NAMESPACE}#
             public string Name { get; }
             public string ClassName { get; }
             public Dictionary<string, QuantityBuilderNode> Children { get; } = new(StringComparer.Ordinal);
-            public List<(QuantityToGenerate Quantity, QuantityBuilderPath Path)> Terminals { get; } = new();
+            public List<(QuantityToGenerate Quantity, QuantityBuilderPath Path)> Terminals { get; } = [];
             public bool SupportsPrefix => Terminals.Any(static t => t.Path.PrefixedUnitExpressionFormat is not null) || Children.Values.Any(static c => c.SupportsPrefix);
         }
 
@@ -764,6 +764,55 @@ namespace #{NAMESPACE}#
             {
                 foreach (QuantityBuilderPath path in quantity.BuilderPaths)
                 {
+                    if (path.Segments.Length > 0 && IsHelperRootSegment(path.Segments[0]))
+                    {
+                        continue;
+                    }
+
+                    bool hasHelperMarker = path.Segments.Any(static s =>
+                            s.Contains("IPrefix", StringComparison.Ordinal) ||
+                            s.Contains("IBase", StringComparison.Ordinal) ||
+                            s.Contains("IPrefixable", StringComparison.Ordinal) ||
+                            s.Contains("IPrefixed", StringComparison.Ordinal) ||
+                            s.Contains("Prefixable", StringComparison.Ordinal) ||
+                            s.Contains("Prefixed", StringComparison.Ordinal) ||
+                            s.Contains("Contract", StringComparison.Ordinal) ||
+                            s.Contains("Intermediate", StringComparison.Ordinal) ||
+                            s.Contains("BaseUnits<", StringComparison.Ordinal) ||
+                            s.Contains("BaseUnit<", StringComparison.Ordinal) ||
+                            s.Contains("UnitBuilder", StringComparison.Ordinal) ||
+                            s.Contains("CompositeUnitBuilder", StringComparison.Ordinal) ||
+                            s.Contains("CompositeBuilder", StringComparison.Ordinal) ||
+                            s.Contains("ICompositeUnitBuilder", StringComparison.Ordinal) ||
+                            (s.Contains("Composite", StringComparison.Ordinal) && s.Contains("Builder", StringComparison.Ordinal) && !s.Contains(".Composition.", StringComparison.Ordinal)) ||
+                            (s.Contains("Base", StringComparison.Ordinal) && s.Contains("Builder", StringComparison.Ordinal))) ||
+                        path.UnitExpression.Contains("IPrefix", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("IBase", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("IPrefixable", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("IPrefixed", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("Prefixable", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("Prefixed", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("Contract", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("Intermediate", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("BaseUnits<", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("BaseUnit<", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("UnitBuilder", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("CompositeUnitBuilder", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("CompositeBuilder", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("ICompositeUnitBuilder", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("SquaredUnitBuilder", StringComparison.Ordinal) ||
+                        path.UnitExpression.Contains("CubedUnitBuilder", StringComparison.Ordinal) ||
+                        (path.UnitExpression.Contains("Composite", StringComparison.Ordinal) &&
+                            path.UnitExpression.Contains("Builder", StringComparison.Ordinal) &&
+                            !path.UnitExpression.Contains(".Composition.", StringComparison.Ordinal)) ||
+                        (path.UnitExpression.Contains("Squared", StringComparison.Ordinal) && path.UnitExpression.Contains("Builder", StringComparison.Ordinal)) ||
+                        (path.UnitExpression.Contains("Cubed", StringComparison.Ordinal) && path.UnitExpression.Contains("Builder", StringComparison.Ordinal)) ||
+                        (path.UnitExpression.Contains("Base", StringComparison.Ordinal) && path.UnitExpression.Contains("Builder", StringComparison.Ordinal));
+                    if (hasHelperMarker)
+                    {
+                        continue;
+                    }
+
                     QuantityBuilderNode? node = null;
                     var className = new StringBuilder();
                     foreach (string segment in path.Segments)
@@ -790,7 +839,6 @@ namespace #{NAMESPACE}#
 
             var source = new StringBuilder();
             source.AppendLine("#nullable enable");
-            source.AppendLine("#pragma warning disable CS1591");
             source.AppendLine();
             source.AppendLine("using System;");
             source.AppendLine("using System.Numerics;");
@@ -798,6 +846,9 @@ namespace #{NAMESPACE}#
             source.AppendLine();
             source.AppendLine("namespace Quantify.NET.Extensions.Builders");
             source.AppendLine("{");
+            source.AppendLine("    /// <summary>");
+            source.AppendLine("    /// Extension methods for building quantities fluently.");
+            source.AppendLine("    /// </summary>");
             source.AppendLine("    public static class QuantityBuilderExtensions");
             source.AppendLine("    {");
             source.AppendLine("        extension<TValue>(TValue value) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>");
@@ -811,11 +862,17 @@ namespace #{NAMESPACE}#
             source.AppendLine();
             foreach (string prefix in MetricPrefixes)
             {
+                source.AppendLine($"            /// <summary>");
+                source.AppendLine($"            /// Applies the {prefix} prefix to the quantity.");
+                source.AppendLine($"            /// </summary>");
                 source.AppendLine($"            public PrefixBuilder<TValue> {prefix} => new(value, MetricUnitPrefix.{prefix});");
             }
 
             source.AppendLine("        }");
             source.AppendLine();
+            source.AppendLine("        /// <summary>");
+            source.AppendLine("        /// The builder class for prefixed quantities.");
+            source.AppendLine("        /// </summary>");
             source.AppendLine("        public sealed class PrefixBuilder<TValue> where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>");
             source.AppendLine("        {");
             source.AppendLine("            private readonly TValue _value;");
@@ -845,8 +902,24 @@ namespace #{NAMESPACE}#
             return source.ToString();
         }
 
+        private static bool IsHelperRootSegment(string segment)
+        {
+            return !string.IsNullOrEmpty(segment) &&
+                (string.Equals(segment, "Per", StringComparison.Ordinal) ||
+                 segment.Contains("Builder", StringComparison.Ordinal) ||
+                 segment.Contains("Composite", StringComparison.Ordinal) ||
+                 segment.Contains("Prefixable", StringComparison.Ordinal) ||
+                 segment.Contains("Prefixed", StringComparison.Ordinal) ||
+                 segment.Contains("Intermediate", StringComparison.Ordinal) ||
+                 segment.Contains("IPrefix", StringComparison.Ordinal) ||
+                 segment.Contains("IBase", StringComparison.Ordinal));
+        }
+
         private static void AppendQuantityBuilderNode(StringBuilder source, QuantityBuilderNode node)
         {
+            source.AppendLine("        /// <summary>");
+            source.AppendLine($"        /// The builder class for {node.ClassName}.");
+            source.AppendLine("        /// </summary>");
             source.AppendLine($"        public sealed class {node.ClassName}<TValue> where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>");
             source.AppendLine("        {");
             source.AppendLine("            private readonly TValue _value;");
@@ -875,6 +948,9 @@ namespace #{NAMESPACE}#
                 string unitType = quantity.TUnit!;
                 string getterName = "Get" + quantity.UnitName;
                 source.AppendLine();
+                source.AppendLine("            /// <summary>");
+                source.AppendLine($"            /// Converts the builder to a {quantity.GenericQuantityType}.");
+                source.AppendLine("            /// </summary>");
                 source.AppendLine($"            public static implicit operator {quantity.GenericQuantityType}({node.ClassName}<TValue> builder)");
                 source.AppendLine("            {");
                 source.AppendLine($"                return {quantity.GenericQuantityType}.Of(builder._value, builder.{getterName}());");
@@ -883,6 +959,9 @@ namespace #{NAMESPACE}#
                 if (quantity.NonGenericQuantityType is not null)
                 {
                     source.AppendLine();
+                    source.AppendLine("            /// <summary>");
+                    source.AppendLine($"            /// Converts the builder to a {quantity.NonGenericQuantityType}.");
+                    source.AppendLine("            /// </summary>");
                     source.AppendLine($"            public static implicit operator {quantity.NonGenericQuantityType}({node.ClassName}<TValue> builder)");
                     source.AppendLine("            {");
                     source.AppendLine($"                return {quantity.NonGenericQuantityType}.Of(double.CreateChecked(builder._value), builder.{getterName}());");
@@ -922,13 +1001,15 @@ namespace #{NAMESPACE}#
 
         private static void AppendQuantityPropertyDocumentation(StringBuilder source, QuantityBuilderNode node, string indentation)
         {
-            string[] quantityNames = node.Terminals
-                .Select(static terminal => terminal.Quantity.Name)
-                .Where(static name => name is not null)
-                .Distinct(StringComparer.Ordinal)
-                .OrderBy(static name => name, StringComparer.Ordinal)
-                .Select(static name => name!)
-                .ToArray();
+            string[] quantityNames =
+            [
+                .. node.Terminals
+                    .Select(static terminal => terminal.Quantity.Name)
+                    .Where(static name => name is not null)
+                    .Distinct(StringComparer.Ordinal)
+                    .OrderBy(static name => name, StringComparer.Ordinal)
+                    .Select(static name => name!),
+            ];
             if (quantityNames.Length == 0)
             {
                 return;
@@ -940,52 +1021,6 @@ namespace #{NAMESPACE}#
             source.AppendLine($"{indentation}/// <summary>");
             source.AppendLine($"{indentation}/// Gets a builder that produces {resultingQuantities} when implicitly converted.");
             source.AppendLine($"{indentation}/// </summary>");
-        }
-
-        public static string? GetQuantityExtensionsSource(QuantityToGenerate quantity)
-        {
-            var builder = new StringBuilder();
-            builder.AppendLine(
-                """
-                using System.Numerics;
-                using Quantify.NET.Quantities;
-                using Quantify.NET.Quantities.Units;
-                
-                namespace Quantify.NET.Extensions
-                {
-                    public static partial class QuantityExtensions
-                    {
-                        /// <summary>
-                        /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
-                        /// </summary>
-                        public static #{QUANTITY_TYPE}# As#{QUANTITY_GENERIC_TYPE}#(this #{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit) 
-                            #{VALUE_TYPE_CONSTRAINTS}#
-                            => #{QUANTITY_TYPE}#.Of(value, unit);
-                    }
-                }                      
-                """);
-
-
-            if (quantity.TValue?.StartsWith("T") == true)
-            {
-                builder.Replace("#{QUANTITY_GENERIC_TYPE}#", $"<{quantity.TValue}>");
-            }
-            else
-            {
-                return null;
-            }
-
-            return builder
-                .Replace("#{NAMESPACE}#", quantity.Namespace!)
-                .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)
-                .Replace("#{QUANTITY_NAME}#", quantity.Name!)
-                .Replace("#{QUANTITY_TYPE}#", quantity.TSelf!)
-                .Replace("#{QUANTITY_VALUE}#", quantity.TValue!)
-                .Replace("#{VALUE_TYPE_CONSTRAINTS}#", quantity.TValueConstraints!)
-                .Replace("#{QUANTITY_UNIT}#", quantity.TUnit!)
-                .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
-                .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit!)
-                .ToString();
         }
 
         public static string GetQuantitySource(QuantityToGenerate quantity)
@@ -1070,10 +1105,10 @@ namespace #{NAMESPACE}#
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
                 AppendUnit(u);
-                foreach (var alias in unit.AliasUnits[u])
+                foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
                 {
-                    string aliasName = alias.Name != null ? $"\"{alias.Name}\"" : "null";
-                    AppendUnit($"{u}.GetAlias(\"{alias.Abbreviation}\", {aliasName})");
+                    string aliasName = name != null ? $"\"{name}\"" : "null";
+                    AppendUnit($"{u}.GetAlias(\"{abbreviation}\", {aliasName})");
                 }
 
                 unitsStringBuilder.AppendLine().Append("                ");

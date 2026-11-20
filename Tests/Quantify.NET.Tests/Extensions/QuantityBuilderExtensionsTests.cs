@@ -4,7 +4,7 @@ using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base.Composition;
 
-namespace Quantify.NET.Tests.Quantities
+namespace Quantify.NET.Tests.Extensions
 {
     public class QuantityBuilderExtensionsTests
     {
@@ -48,10 +48,10 @@ namespace Quantify.NET.Tests.Quantities
         public void PrefixedCompositeUnit_CreatesPrefixedVelocityAndAcceleration()
         {
             Velocity<double> velocity = 100d.Kilo.Meter.Per.Second;
-            Acceleration<double> acceleration = 100d.Kilo.Meter.Per.Second.Squared;
+            Acceleration<double> acceleration = 100d.Kilo.Meter.Per.Milli.Second.Squared;
 
             Assert.That(velocity, Is.EqualTo(Velocity<double>.Of(100d, VelocityUnit.Kilo.Meter.Per.Second)));
-            Assert.That(acceleration, Is.EqualTo(Acceleration<double>.Of(100d, AccelerationUnit.Kilo.Meter.Per.Second.Squared)));
+            Assert.That(acceleration, Is.EqualTo(Acceleration<double>.Of(100d, AccelerationUnit.Kilo.Meter.Per.Milli.Second.Squared)));
         }
 
         [Test]

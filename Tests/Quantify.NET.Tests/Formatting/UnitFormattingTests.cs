@@ -19,7 +19,7 @@ namespace Quantify.NET.Tests.Formatting
         [TestCase("F1", "9.8 m.s⁻²")]
         [TestCase("F1|af", "9.8 m/s^2")]
         [TestCase("|f", "9.81 m/s²")]
-        public void Acceleration_ToString_Formatted(string? format, string expected)
+        public void Acceleration_ToString_Formatted(string format, string expected)
         {
             var quantity = Acceleration.Of(9.81, AccelerationUnit.Meter.Per.Second.Squared);
 

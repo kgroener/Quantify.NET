@@ -1,6 +1,8 @@
 name: release-preview
 
 on:
+  workflow_dispatch:
+      
   push:
     tags:
     - "v[0-9]+.[0-9]+.[0-9]+-preview-[0-9][0-9][0-9]"

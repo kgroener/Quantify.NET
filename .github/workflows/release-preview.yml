@@ -39,10 +39,7 @@ jobs:
         echo "VERSION=$version" >> "$GITHUB_ENV"
     - name: Pack
       run: dotnet pack **/Quantify.NET.csproj --configuration Release /p:Version=${VERSION} -v d --output .
-    - name: Push to GitHub
-      run: dotnet nuget push Quantify.NET.${VERSION}.nupkg --source https://nuget.pkg.github.com/kgroener/index.json --api-key ${GITHUB_TOKEN}
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
     # Get a short-lived NuGet API key
     - name: NuGet login (OIDC → temp API key)
       uses: NuGet/login@v1
@@ -52,3 +49,8 @@ jobs:
     
     - name: Push to NuGet
       run: dotnet nuget push Quantify.NET.${VERSION}.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{steps.login.outputs.NUGET_API_KEY}}
+
+    - name: Push to GitHub
+      run: dotnet nuget push Quantify.NET.${VERSION}.nupkg --source https://nuget.pkg.github.com/kgroener/index.json --api-key ${GITHUB_TOKEN}
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

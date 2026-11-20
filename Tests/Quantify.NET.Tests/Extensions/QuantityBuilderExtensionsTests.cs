@@ -30,8 +30,10 @@ namespace Quantify.NET.Tests.Extensions
         public void SquaredUnit_CreatesArea()
         {
             Area<double> area = 100d.Meter.Squared;
+            Area<double> area2 = 100d.Foot.Squared;
 
             Assert.That(area, Is.EqualTo(Area<double>.Of(100d, AreaUnit.Meter.Squared)));
+            Assert.That(area2, Is.EqualTo(Area<double>.Of(100d, AreaUnit.Foot.Squared)));
         }
 
         [Test]
@@ -146,6 +148,25 @@ namespace Quantify.NET.Tests.Extensions
             Volume<double> volume = 100d.Meter.Cubed;
 
             Assert.That(volume, Is.EqualTo(Volume<double>.Of(100d, VolumeUnit.Meter.Cubed)));
+        }
+
+        [Test]
+        public void SourceDeclaredCompositeBuilders_CreateQuantities()
+        {
+            Area<double> area = 100d.Foot.Squared;
+            Volume<double> volume = 100d.Foot.Cubed;
+            SolidAngle<double> solidAngle = 100d.Degree.Squared;
+            Area<double> prefixedArea = 100d.Kilo.Parsec.Squared;
+            Volume<double> prefixedVolume = 100d.Kilo.Parsec.Cubed;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(area, Is.EqualTo(Area<double>.Of(100d, AreaUnit.Foot.Squared)));
+                Assert.That(volume, Is.EqualTo(Volume<double>.Of(100d, VolumeUnit.Foot.Cubed)));
+                Assert.That(solidAngle, Is.EqualTo(SolidAngle<double>.Of(100d, SolidAngleUnit.Degree.Squared)));
+                Assert.That(prefixedArea, Is.EqualTo(Area<double>.Of(100d, AreaUnit.Kilo.Parsec.Squared)));
+                Assert.That(prefixedVolume, Is.EqualTo(Volume<double>.Of(100d, VolumeUnit.Kilo.Parsec.Cubed)));
+            });
         }
     }
 }

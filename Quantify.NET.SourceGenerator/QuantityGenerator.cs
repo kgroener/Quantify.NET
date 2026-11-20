@@ -17,6 +17,8 @@ namespace Quantify.NET.SourceGenerator
         private const string GeneratedUnitAttributeMetadataName = "Quantify.NET.Attributes.GeneratedUnitAttribute";
         private const string UnitContainerAttributeMetadataName = "Quantify.NET.Attributes.UnitContainerAttribute";
         private const string PrefixedCompositeUnitBuilderMetadataName = "Quantify.NET.Quantities.Units.Base.Composition.PrefixedCompositeUnitBuilder`1";
+        private const string UnitInterfaceMetadataName = "Quantify.NET.Quantities.Units.Base.Contracts.IUnit";
+        private const int MaxBuilderPathLength = 8;
 
         private static readonly string[] PrefixBuilderTypeMetadataNames =
         [
@@ -151,8 +153,13 @@ namespace Quantify.NET.SourceGenerator
                         }
                     }
                 }
+                else
+                {
+                    AddBuilderPropertyPaths(unitSymbol, property.Type, [property.Name], new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default), paths);
+                }
             }
 
+            // Builders emitted by the UnitGenerator are not visible here; the SIBaseUnit initializer provides their path.
             string? canonicalPath = AddCanonicalPath(unitSymbol, paths);
             ExpandPrefixedDenominatorPaths(compilation, unitSymbol, paths, canonicalPath);
 
@@ -166,6 +173,57 @@ namespace Quantify.NET.SourceGenerator
             }
 
             return [.. paths.Values.OrderBy(static p => string.Join(".", p.Segments), StringComparer.Ordinal)];
+        }
+
+        /// <summary>
+        /// Follows the public instance properties of a resolvable builder (e.g. <c>AreaUnit.Foot</c>, a
+        /// <c>SquaredUnitBuilder&lt;LengthUnit, AreaUnit&gt;</c>) and adds every chain that ends in <paramref name="unitSymbol"/>
+        /// (e.g. <c>Foot.Squared</c>). The traversal is bounded by <see cref="MaxBuilderPathLength"/> and skips types already on the current chain.
+        /// </summary>
+        private static void AddBuilderPropertyPaths(
+            INamedTypeSymbol unitSymbol,
+            ITypeSymbol builderType,
+            List<string> segments,
+            HashSet<ITypeSymbol> visitedTypes,
+            Dictionary<string, QuantityBuilderPath> paths)
+        {
+            if (segments.Count >= MaxBuilderPathLength ||
+                builderType is not INamedTypeSymbol namedBuilderType ||
+                !IsTraversableBuilderType(unitSymbol, namedBuilderType) ||
+                !visitedTypes.Add(namedBuilderType))
+            {
+                return;
+            }
+
+            foreach (IPropertySymbol property in GetPublicProperties(namedBuilderType, isStatic: false))
+            {
+                segments.Add(property.Name);
+                if (SymbolEqualityComparer.Default.Equals(property.Type, unitSymbol))
+                {
+                    AddPath(unitSymbol, paths, [.. segments]);
+                }
+                else
+                {
+                    AddBuilderPropertyPaths(unitSymbol, property.Type, segments, visitedTypes, paths);
+                }
+
+                segments.RemoveAt(segments.Count - 1);
+            }
+
+            visitedTypes.Remove(namedBuilderType);
+        }
+
+        /// <summary>
+        /// A builder is a fully resolved class of the unit's own assembly that is neither a unit (units end a chain)
+        /// nor a metric prefix builder (prefixes are applied through <see cref="QuantityBuilderPath.PrefixedUnitExpressionFormat"/>).
+        /// Interfaces, type parameters and types emitted by other generators (error types) are not traversed.
+        /// </summary>
+        private static bool IsTraversableBuilderType(INamedTypeSymbol unitSymbol, INamedTypeSymbol type)
+        {
+            return type.TypeKind == TypeKind.Class &&
+                SymbolEqualityComparer.Default.Equals(type.ContainingAssembly, unitSymbol.ContainingAssembly) &&
+                !type.AllInterfaces.Any(static i => i.HasFullyQualifiedMetadataName(UnitInterfaceMetadataName)) &&
+                !IsPrefixBuilderType(type);
         }
 
         private static string? AddCanonicalPath(INamedTypeSymbol unitSymbol, Dictionary<string, QuantityBuilderPath> paths)

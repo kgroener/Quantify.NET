@@ -36,7 +36,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeThermalConductivityUnitBuilder MetricHorsepower { get; } = PowerUnit.MetricHorsepower;
 
         /// <inheritdoc />
-        public static ThermalConductivityUnit SIBaseUnit { get; } = CreateFrom(PowerUnit.Watt, LengthUnit.Meter, TemperatureDifferenceUnit.Kelvin);
+        public static ThermalConductivityUnit SIBaseUnit { get; } = Watt.Per.Meter.Kelvin;
 
         /// <inheritdoc />
         public static ThermalConductivityUnit BaseUnit { get; } = SIBaseUnit;

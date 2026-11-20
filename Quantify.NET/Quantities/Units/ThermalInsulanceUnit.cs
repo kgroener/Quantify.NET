@@ -113,7 +113,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <inheritdoc />
-        public static ThermalInsulanceUnit SIBaseUnit { get; } = CreateFrom(LengthUnit.Meter, TemperatureDifferenceUnit.Kelvin, PowerUnit.Watt);
+        public static ThermalInsulanceUnit SIBaseUnit { get; } = Meter.Squared.Kelvin.Per.Watt;
 
         /// <inheritdoc />
         public static ThermalInsulanceUnit BaseUnit { get; } = SIBaseUnit;

@@ -32,7 +32,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeRadiantIntensityUnitBuilder MetricHorsepower { get; } = PowerUnit.MetricHorsepower;
 
         /// <inheritdoc />
-        public static RadiantIntensityUnit SIBaseUnit { get; } = CreateFrom(PowerUnit.Watt, SolidAngleUnit.Steradian);
+        public static RadiantIntensityUnit SIBaseUnit { get; } = Watt.Per.Steradian;
 
         /// <inheritdoc />
         public static RadiantIntensityUnit BaseUnit { get; } = SIBaseUnit;

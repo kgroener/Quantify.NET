@@ -47,7 +47,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositePressureGradientUnitBuilder InchMercury { get; } = PressureUnit.InchMercury;
 
         /// <inheritdoc />
-        public static PressureGradientUnit SIBaseUnit { get; } = CreateFrom(PressureUnit.Pascal, LengthUnit.Meter);
+        public static PressureGradientUnit SIBaseUnit { get; } = Pascal.Per.Meter;
 
         /// <inheritdoc />
         public static PressureGradientUnit BaseUnit { get; } = SIBaseUnit;

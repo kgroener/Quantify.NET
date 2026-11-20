@@ -50,7 +50,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeThermalResistivityUnitBuilder DegreesNewton { get; } = TemperatureDifferenceUnit.DegreesNewton;
 
         /// <inheritdoc />
-        public static ThermalResistivityUnit SIBaseUnit { get; } = CreateFrom(TemperatureDifferenceUnit.Kelvin, LengthUnit.Meter, PowerUnit.Watt);
+        public static ThermalResistivityUnit SIBaseUnit { get; } = Kelvin.Meter.Per.Watt;
 
         /// <inheritdoc />
         public static ThermalResistivityUnit BaseUnit { get; } = SIBaseUnit;

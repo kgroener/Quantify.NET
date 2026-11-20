@@ -38,7 +38,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeReactionRateUnitBuilder PoundMole { get; } = AmountOfSubstanceUnit.PoundMole;
 
         /// <inheritdoc />
-        public static ReactionRateUnit SIBaseUnit { get; } = CreateFrom(AmountOfSubstanceUnit.Mole, LengthUnit.Meter, TimeUnit.Second);
+        public static ReactionRateUnit SIBaseUnit { get; } = Mole.Per.Meter.Cubed.Per.Second;
 
         /// <inheritdoc />
         public static ReactionRateUnit BaseUnit { get; } = SIBaseUnit;

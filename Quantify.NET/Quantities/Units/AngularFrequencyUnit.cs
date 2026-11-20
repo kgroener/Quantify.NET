@@ -120,7 +120,7 @@ namespace Quantify.NET.Quantities.Units
             public CompositeAngularFrequencyUnitBuilder Grad => AngleUnit.Grad.GetPrefixedUnit(_prefix);
         }
 
-        partial interface IPrefixableFrequencyUnits<out TCompositeUnit> : AngleUnit.IPrefixableAngleUnits<CompositeAngularFrequencyUnitBuilder>
+        partial interface IPrefixableAngularFrequencyUnits<out TCompositeUnit> : AngleUnit.IPrefixableAngleUnits<CompositeAngularFrequencyUnitBuilder>
         {
         }
     }

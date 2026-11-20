@@ -39,7 +39,7 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeSpecificHeatCapacityUnitBuilder Foe { get; } = HeatUnit.Foe;
 
         /// <inheritdoc />
-        public static SpecificHeatCapacityUnit SIBaseUnit { get; } = CreateFrom(HeatUnit.Joule, TemperatureDifferenceUnit.Kelvin, MassUnit.SIBaseUnit);
+        public static SpecificHeatCapacityUnit SIBaseUnit { get; } = Joule.Per.Kelvin.Kilo.Gram;
 
         /// <inheritdoc />
         public static SpecificHeatCapacityUnit BaseUnit { get; } = SIBaseUnit;

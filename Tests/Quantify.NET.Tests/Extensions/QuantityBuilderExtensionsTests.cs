@@ -55,6 +55,72 @@ namespace Quantify.NET.Tests.Extensions
         }
 
         [Test]
+        public void PrefixedDenominator_WithHigherPowers_CreatesPrefixedQuantities()
+        {
+            Jerk<double> jerk = 100d.Meter.Per.Milli.Second.Cubed;
+            Snap<double> snap = 100d.Kilo.Meter.Per.Micro.Second.ToTheFourthPower;
+            Pop<double> pop = 100d.Meter.Per.Nano.Second.ToTheSixthPower;
+            HeatFlux<double> heatFlux = 100d.Kilo.Gram.Per.Milli.Second.Cubed;
+
+            Assert.That(jerk, Is.EqualTo(Jerk<double>.Of(100d, JerkUnit.Meter.Per.Milli.Second.Cubed)));
+            Assert.That(snap, Is.EqualTo(Snap<double>.Of(100d, SnapUnit.Kilo.Meter.Per.Micro.Second.ToTheFourthPower)));
+            Assert.That(pop, Is.EqualTo(Pop<double>.Of(100d, PopUnit.Meter.Per.Nano.Second.ToTheSixthPower)));
+            Assert.That(heatFlux, Is.EqualTo(HeatFlux<double>.Of(100d, HeatFluxUnit.Kilo.Gram.Per.Milli.Second.Cubed)));
+        }
+
+        [Test]
+        public void PrefixedDenominator_WithCompoundDenominator_CreatesPrefixedDynamicViscosity()
+        {
+            DynamicViscosity<double> viscosity = 100d.Kilo.Gram.Per.Centi.Meter.Second;
+
+            Assert.That(viscosity, Is.EqualTo(DynamicViscosity<double>.Of(100d, DynamicViscosityUnit.Kilo.Gram.Per.Centi.Meter.Second)));
+        }
+
+        [Test]
+        public void PrefixedGramRoot_CreatesPrefixedQuantities()
+        {
+            Force<double> force = 100d.Kilo.Gram.Meter.Per.Second.Squared;
+            Energy<double> energy = 100d.Milli.Gram.Meter.Squared.Per.Second.Squared;
+            Power<double> power = 100d.Kilo.Gram.Meter.Squared.Per.Second.Cubed;
+            Pressure<double> pressure = 100d.Kilo.Gram.Per.Meter.Second.Squared;
+            Density<double> density = 100d.Kilo.Gram.Per.Meter.Cubed;
+
+            Assert.That(force, Is.EqualTo(Force<double>.Of(100d, ForceUnit.Kilo.Gram.Meter.Per.Second.Squared)));
+            Assert.That(energy, Is.EqualTo(Energy<double>.Of(100d, EnergyUnit.Milli.Gram.Meter.Squared.Per.Second.Squared)));
+            Assert.That(power, Is.EqualTo(Power<double>.Of(100d, PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed)));
+            Assert.That(pressure, Is.EqualTo(Pressure<double>.Of(100d, PressureUnit.Kilo.Gram.Per.Meter.Second.Squared)));
+            Assert.That(density, Is.EqualTo(Density<double>.Of(100d, DensityUnit.Kilo.Gram.Per.Meter.Cubed)));
+        }
+
+        [Test]
+        public void PerRoot_CreatesReciprocalQuantities()
+        {
+            Frequency<double> frequency = 100d.Per.Second;
+            Curvature<double> curvature = 100d.Per.Meter;
+            OpticalPower<double> opticalPower = 100d.Per.Meter;
+
+            Assert.That(frequency, Is.EqualTo(Frequency<double>.Of(100d, FrequencyUnit.Per.Second)));
+            Assert.That(curvature, Is.EqualTo(Curvature<double>.Of(100d, CurvatureUnit.Per.Meter)));
+            Assert.That(opticalPower, Is.EqualTo(OpticalPower<double>.Of(100d, OpticalPowerUnit.Per.Meter)));
+        }
+
+        [Test]
+        public void ComposedThermalAndRadiometricUnits_CreateQuantities()
+        {
+            ThermalConductivity<double> conductivity = 100d.Watt.Per.Milli.Meter.Kelvin;
+            SpecificHeatCapacity<double> heatCapacity = 100d.Kilo.Joule.Per.Kelvin.Kilo.Gram;
+            ThermalInsulance<double> insulance = 100d.Meter.Squared.Kelvin.Per.Watt;
+            Radiance<double> radiance = 100d.Watt.Per.Steradian.Per.Meter.Squared;
+            ReactionRate<double> reactionRate = 100d.Mole.Per.Meter.Cubed.Per.Second;
+
+            Assert.That(conductivity, Is.EqualTo(ThermalConductivity<double>.Of(100d, ThermalConductivityUnit.Watt.Per.Milli.Meter.Kelvin)));
+            Assert.That(heatCapacity, Is.EqualTo(SpecificHeatCapacity<double>.Of(100d, SpecificHeatCapacityUnit.Kilo.Joule.Per.Kelvin.Kilo.Gram)));
+            Assert.That(insulance, Is.EqualTo(ThermalInsulance<double>.Of(100d, ThermalInsulanceUnit.SIBaseUnit)));
+            Assert.That(radiance, Is.EqualTo(Radiance<double>.Of(100d, RadianceUnit.SIBaseUnit)));
+            Assert.That(reactionRate, Is.EqualTo(ReactionRate<double>.Of(100d, ReactionRateUnit.SIBaseUnit)));
+        }
+
+        [Test]
         public void CubedUnit_CreatesVolume()
         {
             Volume<double> volume = 100d.Meter.Cubed;

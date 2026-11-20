@@ -742,6 +742,18 @@ namespace #{NAMESPACE}#
             "Deci", "Centi", "Milli", "Micro", "Nano", "Pico", "Femto", "Atto", "Zepto", "Yocto", "Ronto", "Quecto"
         ];
 
+        /// <summary>
+        /// The name of the generated <c>IPrefixable#{UNIT_NAME}#s</c> interface (see <see cref="UnitSource"/>), which holds
+        /// the unit's [Prefixable] units plus everything its source-declared partial counterpart inherits.
+        /// </summary>
+        internal static string GetPrefixableUnitsInterfaceName(string unitName) => $"IPrefixable{unitName}s";
+
+        /// <summary>
+        /// The name of the generated <c>IPrefixableBase#{UNIT_NAME}#s</c> interface (see <see cref="UnitSource"/>), which holds
+        /// only the unit's [Prefixable] units.
+        /// </summary>
+        internal static string GetPrefixableBaseUnitsInterfaceName(string unitName) => $"IPrefixableBase{unitName}s";
+
         private sealed class QuantityBuilderNode
         {
             public QuantityBuilderNode(string name, string className)
@@ -764,55 +776,6 @@ namespace #{NAMESPACE}#
             {
                 foreach (QuantityBuilderPath path in quantity.BuilderPaths)
                 {
-                    if (path.Segments.Length > 0 && IsHelperRootSegment(path.Segments[0]))
-                    {
-                        continue;
-                    }
-
-                    bool hasHelperMarker = path.Segments.Any(static s =>
-                            s.Contains("IPrefix", StringComparison.Ordinal) ||
-                            s.Contains("IBase", StringComparison.Ordinal) ||
-                            s.Contains("IPrefixable", StringComparison.Ordinal) ||
-                            s.Contains("IPrefixed", StringComparison.Ordinal) ||
-                            s.Contains("Prefixable", StringComparison.Ordinal) ||
-                            s.Contains("Prefixed", StringComparison.Ordinal) ||
-                            s.Contains("Contract", StringComparison.Ordinal) ||
-                            s.Contains("Intermediate", StringComparison.Ordinal) ||
-                            s.Contains("BaseUnits<", StringComparison.Ordinal) ||
-                            s.Contains("BaseUnit<", StringComparison.Ordinal) ||
-                            s.Contains("UnitBuilder", StringComparison.Ordinal) ||
-                            s.Contains("CompositeUnitBuilder", StringComparison.Ordinal) ||
-                            s.Contains("CompositeBuilder", StringComparison.Ordinal) ||
-                            s.Contains("ICompositeUnitBuilder", StringComparison.Ordinal) ||
-                            (s.Contains("Composite", StringComparison.Ordinal) && s.Contains("Builder", StringComparison.Ordinal) && !s.Contains(".Composition.", StringComparison.Ordinal)) ||
-                            (s.Contains("Base", StringComparison.Ordinal) && s.Contains("Builder", StringComparison.Ordinal))) ||
-                        path.UnitExpression.Contains("IPrefix", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("IBase", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("IPrefixable", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("IPrefixed", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("Prefixable", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("Prefixed", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("Contract", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("Intermediate", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("BaseUnits<", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("BaseUnit<", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("UnitBuilder", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("CompositeUnitBuilder", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("CompositeBuilder", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("ICompositeUnitBuilder", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("SquaredUnitBuilder", StringComparison.Ordinal) ||
-                        path.UnitExpression.Contains("CubedUnitBuilder", StringComparison.Ordinal) ||
-                        (path.UnitExpression.Contains("Composite", StringComparison.Ordinal) &&
-                            path.UnitExpression.Contains("Builder", StringComparison.Ordinal) &&
-                            !path.UnitExpression.Contains(".Composition.", StringComparison.Ordinal)) ||
-                        (path.UnitExpression.Contains("Squared", StringComparison.Ordinal) && path.UnitExpression.Contains("Builder", StringComparison.Ordinal)) ||
-                        (path.UnitExpression.Contains("Cubed", StringComparison.Ordinal) && path.UnitExpression.Contains("Builder", StringComparison.Ordinal)) ||
-                        (path.UnitExpression.Contains("Base", StringComparison.Ordinal) && path.UnitExpression.Contains("Builder", StringComparison.Ordinal));
-                    if (hasHelperMarker)
-                    {
-                        continue;
-                    }
-
                     QuantityBuilderNode? node = null;
                     var className = new StringBuilder();
                     foreach (string segment in path.Segments)
@@ -900,19 +863,6 @@ namespace #{NAMESPACE}#
             source.AppendLine("    }");
             source.AppendLine("}");
             return source.ToString();
-        }
-
-        private static bool IsHelperRootSegment(string segment)
-        {
-            return !string.IsNullOrEmpty(segment) &&
-                (string.Equals(segment, "Per", StringComparison.Ordinal) ||
-                 segment.Contains("Builder", StringComparison.Ordinal) ||
-                 segment.Contains("Composite", StringComparison.Ordinal) ||
-                 segment.Contains("Prefixable", StringComparison.Ordinal) ||
-                 segment.Contains("Prefixed", StringComparison.Ordinal) ||
-                 segment.Contains("Intermediate", StringComparison.Ordinal) ||
-                 segment.Contains("IPrefix", StringComparison.Ordinal) ||
-                 segment.Contains("IBase", StringComparison.Ordinal));
         }
 
         private static void AppendQuantityBuilderNode(StringBuilder source, QuantityBuilderNode node)

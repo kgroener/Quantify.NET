@@ -28,6 +28,24 @@ namespace Quantify.NET.Tests.Units
         }
 
         [Test]
+        public void FluentSIBaseUnits_MatchComposedUnits()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(PressureGradientUnit.SIBaseUnit, Is.EqualTo(PressureGradientUnit.CreateFrom(PressureUnit.Pascal, LengthUnit.Meter)));
+                Assert.That(TemperatureGradientUnit.SIBaseUnit, Is.EqualTo(TemperatureGradientUnit.CreateFrom(TemperatureDifferenceUnit.Kelvin, LengthUnit.Meter)));
+                Assert.That(ThermalResistanceUnit.SIBaseUnit, Is.EqualTo(ThermalResistanceUnit.CreateFrom(TemperatureDifferenceUnit.Kelvin, PowerUnit.Watt)));
+                Assert.That(RadiantIntensityUnit.SIBaseUnit, Is.EqualTo(RadiantIntensityUnit.CreateFrom(PowerUnit.Watt, SolidAngleUnit.Steradian)));
+                Assert.That(ThermalConductivityUnit.SIBaseUnit, Is.EqualTo(ThermalConductivityUnit.CreateFrom(PowerUnit.Watt, LengthUnit.Meter, TemperatureDifferenceUnit.Kelvin)));
+                Assert.That(ThermalResistivityUnit.SIBaseUnit, Is.EqualTo(ThermalResistivityUnit.CreateFrom(TemperatureDifferenceUnit.Kelvin, LengthUnit.Meter, PowerUnit.Watt)));
+                Assert.That(ThermalInsulanceUnit.SIBaseUnit, Is.EqualTo(ThermalInsulanceUnit.CreateFrom(LengthUnit.Meter, TemperatureDifferenceUnit.Kelvin, PowerUnit.Watt)));
+                Assert.That(SpecificHeatCapacityUnit.SIBaseUnit, Is.EqualTo(SpecificHeatCapacityUnit.CreateFrom(HeatUnit.Joule, TemperatureDifferenceUnit.Kelvin, MassUnit.SIBaseUnit)));
+                Assert.That(ReactionRateUnit.SIBaseUnit, Is.EqualTo(ReactionRateUnit.CreateFrom(AmountOfSubstanceUnit.Mole, LengthUnit.Meter, TimeUnit.Second)));
+                Assert.That(RadianceUnit.SIBaseUnit, Is.EqualTo(RadianceUnit.CreateFrom(PowerUnit.Watt, SolidAngleUnit.Steradian, LengthUnit.Meter)));
+            });
+        }
+
+        [Test]
         public void AllUnits_ReturnsImmutableCatalog()
         {
             var units = (IList)LengthUnit.AllUnits;

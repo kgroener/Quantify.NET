@@ -80,8 +80,6 @@ Acceleration<double> acceleration = 100d.Meter.Per.Second.Squared;
 Power<double> power = 100d.Gram.Meter.Squared.Per.Second.Cubed;
 ```
 
-This API is entirely produced by the source generator: for every registered quantity it discovers the valid unit-composition paths (direct units, metric prefixes, `Squared`/`Cubed`, `Per`, ...) and emits a matching chain of builder types with implicit conversions to the corresponding quantity. This means any new unit or quantity added to the library automatically gets fluent builder support, without any hand-written code. Each generated builder property is documented with the quantity type(s) it produces, so IntelliSense shows what a given chain resolves to.
-
 Requires importing the `Quantify.NET.Extensions.Builders` namespace.
 
 ### Unit metadata and composition

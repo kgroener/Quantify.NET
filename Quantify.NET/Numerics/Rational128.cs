@@ -323,6 +323,13 @@ namespace Quantify.NET.Numerics
             return success;
         }
 
+        /// <summary>
+        /// Converts the string representation of a rational number to its equivalent Rational128 value.
+        /// </summary>
+        /// <param name="s">The string to parse.</param>
+        /// <returns>A Rational128 value equivalent to <paramref name="s"/>.</returns>
+        public static Rational128 Parse(string s) => Parse(s, null);
+
         /// <inheritdoc cref="Rational{TInt}.Parse(ReadOnlySpan{char}, NumberStyles, IFormatProvider?)"/>
         public static Rational128 Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) => new(Rational<long>.Parse(s, style, provider));
 

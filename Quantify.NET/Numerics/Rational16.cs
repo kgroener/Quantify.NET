@@ -323,6 +323,13 @@ namespace Quantify.NET.Numerics
             return success;
         }
 
+        /// <summary>
+        /// Converts the string representation of a rational number to its equivalent Rational16 value.
+        /// </summary>
+        /// <param name="s">The string to parse.</param>
+        /// <returns>A Rational16 value equivalent to <paramref name="s"/>.</returns>
+        public static Rational16 Parse(string s) => Parse(s, null);
+
         /// <inheritdoc cref="Rational{TInt}.Parse(ReadOnlySpan{char}, NumberStyles, IFormatProvider?)"/>
         public static Rational16 Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) => new(Rational<sbyte>.Parse(s, style, provider));
 

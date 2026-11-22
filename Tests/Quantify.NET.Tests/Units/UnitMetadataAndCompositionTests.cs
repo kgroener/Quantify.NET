@@ -68,7 +68,7 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void AllUnits_ReturnsImmutableCatalog()
         {
-            var units = (IList)LengthUnit.AllUnits;
+            var units = (IList)LengthUnit.RegisteredUnits;
 
             Assert.That(units.IsReadOnly, Is.True);
             Assert.Throws<NotSupportedException>(() => units.Add(LengthUnit.Meter));

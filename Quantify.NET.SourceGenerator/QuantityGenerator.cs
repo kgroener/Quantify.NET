@@ -64,6 +64,12 @@ namespace Quantify.NET.SourceGenerator
             {
                 spc.AddSource("QuantityBuilderExtensions.g.cs", SourceText.From(source, Encoding.UTF8));
             }
+
+            source = Sources.GetQuantityListSource([.. quantities.Where(static q => q?.GenericQuantityType is not null).Select(static q => q!)]);
+            if (source is not null)
+            {
+                spc.AddSource("QuantityList.g.cs", SourceText.From(source, Encoding.UTF8));
+            }
         }
 
         private static QuantityToGenerate? GetQuantityToGenerate(SemanticModel semanticModel, SyntaxNode targetNode)

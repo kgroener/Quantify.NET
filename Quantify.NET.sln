@@ -30,6 +30,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Examples", "Examples", "{B3
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitConversionExample.Wpf", "UnitConversionExample.Wpf\UnitConversionExample.Wpf.csproj", "{4D73FCDC-80B1-4659-A557-61902AEED4BF}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PhysicsSimulationExample", "PhysicsSimulationExample\PhysicsSimulationExample.csproj", "{297F81E8-005D-43F2-B9B7-574D2B200166}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PrecisionShowcase", "PrecisionShowcase\PrecisionShowcase.csproj", "{F132309E-B095-4011-A2DA-CB33263C015E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug Source Generator|Any CPU = Debug Source Generator|Any CPU
@@ -65,6 +69,18 @@ Global
 		{4D73FCDC-80B1-4659-A557-61902AEED4BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4D73FCDC-80B1-4659-A557-61902AEED4BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4D73FCDC-80B1-4659-A557-61902AEED4BF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{297F81E8-005D-43F2-B9B7-574D2B200166}.Debug Source Generator|Any CPU.ActiveCfg = Debug|Any CPU
+		{297F81E8-005D-43F2-B9B7-574D2B200166}.Debug Source Generator|Any CPU.Build.0 = Debug|Any CPU
+		{297F81E8-005D-43F2-B9B7-574D2B200166}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{297F81E8-005D-43F2-B9B7-574D2B200166}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{297F81E8-005D-43F2-B9B7-574D2B200166}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{297F81E8-005D-43F2-B9B7-574D2B200166}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F132309E-B095-4011-A2DA-CB33263C015E}.Debug Source Generator|Any CPU.ActiveCfg = Debug|Any CPU
+		{F132309E-B095-4011-A2DA-CB33263C015E}.Debug Source Generator|Any CPU.Build.0 = Debug|Any CPU
+		{F132309E-B095-4011-A2DA-CB33263C015E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F132309E-B095-4011-A2DA-CB33263C015E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F132309E-B095-4011-A2DA-CB33263C015E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F132309E-B095-4011-A2DA-CB33263C015E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -74,6 +90,8 @@ Global
 		{2648D3A6-FFC1-4257-AA51-49051606F929} = {F7719969-0F35-4F44-85E4-0D9554BBD439}
 		{53DE8BF1-7145-4B0F-8405-5ED14EB7046B} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{4D73FCDC-80B1-4659-A557-61902AEED4BF} = {B3F128D7-F3AE-48C2-974D-165BC4EF834D}
+		{297F81E8-005D-43F2-B9B7-574D2B200166} = {B3F128D7-F3AE-48C2-974D-165BC4EF834D}
+		{F132309E-B095-4011-A2DA-CB33263C015E} = {B3F128D7-F3AE-48C2-974D-165BC4EF834D}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {93333231-69B3-4A3D-B729-4ED49FCF6076}

@@ -15,7 +15,6 @@ namespace Quantify.NET.Tests.Numerics
 
             unsafe
             {
-                Assert.That(sizeof(Rational16), Is.EqualTo(2));
                 Assert.That(sizeof(Rational32), Is.EqualTo(4));
                 Assert.That(sizeof(Rational64), Is.EqualTo(8));
                 Assert.That(sizeof(Rational128), Is.EqualTo(16));
@@ -66,10 +65,10 @@ namespace Quantify.NET.Tests.Numerics
         public void Test_Arithmetic_Overflow_SaturatesToInfinity()
         {
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(Rational16.IsFinite(Rational16.MaxValue - 1), Is.True);
-            Assert.That(Rational16.IsPositiveInfinity(Rational16.MaxValue + 1), Is.True);
-            Assert.That(Rational16.IsFinite(Rational16.MinValue + 1), Is.True);
-            Assert.That(Rational16.IsNegativeInfinity(Rational16.MinValue - 1), Is.True);
+            Assert.That(Rational32.IsFinite(Rational32.MaxValue - 1), Is.True);
+            Assert.That(Rational32.IsPositiveInfinity(Rational32.MaxValue + 1), Is.True);
+            Assert.That(Rational32.IsFinite(Rational32.MinValue + 1), Is.True);
+            Assert.That(Rational32.IsNegativeInfinity(Rational32.MinValue - 1), Is.True);
         }
 
         [Test]
@@ -85,27 +84,19 @@ namespace Quantify.NET.Tests.Numerics
         [Test]
         public void Test_Arithmetic_NonRepresentableResult_IsApproximated()
         {
-            // The product is below the smallest representable exponent, so it flushes to zero
-            var result = Rational16.Epsilon * Rational16.Epsilon;
+            // The product is far below half of Epsilon (the smallest subnormal value), so it rounds to zero
+            var result = Rational32.Epsilon * Rational32.Epsilon;
 
-            Assert.That(result, Is.EqualTo(Rational16.Zero));
+            Assert.That(result, Is.EqualTo(Rational32.Zero));
         }
 
         [Test]
         public void Test_Pi_IsBestApproximation()
         {
-            Assert.That(Rational16.Pi.Exponent, Is.EqualTo(1));
-            AssertIsBestApproximation(Math.PI, Rational16.Pi.Numerator, Rational16.Pi.Denominator, Rational16.Pi.Exponent, Rational<sbyte>.MaxComponent);
+            Assert.That(Rational32.Pi.Exponent, Is.EqualTo(1));
+            AssertIsBestApproximation(Math.PI, Rational32.Pi.Numerator, Rational32.Pi.Denominator, Rational32.Pi.Exponent, Rational<sbyte>.MaxComponent);
             AssertIsBestApproximation(Math.PI, Rational32.Pi.Numerator, Rational32.Pi.Denominator, Rational32.Pi.Exponent, Rational<short>.MaxComponent);
             Assert.That(Math.Abs((double)Rational128.Pi - Math.PI), Is.LessThan(1e-15));
-        }
-
-        [Test]
-        public void Test_Approximation_IsBestPossible_Rational16([Values(Math.PI, Math.E, 1.4142135623730951, 0.123456789, -2.718281828, 100.3, 0.001)] double value)
-        {
-            var approximation = (Rational16)value;
-
-            AssertIsBestApproximation(value, approximation.Numerator, approximation.Denominator, approximation.Exponent, Rational<sbyte>.MaxComponent);
         }
 
         [Test]
@@ -121,11 +112,9 @@ namespace Quantify.NET.Tests.Numerics
         {
             var sqrt2 = Math.Sqrt(2);
 
-            var error16 = Math.Abs((double)(Rational16)sqrt2 - sqrt2);
             var error32 = Math.Abs((double)(Rational32)sqrt2 - sqrt2);
             var error64 = Math.Abs((double)(Rational64)sqrt2 - sqrt2);
 
-            Assert.That(error32, Is.LessThan(error16));
             Assert.That(error64, Is.LessThan(error32));
             Assert.That(error64, Is.LessThan(1e-15));
         }
@@ -133,7 +122,7 @@ namespace Quantify.NET.Tests.Numerics
         [Test]
         public void Test_Conversion_BetweenSizes()
         {
-            var value = CreateChecked<Rational64, Rational16>(new Rational16(3, 7));
+            var value = CreateChecked<Rational64, Rational32>(new Rational32(3, 7));
 
             Assert.That(value, Is.EqualTo(new Rational64(3, 7)));
         }

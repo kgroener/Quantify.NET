@@ -240,6 +240,16 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("Inductance_Henry_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Inductance<double>)Value.Kilo.Henry), Q.Inductance<double>.Of(Value, U.InductanceUnit.Kilo.Henry))
                 .SetName("Inductance_Kilo_Henry_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Information<double>)Value.Byte), Q.Information<double>.Of(Value, U.InformationUnit.Byte))
+                .SetName("Information_Byte_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Information<double>)Value.Kilo.Byte), Q.Information<double>.Of(Value, U.InformationUnit.Kilo.Byte))
+                .SetName("Information_Kilo_Byte_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Information<double>)Value.Kibi.Byte), Q.Information<double>.Of(Value, U.InformationUnit.Kibi.Byte))
+                .SetName("Information_Kibi_Byte_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.InformationRate<double>)Value.Bit.Per.Second), Q.InformationRate<double>.Of(Value, U.InformationRateUnit.Bit.Per.Second))
+                .SetName("InformationRate_Bit_Per_Second_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.InformationRate<double>)Value.Kilo.Bit.Per.Second), Q.InformationRate<double>.Of(Value, U.InformationRateUnit.Kilo.Bit.Per.Second))
+                .SetName("InformationRate_Kilo_Bit_Per_Second_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Intensity<double>)Value.Gram.Per.Second.Cubed), Q.Intensity<double>.Of(Value, U.IntensityUnit.Gram.Per.Second.Cubed))
                 .SetName("Intensity_GramPerSecondCubed_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Intensity<double>)Value.Kilo.Gram.Per.Second.Cubed), Q.Intensity<double>.Of(Value, U.IntensityUnit.Kilo.Gram.Per.Second.Cubed))
@@ -678,6 +688,16 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("Inductance_Henry_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Inductance)Value.Kilo.Henry), Q.Inductance.Of(Value, U.InductanceUnit.Kilo.Henry))
                 .SetName("Inductance_Kilo_Henry_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Information)Value.Byte), Q.Information.Of(Value, U.InformationUnit.Byte))
+                .SetName("Information_Byte_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Information)Value.Kilo.Byte), Q.Information.Of(Value, U.InformationUnit.Kilo.Byte))
+                .SetName("Information_Kilo_Byte_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Information)Value.Kibi.Byte), Q.Information.Of(Value, U.InformationUnit.Kibi.Byte))
+                .SetName("Information_Kibi_Byte_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.InformationRate)Value.Bit.Per.Second), Q.InformationRate.Of(Value, U.InformationRateUnit.Bit.Per.Second))
+                .SetName("InformationRate_Bit_Per_Second_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.InformationRate)Value.Kilo.Bit.Per.Second), Q.InformationRate.Of(Value, U.InformationRateUnit.Kilo.Bit.Per.Second))
+                .SetName("InformationRate_Kilo_Bit_Per_Second_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Intensity)Value.Gram.Per.Second.Cubed), Q.Intensity.Of(Value, U.IntensityUnit.Gram.Per.Second.Cubed))
                 .SetName("Intensity_GramPerSecondCubed_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Intensity)Value.Kilo.Gram.Per.Second.Cubed), Q.Intensity.Of(Value, U.IntensityUnit.Kilo.Gram.Per.Second.Cubed))

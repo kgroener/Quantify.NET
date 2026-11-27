@@ -352,7 +352,8 @@ namespace Quantify.NET.Quantities.Units.Base
                     cachedUnits[i] = [enumerator.Current];
                 }
 
-                foreach (var permutation in Expand(0))
+                // The last component is the outermost loop so the first component varies fastest, e.g. b.s⁻¹, B.s⁻¹, kb.s⁻¹, ... before b.m⁻¹.
+                foreach (var permutation in Expand(types.Length - 1))
                 {
                     yield return permutation;
                 }
@@ -367,7 +368,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             IEnumerable<object[]> Expand(int dimension)
             {
-                if (dimension == types.Length)
+                if (dimension < 0)
                 {
                     yield return (object[])arguments.Clone();
                     yield break;
@@ -394,7 +395,7 @@ namespace Quantify.NET.Quantities.Units.Base
                     }
 
                     arguments[dimension] = cache[i];
-                    foreach (var permutation in Expand(dimension + 1))
+                    foreach (var permutation in Expand(dimension - 1))
                     {
                         yield return permutation;
                     }

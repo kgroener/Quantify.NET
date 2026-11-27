@@ -63,6 +63,7 @@ namespace Quantify.NET.Tests.Quantities
         [TestCase("ko.s⁻¹", 8e3)]
         [TestCase("nibble.s⁻¹", 4d)]
         [TestCase("B.h⁻¹", 8d / 3600d)]
+        [TestCase("megabyte per second", 8e6)]
         public void InformationRate_OneUnit_ConvertsToExpectedBitsPerSecond(string abbreviation, double expectedBitsPerSecond)
         {
             var rate = InformationRate.Of(1, InformationRateUnit.Parse(abbreviation, Invariant));

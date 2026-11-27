@@ -139,6 +139,15 @@ namespace Quantify.NET.Tests.Quantities.Units
             Assert.That(abbreviations, Is.Unique);
         }
 
+        [Test]
+        public void TestEnumerateUnits_ContainsMetricAndBinaryPrefixedUnits()
+        {
+            var abbreviations = InformationUnit.EnumerateUnits().Select(u => u.Abbreviation).ToArray();
+
+            Assert.That(abbreviations, Is.SupersetOf(new[] { "b", "B", "o", "kb", "Mb", "kB", "MB", "GB", "ko", "KiB", "MiB", "Kio" }));
+            Assert.That(abbreviations, Is.EquivalentTo(InformationUnit.Units.Select(u => u.Abbreviation)));
+        }
+
         [TestCaseSource(nameof(AllInformationUnits))]
         public void TestUnit_ParseRoundTrips(InformationUnit unit)
         {

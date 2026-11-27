@@ -3,6 +3,7 @@ using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Tests.Units;
 using System.Globalization;
+using System.Linq;
 
 namespace Quantify.NET.Tests.Quantities.Units
 {
@@ -123,6 +124,23 @@ namespace Quantify.NET.Tests.Quantities.Units
         public void TestParse_ReturnsSameInstanceAsBuilder()
         {
             Assert.That(InformationRateUnit.Parse("MiB.s⁻¹", Invariant), Is.SameAs(InformationRateUnit.Mebi.Byte.Per.Second));
+        }
+
+        [Test]
+        public void TestEnumerateUnits_ReturnsPrefixedPerSecondUnitsEarly()
+        {
+            var abbreviations = InformationRateUnit.EnumerateUnits().Take(200).Select(u => u.Abbreviation).ToArray();
+
+            Assert.That(abbreviations[0], Is.EqualTo(InformationRateUnit.SIBaseUnit.Abbreviation));
+            Assert.That(abbreviations, Is.SupersetOf(new[] { "kb.s⁻¹", "Mb.s⁻¹", "Gb.s⁻¹", "kB.s⁻¹", "MB.s⁻¹", "GB.s⁻¹", "KiB.s⁻¹", "MiB.s⁻¹", "ko.s⁻¹" }));
+        }
+
+        [Test]
+        public void TestEnumerateUnits_ContainsPrefixedUnitsPerOtherTimeUnits()
+        {
+            var abbreviations = InformationRateUnit.EnumerateUnits().Take(1000).Select(u => u.Abbreviation).ToArray();
+
+            Assert.That(abbreviations, Is.SupersetOf(new[] { "kb.m⁻¹", "MB.h⁻¹", "GiB.d⁻¹" }));
         }
     }
 }

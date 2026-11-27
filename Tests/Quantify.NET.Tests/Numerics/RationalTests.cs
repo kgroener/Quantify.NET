@@ -65,10 +65,10 @@ namespace Quantify.NET.Tests.Numerics
         public void Test_Arithmetic_Overflow_SaturatesToInfinity()
         {
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(Rational32.IsFinite(Rational32.MaxValue - 1), Is.True);
-            Assert.That(Rational32.IsPositiveInfinity(Rational32.MaxValue + 1), Is.True);
-            Assert.That(Rational32.IsFinite(Rational32.MinValue + 1), Is.True);
-            Assert.That(Rational32.IsNegativeInfinity(Rational32.MinValue - 1), Is.True);
+            Assert.That(Rational32.IsFinite(Rational32.MaxValue - Rational32.Epsilon), Is.True);
+            Assert.That(Rational32.IsPositiveInfinity(Rational32.MaxValue + Rational32.Epsilon), Is.True);
+            Assert.That(Rational32.IsFinite(Rational32.MinValue + Rational32.Epsilon), Is.True);
+            Assert.That(Rational32.IsNegativeInfinity(Rational32.MinValue - Rational32.Epsilon), Is.True);
         }
 
         [Test]

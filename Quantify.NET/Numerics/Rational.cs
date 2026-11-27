@@ -928,6 +928,9 @@ namespace Quantify.NET.Numerics
 
         private bool IsNegativeBit => (RawNumerator >> (ComponentBitWidth - 1)) != UInt128.Zero;
 
+        // True for MaxValue and MinValue (finite values only)
+        private static bool IsMaxMagnitude(Rational<TInt> value) => value.Exponent == MaxExponent && value.MagnitudeU == MaxU && value.DenominatorU == UInt128.One;
+
         /// <summary>
         ///     Gets the exact value as sign and magnitude fraction when it fits in <see cref="RationalFormatter.MaxFastBits"/> bits. Only valid for finite values.
         /// </summary>
@@ -1149,6 +1152,12 @@ namespace Quantify.NET.Numerics
             var shift = left.Exponent - right.Exponent;
             if (shift > NegligibleShift)
             {
+                // Moving away from zero beyond the largest finite magnitude overflows, however small the addend
+                if (left.IsNegativeBit == right.IsNegativeBit && IsMaxMagnitude(left))
+                {
+                    return left.IsNegativeBit ? NegativeInfinity : PositiveInfinity;
+                }
+
                 return left;
             }
 

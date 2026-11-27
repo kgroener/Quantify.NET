@@ -1139,7 +1139,7 @@ namespace #{NAMESPACE}#
             source.AppendLine("namespace Quantify.NET.Quantities");
             source.AppendLine("{");
             source.AppendLine("    /// <summary>");
-            source.AppendLine("    /// Extension methods for building quantities fluently.");
+            source.AppendLine("    /// Contains a list of all known quantities.");
             source.AppendLine("    /// </summary>");
             source.AppendLine("    public static class QuantityList");
             source.AppendLine("    {");

@@ -129,6 +129,40 @@ forceUnit.TryGetComponents(out IReadOnlyList<IUnit>? components);
 
 The arity-specific `ICompositeUnit<...>.CreateFrom` factories are public static abstract members, so generic algorithms can create composite units while retaining compile-time component types.
 
+### Enumerating quantities and units
+
+`QuantityList.GetQuantities()` returns a list of all quantity types known to the library. Each quantity descriptor exposes its name, create method, and can enumerate its units.
+`EnumerateUnits()` lazily enumerates every unit known for a quantity: not only the registered units, but also all metric-prefixed and composite variants. It is available on every unit type, on every quantity type and on the runtime quantity descriptors returned by `QuantityList.GetQuantities()`:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+
+// Strongly typed, via the unit type
+IEnumerable<AreaUnit> areaUnits = AreaUnit.EnumerateUnits();
+
+// Weakly typed, via the quantity type (IQuantity.EnumerateUnits)
+IEnumerable<IUnit> lengthUnits = Length.EnumerateUnits();
+
+// At runtime, without knowing the quantity type at compile time
+foreach (QuantityList.Quantity quantity in QuantityList.GetQuantities())
+{
+    IEnumerable<IUnit> units = quantity.EnumerateUnits().Take(100);
+    IQuantity<double> q = quantity.Create<double>(1, units.First());
+}
+```
+
+Units are yielded from least to most complex:
+
+1. The declared units and any registered custom units (e.g. `AreaUnit.Acre`).
+2. Metric-prefixed variants of those units that allow metric prefixes, ordered by the magnitude of the prefix power (e.g. `deca`/`deci` before `kilo`/`milli`).
+3. Composite units, ordered by their number of components, built from every combination of the component units (e.g. `AreaUnit.CreateFrom(LengthUnit.Kilo.Meter)`, `ForceUnit.Kilo.Gram.Meter.Per.Second.Squared`). Component units are in turn enumerated recursively.
+
+Because composite units are combined recursively, the sequence can be very large. It is generated lazily, so always limit it (e.g. with `Take`, `First` or `Where`) instead of materializing it with `ToList()`. Use `RegisteredUnits` when only the finite catalog of registered units is needed.
+
 ### Parsing
 
 ```csharp

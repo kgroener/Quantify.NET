@@ -347,6 +347,8 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Impedance|Ω|impedance is the opposition to alternating current presented by the combined effect of resistance and reactance in a circuit|[link](https://en.wikipedia.org/wiki/Electrical_impedance)
 |Impulse|N.s|Impulse is the integral of force with respect to time, representing the change in momentum of an object.|[link](https://en.wikipedia.org/wiki/Impulse_%28physics%29)
 |Inductance|H|Inductance is the tendency of an electrical conductor to oppose a change in the electric current flowing through it.|[link](https://en.wikipedia.org/wiki/Inductance)
+|Information|b|Information is the amount of (digital) data, expressed in bits, bytes, octets or their metric (kB) and binary (KiB) multiples.|[link](https://en.wikipedia.org/wiki/Units_of_information)
+|InformationRate|b.s^-1^|Information rate (bit rate) is the amount of information transferred or processed per unit of time.|[link](https://en.wikipedia.org/wiki/Bit_rate)
 |Intensity|W.m^-2|In physics and many other areas of science and engineering the intensity or flux of radiant energy is the power transferred per unit area, where the area is measured on the plane perpendicular to the direction of propagation of the energy.|[link](https://en.wikipedia.org/wiki/Intensity_%28physics%29)
 |Irradiance|W.m^-2|In radiometry, irradiance is the radiant flux received by a surface per unit area.|[link](https://en.wikipedia.org/wiki/Irradiance)
 |Jerk|m.s^-3|The rate of change of acceleration over time.|[link](https://en.wikipedia.org/wiki/Jerk_%28physics%29)

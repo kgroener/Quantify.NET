@@ -77,6 +77,9 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc cref="Rational{TInt}.NegativeInfinity"/>
         public static Rational64 NegativeInfinity => new(Rational<int>.NegativeInfinity);
 
+        /// <inheritdoc cref="Rational{TInt}.NegativeZero"/>
+        public static Rational64 NegativeZero => new(Rational<int>.NegativeZero);
+
         /// <inheritdoc cref="Rational{TInt}.MaxComponent"/>
         public static int MaxComponent => Rational<int>.MaxComponent;
 
@@ -249,7 +252,7 @@ namespace Quantify.NET.Numerics
         public static bool IsRealNumber(Rational64 value) => Rational<int>.IsRealNumber(value._value);
 
         /// <inheritdoc/>
-        public static bool IsSubnormal(Rational64 value) => false;
+        public static bool IsSubnormal(Rational64 value) => Rational<int>.IsSubnormal(value._value);
 
         /// <inheritdoc/>
         public static bool IsZero(Rational64 value) => Rational<int>.IsZero(value._value);
@@ -450,5 +453,47 @@ namespace Quantify.NET.Numerics
 
         /// <inheritdoc />
         public static Rational64 Pow(Rational64 x, Rational64 y) => Rational<int>.Pow(x._value, y._value);
+
+        /// <inheritdoc />
+        public static Rational64 Atan2(Rational64 y, Rational64 x) => Rational<int>.Atan2(y._value, x._value);
+
+        /// <inheritdoc />
+        public static Rational64 Atan2Pi(Rational64 y, Rational64 x) => Rational<int>.Atan2Pi(y._value, x._value);
+
+        /// <inheritdoc />
+        public static Rational64 BitDecrement(Rational64 x) => Rational<int>.BitDecrement(x._value);
+
+        /// <inheritdoc />
+        public static Rational64 BitIncrement(Rational64 x) => Rational<int>.BitIncrement(x._value);
+
+        /// <inheritdoc />
+        public static Rational64 FusedMultiplyAdd(Rational64 left, Rational64 right, Rational64 addend) => Rational<int>.FusedMultiplyAdd(left._value, right._value, addend._value);
+
+        /// <inheritdoc />
+        public static Rational64 Ieee754Remainder(Rational64 left, Rational64 right) => Rational<int>.Ieee754Remainder(left._value, right._value);
+
+        /// <inheritdoc />
+        public static int ILogB(Rational64 x) => Rational<int>.ILogB(x._value);
+
+        /// <inheritdoc />
+        public static Rational64 ScaleB(Rational64 x, int n) => Rational<int>.ScaleB(x._value, n);
+
+        /// <inheritdoc />
+        public static Rational64 Acosh(Rational64 x) => Rational<int>.Acosh(x._value);
+
+        /// <inheritdoc />
+        public static Rational64 Asinh(Rational64 x) => Rational<int>.Asinh(x._value);
+
+        /// <inheritdoc />
+        public static Rational64 Atanh(Rational64 x) => Rational<int>.Atanh(x._value);
+
+        /// <inheritdoc />
+        public static Rational64 Cosh(Rational64 x) => Rational<int>.Cosh(x._value);
+
+        /// <inheritdoc />
+        public static Rational64 Sinh(Rational64 x) => Rational<int>.Sinh(x._value);
+
+        /// <inheritdoc />
+        public static Rational64 Tanh(Rational64 x) => Rational<int>.Tanh(x._value);
     }
 }

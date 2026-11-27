@@ -74,7 +74,7 @@ namespace Quantify.NET.Numerics
     /// <typeparam name="TInt">The signed binary integer type used by the rational value.</typeparam>
     public interface IRationalValue<TSelf, out TInt> : 
         IRationalValue<TInt>,
-        IFloatingPoint<TSelf>, 
+        IFloatingPointIeee754<TSelf>, 
         IMinMaxValue<TSelf>,
         IPowerFunctions<TSelf>,
         IRootFunctions<TSelf>, 
@@ -102,13 +102,13 @@ namespace Quantify.NET.Numerics
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Finite non-zero values are kept in a canonical form where |numerator / denominator| lies in [1, 2), similar to the
-    ///         significand of a floating point number. The fraction is the closest one (with numerator and denominator at most
+    ///         The fraction is the closest one (with numerator and denominator at most
     ///         <c>MaxComponent</c>) to the exact value, giving maximum relative precision over the whole exponent range.
     ///     </para>
     ///     <para>
-    ///         Values with an exponent above <c>MaxExponent</c> saturate to positive or negative infinity, values with an exponent
-    ///         below <c>MinExponent</c> flush to zero.
+    ///         Values with an exponent above <c>MaxExponent</c> saturate to positive or negative infinity. Values below
+    ///         2^<c>MinExponent</c> are subnormal: they are stored with a fraction below one at <c>MinExponent</c>, down to
+    ///         <see cref="Epsilon"/> (1 / <c>MaxComponent</c> * 2^<c>MinExponent</c>). Smaller values round to zero.
     ///     </para>
     ///     <para>
     ///         Special values are encoded with a denominator of zero: 1/0 is positive infinity, -1/0 is negative infinity
@@ -117,7 +117,7 @@ namespace Quantify.NET.Numerics
     /// </remarks>
     /// <typeparam name="TInt">The signed integer type used for the numerator and denominator</typeparam>
     public readonly struct Rational<TInt>
-        : IFloatingPoint<Rational<TInt>>, IMinMaxValue<Rational<TInt>>, IRationalValue,
+        : IFloatingPointIeee754<Rational<TInt>>, IMinMaxValue<Rational<TInt>>, IRationalValue,
         IPowerFunctions<Rational<TInt>>, IRootFunctions<Rational<TInt>>, ITrigonometricFunctions<Rational<TInt>>, IExponentialFunctions<Rational<TInt>>, ILogarithmicFunctions<Rational<TInt>>
         where TInt : struct, IBinaryInteger<TInt>, ISignedNumber<TInt>, IMinMaxValue<TInt>
     {
@@ -227,7 +227,7 @@ namespace Quantify.NET.Numerics
         private UInt128 RawDenominator => UInt128.CreateTruncating(_denominatorBits) & WidthMask;
 
         /// <summary>
-        ///     The numerator of the canonical fraction (|numerator / denominator| is in [1, 2) for finite non-zero values)
+        ///     The numerator of the canonical fraction (|numerator / denominator| is in [1, 2) for normal values, below 1 for subnormal values)
         /// </summary>
         public TInt Numerator 
         {
@@ -304,14 +304,17 @@ namespace Quantify.NET.Numerics
         /// <summary>Gets negative infinity (-1/0)</summary>
         public static Rational<TInt> NegativeInfinity => new(TInt.NegativeOne, TInt.Zero, 0, true);
 
+        /// <summary>Gets the value 0, as rational numbers have no distinct negative zero</summary>
+        public static Rational<TInt> NegativeZero => Zero;
+
         /// <summary>Gets the largest finite value (the largest fraction below 2, times 2^MaxExponent)</summary>
         public static Rational<TInt> MaxValue => new(TInt.CreateTruncating(MaxU), TInt.One, MaxExponent, true);
 
         /// <summary>Gets the smallest finite value</summary>
         public static Rational<TInt> MinValue => -MaxValue;
 
-        /// <summary>Gets the smallest positive value (2^MinExponent)</summary>
-        public static Rational<TInt> Epsilon => new(TInt.One, TInt.One, MinExponent, true);
+        /// <summary>Gets the smallest positive value (the subnormal 1 / MaxComponent * 2^MinExponent)</summary>
+        public static Rational<TInt> Epsilon => new(TInt.One, MaxComponent, MinExponent, true);
 
         /// <summary>Gets the largest numerator or denominator magnitude of the significand fraction</summary>
         BigInteger IRationalValue.MaxComponent => BigInteger.CreateTruncating(MaxU);
@@ -401,9 +404,9 @@ namespace Quantify.NET.Numerics
                 return CreateAboveMaxExponent(negative, p, q, exponent);
             }
 
-            if (exponent < MinExponent - 1)
+            if (exponent < MinExponent)
             {
-                return Zero;
+                return CreateBelowMinExponent(negative, p, q, exponent);
             }
 
             var gcd = BigInteger.GreatestCommonDivisor(p, q);
@@ -472,6 +475,11 @@ namespace Quantify.NET.Numerics
                 return CreateAboveMaxExponent(negative, p, q, exponent);
             }
 
+            if (exponent < MinExponent)
+            {
+                return CreateBelowMinExponent(negative, p, q, exponent);
+            }
+
             var gcd = GreatestCommonDivisor(p, q);
             if (gcd != UInt128.One)
             {
@@ -522,6 +530,42 @@ namespace Quantify.NET.Numerics
             // Construct directly: FinalizeCreate would renormalize values >= 2 and overflow the exponent
             var n = TInt.CreateTruncating((UInt128)p);
             return new(negative ? -n : n, TInt.CreateTruncating((UInt128)q), MaxExponent, true);
+        }
+
+        /// <summary>
+        ///     Handles p / q in [1, 2) with an exponent below MinExponent (gradual underflow): the deficit is moved into the
+        ///     denominator, giving a subnormal fraction below one at MinExponent. Values closer to zero than to Epsilon round to zero.
+        /// </summary>
+        private static Rational<TInt> CreateBelowMinExponent(bool negative, BigInteger p, BigInteger q, long exponent)
+        {
+            var deficit = MinExponent - exponent;
+            if (deficit > ComponentMagnitudeBits + 1)
+            {
+                // value < 2^(MinExponent - ComponentMagnitudeBits - 1), which is below half of Epsilon
+                return Zero;
+            }
+
+            q <<= (int)deficit;
+            var gcd = BigInteger.GreatestCommonDivisor(p, q);
+            if (!gcd.IsOne)
+            {
+                p /= gcd;
+                q /= gcd;
+            }
+
+            if (p > Max || q > Max)
+            {
+                (p, q) = Approximate(p, q);
+            }
+
+            if (p.IsZero)
+            {
+                return Zero;
+            }
+
+            // Construct directly: the fraction is at most one (rounding can reach 1/1, the smallest normal value)
+            var n = TInt.CreateTruncating((UInt128)p);
+            return new(negative ? -n : n, TInt.CreateTruncating((UInt128)q), MinExponent, true);
         }
 
         private static Rational<TInt> FinalizeCreate(bool negative, UInt128 numerator, UInt128 denominator, long exponent)
@@ -733,9 +777,9 @@ namespace Quantify.NET.Numerics
                 return CreateAboveMaxExponent(negative, (BigInteger)p, (BigInteger)q, exponent);
             }
 
-            if (exponent < MinExponent - 1)
+            if (exponent < MinExponent)
             {
-                return Zero;
+                return CreateBelowMinExponent(negative, (BigInteger)p, (BigInteger)q, exponent);
             }
 
             var gcd = UInt256.GreatestCommonDivisor(p, q);
@@ -1252,7 +1296,7 @@ namespace Quantify.NET.Numerics
                 return IsFiniteValue.CompareTo(other.IsFiniteValue) * -1;
             }
 
-            // Canonical fractions lie in [1, 2), so the exponent decides unless equal
+            // Canonical fractions lie in [1, 2) (subnormal ones below 1 only occur at MinExponent), so the exponent decides unless equal
             var exponentCompare = Exponent.CompareTo(other.Exponent);
             if (exponentCompare != 0)
             {
@@ -1331,7 +1375,7 @@ namespace Quantify.NET.Numerics
         public static bool IsNegativeInfinity(Rational<TInt> value) => !value.IsFiniteValue && value.Numerator < TInt.Zero;
 
         /// <inheritdoc/>
-        public static bool IsNormal(Rational<TInt> value) => value.IsFiniteValue && value.Numerator != TInt.Zero;
+        public static bool IsNormal(Rational<TInt> value) => IsFiniteNonZero(value) && !IsSubnormal(value);
 
         /// <inheritdoc/>
         public static bool IsOddInteger(Rational<TInt> value) => IsInteger(value) && value.Numerator != TInt.Zero && value.IntegerTrailingExponent() == 0;
@@ -1346,7 +1390,9 @@ namespace Quantify.NET.Numerics
         public static bool IsRealNumber(Rational<TInt> value) => !IsNaN(value);
 
         /// <inheritdoc/>
-        public static bool IsSubnormal(Rational<TInt> value) => false;
+        public static bool IsSubnormal(Rational<TInt> value) => IsFiniteNonZero(value) && value.Exponent == MinExponent && TInt.Abs(value.Numerator) < value.Denominator;
+
+        private static bool IsFiniteNonZero(Rational<TInt> value) => value.IsFiniteValue && value.Numerator != TInt.Zero;
 
         /// <inheritdoc/>
         public static bool IsZero(Rational<TInt> value) => value.IsFiniteValue && value.Numerator == TInt.Zero;
@@ -1473,6 +1519,189 @@ namespace Quantify.NET.Numerics
                 default:
                     throw new ArgumentOutOfRangeException(nameof(mode));
             }
+        }
+
+        #endregion
+
+        #region IEEE 754 functions
+
+        /// <inheritdoc/>
+        public static Rational<TInt> BitIncrement(Rational<TInt> x)
+        {
+            if (IsNaN(x) || IsPositiveInfinity(x))
+            {
+                return x;
+            }
+
+            if (IsNegativeInfinity(x))
+            {
+                return MinValue;
+            }
+
+            if (IsZero(x))
+            {
+                return Epsilon;
+            }
+
+            return IsNegative(x) ? -AdjacentMagnitude(-x, false) : AdjacentMagnitude(x, true);
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> BitDecrement(Rational<TInt> x)
+        {
+            if (IsNaN(x) || IsNegativeInfinity(x))
+            {
+                return x;
+            }
+
+            if (IsPositiveInfinity(x))
+            {
+                return MaxValue;
+            }
+
+            if (IsZero(x))
+            {
+                return -Epsilon;
+            }
+
+            return IsNegative(x) ? -AdjacentMagnitude(-x, true) : AdjacentMagnitude(x, false);
+        }
+
+        /// <summary>
+        ///     The adjacent representable value of a finite positive value. Within a binade the representable significands are
+        ///     the fractions with a numerator of at most <c>MaxComponent</c>, where neighbours a/b &lt; c/d satisfy b * c - a * d = 1.
+        ///     The subnormal significands (below 1, at MinExponent) are the fractions with a denominator of at most <c>MaxComponent</c>.
+        /// </summary>
+        private static Rational<TInt> AdjacentMagnitude(Rational<TInt> x, bool up)
+        {
+            var a = x.N;
+            var b = x.D;
+            long exponent = x.Exponent;
+            if (exponent == MinExponent && (a < b || (a == b && !up)))
+            {
+                // The neighbour c/d has the largest denominator d with a * d = -+1 (mod b). Below Epsilon this gives 0/1.
+                var aInverse = ModInverse(a, b);
+                var dResidue = up ? (b - aInverse) % b : aInverse;
+                var neighbourD = dResidue + ((Max - dResidue) / b * b);
+                var neighbourC = ((a * neighbourD) + (up ? BigInteger.One : BigInteger.MinusOne)) / b;
+                return Create(neighbourC, neighbourD, exponent);
+            }
+
+            if (!up && a == b)
+            {
+                // The predecessor of 1 is the largest significand below 2 in the binade below
+                a = 2;
+                b = 1;
+                exponent--;
+            }
+
+            // The neighbour c/d has the largest numerator c with b * c = +-1 (mod a)
+            var inverse = ModInverse(b, a);
+            var residue = up ? inverse : (a - inverse) % a;
+            var c = residue + ((Max - residue) / a * a);
+            var d = ((b * c) + (up ? BigInteger.MinusOne : BigInteger.One)) / a;
+            return Create(c, d, exponent);
+        }
+
+        // The inverse of value modulo modulus, for coprime arguments
+        private static BigInteger ModInverse(BigInteger value, BigInteger modulus)
+        {
+            BigInteger r0 = modulus, r1 = value % modulus;
+            BigInteger t0 = BigInteger.Zero, t1 = BigInteger.One;
+            while (!r1.IsZero)
+            {
+                var quotient = BigInteger.DivRem(r0, r1, out var remainder);
+                (r0, r1) = (r1, remainder);
+                (t0, t1) = (t1, t0 - (quotient * t1));
+            }
+
+            return t0.Sign < 0 ? t0 + modulus : t0;
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> FusedMultiplyAdd(Rational<TInt> left, Rational<TInt> right, Rational<TInt> addend)
+        {
+            if (IsNaN(left) || IsNaN(right) || IsNaN(addend))
+            {
+                return NaN;
+            }
+
+            if (!IsFinite(left) || !IsFinite(right))
+            {
+                return (left * right) + addend;
+            }
+
+            if (!IsFinite(addend))
+            {
+                return addend;
+            }
+
+            // The exact value of left * right + addend, rounded once
+            left.ToExact(out var p1, out var q1);
+            right.ToExact(out var p2, out var q2);
+            addend.ToExact(out var p3, out var q3);
+            var q = q1 * q2;
+            return Create((p1 * p2 * q3) + (p3 * q), q * q3, 0);
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Ieee754Remainder(Rational<TInt> left, Rational<TInt> right)
+        {
+            if (IsNaN(left) || IsNaN(right) || IsInfinity(left) || IsZero(right))
+            {
+                return NaN;
+            }
+
+            if (IsInfinity(right))
+            {
+                return left;
+            }
+
+            // left - right * n, with n the exact quotient left / right rounded to the nearest integer (ties to even)
+            left.ToExact(out var p1, out var q1);
+            right.ToExact(out var p2, out var q2);
+            var dividend = p1 * q2;
+            var divisor = p2 * q1;
+            var n = divisor.Sign < 0
+                ? RoundDivide(-dividend, -divisor, MidpointRounding.ToEven)
+                : RoundDivide(dividend, divisor, MidpointRounding.ToEven);
+            return Create(dividend - (n * divisor), q1 * q2, 0);
+        }
+
+        /// <inheritdoc/>
+        public static int ILogB(Rational<TInt> x)
+        {
+            if (!IsFinite(x))
+            {
+                return int.MaxValue;
+            }
+
+            if (IsZero(x))
+            {
+                return int.MinValue;
+            }
+
+            // The fraction normally lies in [1, 2), but can be larger at the maximum exponent and smaller at the minimum exponent
+            var n = BigInteger.Abs(x.N);
+            var d = x.D;
+            var shift = (int)(n.GetBitLength() - d.GetBitLength());
+            if (shift >= 0 ? n < (d << shift) : (n << -shift) < d)
+            {
+                shift--;
+            }
+
+            return x.Exponent + shift;
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> ScaleB(Rational<TInt> x, int n)
+        {
+            if (!IsFiniteNonZero(x))
+            {
+                return x;
+            }
+
+            return Create(x.N, x.D, (long)x.Exponent + n);
         }
 
         #endregion
@@ -2048,6 +2277,19 @@ namespace Quantify.NET.Numerics
             var n = BigInteger.Abs(x.N);
             var d = x.D;
             long e = x.Exponent;
+            if (n < d)
+            {
+                // Subnormal fractions lie below one: scale them to [1, 2)
+                var shift = (int)(d.GetBitLength() - n.GetBitLength());
+                if ((n << shift) < d)
+                {
+                    shift++;
+                }
+
+                n <<= shift;
+                e -= shift;
+            }
+
             if (e == -1)
             {
                 // Keeps values just below one exact: n / d lies in [0.5, 1)
@@ -2091,7 +2333,7 @@ namespace Quantify.NET.Numerics
                 return PositiveInfinity;
             }
 
-            if (k < MinExponent - 2)
+            if (k < MinExponent - ComponentMagnitudeBits - 2)
             {
                 return Zero;
             }
@@ -2203,6 +2445,79 @@ namespace Quantify.NET.Numerics
             return Create(negative ? -root : root, q << precision, exponent / n);
         }
 
+        // ln(n / d) for n, d > 0
+        private static BigInteger LogRatioFixed(BigInteger n, BigInteger d, int precision)
+        {
+            // Scale by a power of two so n / d lies in (1/2, 2), then ln(n / d) = 2 atanh((n - d) / (n + d)) with |(n - d) / (n + d)| < 1/3
+            var shift = n.GetBitLength() - d.GetBitLength();
+            if (shift > 0)
+            {
+                d <<= (int)shift;
+            }
+            else
+            {
+                n <<= (int)-shift;
+            }
+
+            var result = 2 * AtanhSeries(RoundDiv((n - d) << precision, n + d), precision);
+            return shift == 0 ? result : result + (shift * Ln2Fixed(precision));
+        }
+
+        // e^|x| = Positive * 2^(K - precision) and e^-|x| = Negative * 2^(K - precision), for a finite non-saturating x
+        private static (BigInteger Positive, BigInteger Negative, int K) ExpPairFixed(Rational<TInt> x, int precision)
+        {
+            var z = ToFixed(Abs(x), precision);
+            var ln2 = Ln2Fixed(precision);
+            var k = (int)RoundDiv(z, ln2);
+            var positive = ExpSeries(z - (k * ln2), precision);
+            var negative = ((BigInteger.One << (2 * precision)) / positive) >> (2 * k);
+            return (positive, negative, k);
+        }
+
+        // Precision for hyperbolic functions, covering both the integer bits of large arguments and the cancellation for small arguments
+        private static int HyperbolicPrecision(Rational<TInt> x) => ExpPrecision + Math.Max(0, -x.Exponent);
+
+        // atan2(y, x) for non-NaN arguments
+        private static BigInteger Atan2Fixed(Rational<TInt> y, Rational<TInt> x, int precision)
+        {
+            BigInteger a, b;
+            if (IsInfinity(y) || IsInfinity(x))
+            {
+                // Infinite arguments only contribute a direction, finite arguments next to them are negligible
+                a = IsInfinity(y) ? (IsNegative(y) ? BigInteger.MinusOne : BigInteger.One) : BigInteger.Zero;
+                b = IsInfinity(x) ? (IsNegative(x) ? BigInteger.MinusOne : BigInteger.One) : BigInteger.Zero;
+            }
+            else
+            {
+                // y / x = (p1 * q2) / (p2 * q1), with positive denominators q1 and q2
+                y.ToExact(out var p1, out var q1);
+                x.ToExact(out var p2, out var q2);
+                a = p1 * q2;
+                b = p2 * q1;
+            }
+
+            if (b.Sign > 0)
+            {
+                return AtanRatio(a, b, precision);
+            }
+
+            var pi = PiFixed(precision);
+            if (b.IsZero)
+            {
+                return a.Sign * (pi >> 1);
+            }
+
+            return (IsNegative(y) ? -pi : pi) - AtanRatio(a, -b, precision);
+        }
+
+        // Keeps the relative precision of results close to zero, when |y| is much smaller than a positive x
+        private static int Atan2Precision(Rational<TInt> y, Rational<TInt> x)
+        {
+            return IsFiniteNonZero(y) && IsFiniteNonZero(x) && !IsNegative(x)
+                ? WorkingPrecision + Math.Max(0, x.Exponent - y.Exponent + 1)
+                : WorkingPrecision;
+        }
+
         #endregion
 
         #region Logarithmic and exponential functions
@@ -2241,7 +2556,7 @@ namespace Quantify.NET.Numerics
                 return NaN;
             }
 
-            if (!IsNormal(x) || !IsNormal(newBase) || IsNegative(x) || IsNegative(newBase))
+            if (!IsFiniteNonZero(x) || !IsFiniteNonZero(newBase) || IsNegative(x) || IsNegative(newBase))
             {
                 return Log(x) / Log(newBase);
             }
@@ -2253,7 +2568,7 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc/>
         public static Rational<TInt> Log10(Rational<TInt> x)
         {
-            if (!IsNormal(x) || IsNegative(x))
+            if (!IsFiniteNonZero(x) || IsNegative(x))
             {
                 return Log(x);
             }
@@ -2265,7 +2580,7 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc/>
         public static Rational<TInt> Log2(Rational<TInt> x)
         {
-            if (!IsNormal(x) || IsNegative(x))
+            if (!IsFiniteNonZero(x) || IsNegative(x))
             {
                 return Log(x);
             }
@@ -2557,13 +2872,162 @@ namespace Quantify.NET.Numerics
             return Create(sin, cos, 0);
         }
 
+        /// <inheritdoc/>
+        public static Rational<TInt> Atan2(Rational<TInt> y, Rational<TInt> x)
+        {
+            if (IsNaN(y) || IsNaN(x))
+            {
+                return NaN;
+            }
+
+            var precision = Atan2Precision(y, x);
+            return FromFixed(Atan2Fixed(y, x, precision), precision);
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Atan2Pi(Rational<TInt> y, Rational<TInt> x)
+        {
+            if (IsNaN(y) || IsNaN(x))
+            {
+                return NaN;
+            }
+
+            var precision = Atan2Precision(y, x);
+            return Create(Atan2Fixed(y, x, precision), PiFixed(precision), 0);
+        }
+
+        #endregion
+
+        #region Hyperbolic functions
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Acosh(Rational<TInt> x)
+        {
+            if (IsNaN(x) || x < One)
+            {
+                return NaN;
+            }
+
+            if (IsPositiveInfinity(x))
+            {
+                return x;
+            }
+
+            // acosh(x) = ln(x + sqrt(x^2 - 1))
+            var precision = WorkingPrecision;
+            var value = ToFixed(x, precision);
+            var one = BigInteger.One << precision;
+            var root = IntegerRoot((value * value) - (one << precision), 2);
+            return FromFixed(LogRatioFixed(value + root, one, precision), precision);
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Asinh(Rational<TInt> x)
+        {
+            if (!IsFiniteNonZero(x))
+            {
+                return x;
+            }
+
+            // asinh(x) = sign(x) ln(|x| + sqrt(x^2 + 1))
+            var precision = RelativePrecision(x);
+            var value = ToFixed(Abs(x), precision);
+            var one = BigInteger.One << precision;
+            var root = IntegerRoot((value * value) + (one << precision), 2);
+            var result = LogRatioFixed(value + root, one, precision);
+            return FromFixed(IsNegative(x) ? -result : result, precision);
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Atanh(Rational<TInt> x)
+        {
+            if (IsNaN(x) || Abs(x) > One)
+            {
+                return NaN;
+            }
+
+            if (IsZero(x))
+            {
+                return x;
+            }
+
+            if (Abs(x) == One)
+            {
+                return IsNegative(x) ? NegativeInfinity : PositiveInfinity;
+            }
+
+            // atanh(x) = ln((1 + x) / (1 - x)) / 2
+            var precision = RelativePrecision(x);
+            x.ToExact(out var n, out var d);
+            return FromFixed(LogRatioFixed(d + n, d - n, precision), precision + 1);
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Cosh(Rational<TInt> x)
+        {
+            if (IsNaN(x))
+            {
+                return NaN;
+            }
+
+            if (IsInfinity(x) || IsExpSaturating(x))
+            {
+                return PositiveInfinity;
+            }
+
+            // cosh(x) = (e^|x| + e^-|x|) / 2
+            var precision = ExpPrecision;
+            var (positive, negative, k) = ExpPairFixed(x, precision);
+            return FromFixed(positive + negative, precision + 1, k);
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Sinh(Rational<TInt> x)
+        {
+            if (!IsFiniteNonZero(x))
+            {
+                return x;
+            }
+
+            if (IsExpSaturating(x))
+            {
+                return IsNegative(x) ? NegativeInfinity : PositiveInfinity;
+            }
+
+            // sinh(x) = sign(x) (e^|x| - e^-|x|) / 2
+            var precision = HyperbolicPrecision(x);
+            var (positive, negative, k) = ExpPairFixed(x, precision);
+            var difference = positive - negative;
+            return FromFixed(IsNegative(x) ? -difference : difference, precision + 1, k);
+        }
+
+        /// <inheritdoc/>
+        public static Rational<TInt> Tanh(Rational<TInt> x)
+        {
+            if (IsNaN(x) || IsZero(x))
+            {
+                return x;
+            }
+
+            if (IsInfinity(x) || IsExpSaturating(x))
+            {
+                return IsNegative(x) ? NegativeOne : One;
+            }
+
+            // tanh(x) = sign(x) (e^|x| - e^-|x|) / (e^|x| + e^-|x|)
+            var precision = HyperbolicPrecision(x);
+            var (positive, negative, _) = ExpPairFixed(x, precision);
+            var difference = positive - negative;
+            return Create(IsNegative(x) ? -difference : difference, positive + negative, 0);
+        }
+
         #endregion
 
         #region Power and root functions
         /// <inheritdoc/>
         public static Rational<TInt> Cbrt(Rational<TInt> x)
         {
-            if (!IsNormal(x))
+            if (!IsFiniteNonZero(x))
             {
                 return x;
             }
@@ -2651,7 +3115,7 @@ namespace Quantify.NET.Numerics
                 return NaN;
             }
 
-            if (!IsNormal(x))
+            if (!IsFiniteNonZero(x))
             {
                 return x;
             }

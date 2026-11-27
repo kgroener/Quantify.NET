@@ -406,6 +406,8 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             if (unitType == typeof(None))
             {
+                // Single-component compositions (e.g. squared, cubed or reciprocal units) use None as placeholder for the absent component
+                yield return None.Unit;
                 yield break;
             }
             var unitsEnumerable = typeof(Unit<>).MakeGenericType(unitType).GetMethod(nameof(EnumerateUnits), BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) is MethodInfo unitsMethod

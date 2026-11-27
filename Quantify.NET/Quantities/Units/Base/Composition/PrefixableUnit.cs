@@ -124,5 +124,38 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
 
         /// <inheritdoc />
         public static TPrefixableUnits Quecto { get; } = TPrefixBuilder.Create(MetricUnitPrefix.Quecto);
+
+        /// <summary>
+        /// Gets the prefixable units for the specified metric prefix, e.g. <see cref="Kilo"/> for <see cref="MetricUnitPrefix.Kilo"/>.
+        /// </summary>
+        /// <param name="prefix">The metric prefix (not <see cref="MetricUnitPrefix.None"/>).</param>
+        internal static TPrefixableUnits GetPrefixedUnits(MetricUnitPrefix prefix)
+        {
+            if (prefix == MetricUnitPrefix.Quetta) return Quetta;
+            if (prefix == MetricUnitPrefix.Ronna) return Ronna;
+            if (prefix == MetricUnitPrefix.Yotta) return Yotta;
+            if (prefix == MetricUnitPrefix.Zetta) return Zetta;
+            if (prefix == MetricUnitPrefix.Exa) return Exa;
+            if (prefix == MetricUnitPrefix.Peta) return Peta;
+            if (prefix == MetricUnitPrefix.Tera) return Tera;
+            if (prefix == MetricUnitPrefix.Giga) return Giga;
+            if (prefix == MetricUnitPrefix.Mega) return Mega;
+            if (prefix == MetricUnitPrefix.Kilo) return Kilo;
+            if (prefix == MetricUnitPrefix.Hecto) return Hecto;
+            if (prefix == MetricUnitPrefix.Deca) return Deca;
+            if (prefix == MetricUnitPrefix.Deci) return Deci;
+            if (prefix == MetricUnitPrefix.Centi) return Centi;
+            if (prefix == MetricUnitPrefix.Milli) return Milli;
+            if (prefix == MetricUnitPrefix.Micro) return Micro;
+            if (prefix == MetricUnitPrefix.Nano) return Nano;
+            if (prefix == MetricUnitPrefix.Pico) return Pico;
+            if (prefix == MetricUnitPrefix.Femto) return Femto;
+            if (prefix == MetricUnitPrefix.Atto) return Atto;
+            if (prefix == MetricUnitPrefix.Zepto) return Zepto;
+            if (prefix == MetricUnitPrefix.Yocto) return Yocto;
+            if (prefix == MetricUnitPrefix.Ronto) return Ronto;
+            if (prefix == MetricUnitPrefix.Quecto) return Quecto;
+            throw new ArgumentOutOfRangeException(nameof(prefix), prefix, "The prefix is not a supported metric prefix.");
+        }
     }
 }

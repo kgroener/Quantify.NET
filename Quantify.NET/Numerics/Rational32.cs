@@ -77,6 +77,9 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc cref="Rational{TInt}.NegativeInfinity"/>
         public static Rational32 NegativeInfinity => new(Rational<short>.NegativeInfinity);
 
+        /// <inheritdoc cref="Rational{TInt}.NegativeZero"/>
+        public static Rational32 NegativeZero => new(Rational<short>.NegativeZero);
+
         /// <inheritdoc cref="Rational{TInt}.MaxComponent"/>
         public static short MaxComponent => Rational<short>.MaxComponent;
 
@@ -249,7 +252,7 @@ namespace Quantify.NET.Numerics
         public static bool IsRealNumber(Rational32 value) => Rational<short>.IsRealNumber(value._value);
 
         /// <inheritdoc/>
-        public static bool IsSubnormal(Rational32 value) => false;
+        public static bool IsSubnormal(Rational32 value) => Rational<short>.IsSubnormal(value._value);
 
         /// <inheritdoc/>
         public static bool IsZero(Rational32 value) => Rational<short>.IsZero(value._value);
@@ -322,6 +325,13 @@ namespace Quantify.NET.Numerics
             result = new(converted);
             return success;
         }
+
+        /// <summary>
+        /// Converts the string representation of a rational number to its equivalent Rational32 value.
+        /// </summary>
+        /// <param name="s">The string to parse.</param>
+        /// <returns>A Rational32 value equivalent to <paramref name="s"/>.</returns>
+        public static Rational32 Parse(string s) => Parse(s, null);
 
         /// <inheritdoc cref="Rational{TInt}.Parse(ReadOnlySpan{char}, NumberStyles, IFormatProvider?)"/>
         public static Rational32 Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) => new(Rational<short>.Parse(s, style, provider));
@@ -443,5 +453,47 @@ namespace Quantify.NET.Numerics
 
         /// <inheritdoc />
         public static Rational32 Pow(Rational32 x, Rational32 y) => Rational<short>.Pow(x._value, y._value);
+
+        /// <inheritdoc />
+        public static Rational32 Atan2(Rational32 y, Rational32 x) => Rational<short>.Atan2(y._value, x._value);
+
+        /// <inheritdoc />
+        public static Rational32 Atan2Pi(Rational32 y, Rational32 x) => Rational<short>.Atan2Pi(y._value, x._value);
+
+        /// <inheritdoc />
+        public static Rational32 BitDecrement(Rational32 x) => Rational<short>.BitDecrement(x._value);
+
+        /// <inheritdoc />
+        public static Rational32 BitIncrement(Rational32 x) => Rational<short>.BitIncrement(x._value);
+
+        /// <inheritdoc />
+        public static Rational32 FusedMultiplyAdd(Rational32 left, Rational32 right, Rational32 addend) => Rational<short>.FusedMultiplyAdd(left._value, right._value, addend._value);
+
+        /// <inheritdoc />
+        public static Rational32 Ieee754Remainder(Rational32 left, Rational32 right) => Rational<short>.Ieee754Remainder(left._value, right._value);
+
+        /// <inheritdoc />
+        public static int ILogB(Rational32 x) => Rational<short>.ILogB(x._value);
+
+        /// <inheritdoc />
+        public static Rational32 ScaleB(Rational32 x, int n) => Rational<short>.ScaleB(x._value, n);
+
+        /// <inheritdoc />
+        public static Rational32 Acosh(Rational32 x) => Rational<short>.Acosh(x._value);
+
+        /// <inheritdoc />
+        public static Rational32 Asinh(Rational32 x) => Rational<short>.Asinh(x._value);
+
+        /// <inheritdoc />
+        public static Rational32 Atanh(Rational32 x) => Rational<short>.Atanh(x._value);
+
+        /// <inheritdoc />
+        public static Rational32 Cosh(Rational32 x) => Rational<short>.Cosh(x._value);
+
+        /// <inheritdoc />
+        public static Rational32 Sinh(Rational32 x) => Rational<short>.Sinh(x._value);
+
+        /// <inheritdoc />
+        public static Rational32 Tanh(Rational32 x) => Rational<short>.Tanh(x._value);
     }
 }

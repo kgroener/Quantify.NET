@@ -8,7 +8,6 @@ namespace Quantify.NET.Benchmarks.Benchmarks
 {
     [MemoryDiagnoser]
     [GenericTypeArguments(typeof(double))]
-    [GenericTypeArguments(typeof(Rational16))]
     [GenericTypeArguments(typeof(Rational32))]
     [GenericTypeArguments(typeof(Rational64))]
     [GenericTypeArguments(typeof(Rational128))]

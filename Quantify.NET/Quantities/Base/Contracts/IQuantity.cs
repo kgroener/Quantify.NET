@@ -1,8 +1,10 @@
-using System;
-using System.Globalization;
-using System.Numerics;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using Quantify.NET.Values;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Numerics;
 
 namespace Quantify.NET.Quantities.Base.Contracts
 {
@@ -111,7 +113,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
     ///  Represents a quantity with a value and a unit
     /// </summary>
     /// <typeparam name="TValue"></typeparam>
-    public interface IQuantity<out TValue>
+    public interface IQuantity<out TValue> : IQuantity
         where TValue : struct, IFloatingPoint<TValue>
     {
         /// <summary>
@@ -123,5 +125,35 @@ namespace Quantify.NET.Quantities.Base.Contracts
         ///     The unit of the quantity
         /// </summary>
         string Unit { get; }
+
+        /// <summary>
+        /// Converts this quantity to the specified unit.
+        /// </summary>
+        /// <param name="unit">The unit to convert the quantity to.</param>
+        /// <returns>A quantity expressed in the specified unit.</returns>
+        IQuantity<TValue> ConvertTo(IUnit unit);
+
+    }
+
+    /// <summary>
+    ///  Represents a quantity with a value and a unit
+    /// </summary>
+    public interface IQuantity
+    {
+        /// <summary>
+        /// Creates a quantity from a value and its unit.   
+        /// </summary>
+        /// <typeparam name="TValue">The floating-point type used to represent the quantity's value.</typeparam>
+        /// <param name="value">The numeric value of the quantity.</param>
+        /// <param name="unit">The unit associated with the value.</param>
+        /// <returns>A quantity representing the specified value in the specified unit.</returns>
+        public static abstract IQuantity<TValue> Create<TValue>(TValue value, IUnit unit) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>;
+
+        /// <summary>
+        /// Enumerates all known units for this quantity, including both declared and derived units. 
+        /// Ordered by least to most complex, with declared units first, followed by derived units.
+        /// </summary>
+        /// <returns></returns>
+        public static abstract IEnumerable<IUnit> EnumerateUnits();
     }
 }

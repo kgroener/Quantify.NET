@@ -60,7 +60,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <summary>
         /// Gets an immutable view of all currently registered units.
         /// </summary>
-        public static virtual IReadOnlyList<TUnit> AllUnits => Array.AsReadOnly(TUnit.Units);
+        public static virtual IReadOnlyList<TUnit> RegisteredUnits => Array.AsReadOnly(TUnit.Units);
 
         /// <summary>
         /// The dimensions or powers, based on the SI base units, of the quantity.

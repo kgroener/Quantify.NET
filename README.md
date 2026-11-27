@@ -78,9 +78,14 @@ Acceleration<double> acceleration = 100d.Meter.Per.Second.Squared;
 
 // Which composes just like PowerUnit.Gram.Meter.Squared.Per.Second.Cubed
 Power<double> power = 100d.Gram.Meter.Squared.Per.Second.Cubed;
+
+// Units composed of a named unit and one other dimension are available for every unit combination
+Impulse<double> impulse = 100d.Kip.Second;
+Torque<double> torque = 100d.Kilo.Newton.Meter;
+Velocity<double> speed = 100d.Foot.Per.Minute;
 ```
 
-Requires importing the `Quantify.NET.Extensions.Builders` namespace.
+Requires importing the `Quantify.NET.Extensions.Builders` namespace. Chains spanning more than two dimensions (e.g. `Gram.Meter.Per.Second`) are only available in the unit's SI base unit and base unit form; any other combination can be built through the unit builders, e.g. `Impulse.Of(100, ImpulseUnit.Pound.Foot.Per.Hour)`.
 
 ### Unit metadata and composition
 
@@ -358,6 +363,18 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Weight|N|Weight is the force exerted on an object due to gravity. Not to be confused with mass, which is the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Weight)
 |Work|J|Work is a measure of energy transfer that occurs when an object is moved over a distance by an external force.|[link](https://en.wikipedia.org/wiki/Work_(physics))
 
+## Examples
+
+The repository contains runnable example projects:
+
+|Project|Description
+|---|---
+|[UnitConversionExample.Wpf](UnitConversionExample.Wpf)|WPF unit converter for every supported quantity. Units can be picked from a list or typed freely (parsing), and the conversion is shown side by side for `float`, `double` and all `Rational` backing types.
+|[PhysicsSimulationExample](PhysicsSimulationExample)|Console app simulating a projectile and a car accelerating from 0-100 km/h. Shows the fluent builders, mixed input units and type-safe quantity arithmetic (e.g. `Mass * Acceleration → Force`, `Power / Velocity → Force`, `Force * Length → Energy`), validated against the analytic solution.
+|[PrecisionShowcase](PrecisionShowcase)|Console app running the same generic quantity calculations (accumulation, unit round trips, catastrophic cancellation, ...) for every backing type, and reporting the exact relative error and the time taken.
+
+Run a console example with `dotnet run --project PhysicsSimulationExample` or `dotnet run -c Release --project PrecisionShowcase`.
+
 ## License
 
 Quantify.NET is licensed under the MIT License. See [LICENSE](LICENSE.md) for details.
@@ -375,15 +392,15 @@ Intel Core Ultra 7 255H 2.00GHz, 1 CPU, 16 logical and 16 physical cores
 
 ### Numeric types (mean time / allocated)
 
-| Method     | double   | Rational16 | Rational32 | Rational64 | Rational128 | Rational256 |
-|----------- |---------:|-----------:|-----------:|-----------:|------------:|------------:|
-| Add        | 0.43 ns  | 189.96 ns  | 26.98 ns   | 26.96 ns   | 26.25 ns    | 33.48 ns    |
-| Multiply   | 0.44 ns  | 135.32 ns  | 214.33 ns / 46 B | 345.06 ns / 271 B | 949.28 ns | 230.46 ns |
-| Divide     | 0.82 ns  | 126.60 ns  | 184.66 ns / 37 B | 289.87 ns / 234 B | 165.95 ns / 39 B | 229.72 ns |
-| Compare    | 0.45 ns  | 33.71 ns   | 24.33 ns   | 24.09 ns   | 25.24 ns    | 41.94 ns    |
-| FromDouble | 0.27 ns  | 421.12 ns / 402 B | 452.04 ns / 492 B | 355.50 ns / 273 B | 78.13 ns | 82.81 ns |
-| ToDouble   | 0.36 ns  | 15.04 ns   | 14.06 ns   | 14.59 ns   | 24.49 ns / 64 B | 34.13 ns / 64 B |
-| Format     | 96.07 ns / 64 B | 476.90 ns / 40 B | 236.13 ns / 51 B | 603.60 ns / 64 B | 3,024.79 ns / 2480 B | 3,155.27 ns / 2480 B |
+| Method     | double   | Rational32 | Rational64 | Rational128 | Rational256 |
+|----------- |---------:|-----------:|-----------:|------------:|------------:|
+| Add        | 0.43 ns  | 26.98 ns   | 26.96 ns   | 26.25 ns    | 33.48 ns    |
+| Multiply   | 0.44 ns  | 214.33 ns / 46 B | 345.06 ns / 271 B | 949.28 ns | 230.46 ns |
+| Divide     | 0.82 ns  | 184.66 ns / 37 B | 289.87 ns / 234 B | 165.95 ns / 39 B | 229.72 ns |
+| Compare    | 0.45 ns  | 24.33 ns   | 24.09 ns   | 25.24 ns    | 41.94 ns    |
+| FromDouble | 0.27 ns  | 452.04 ns / 492 B | 355.50 ns / 273 B | 78.13 ns | 82.81 ns |
+| ToDouble   | 0.36 ns  | 14.06 ns   | 14.59 ns   | 24.49 ns / 64 B | 34.13 ns / 64 B |
+| Format     | 96.07 ns / 64 B | 236.13 ns / 51 B | 603.60 ns / 64 B | 3,024.79 ns / 2480 B | 3,155.27 ns / 2480 B |
 
 Values without an allocation have no heap allocations.
 

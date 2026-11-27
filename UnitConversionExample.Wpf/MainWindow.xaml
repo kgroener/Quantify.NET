@@ -5,10 +5,24 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:UnitConversionExample.Wpf"
         mc:Ignorable="d"
-        Title="Convert Units" Height="250" Width="800"
+        Title="Convert Units" SizeToContent="Height" Width="900"
         d:DataContext="{d:DesignInstance Type=local:MainWindowViewModel, IsDesignTimeCreatable=True}">
+    <Window.Resources>
+        <!-- Editable unit box: pick a unit from the list or type any unit, e.g. "km/h", "m^2" or "meter per second". -->
+        <Style x:Key="UnitComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="IsEditable" Value="True" />
+            <Setter Property="IsTextSearchEnabled" Value="False" />
+            <Setter Property="ToolTip" Value="Select a unit or type one, e.g. km/h, m^2 or meter per second" />
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -43,7 +57,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Input value:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <TextBox Grid.Column="1" Margin="0,0,5,0" Text="{Binding InputValue, UpdateSourceTrigger=PropertyChanged}"/>
-                <ComboBox Grid.Column="2" Width="150" Margin="0,0,5,0" ItemsSource="{Binding InputUnits}" SelectedItem="{Binding SelectedInputUnit}" DisplayMemberPath="Name" ScrollViewer.ScrollChanged="OnUnitScrollChanged">
+                <ComboBox Grid.Column="2" Width="150" Margin="0,0,5,0" Style="{StaticResource UnitComboBoxStyle}" ItemsSource="{Binding InputUnits}" SelectedItem="{Binding SelectedInputUnit}" Text="{Binding InputUnitText, UpdateSourceTrigger=PropertyChanged}" DisplayMemberPath="Name" ScrollViewer.ScrollChanged="OnUnitScrollChanged">
                     <ComboBox.ItemsPanel>
                         <ItemsPanelTemplate>
                             <VirtualizingStackPanel VirtualizationMode="Standard" />
@@ -58,7 +72,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Float" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding InputFloat, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding InputFloat}" Reference="{Binding InputReference}" ReferenceDescription="input value"/>
             </Grid>
             <Grid Grid.Column="0" Grid.Row="2">
                 <Grid.ColumnDefinitions>
@@ -67,16 +81,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Double" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding InputDouble, StringFormat={}{0:G100}}"/>
-            </Grid>
-            <Grid Grid.Column="0" Grid.Row="3">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="LabelColumn" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="Rational16" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding InputRational16, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding InputDouble}" Reference="{Binding InputReference}" ReferenceDescription="input value"/>
             </Grid>
             <Grid Grid.Column="0" Grid.Row="4">
                 <Grid.ColumnDefinitions>
@@ -85,7 +90,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Rational32" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding InputRational32, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding InputRational32}" Reference="{Binding InputReference}" ReferenceDescription="input value"/>
             </Grid>
             <Grid Grid.Column="0" Grid.Row="5">
                 <Grid.ColumnDefinitions>
@@ -94,7 +99,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Rational64" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding InputRational64, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding InputRational64}" Reference="{Binding InputReference}" ReferenceDescription="input value"/>
             </Grid>
             <Grid Grid.Column="0" Grid.Row="6">
                 <Grid.ColumnDefinitions>
@@ -103,7 +108,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Rational128" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding InputRational128, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding InputRational128}" Reference="{Binding InputReference}" ReferenceDescription="input value"/>
             </Grid>
             <Grid Grid.Column="0" Grid.Row="7">
                 <Grid.ColumnDefinitions>
@@ -112,7 +117,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Rational256" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding InputRational256, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding InputRational256}" Reference="{Binding InputReference}" ReferenceDescription="input value"/>
             </Grid>
 
             <Grid Grid.Column="1" Grid.Row="0">
@@ -122,7 +127,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Convert to:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <ComboBox Grid.Column="2" Width="150" Margin="0,0,5,0" ItemsSource="{Binding OutputUnits}" SelectedItem="{Binding SelectedOutputUnit}" DisplayMemberPath="Name" ScrollViewer.ScrollChanged="OnUnitScrollChanged">
+                <ComboBox Grid.Column="1" HorizontalAlignment="Left"  Width="150" Margin="0,0,5,0" Style="{StaticResource UnitComboBoxStyle}" ItemsSource="{Binding OutputUnits}" SelectedItem="{Binding SelectedOutputUnit}" Text="{Binding OutputUnitText, UpdateSourceTrigger=PropertyChanged}" DisplayMemberPath="Name" ScrollViewer.ScrollChanged="OnUnitScrollChanged">
                     <ComboBox.ItemsPanel>
                         <ItemsPanelTemplate>
                             <VirtualizingStackPanel VirtualizationMode="Standard" />
@@ -137,7 +142,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Converted value:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding OutputFloat, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding OutputFloat}" Reference="{Binding OutputReference}" ReferenceDescription="Rational256 result"/>
             </Grid>
             <Grid Grid.Column="1" Grid.Row="2">
                 <Grid.ColumnDefinitions>
@@ -146,16 +151,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Converted value:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding OutputDouble, StringFormat={}{0:G100}}"/>
-            </Grid>
-            <Grid Grid.Column="1" Grid.Row="3">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" SharedSizeGroup="OutputLabelColumn" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="Converted value:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding OutputRational16, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding OutputDouble}" Reference="{Binding OutputReference}" ReferenceDescription="Rational256 result"/>
             </Grid>
             <Grid Grid.Column="1" Grid.Row="4">
                 <Grid.ColumnDefinitions>
@@ -164,7 +160,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Converted value:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding OutputRational32, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding OutputRational32}" Reference="{Binding OutputReference}" ReferenceDescription="Rational256 result"/>
             </Grid>
             <Grid Grid.Column="1" Grid.Row="5">
                 <Grid.ColumnDefinitions>
@@ -173,7 +169,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Converted value:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding OutputRational64, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding OutputRational64}" Reference="{Binding OutputReference}" ReferenceDescription="Rational256 result"/>
             </Grid>
             <Grid Grid.Column="1" Grid.Row="6">
                 <Grid.ColumnDefinitions>
@@ -182,7 +178,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Converted value:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding OutputRational128, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding OutputRational128}" Reference="{Binding OutputReference}" ReferenceDescription="Rational256 result"/>
             </Grid>
             <Grid Grid.Column="1" Grid.Row="7">
                 <Grid.ColumnDefinitions>
@@ -191,8 +187,13 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Converted value:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBox IsReadOnly="True" Grid.Column="1" Margin="0,0,5,0" Text="{Binding OutputRational256, StringFormat={}{0:G100}}"/>
+                <local:PrecisionValueBox Grid.Column="1" Margin="0,0,5,0" Value="{Binding OutputRational256}" Reference="{Binding OutputReference}" IsReference="True" ReferenceDescription="Rational256 result"/>
             </Grid>
         </Grid>
+
+        <TextBlock Grid.Row="2" Margin="10,0,10,10" TextWrapping="Wrap" Foreground="Gray">
+            <Run Foreground="#C62828" Background="#FFE3E3" Text="Highlighted digits" />
+            <Run Text="no longer match the input value (left) or the most precise Rational256 result (right) because the datatype cannot represent the value exactly. The label shows the number of matching significant digits; hover a value for details." />
+        </TextBlock>
     </Grid>
 </Window>

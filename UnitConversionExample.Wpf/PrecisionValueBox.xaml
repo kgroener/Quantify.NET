@@ -1,0 +1,18 @@
+<UserControl x:Class="UnitConversionExample.Wpf.PrecisionValueBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <RichTextBox x:Name="ValueBox" Grid.Column="0" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                     AcceptsReturn="False" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden">
+            <FlowDocument PageWidth="10000" PagePadding="2,0">
+                <Paragraph x:Name="ValueParagraph" Margin="0" />
+            </FlowDocument>
+        </RichTextBox>
+        <TextBlock x:Name="PrecisionLabel" Grid.Column="1" MinWidth="58" Margin="5,0,0,0"
+                   VerticalAlignment="Center" TextAlignment="Right" FontSize="11" Foreground="Gray" />
+    </Grid>
+</UserControl>

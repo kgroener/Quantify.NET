@@ -77,6 +77,9 @@ namespace Quantify.NET.Numerics
         /// <inheritdoc cref="Rational{TInt}.NegativeInfinity"/>
         public static Rational256 NegativeInfinity => new(Rational<Int128>.NegativeInfinity);
 
+        /// <inheritdoc cref="Rational{TInt}.NegativeZero"/>
+        public static Rational256 NegativeZero => new(Rational<Int128>.NegativeZero);
+
         /// <inheritdoc cref="Rational{TInt}.MaxComponent"/>
         public static Int128 MaxComponent => Rational<Int128>.MaxComponent;
 
@@ -249,7 +252,7 @@ namespace Quantify.NET.Numerics
         public static bool IsRealNumber(Rational256 value) => Rational<Int128>.IsRealNumber(value._value);
 
         /// <inheritdoc/>
-        public static bool IsSubnormal(Rational256 value) => false;
+        public static bool IsSubnormal(Rational256 value) => Rational<Int128>.IsSubnormal(value._value);
 
         /// <inheritdoc/>
         public static bool IsZero(Rational256 value) => Rational<Int128>.IsZero(value._value);
@@ -322,6 +325,13 @@ namespace Quantify.NET.Numerics
             result = new(converted);
             return success;
         }
+
+        /// <summary>
+        /// Converts the string representation of a rational number to its equivalent Rational256 value.
+        /// </summary>
+        /// <param name="s">The string to parse.</param>
+        /// <returns>A Rational256 value equivalent to <paramref name="s"/>.</returns>
+        public static Rational256 Parse(string s) => Parse(s, null);
 
         /// <inheritdoc cref="Rational{TInt}.Parse(ReadOnlySpan{char}, NumberStyles, IFormatProvider?)"/>
         public static Rational256 Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) => new(Rational<Int128>.Parse(s, style, provider));
@@ -443,5 +453,47 @@ namespace Quantify.NET.Numerics
 
         /// <inheritdoc />
         public static Rational256 Pow(Rational256 x, Rational256 y) => Rational<Int128>.Pow(x._value, y._value);
+
+        /// <inheritdoc />
+        public static Rational256 Atan2(Rational256 y, Rational256 x) => Rational<Int128>.Atan2(y._value, x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Atan2Pi(Rational256 y, Rational256 x) => Rational<Int128>.Atan2Pi(y._value, x._value);
+
+        /// <inheritdoc />
+        public static Rational256 BitDecrement(Rational256 x) => Rational<Int128>.BitDecrement(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 BitIncrement(Rational256 x) => Rational<Int128>.BitIncrement(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 FusedMultiplyAdd(Rational256 left, Rational256 right, Rational256 addend) => Rational<Int128>.FusedMultiplyAdd(left._value, right._value, addend._value);
+
+        /// <inheritdoc />
+        public static Rational256 Ieee754Remainder(Rational256 left, Rational256 right) => Rational<Int128>.Ieee754Remainder(left._value, right._value);
+
+        /// <inheritdoc />
+        public static int ILogB(Rational256 x) => Rational<Int128>.ILogB(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 ScaleB(Rational256 x, int n) => Rational<Int128>.ScaleB(x._value, n);
+
+        /// <inheritdoc />
+        public static Rational256 Acosh(Rational256 x) => Rational<Int128>.Acosh(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Asinh(Rational256 x) => Rational<Int128>.Asinh(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Atanh(Rational256 x) => Rational<Int128>.Atanh(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Cosh(Rational256 x) => Rational<Int128>.Cosh(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Sinh(Rational256 x) => Rational<Int128>.Sinh(x._value);
+
+        /// <inheritdoc />
+        public static Rational256 Tanh(Rational256 x) => Rational<Int128>.Tanh(x._value);
     }
 }

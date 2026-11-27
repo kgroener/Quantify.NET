@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Units;
@@ -11,6 +12,21 @@ namespace Quantify.NET.Tests.Units
 {
     public class UnitMetadataAndCompositionTests
     {
+        [Test]
+        public void EnumerateUnits_IncludesSingleComponentCompositeUnits()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(AreaUnit.EnumerateUnits().Take(1000), Does.Contain(AreaUnit.CreateFrom(LengthUnit.Meter)));
+                Assert.That(AreaUnit.EnumerateUnits().Take(1000), Does.Contain(AreaUnit.CreateFrom(LengthUnit.Kilo.Meter)));
+                Assert.That(AreaUnit.EnumerateUnits().Take(1000), Does.Contain(AreaUnit.CreateFrom(LengthUnit.Foot)));
+                Assert.That(VolumeUnit.EnumerateUnits().Take(1000), Does.Contain(VolumeUnit.CreateFrom(LengthUnit.Centi.Meter)));
+                Assert.That(FrequencyUnit.EnumerateUnits().Take(1000), Does.Contain(FrequencyUnit.CreateFrom(TimeUnit.Minute)));
+                Assert.That(SolidAngleUnit.EnumerateUnits().Take(1000), Does.Contain(SolidAngleUnit.CreateFrom(AngleUnit.Degree)));
+                Assert.That(OpticalPowerUnit.EnumerateUnits().Take(1000), Does.Contain(OpticalPowerUnit.CreateFrom(LengthUnit.Meter)));
+            });
+        }
+
         [Test]
         public void Metadata_ExposesRuntimeUnitInformation()
         {
@@ -68,7 +84,7 @@ namespace Quantify.NET.Tests.Units
         [Test]
         public void AllUnits_ReturnsImmutableCatalog()
         {
-            var units = (IList)LengthUnit.AllUnits;
+            var units = (IList)LengthUnit.RegisteredUnits;
 
             Assert.That(units.IsReadOnly, Is.True);
             Assert.Throws<NotSupportedException>(() => units.Add(LengthUnit.Meter));

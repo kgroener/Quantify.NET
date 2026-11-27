@@ -29,7 +29,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         public IUnit BaseUnit => TUnit.BaseUnit;
 
         /// <inheritdoc />
-        public IReadOnlyList<IUnit> Units => TUnit.AllUnits;
+        public IReadOnlyList<IUnit> Units => TUnit.RegisteredUnits;
 
         /// <inheritdoc />
         public Dimensions Dimensions => TUnit.Dimensions;

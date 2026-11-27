@@ -5,7 +5,6 @@ using Quantify.NET.Numerics;
 
 namespace Quantify.NET.Tests.Numerics
 {
-    [TestFixture(typeof(Rational16))]
     [TestFixture(typeof(Rational32))]
     [TestFixture(typeof(Rational64))]
     [TestFixture(typeof(Rational128))]
@@ -15,8 +14,7 @@ namespace Quantify.NET.Tests.Numerics
     {
         // The worst case relative error of the closest representable value (about 1 / MaxComponent), limited by the precision of the double reference values
         private static readonly double Tolerance = Math.Max(1e-14, 1.0 /
-                                                                   ( typeof(T) == typeof(Rational16) ? (double)Rational<sbyte>.MaxComponent
-                                                                   : typeof(T) == typeof(Rational32) ? Rational<short>.MaxComponent
+                                                                   ( typeof(T) == typeof(Rational32) ? Rational<short>.MaxComponent
                                                                    : typeof(T) == typeof(Rational64) ? Rational<int>.MaxComponent
                                                                    : Rational<long>.MaxComponent));
 

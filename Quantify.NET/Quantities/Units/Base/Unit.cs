@@ -51,7 +51,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static TUnit[]? _unitsCache;
 
         // ReSharper disable once StaticMemberInGenericType
-        private static IReadOnlyList<TUnit>? _allUnitsCache;
+        private static IReadOnlyList<TUnit>? _registeredUnitsCache;
 
         // ReSharper disable once StaticMemberInGenericType
         private static LinearConversionCache LinearConversions = new();
@@ -70,7 +70,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private readonly struct ConversionKey : IEquatable<ConversionKey>
         {
-            private readonly object  _u1;
+            private readonly object _u1;
             private readonly object _u2;
             private readonly object? _u3;
             private readonly object? _u4;
@@ -79,10 +79,10 @@ namespace Quantify.NET.Quantities.Units.Base
 
             public ConversionKey(object u1, object u2)
             {
-                _u1         = u1;
-                _u2         = u2;
-                _u3         = null;
-                _u4         = null;
+                _u1 = u1;
+                _u2 = u2;
+                _u3 = null;
+                _u4 = null;
                 _dimensions = 2;
             }
 
@@ -97,10 +97,10 @@ namespace Quantify.NET.Quantities.Units.Base
 
             public ConversionKey(object u1, object u2, object u3, object u4)
             {
-                _u1         = u1;
-                _u2         = u2;
-                _u3         = u3;
-                _u4         = u4;
+                _u1 = u1;
+                _u2 = u2;
+                _u3 = u3;
+                _u4 = u4;
                 _dimensions = 4;
             }
 
@@ -245,13 +245,13 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="prefixPower"></param>
         protected Unit(string abbreviation, string name, Rational128 factorToBase, Rational128 offsetToBase, bool isPrefixAllowed, TUnit? source = default, int prefixPower = 0)
         {
-            Abbreviation          = abbreviation;
-            Name                  = name;
+            Abbreviation = abbreviation;
+            Name = name;
             IsMetricPrefixAllowed = isPrefixAllowed;
-            PrefixPower           = prefixPower;
-            PrefixSource          = source ?? (TUnit)this;
-            FactorToBase          = factorToBase;
-            OffsetToBase          = offsetToBase;
+            PrefixPower = prefixPower;
+            PrefixSource = source ?? (TUnit)this;
+            FactorToBase = factorToBase;
+            OffsetToBase = offsetToBase;
         }
 
         /// <summary>
@@ -263,8 +263,8 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="conversionFromSI"></param>
         protected Unit(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
         {
-            Abbreviation          = abbreviation;
-            Name                  = name;
+            Abbreviation = abbreviation;
+            Name = name;
             IsMetricPrefixAllowed = false;
             PrefixSource = (TUnit)this;
 
@@ -280,17 +280,142 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <summary>
         /// Gets an immutable view of all currently registered units.
         /// </summary>
-        public static IReadOnlyList<TUnit> AllUnits
+        public static IReadOnlyList<TUnit> RegisteredUnits
         {
             get
             {
-                if (_allUnitsCache is not null)
+                if (_registeredUnitsCache is not null)
                 {
-                    return _allUnitsCache;
+                    return _registeredUnitsCache;
                 }
 
                 BuildUnitsCache();
-                return _allUnitsCache!;
+                return _registeredUnitsCache!;
+            }
+        }
+
+        /// <summary>
+        /// Enumerates all currently registered units.
+        /// </summary>
+        public static IEnumerable<TUnit> EnumerateUnits()
+        {
+            TUnit[] baseUnits;
+            lock (CustomUnitsLock)
+            {
+                baseUnits = TUnit.GetDeclaredUnits().Concat(CustomUnits).DistinctBy(u => u.Name).ToArray();
+            }
+
+            foreach (var unit in baseUnits)
+            {
+                yield return unit;
+            }
+
+            foreach (var unit in baseUnits.Where(u => u.IsMetricPrefixAllowed))
+            {
+                foreach (var prefix in MetricUnitPrefix.Prefixes.OrderBy(p => Math.Abs(p.Power)))
+                {
+                    if (unit.TryGetPrefixedUnit(prefix, out TUnit? prefixedUnit))
+                    {
+                        yield return prefixedUnit;
+                    }
+                }
+            }
+
+            foreach (var composite in Compositions.Value.OrderBy(c => c.Types.Length))
+            {
+                foreach (var args in GetArguments(composite.Types))
+                {
+                    var unit = (TUnit)composite.CreateMethod.Invoke(null, args)!;
+                    yield return unit;
+                }
+            }
+        }
+
+        private static IEnumerable<object[]> GetArguments(Type[] types)
+        {
+            var enumerators = new IEnumerator<object>?[types.Length];
+            var cachedUnits = new List<object>[types.Length];
+            var exhausted = new bool[types.Length];
+            var arguments = new object[types.Length];
+
+            try
+            {
+                for (var i = 0; i < types.Length; i++)
+                {
+                    var enumerator = EnumerateUnitsOfType(types[i]).GetEnumerator();
+                    enumerators[i] = enumerator;
+                    if (!enumerator.MoveNext())
+                    {
+                        yield break;
+                    }
+
+                    cachedUnits[i] = [enumerator.Current];
+                }
+
+                foreach (var permutation in Expand(0))
+                {
+                    yield return permutation;
+                }
+            }
+            finally
+            {
+                foreach (var enumerator in enumerators)
+                {
+                    enumerator?.Dispose();
+                }
+            }
+
+            IEnumerable<object[]> Expand(int dimension)
+            {
+                if (dimension == types.Length)
+                {
+                    yield return (object[])arguments.Clone();
+                    yield break;
+                }
+
+                var cache = cachedUnits[dimension];
+                var enumerator = enumerators[dimension]!;
+                for (var i = 0; ; i++)
+                {
+                    if (i == cache.Count)
+                    {
+                        if (exhausted[dimension])
+                        {
+                            yield break;
+                        }
+
+                        if (!enumerator.MoveNext())
+                        {
+                            exhausted[dimension] = true;
+                            yield break;
+                        }
+
+                        cache.Add(enumerator.Current);
+                    }
+
+                    arguments[dimension] = cache[i];
+                    foreach (var permutation in Expand(dimension + 1))
+                    {
+                        yield return permutation;
+                    }
+                }
+            }
+        }
+
+        private static IEnumerable<object> EnumerateUnitsOfType(Type unitType)
+        {
+            if (unitType == typeof(None))
+            {
+                // Single-component compositions (e.g. squared, cubed or reciprocal units) use None as placeholder for the absent component
+                yield return None.Unit;
+                yield break;
+            }
+            var unitsEnumerable = typeof(Unit<>).MakeGenericType(unitType).GetMethod(nameof(EnumerateUnits), BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) is MethodInfo unitsMethod
+                ? (IEnumerable<object>)unitsMethod.Invoke(null, null)!
+                : throw new InvalidOperationException($"Unit type {unitType.FullName} does not have a static EnumerateUnits method.");
+            foreach (var unit in unitsEnumerable)
+            {
+                yield return unit;
             }
         }
 
@@ -302,7 +427,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 BaseUnits.Value.CopyTo(units, 0);
                 CustomUnits.CopyTo(units, BaseUnits.Value.Length);
                 _unitsCache = units;
-                _allUnitsCache = Array.AsReadOnly((TUnit[])units.Clone());
+                _registeredUnitsCache = Array.AsReadOnly((TUnit[])units.Clone());
                 return units;
             }
         }
@@ -875,7 +1000,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
 
                 _unitsCache = null;
-                _allUnitsCache = null;
+                _registeredUnitsCache = null;
             }
 
             ArithmeticHelper.ClearSimplificationCache<TUnit>();

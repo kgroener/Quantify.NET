@@ -9,13 +9,16 @@ namespace Quantify.NET.SourceGenerator.Source
 #nullable enable
 
 using Quantify.NET.Extensions;
-using Quantify.NET.Quantities.Base;
-using Quantify.NET.Quantities.Units;
-using Quantify.NET.Quantities.Base.Contracts;
-using Quantify.NET.Values;
 using System;
+using System.Numerics;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Values;
 
 namespace #{NAMESPACE}#
 {
@@ -54,6 +57,12 @@ namespace #{NAMESPACE}#
         public static #{QUANTITY_TYPE}# Of(#{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit)
         {
             return new #{QUANTITY_TYPE}#(value, unit);
+        }
+
+        /// <inheritdoc />
+        public IQuantity<#{QUANTITY_VALUE}#> ConvertTo(IUnit unit)
+        {
+            return ConvertTo((#{QUANTITY_UNIT}#)unit);
         }
 
         /// <inheritdoc />
@@ -171,6 +180,18 @@ namespace #{NAMESPACE}#
         public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
             return this.TryFormat<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#, #{QUANTITY_UNIT}#, #{QUANTITY_DELTA}#, #{QUANTITY_DELTA_UNIT}#>(destination, out charsWritten, format, provider);
+        }
+
+        /// <inheritdoc />
+        public static IQuantity<T> Create<T>(T value, IUnit unit) where T : struct, IFloatingPoint<T>, IPowerFunctions<T>
+        {
+            return new #{QUANTITY_NAME}#<T>(value, (#{QUANTITY_UNIT}#)unit);
+        }
+
+        /// <inheritdoc />
+        public static IEnumerable<IUnit> EnumerateUnits()
+        {
+            return #{QUANTITY_UNIT}#.EnumerateUnits();
         }
 
         /// <inheritdoc />
@@ -900,7 +921,7 @@ namespace #{NAMESPACE}#
                 string getterName = "Get" + quantity.UnitName;
                 source.AppendLine();
                 source.AppendLine("            /// <summary>");
-                source.AppendLine($"            /// Converts the builder to a {quantity.GenericQuantityType}.");
+                source.AppendLine($"            /// Converts the builder to a {quantity.GenericQuantityType?.Replace('<', '{').Replace('>', '}')}.");
                 source.AppendLine("            /// </summary>");
                 source.AppendLine($"            public static implicit operator {quantity.GenericQuantityType}({node.ClassName}<TValue> builder)");
                 source.AppendLine("            {");
@@ -929,15 +950,22 @@ namespace #{NAMESPACE}#
                 else
                 {
                     source.AppendLine($"                if (_prefix == MetricUnitPrefix.None) return {path.UnitExpression};");
-                    if (path.PrefixedUnitExpressionFormat is not null)
+                    if (path.PrefixedUnitLookupExpression is not null)
                     {
-                        foreach (string prefix in MetricPrefixes)
-                        {
-                            source.AppendLine($"                if (_prefix == MetricUnitPrefix.{prefix}) return {string.Format(path.PrefixedUnitExpressionFormat, prefix)};");
-                        }
+                        source.AppendLine($"                return {path.PrefixedUnitLookupExpression};");
                     }
+                    else
+                    {
+                        if (path.PrefixedUnitExpressionFormat is not null)
+                        {
+                            foreach (string prefix in MetricPrefixes)
+                            {
+                                source.AppendLine($"                if (_prefix == MetricUnitPrefix.{prefix}) return {string.Format(path.PrefixedUnitExpressionFormat, prefix)};");
+                            }
+                        }
 
-                    source.AppendLine("                throw new InvalidOperationException(\"The selected unit does not support metric prefixes.\");");
+                        source.AppendLine("                throw new InvalidOperationException(\"The selected unit does not support metric prefixes.\");");
+                    }
                 }
                 source.AppendLine("            }");
             }
@@ -963,6 +991,9 @@ namespace #{NAMESPACE}#
             ];
             if (quantityNames.Length == 0)
             {
+                source.AppendLine($"{indentation}/// <summary>");
+                source.AppendLine($"{indentation}/// Gets a builder that continues building from {node.Name}.");
+                source.AppendLine($"{indentation}/// </summary>");
                 return;
             }
 
@@ -1090,6 +1121,109 @@ namespace #{NAMESPACE}#
                 .ToString();
 
             return source;
+        }
+
+        internal static string? GetQuantityListSource(IReadOnlyList<QuantityToGenerate> quantities)
+        {
+            StringBuilder source = new();
+
+            source.AppendLine("#nullable enable");
+            source.AppendLine();
+            source.AppendLine("using System;");
+            source.AppendLine("using System.Numerics;");
+            source.AppendLine("using System.Collections.Generic;");
+            source.AppendLine("using Quantify.NET.Quantities;");
+            source.AppendLine("using Quantify.NET.Quantities.Base.Contracts;");
+            source.AppendLine("using Quantify.NET.Quantities.Units.Base.Contracts;");
+            source.AppendLine();
+            source.AppendLine("namespace Quantify.NET.Quantities");
+            source.AppendLine("{");
+            source.AppendLine("    /// <summary>");
+            source.AppendLine("    /// Contains a list of all known quantities.");
+            source.AppendLine("    /// </summary>");
+            source.AppendLine("    public static class QuantityList");
+            source.AppendLine("    {");
+            source.AppendLine("        /// <summary>");
+            source.AppendLine("        /// Gets a list of all quantities.");
+            source.AppendLine("        /// </summary>");
+            source.AppendLine("        public static IReadOnlyList<Quantity> GetQuantities()");
+            source.AppendLine("        {");
+            source.AppendLine("            return new List<Quantity>");
+            source.AppendLine("            {");
+            foreach (var quantity in quantities)
+            {
+                source.AppendLine($"                new Quantity<{quantity.Name}>(\"{quantity.Name}\"),");
+            }
+            source.AppendLine("            };");
+            source.AppendLine("        }");
+            source.AppendLine("""
+                                       /// <summary>
+                                       /// 
+                                       /// </summary>
+                                       public abstract class Quantity
+                                       {
+                                           /// <summary>
+                                           /// Creates a new Quantity
+                                           /// </summary>
+                                           /// <param name="name"></param>
+                                           protected internal Quantity(string name)
+                                           {
+                                               Name = name;
+                                           }
+                                       
+                                           /// <summary>
+                                           /// The name of the quantity
+                                           /// </summary>
+                                           public string Name { get; }
+                                       
+                                           /// <summary>
+                                           /// Creates a new quantity with the specified backing value type
+                                           /// </summary>
+                                           /// <typeparam name="TValue"></typeparam>
+                                           /// <param name="value"></param>
+                                           /// <param name="unit"></param>
+                                           /// <returns></returns>
+                                           public abstract IQuantity<TValue> Create<TValue>(TValue value, IUnit unit) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>;
+                                           
+                                           /// <summary>
+                                           /// Gets a list of all units for this quantity
+                                           /// </summary>
+                                           public abstract IEnumerable<IUnit> EnumerateUnits();
+                                       }
+                                       
+                                       internal class Quantity<TQuantity> : Quantity where TQuantity : IQuantity
+                                       {
+                                           public Quantity(string name) : base(name)
+                                           {
+                                           }
+                                       
+                                           /// <summary>
+                                           /// Creates a quantity with the specified value and unit.   
+                                           /// </summary>
+                                           /// <typeparam name="TValue">The type of the quantity value.</typeparam>
+                                           /// <param name="value">The value of the quantity.</param>
+                                           /// <param name="unit">The unit of the quantity.</param>
+                                           /// <returns>A quantity with the specified value and unit.</returns>
+                                           public override IQuantity<TValue> Create<TValue>(TValue value, IUnit unit)
+                                           {
+                                               return TQuantity.Create(value, unit);
+                                           }
+
+                                           /// <summary>
+                                           /// Gets a list of all units for this quantity
+                                           /// </summary>
+                                           public override IEnumerable<IUnit> EnumerateUnits()
+                                           {
+                                               return TQuantity.EnumerateUnits();
+                                           }
+                                       }
+                              """);
+
+
+            source.AppendLine("    }");
+            source.AppendLine("}");
+
+            return source.ToString();
         }
     }
 }

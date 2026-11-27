@@ -16,6 +16,9 @@ namespace Quantify.NET.SourceGenerator
         private const string PrefixableAttributeMetadataName = "Quantify.NET.Attributes.PrefixableAttribute";
         private const string GeneratedUnitAttributeMetadataName = "Quantify.NET.Attributes.GeneratedUnitAttribute";
         private const string UnitContainerAttributeMetadataName = "Quantify.NET.Attributes.UnitContainerAttribute";
+        private const string NonCompositeUnitAttributeMetadataName = "Quantify.NET.Attributes.NonCompositeUnitAttribute";
+        private const string GeneratedCompositeUnitBuilderName = "CompositeUnitBuilder";
+        private const string PrefixableUnitMetadataName = "Quantify.NET.Quantities.Units.Base.Composition.PrefixableUnit`3";
         private const string PrefixedCompositeUnitBuilderMetadataName = "Quantify.NET.Quantities.Units.Base.Composition.PrefixedCompositeUnitBuilder`1";
         private const string UnitInterfaceMetadataName = "Quantify.NET.Quantities.Units.Base.Contracts.IUnit";
         private const int MaxBuilderPathLength = 8;
@@ -63,6 +66,12 @@ namespace Quantify.NET.SourceGenerator
             if (source is not null)
             {
                 spc.AddSource("QuantityBuilderExtensions.g.cs", SourceText.From(source, Encoding.UTF8));
+            }
+
+            source = Sources.GetQuantityListSource([.. quantities.Where(static q => q?.GenericQuantityType is not null).Select(static q => q!)]);
+            if (source is not null)
+            {
+                spc.AddSource("QuantityList.g.cs", SourceText.From(source, Encoding.UTF8));
             }
         }
 
@@ -159,16 +168,25 @@ namespace Quantify.NET.SourceGenerator
                 }
             }
 
-            // Builders emitted by the UnitGenerator are not visible here; the SIBaseUnit initializer provides their path.
-            string? canonicalPath = AddCanonicalPath(unitSymbol, paths);
-            ExpandPrefixedDenominatorPaths(compilation, unitSymbol, paths, canonicalPath);
+            // Builders emitted by the UnitGenerator are not visible here; the SIBaseUnit and BaseUnit initializers provide their paths
+            // (e.g. Kilo.Gram.Meter.Per.Second and Newton.Second for impulse).
+            foreach (string canonicalPropertyName in new[] { "SIBaseUnit", "BaseUnit" })
+            {
+                string? canonicalPath = AddCanonicalPath(unitSymbol, paths, canonicalPropertyName);
+                ExpandPrefixedDenominatorPaths(compilation, unitSymbol, paths, canonicalPath);
+            }
 
+            bool hasPrefixedUnitsLookup = DerivesFromPrefixableUnit(unitSymbol);
             foreach (QuantityBuilderPath path in paths.Values)
             {
                 bool isPrefixablePath = path.Segments.Length > 0 && IsPrefixableRoot(compilation, unitSymbol, path.Segments[0]);
                 if (isPrefixablePath)
                 {
                     path.PrefixedUnitExpressionFormat = $"{unitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}.{{0}}.{string.Join(".", path.Segments)}";
+                    if (hasPrefixedUnitsLookup)
+                    {
+                        path.PrefixedUnitLookupExpression = $"{unitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}.GetPrefixedUnits(_prefix).{string.Join(".", path.Segments)}";
+                    }
                 }
             }
 
@@ -188,8 +206,28 @@ namespace Quantify.NET.SourceGenerator
             Dictionary<string, QuantityBuilderPath> paths)
         {
             if (segments.Count >= MaxBuilderPathLength ||
-                builderType is not INamedTypeSymbol namedBuilderType ||
-                !IsTraversableBuilderType(unitSymbol, namedBuilderType) ||
+                builderType is not INamedTypeSymbol namedBuilderType)
+            {
+                return;
+            }
+
+            if (TryGetGeneratedCompositeUnitBuilder(namedBuilderType, out INamedTypeSymbol ownerUnit, out ITypeSymbol compositeUnit))
+            {
+                // Only expand the final step (e.g. Newton -> Second, Hour, ... for impulse). Expanding intermediate generated builders
+                // (e.g. Gram -> Meter -> Per -> Second) multiplies the unit counts of every dimension and explodes the generated source;
+                // those chains are covered by the canonical SIBaseUnit/BaseUnit paths instead.
+                if (SymbolEqualityComparer.Default.Equals(compositeUnit, unitSymbol))
+                {
+                    foreach (string unitName in GetComposableUnitNames(ownerUnit))
+                    {
+                        AddBuilderSegmentPaths(unitSymbol, unitName, compositeUnit, segments, visitedTypes, paths);
+                    }
+                }
+
+                return;
+            }
+
+            if (!IsTraversableBuilderType(unitSymbol, namedBuilderType) ||
                 !visitedTypes.Add(namedBuilderType))
             {
                 return;
@@ -197,20 +235,76 @@ namespace Quantify.NET.SourceGenerator
 
             foreach (IPropertySymbol property in GetPublicProperties(namedBuilderType, isStatic: false))
             {
-                segments.Add(property.Name);
-                if (SymbolEqualityComparer.Default.Equals(property.Type, unitSymbol))
-                {
-                    AddPath(unitSymbol, paths, [.. segments]);
-                }
-                else
-                {
-                    AddBuilderPropertyPaths(unitSymbol, property.Type, segments, visitedTypes, paths);
-                }
-
-                segments.RemoveAt(segments.Count - 1);
+                AddBuilderSegmentPaths(unitSymbol, property.Name, property.Type, segments, visitedTypes, paths);
             }
 
             visitedTypes.Remove(namedBuilderType);
+        }
+
+        private static void AddBuilderSegmentPaths(
+            INamedTypeSymbol unitSymbol,
+            string segment,
+            ITypeSymbol segmentType,
+            List<string> segments,
+            HashSet<ITypeSymbol> visitedTypes,
+            Dictionary<string, QuantityBuilderPath> paths)
+        {
+            segments.Add(segment);
+            if (SymbolEqualityComparer.Default.Equals(segmentType, unitSymbol))
+            {
+                AddPath(unitSymbol, paths, [.. segments]);
+            }
+            else
+            {
+                AddBuilderPropertyPaths(unitSymbol, segmentType, segments, visitedTypes, paths);
+            }
+
+            segments.RemoveAt(segments.Count - 1);
+        }
+
+        /// <summary>
+        /// Recognizes the nested <c>CompositeUnitBuilder&lt;..., TCompositeUnit&gt;</c> types the UnitGenerator emits for a [GeneratedUnit]
+        /// (e.g. <c>TimeUnit.CompositeUnitBuilder&lt;ForceUnit, ImpulseUnit&gt;</c>). They are not visible to this generator (error types),
+        /// but by contract expose a <c>TCompositeUnit</c> property for every composable unit of the owning unit (see <see cref="GetComposableUnitNames"/>).
+        /// </summary>
+        private static bool TryGetGeneratedCompositeUnitBuilder(
+            INamedTypeSymbol type,
+            out INamedTypeSymbol ownerUnit,
+            out ITypeSymbol compositeUnit)
+        {
+            if (type.TypeKind == TypeKind.Error &&
+                type.Name == GeneratedCompositeUnitBuilderName &&
+                type.TypeArguments.Length >= 2 &&
+                type.ContainingType is { } containingType &&
+                containingType.HasAttributeWithFullyQualifiedMetadataName(GeneratedUnitAttributeMetadataName))
+            {
+                ownerUnit = containingType;
+                compositeUnit = type.TypeArguments[type.TypeArguments.Length - 1];
+                return true;
+            }
+
+            ownerUnit = null!;
+            compositeUnit = null!;
+            return false;
+        }
+
+        /// <summary>
+        /// The units the UnitGenerator exposes on the composite builders of a unit (<c>IBase{Unit}s</c>): its directly declared
+        /// static unit properties, excluding <c>BaseUnit</c>/<c>SIBaseUnit</c>, [NonCompositeUnit] units and unit containers.
+        /// </summary>
+        private static IEnumerable<string> GetComposableUnitNames(INamedTypeSymbol ownerUnit)
+        {
+            foreach (ISymbol member in ownerUnit.GetMembers())
+            {
+                if (member is IPropertySymbol { IsStatic: true } property &&
+                    SymbolEqualityComparer.Default.Equals(property.ContainingType, ownerUnit) &&
+                    !property.Name.EndsWith("BaseUnit", StringComparison.Ordinal) &&
+                    property.Type.HasOrInheritsFromType(ownerUnit) &&
+                    !property.HasAttributeWithFullyQualifiedMetadataName(NonCompositeUnitAttributeMetadataName))
+                {
+                    yield return property.Name;
+                }
+            }
         }
 
         /// <summary>
@@ -226,11 +320,11 @@ namespace Quantify.NET.SourceGenerator
                 !IsPrefixBuilderType(type);
         }
 
-        private static string? AddCanonicalPath(INamedTypeSymbol unitSymbol, Dictionary<string, QuantityBuilderPath> paths)
+        private static string? AddCanonicalPath(INamedTypeSymbol unitSymbol, Dictionary<string, QuantityBuilderPath> paths, string propertyName)
         {
-            foreach (IPropertySymbol siBaseUnit in unitSymbol.GetMembers("SIBaseUnit").OfType<IPropertySymbol>())
+            foreach (IPropertySymbol canonicalUnit in unitSymbol.GetMembers(propertyName).OfType<IPropertySymbol>())
             {
-                foreach (SyntaxReference syntaxReference in siBaseUnit.DeclaringSyntaxReferences)
+                foreach (SyntaxReference syntaxReference in canonicalUnit.DeclaringSyntaxReferences)
                 {
                     if (syntaxReference.GetSyntax() is not PropertyDeclarationSyntax declaration)
                     {
@@ -540,6 +634,28 @@ namespace Quantify.NET.SourceGenerator
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Whether the unit inherits <c>PrefixableUnit.GetPrefixedUnits</c>. The base type of a [GeneratedUnit] is emitted by the
+        /// UnitGenerator (not visible here), but always is <c>PrefixableUnit&lt;...&gt;</c>.
+        /// </summary>
+        private static bool DerivesFromPrefixableUnit(INamedTypeSymbol unitSymbol)
+        {
+            if (unitSymbol.HasAttributeWithFullyQualifiedMetadataName(GeneratedUnitAttributeMetadataName))
+            {
+                return true;
+            }
+
+            for (INamedTypeSymbol? current = unitSymbol.BaseType; current is not null; current = current.BaseType)
+            {
+                if (current.OriginalDefinition.HasFullyQualifiedMetadataName(PrefixableUnitMetadataName))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool IsPrefixBuilderType(ITypeSymbol type)

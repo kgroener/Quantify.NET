@@ -224,6 +224,18 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("Impulse_GramMeterPerSecond_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse<double>)Value.Kilo.Gram.Meter.Per.Second), Q.Impulse<double>.Of(Value, U.ImpulseUnit.Kilo.Gram.Meter.Per.Second))
                 .SetName("Impulse_Kilo_GramMeterPerSecond_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse<double>)Value.Newton.Second), Q.Impulse<double>.Of(Value, U.ImpulseUnit.Newton.Second))
+                .SetName("Impulse_NewtonSecond_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse<double>)Value.Kilo.Newton.Second), Q.Impulse<double>.Of(Value, U.ImpulseUnit.Kilo.Newton.Second))
+                .SetName("Impulse_Kilo_NewtonSecond_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse<double>)Value.Dyne.Second), Q.Impulse<double>.Of(Value, U.ImpulseUnit.Dyne.Second))
+                .SetName("Impulse_DyneSecond_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse<double>)Value.Kilo.Dyne.Second), Q.Impulse<double>.Of(Value, U.ImpulseUnit.Kilo.Dyne.Second))
+                .SetName("Impulse_Kilo_DyneSecond_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse<double>)Value.Kip.Second), Q.Impulse<double>.Of(Value, U.ImpulseUnit.Kip.Second))
+                .SetName("Impulse_KipSecond_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse<double>)Value.PoundForce.Hour), Q.Impulse<double>.Of(Value, U.ImpulseUnit.PoundForce.Hour))
+                .SetName("Impulse_PoundForceHour_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Inductance<double>)Value.Henry), Q.Inductance<double>.Of(Value, U.InductanceUnit.Henry))
                 .SetName("Inductance_Henry_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Inductance<double>)Value.Kilo.Henry), Q.Inductance<double>.Of(Value, U.InductanceUnit.Kilo.Henry))
@@ -402,6 +414,12 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("Torque_GramMeterSquaredPerSecondSquared_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Torque<double>)Value.Kilo.Gram.Meter.Squared.Per.Second.Squared), Q.Torque<double>.Of(Value, U.TorqueUnit.Kilo.Gram.Meter.Squared.Per.Second.Squared))
                 .SetName("Torque_Kilo_GramMeterSquaredPerSecondSquared_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Torque<double>)Value.Newton.Meter), Q.Torque<double>.Of(Value, U.TorqueUnit.Newton.Meter))
+                .SetName("Torque_NewtonMeter_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity<double>)Value.Foot.Per.Minute), Q.Velocity<double>.Of(Value, U.VelocityUnit.Foot.Per.Minute))
+                .SetName("Velocity_FootPerMinute_Generic");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity<double>)Value.Kilo.Meter.Per.Hour), Q.Velocity<double>.Of(Value, U.VelocityUnit.Kilo.Meter.Per.Hour))
+                .SetName("Velocity_Kilo_MeterPerHour_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity<double>)Value.Meter.Per.Second), Q.Velocity<double>.Of(Value, U.VelocityUnit.Meter.Per.Second))
                 .SetName("Velocity_MeterPerSecond_Generic");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity<double>)Value.Kilo.Meter.Per.Second), Q.Velocity<double>.Of(Value, U.VelocityUnit.Kilo.Meter.Per.Second))
@@ -644,6 +662,18 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("Impulse_GramMeterPerSecond_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse)Value.Kilo.Gram.Meter.Per.Second), Q.Impulse.Of(Value, U.ImpulseUnit.Kilo.Gram.Meter.Per.Second))
                 .SetName("Impulse_Kilo_GramMeterPerSecond_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse)Value.Newton.Second), Q.Impulse.Of(Value, U.ImpulseUnit.Newton.Second))
+                .SetName("Impulse_NewtonSecond_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse)Value.Kilo.Newton.Second), Q.Impulse.Of(Value, U.ImpulseUnit.Kilo.Newton.Second))
+                .SetName("Impulse_Kilo_NewtonSecond_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse)Value.Dyne.Second), Q.Impulse.Of(Value, U.ImpulseUnit.Dyne.Second))
+                .SetName("Impulse_DyneSecond_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse)Value.Kilo.Dyne.Second), Q.Impulse.Of(Value, U.ImpulseUnit.Kilo.Dyne.Second))
+                .SetName("Impulse_Kilo_DyneSecond_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse)Value.Kip.Second), Q.Impulse.Of(Value, U.ImpulseUnit.Kip.Second))
+                .SetName("Impulse_KipSecond_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Impulse)Value.PoundForce.Hour), Q.Impulse.Of(Value, U.ImpulseUnit.PoundForce.Hour))
+                .SetName("Impulse_PoundForceHour_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Inductance)Value.Henry), Q.Inductance.Of(Value, U.InductanceUnit.Henry))
                 .SetName("Inductance_Henry_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Inductance)Value.Kilo.Henry), Q.Inductance.Of(Value, U.InductanceUnit.Kilo.Henry))
@@ -822,6 +852,12 @@ namespace Quantify.NET.Tests.Extensions
                 .SetName("Torque_GramMeterSquaredPerSecondSquared_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Torque)Value.Kilo.Gram.Meter.Squared.Per.Second.Squared), Q.Torque.Of(Value, U.TorqueUnit.Kilo.Gram.Meter.Squared.Per.Second.Squared))
                 .SetName("Torque_Kilo_GramMeterSquaredPerSecondSquared_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Torque)Value.Newton.Meter), Q.Torque.Of(Value, U.TorqueUnit.Newton.Meter))
+                .SetName("Torque_NewtonMeter_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity)Value.Foot.Per.Minute), Q.Velocity.Of(Value, U.VelocityUnit.Foot.Per.Minute))
+                .SetName("Velocity_FootPerMinute_Default");
+            yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity)Value.Kilo.Meter.Per.Hour), Q.Velocity.Of(Value, U.VelocityUnit.Kilo.Meter.Per.Hour))
+                .SetName("Velocity_Kilo_MeterPerHour_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity)Value.Meter.Per.Second), Q.Velocity.Of(Value, U.VelocityUnit.Meter.Per.Second))
                 .SetName("Velocity_MeterPerSecond_Default");
             yield return new TestCaseData((System.Func<object>)(() => (Q.Velocity)Value.Kilo.Meter.Per.Second), Q.Velocity.Of(Value, U.VelocityUnit.Kilo.Meter.Per.Second))

@@ -950,15 +950,22 @@ namespace #{NAMESPACE}#
                 else
                 {
                     source.AppendLine($"                if (_prefix == MetricUnitPrefix.None) return {path.UnitExpression};");
-                    if (path.PrefixedUnitExpressionFormat is not null)
+                    if (path.PrefixedUnitLookupExpression is not null)
                     {
-                        foreach (string prefix in MetricPrefixes)
-                        {
-                            source.AppendLine($"                if (_prefix == MetricUnitPrefix.{prefix}) return {string.Format(path.PrefixedUnitExpressionFormat, prefix)};");
-                        }
+                        source.AppendLine($"                return {path.PrefixedUnitLookupExpression};");
                     }
+                    else
+                    {
+                        if (path.PrefixedUnitExpressionFormat is not null)
+                        {
+                            foreach (string prefix in MetricPrefixes)
+                            {
+                                source.AppendLine($"                if (_prefix == MetricUnitPrefix.{prefix}) return {string.Format(path.PrefixedUnitExpressionFormat, prefix)};");
+                            }
+                        }
 
-                    source.AppendLine("                throw new InvalidOperationException(\"The selected unit does not support metric prefixes.\");");
+                        source.AppendLine("                throw new InvalidOperationException(\"The selected unit does not support metric prefixes.\");");
+                    }
                 }
                 source.AppendLine("            }");
             }

@@ -255,6 +255,92 @@ The unit format (`{U:...}` or the part after `|`) accepts the following flags, w
 
 can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`).
 
+#### Localized unit names
+
+The format provider determines the language of full unit names (`n`); abbreviations are culture-independent and never localized. The localizer for a culture is resolved as follows:
+
+1. A `UnitFormatInfo` passed as format provider (or returned by its `GetFormat`) is used as is.
+2. Otherwise a localizer registered via `UnitFormatInfo.Register` for the culture, or for the nearest parent culture, is used.
+3. Otherwise `DefaultUnitNameLocalizer.ForCulture` provides the built-in names from the resource file of the culture, or of the nearest parent culture that has one (e.g. `nl-BE` uses `nl`).
+4. Without a resource file (and always for `CultureInfo.InvariantCulture`) the built-in English names are used.
+
+Built-in languages:
+
+|Culture|Resource file|Example
+|-|-|-
+|`nl` or derived cultures (e.g. `nl-NL`, `nl-BE`)|`nl.resx`|`kilometer per uur`, `meter per seconde kwadraat`, `kubieke meter`, `kilo-ohm`
+
+```csharp
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using Quantify.NET.Globalization;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
+
+var acceleration = Acceleration.Of(9.81, AccelerationUnit.Meter.Per.Second.Squared);
+acceleration.ToString("|n", new CultureInfo("nl-NL")); // "9,81 meter per seconde kwadraat"
+acceleration.ToString("|n", CultureInfo.InvariantCulture); // "9.81 meter per second squared"
+
+// Dutch names with other number formatting, for a single call
+var dutchNames = new UnitFormatInfo(CultureInfo.InvariantCulture, DefaultUnitNameLocalizer.ForCulture(new CultureInfo("nl-NL")));
+acceleration.ToString("|n", dutchNames); // "9.81 meter per seconde kwadraat"
+
+// Use the nl-NL names for en-US as well
+UnitFormatInfo.Register(new CultureInfo("en-US"), DefaultUnitNameLocalizer.ForCulture(new CultureInfo("nl-NL")));
+```
+
+##### Adding a built-in language
+
+The built-in languages are resource files in `Quantify.NET/Globalization/Resources`, named after the culture (e.g. `nl.resx`, `nl-NL.resx`) and embedded in the Quantify.NET assembly, so no satellite assemblies are needed. To add a language, add a `{culture}.resx` file there; `DefaultUnitNameLocalizer` builds all prefixed and composite names from the following entries:
+
+|Key|Description|Example (`nl-NL`)
+|-|-|-
+|`{UnitType}.{Property}`|Name of a declared unit (see `SimpleUnitName.Key`), e.g. `LengthUnit.Meter`, `VolumeUnit.Imperial.Gallon`, or `EnergyUnit.Foe@B` for a named alias|`TimeUnit.Hour` = `uur`
+|`Prefix.{prefix}`|Name of a metric or binary prefix, keyed by the English name|`Prefix.kilo` = `kilo`
+|`Per`|Word introducing the denominator|`per`
+|`Power{n}.Suffix`, `PowerN.Suffix`|Words written after a unit raised to power `n`; `PowerN` is the fallback with `{0}` for the power|`Power2.Suffix` = `kwadraat`, `PowerN.Suffix` = `tot de macht {0}`
+|`Power{n}.Prefix`, `PowerN.Prefix`|Word written before a unit raised to power `n`, for terms written with a prefix (e.g. `cubic meter`); without it the suffix is used|`Power3.Prefix` = `kubieke`
+|`PowerStyle.{UnitType}`|Forces `Prefix` or `Suffix` powers for all terms of a unit type|`PowerStyle.LengthUnit` = `Prefix` (`vierkante meter`)
+|`DefaultCompoundCharacter`|Written between consecutive single-word units in the numerator; a space when omitted|empty (`newtonmeter`)
+|`HyphenateCharacterCompounds`|`;`-separated letter pairs that get a hyphen when they meet at a compound boundary (case and diacritics are ignored)|`aa;ae;...;uu` (`kilo-ohm`, `ampère-uur`)
+
+Each resource file is self-contained: a file for a specific culture (e.g. `nl-NL.resx`) does not inherit entries from its parent culture's file. Entries that are missing fall back to the English names and grammar.
+
+##### Custom localizers
+
+To add or replace a language in your own application, register a localizer for a culture via `UnitFormatInfo.Register`; this takes precedence over the built-in resource files, and `UnitFormatInfo.Unregister` removes it again. 
+The easiest way to add a localizer is by creating a custom resource file and passing it to `DefaultUnitNameLocalizer.FromResource`,
+Alternatively, you can implement your own localizer by subclassing `UnitNameLocalizer` or implementing `IUnitNameLocalizer` directly. The following example shows how to derive from `UnitNameLocalizer`. 
+It builds names from the structure of each unit (`IUnit.NameParts`), so you only translate the declared units and the prefixes; prefixed and composite units (e.g. `kilometer per hour`) are composed automatically. 
+Everything that is not overridden falls back to English:
+
+```csharp
+sealed class GermanUnitNames : UnitNameLocalizer
+{
+    // Declared units are identified by a stable key: "{UnitType}.{Property}", e.g. "LengthUnit.Meter"
+    protected override bool TryGetDeclaredName(string key, [NotNullWhen(true)] out string? name)
+    {
+        name = key switch
+        {
+            "TimeUnit.Second" => "Sekunde",
+            "TimeUnit.Hour" => "Stunde",
+            _ => null
+        };
+        return name is not null;
+    }
+
+    // Grammar of composite units: the word for "per" and powers written after ("squared") or before ("cubic") the unit
+    protected override string PerWord => "pro";
+    protected override string GetPowerSuffix(uint power) => power == 2 ? "zum Quadrat" : $"hoch {power}";
+}
+
+UnitFormatInfo.Register(new CultureInfo("de"), new GermanUnitNames());
+
+acceleration.ToString("|n", new CultureInfo("de-DE")); // "9,81 meter pro Sekunde zum Quadrat"
+```
+
+Override `GetPrefixName` to translate metric and binary prefixes (`kilo`, `kibi`, ...), `GetPrefixedName` or `GetTermName` to change how prefixes and powers are combined with a unit, or `GetCompositeName` for a completely different word order. For full control, implement `IUnitNameLocalizer` directly. `IUnit.NameParts` describes each name as a `SimpleUnitName` (declared or custom unit, with its key), a `PrefixedUnitName` (prefix + unit) or a `CompositeUnitName` (units with their powers, negative in the denominator).
+
 ### JSON serialization
 
 Register the System.Text.Json converters once on your options:

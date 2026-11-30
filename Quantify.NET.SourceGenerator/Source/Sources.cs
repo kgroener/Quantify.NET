@@ -434,6 +434,12 @@ namespace #{NAMESPACE}#
             return false;
         }
 
+        static string? IUnitMetadata<#{UNIT_NAME}#>.GetDeclaredUnitKey(#{UNIT_NAME}# unit)
+        {
+            #{DECLARED_UNIT_KEYS}#
+            return null;
+        }
+
         /// <summary>
         ///     Explicitly converts a string to a unit using invariant culture.
         /// </summary>
@@ -1082,18 +1088,33 @@ namespace #{NAMESPACE}#
 
             var unitsStringBuilder = new StringBuilder();
             var declaredUnitParser = new StringBuilder();
+            var declaredUnitKeys = new StringBuilder();
             var parserIndex = 0;
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
                 AppendUnit(u);
+                AppendKey(u, $"{unit.Name}.{u}");
+
                 foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
                 {
                     string aliasName = name != null ? $"\"{name}\"" : "null";
                     AppendUnit($"{u}.GetAlias(\"{abbreviation}\", {aliasName})");
+
+                    // Aliases without a name share the name of the aliased unit
+                    if (name != null)
+                    {
+                        AppendKey($"{u}.GetAlias(\"{abbreviation}\", {aliasName})", $"{unit.Name}.{u}@{abbreviation}");
+                    }
                 }
 
                 unitsStringBuilder.AppendLine().Append("                ");
+            }
+
+            void AppendKey(string expression, string key)
+            {
+                // Units carrying their own name parts (e.g. binary prefixed units) never reach this lookup
+                declaredUnitKeys.AppendLine($"if (ReferenceEquals(unit, {expression})) return \"{key}\";").Append("            ");
             }
 
             void AppendUnit(string expression)
@@ -1118,6 +1139,7 @@ namespace #{NAMESPACE}#
                 .Replace("#{PREFIXABLE_UNIT_IMPLEMENTATIONS}#", prefixableUnitImplementations.ToString())
                 .Replace("#{UNITS}#", unitsStringBuilder.ToString())
                 .Replace("#{DECLARED_UNIT_PARSER}#", declaredUnitParser.ToString())
+                .Replace("#{DECLARED_UNIT_KEYS}#", declaredUnitKeys.ToString())
                 .ToString();
 
             return source;

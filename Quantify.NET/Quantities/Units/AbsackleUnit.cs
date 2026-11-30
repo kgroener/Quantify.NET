@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -47,11 +48,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁶";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new AbsackleUnit(
+                    abr => UnitName.Of(lengthUnit).And(timeUnit, 6).Build(unitName => new AbsackleUnit(
                         abr,
-                        $"{lengthUnit.Name} {timeUnit.Name} to the sixth power",
+                        unitName,
                         lengthUnit.FactorToBase * (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)
-                        ));
+                        )));
             });
         }
 

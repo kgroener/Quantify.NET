@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -53,7 +54,7 @@ namespace Quantify.NET.Quantities.Units
         public static CurvatureUnit CreateFrom(LengthUnit length)
         {
             var abbreviation = $"{length.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new CurvatureUnit(abr, $"per {length.Name}", 1 / length.FactorToBase, false));
+            return GetOrAdd(abbreviation, abr => UnitName.Per(length).Build(unitName => new CurvatureUnit(abr, unitName, 1 / length.FactorToBase, false)));
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -91,11 +92,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{magneticFluxUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new MagneticFluxDensityUnit(
+                    abr => UnitName.Of(magneticFluxUnit).Per(areaUnit).Build(unitName => new MagneticFluxDensityUnit(
                         abr,
-                        $"{magneticFluxUnit.Name} per {areaUnit.Name}",
+                        unitName,
                         magneticFluxUnit.FactorToBase / areaUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -112,11 +113,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{magneticFluxUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new MagneticFluxDensityUnit(
+                    abr => UnitName.Of(magneticFluxUnit).Per(lengthUnit, 2).Build(unitName => new MagneticFluxDensityUnit(
                         abr,
-                        $"{magneticFluxUnit.Name} per {lengthUnit.Name} squared",
+                        unitName,
                         magneticFluxUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -145,11 +146,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻².{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new MagneticFluxDensityUnit(
+                    abr => UnitName.Of(component1).Per(component2, 2).And(component3).Build(unitName => new MagneticFluxDensityUnit(
                         abr,
-                        $"{component1.Name} per {component2.Name} squared {component3.Name}",
+                        unitName,
                         component1.FactorToBase / (component2.FactorToBase * component2.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

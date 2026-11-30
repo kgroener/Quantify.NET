@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -93,11 +94,11 @@ namespace Quantify.NET.Quantities.Units
 
             var abbreviation = $"{inductance.Abbreviation}⁻¹";
             return GetOrAdd(abbreviation, 
-                abr => new MagneticReluctanceUnit(
+                abr => UnitName.Per(inductance).Build(unitName => new MagneticReluctanceUnit(
                     abr, 
-                    $"per {inductance.Name}", 
+                    unitName, 
                     1 / inductance.FactorToBase,
-                    false));
+                    false)));
         }
 
         /// <summary>
@@ -115,11 +116,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻².{component1.Abbreviation}².{component2.Abbreviation}²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new MagneticReluctanceUnit(
+                    abr => UnitName.Of(component1, 2).And(component2, 2).Per(component3).And(component4, 2).Build(unitName => new MagneticReluctanceUnit(
                         abr,
-                        $"{component1.Name} squared {component2.Name} squared per {component3.Name} {component4.Name} squared",
+                        unitName,
                         (component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase) / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

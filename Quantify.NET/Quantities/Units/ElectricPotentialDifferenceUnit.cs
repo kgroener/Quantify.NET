@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
@@ -106,11 +107,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{energyUnit.Abbreviation}.{electricChargeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricPotentialDifferenceUnit(
+                    abr => UnitName.Of(energyUnit).Per(electricChargeUnit).Build(unitName => new ElectricPotentialDifferenceUnit(
                         abr,
-                        $"{energyUnit.Name} per {electricChargeUnit.Name}",
+                        unitName,
                         energyUnit.FactorToBase / electricChargeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -130,11 +131,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricPotentialDifferenceUnit(
+                    abr => UnitName.Of(component1).And(component2, 2).Per(component3, 3).And(component4).Build(unitName => new ElectricPotentialDifferenceUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} squared per {component3.Name} cubed {component4.Name}",
+                        unitName,
                         (component1.FactorToBase * component2.FactorToBase * component2.FactorToBase) / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

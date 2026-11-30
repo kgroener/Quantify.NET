@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -99,11 +100,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{angleUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new AngularFrequencyUnit(
+                    abr => UnitName.Of(angleUnit).Per(timeUnit).Build(unitName => new AngularFrequencyUnit(
                         abr,
-                        $"{angleUnit.Name} per {timeUnit.Name}",
+                        unitName,
                         angleUnit.FactorToBase / timeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

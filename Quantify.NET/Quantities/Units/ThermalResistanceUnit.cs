@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -90,11 +91,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{temperatureUnit.Abbreviation}.{powerUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ThermalResistanceUnit(
+                    abr => UnitName.Of(temperatureUnit).Per(powerUnit).Build(unitName => new ThermalResistanceUnit(
                         abr,
-                        $"{temperatureUnit.Name} per {powerUnit.Name}",
+                        unitName,
                         temperatureUnit.FactorToBase / powerUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

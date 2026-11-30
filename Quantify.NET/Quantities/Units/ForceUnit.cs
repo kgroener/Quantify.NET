@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -173,11 +174,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{massUnit.Abbreviation}.{accelerationUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ForceUnit(
+                    abr => UnitName.Of(massUnit).And(accelerationUnit).Build(unitName => new ForceUnit(
                         abr,
-                        $"{massUnit.Name} {accelerationUnit.Name}",
+                        unitName,
                         massUnit.FactorToBase * accelerationUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

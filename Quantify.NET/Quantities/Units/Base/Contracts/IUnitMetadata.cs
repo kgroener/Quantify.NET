@@ -83,5 +83,14 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
             result = default;
             return false;
         }
+
+        /// <summary>
+        /// Gets the stable key (e.g. <c>LengthUnit.Meter</c>) of a declared unit, used to localize its name.
+        /// </summary>
+        /// <returns>The key, or <see langword="null"/> when the unit is not a declared unit.</returns>
+        internal static virtual string? GetDeclaredUnitKey(TUnit unit)
+        {
+            return null;
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -100,11 +101,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricChargeUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricChargeDensityUnit(
+                    abr => UnitName.Of(electricChargeUnit).Per(lengthUnit, 3).Build(unitName => new ElectricChargeDensityUnit(
                         abr,
-                        $"{electricChargeUnit.Name} per {lengthUnit.Name} cubed",
+                        unitName,
                         electricChargeUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase * lengthUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -126,11 +127,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricChargeUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricChargeDensityUnit(
+                    abr => UnitName.Of(electricChargeUnit).Per(volumeUnit).Build(unitName => new ElectricChargeDensityUnit(
                         abr,
-                        $"{electricChargeUnit.Name} per {volumeUnit.Name}",
+                        unitName,
                         electricChargeUnit.FactorToBase / volumeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -148,11 +149,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricChargeDensityUnit(
+                    abr => UnitName.Of(component1).And(component2).Per(component3, 3).Build(unitName => new ElectricChargeDensityUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} per {component3.Name} cubed",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -175,11 +176,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricChargeDensityUnit(
+                    abr => UnitName.Of(component1).And(component2).Per(component3).Build(unitName => new ElectricChargeDensityUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

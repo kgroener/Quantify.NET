@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
@@ -39,10 +40,10 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new JerkUnit(
+                    abr => UnitName.Of(lengthUnit).Per(timeUnit, 3).Build(unitName => new JerkUnit(
                         abr,
-                        $"{lengthUnit.Name} per {timeUnit.Name} cubed",
-                        lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+                        unitName,
+                        lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase))));
             });
         }
 

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Quantify.NET.Extensions;
+using Quantify.NET.Globalization;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
@@ -13,7 +15,7 @@ namespace Quantify.NET.Quantities.Units.Base
     /// Supported flags (can be combined, e.g. "af"):
     /// <list type="bullet">
     /// <item><c>u</c> - abbreviation (default), e.g. <c>m.s⁻²</c></item>
-    /// <item><c>n</c> - full unit name, e.g. <c>meter per second squared</c></item>
+    /// <item><c>n</c> - full unit name, e.g. <c>meter per second squared</c> (localized, see <see cref="Quantify.NET.Globalization.UnitFormatInfo"/>)</item>
     /// <item><c>a</c> - plain ASCII, e.g. <c>m.s^-2</c> (µ is written as u)</item>
     /// <item><c>f</c> - fraction (non-reciprocal) notation, e.g. <c>m/s²</c> or <c>kg/(m.s²)</c></item>
     /// <item><c>d</c> - use a middle dot (·) as separator, e.g. <c>kg·m²</c></item>
@@ -24,16 +26,31 @@ namespace Quantify.NET.Quantities.Units.Base
     {
         private const string SuperscriptDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
-        public static string Format(string abbreviation, string name, ReadOnlySpan<char> format)
+        /// <summary>
+        /// Determines whether the (non-empty) format results in the full unit name instead of a formatted abbreviation.
+        /// </summary>
+        public static bool IsNameFormat(ReadOnlySpan<char> format)
+        {
+            return format.Contains('n') || format.Contains('N') || format.IndexOfAny(['u', 'a', 'A', 'f', 'F', 'd', 'D', '*']) < 0;
+        }
+
+        /// <summary>
+        /// Formats the unit's full name, localized for the given format provider.
+        /// </summary>
+        public static string FormatName(IUnit unit, IFormatProvider? provider)
+        {
+            var localizer = UnitFormatInfo.GetNameLocalizer(provider);
+            return ReferenceEquals(localizer, DefaultUnitNameLocalizer.Invariant) ? unit.Name : localizer.GetName(unit);
+        }
+
+        /// <summary>
+        /// Formats the abbreviation according to the abbreviation format flags.
+        /// </summary>
+        public static string Format(string abbreviation, ReadOnlySpan<char> format)
         {
             if (format.IsEmpty)
             {
                 return abbreviation;
-            }
-
-            if (format.Contains('n') || format.Contains('N'))
-            {
-                return name;
             }
 
             bool ascii = format.Contains('a') || format.Contains('A');

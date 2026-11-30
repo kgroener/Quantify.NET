@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -65,11 +66,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{pressureUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PressureGradientUnit(
+                    abr => UnitName.Of(pressureUnit).Per(lengthUnit).Build(unitName => new PressureGradientUnit(
                         abr,
-                        $"{pressureUnit.Name} per {lengthUnit.Name}",
+                        unitName,
                         pressureUnit.FactorToBase / lengthUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -64,11 +65,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new RadianceUnit(
+                    abr => UnitName.Of(component1).Per(component2).Per(component3, 2).Build(unitName => new RadianceUnit(
                         abr,
-                        $"{component1.Name} per {component2.Name} per {component3.Name} squared",
+                        unitName,
                         component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

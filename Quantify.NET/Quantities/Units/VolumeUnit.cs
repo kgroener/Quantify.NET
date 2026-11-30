@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
@@ -110,11 +111,11 @@ namespace Quantify.NET.Quantities.Units
             var abbreviation = $"{length.Abbreviation}³";
             return GetOrAdd(
                 abbreviation,
-                abr => new VolumeUnit(
+                abr => UnitName.Cubic(length).Build(unitName => new VolumeUnit(
                     abr,
-                    $"cubic {length.Name}",
+                    unitName,
                     length.FactorToBase * length.FactorToBase * length.FactorToBase,
-                    false));
+                    false)));
         }
 
         

@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System;
@@ -76,11 +77,11 @@ namespace Quantify.NET.Quantities.Units
             var abbreviation = $"{angle.Abbreviation}²";
             return GetOrAdd(
                 abbreviation,
-                abr => new SolidAngleUnit(
+                abr => UnitName.Of(angle, 2).Build(unitName => new SolidAngleUnit(
                     abr,
-                    $"{angle.Name} squared",
+                    unitName,
                     angle.FactorToBase * angle.FactorToBase,
-                    false));
+                    false)));
         }
 
         static ICompositeUnit<None, AngleUnit> ICompositeUnit<None, AngleUnit>.CreateFrom(None unit1, AngleUnit unit2)

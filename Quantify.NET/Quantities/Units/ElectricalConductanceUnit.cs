@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base;
 using System.Diagnostics.CodeAnalysis;
@@ -105,11 +106,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻².{component1.Abbreviation}³.{component2.Abbreviation}²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricalConductanceUnit(
+                    abr => UnitName.Of(component1, 3).And(component2, 2).Per(component3).And(component4, 2).Build(unitName => new ElectricalConductanceUnit(
                         abr,
-                        $"{component1.Name} cubed {component2.Name} squared per {component3.Name} {component4.Name} squared",
+                        unitName,
                          component1.FactorToBase * component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

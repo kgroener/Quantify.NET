@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -69,7 +70,7 @@ namespace Quantify.NET.Quantities.Units
         public static FrequencyUnit CreateFrom(TimeUnit time)
         {
             var abbreviation = $"{time.Abbreviation}⁻¹";
-            return GetOrAdd(abbreviation, abr => new FrequencyUnit(abr, $"per {time.Name}", 1 / time.FactorToBase, false));
+            return GetOrAdd(abbreviation, abr => UnitName.Per(time).Build(unitName => new FrequencyUnit(abr, unitName, 1 / time.FactorToBase, false)));
         }
     }
 }

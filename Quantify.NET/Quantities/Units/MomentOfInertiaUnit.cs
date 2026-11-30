@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -51,11 +52,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{massUnit.Abbreviation}.{lengthUnit.Abbreviation}�";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new MomentOfInertiaUnit(
+                    abr => UnitName.Of(massUnit).And(lengthUnit, 2).Build(unitName => new MomentOfInertiaUnit(
                         abr,
-                        $"{massUnit.Name} {lengthUnit.Name} squared",
+                        unitName,
                         massUnit.FactorToBase * lengthUnit.FactorToBase * lengthUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

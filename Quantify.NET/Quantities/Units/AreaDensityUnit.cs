@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -47,11 +48,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{massUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new AreaDensityUnit(
+                    abr => UnitName.Of(massUnit).Per(lengthUnit, 2).Build(unitName => new AreaDensityUnit(
                         abr,
-                        $"{massUnit.Name} per {lengthUnit.Name} squared",
+                        unitName,
                         massUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -73,11 +74,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{massUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new AreaDensityUnit(
+                    abr => UnitName.Of(massUnit).Per(areaUnit).Build(unitName => new AreaDensityUnit(
                         abr,
-                        $"{massUnit.Name} per {areaUnit.Name}",
+                        unitName,
                         massUnit.FactorToBase / areaUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

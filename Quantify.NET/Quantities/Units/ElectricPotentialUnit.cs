@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -93,11 +94,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{energyUnit.Abbreviation}.{electricChargeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricPotentialUnit(
+                    abr => UnitName.Of(energyUnit).Per(electricChargeUnit).Build(unitName => new ElectricPotentialUnit(
                         abr,
-                        $"{energyUnit.Name} per {electricChargeUnit.Name}",
+                        unitName,
                         energyUnit.FactorToBase / electricChargeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -116,11 +117,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricPotentialUnit(
+                    abr => UnitName.Of(component1).And(component2, 2).Per(component3, 3).And(component4).Build(unitName => new ElectricPotentialUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} squared per {component3.Name} cubed {component4.Name}",
+                        unitName,
                         (component1.FactorToBase * component2.FactorToBase * component2.FactorToBase) / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -141,18 +142,18 @@ namespace Quantify.NET.Quantities.Units
                     {
                         if (powerUnit.FactorToBase == 0)
                         {
-                            return new ElectricPotentialUnit(
+                            return UnitName.Of(powerUnit).Per(electricCurrentUnit).Build(unitName => new ElectricPotentialUnit(
                             abr,
-                            $"{powerUnit.Name} per {electricCurrentUnit.Name}",
+                            unitName,
                             v => powerUnit.Convert((v * electricCurrentUnit.FactorToBase), PowerUnit.SIBaseUnit),
-                            v => PowerUnit.SIBaseUnit.Convert(v, powerUnit) / electricCurrentUnit.FactorToBase);
+                            v => PowerUnit.SIBaseUnit.Convert(v, powerUnit) / electricCurrentUnit.FactorToBase));
                         }
 
-                        return new ElectricPotentialUnit(
+                        return UnitName.Of(powerUnit).Per(electricCurrentUnit).Build(unitName => new ElectricPotentialUnit(
                             abr,
-                            $"{powerUnit.Name} per {electricCurrentUnit.Name}",
+                            unitName,
                             powerUnit.FactorToBase / electricCurrentUnit.FactorToBase,
-                            false);
+                            false));
                     });
             });
         }

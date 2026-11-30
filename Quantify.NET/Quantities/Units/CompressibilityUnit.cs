@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -138,11 +139,11 @@ namespace Quantify.NET.Quantities.Units
             var abbreviation = $"{pressure.Abbreviation}⁻¹";
 
             return GetOrAdd(abbreviation,
-                abr => new CompressibilityUnit(
+                abr => UnitName.Per(pressure).Build(unitName => new CompressibilityUnit(
                     abr,
-                    $"per {pressure.Name}",
+                    unitName,
                     1 / pressure.FactorToBase,
-                    false));
+                    false)));
         }
 
         /// <summary>
@@ -157,11 +158,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{areaUnit.Abbreviation}.{forceUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
-                        abr => new CompressibilityUnit(
+                        abr => UnitName.Of(areaUnit).Per(forceUnit).Build(unitName => new CompressibilityUnit(
                         abr,
-                        $"{areaUnit.Name} per {forceUnit.Name}",
+                        unitName,
                         areaUnit.FactorToBase / forceUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -189,11 +190,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
-                    abr => new CompressibilityUnit(
+                    abr => UnitName.Of(component1).And(component2, 2).Per(component3).Build(unitName => new CompressibilityUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} squared per {component3.Name}",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / component3.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

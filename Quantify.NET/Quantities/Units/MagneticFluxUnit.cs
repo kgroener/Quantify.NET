@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -89,11 +90,11 @@ namespace Quantify.NET.Quantities.Units
                 return GetOrAdd(abbreviation,
                     abr =>
                     {
-                        return new MagneticFluxUnit(
+                        return UnitName.Of(electricPotentialUnit).And(timeUnit).Build(unitName => new MagneticFluxUnit(
                             abr,
-                            $"{electricPotentialUnit.Name} {timeUnit.Name}",
+                            unitName,
                             electricPotentialUnit.FactorToBase * timeUnit.FactorToBase,
-                            false);
+                            false));
                     });
             });
         }
@@ -116,11 +117,11 @@ namespace Quantify.NET.Quantities.Units
                 return GetOrAdd(abbreviation,
                     abr =>
                     {
-                        return new MagneticFluxUnit(
+                        return UnitName.Of(component1).And(component2, 2).Per(component3, 2).Per(component4).Build(unitName => new MagneticFluxUnit(
                             abr,
-                            $"{component1.Name} {component2.Name} squared per {component3.Name} squared per {component4.Name}",
+                            unitName,
                             component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
-                            false);
+                            false));
                     });
             });
         }

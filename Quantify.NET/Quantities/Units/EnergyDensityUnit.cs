@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -90,11 +91,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{energyUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new EnergyDensityUnit(
+                    abr => UnitName.Of(energyUnit).Per(lengthUnit, 3).Build(unitName => new EnergyDensityUnit(
                         abr,
-                        $"{energyUnit.Name} per {lengthUnit.Name} cubed",
+                        unitName,
                         energyUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase * lengthUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -116,11 +117,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{energyUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new EnergyDensityUnit(
+                    abr => UnitName.Of(energyUnit).Per(volumeUnit).Build(unitName => new EnergyDensityUnit(
                         abr,
-                        $"{energyUnit.Name} per {volumeUnit.Name}",
+                        unitName,
                         energyUnit.FactorToBase / volumeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -138,11 +139,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new EnergyDensityUnit(
+                    abr => UnitName.Of(component1).Per(component2).And(component3, 2).Build(unitName => new EnergyDensityUnit(
                         abr,
-                        $"{component1.Name} per {component2.Name} {component3.Name} squared",
+                        unitName,
                         component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

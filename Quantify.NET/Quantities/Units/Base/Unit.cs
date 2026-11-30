@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using Quantify.NET.Extensions;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -61,6 +62,12 @@ namespace Quantify.NET.Quantities.Units.Base
 
         // Most recently used conversion from this unit; validated by reference so record copies never reuse it
         private LinearConversion? _lastConversion;
+
+        // How the name is built; set on creation for prefixed and composite units, otherwise derived lazily
+        private UnitNameParts? _nameParts;
+
+        // The unit this unit is an unnamed alias of
+        private TUnit? _nameSource;
 
         private sealed class LinearConversionCache
         {
@@ -547,7 +554,10 @@ namespace Quantify.NET.Quantities.Units.Base
         ///     Combinable format flags: <c>u</c> abbreviation (default), <c>n</c> full name, <c>a</c> plain ASCII (e.g. m.s^-2),
         ///     <c>f</c> fraction notation (e.g. m/s²), <c>d</c> middle dot separator (e.g. kg·m²), <c>*</c> asterisk separator.
         /// </param>
-        /// <param name="formatProvider"></param>
+        /// <param name="formatProvider">
+        ///     Determines the language of the full name (<c>n</c>), see <see cref="Quantify.NET.Globalization.UnitFormatInfo"/>.
+        ///     Abbreviations are culture-independent.
+        /// </param>
         public string ToString(string? format, IFormatProvider? formatProvider)
         {
             if (string.IsNullOrEmpty(format))
@@ -555,12 +565,9 @@ namespace Quantify.NET.Quantities.Units.Base
                 return Abbreviation;
             }
 
-            if (format.IndexOfAny(['u', 'a', 'A', 'f', 'F', 'd', 'D', '*']) < 0)
-            {
-                return Name;
-            }
-
-            return UnitFormatter.Format(Abbreviation, Name, format);
+            return UnitFormatter.IsNameFormat(format)
+                ? UnitFormatter.FormatName(this, formatProvider)
+                : UnitFormatter.Format(Abbreviation, format);
         }
 
         /// <summary>
@@ -616,6 +623,34 @@ namespace Quantify.NET.Quantities.Units.Base
         /// </summary>
         public string Name { get; }
 
+        /// <inheritdoc />
+        public UnitNameParts NameParts => _nameParts ??= CreateNameParts();
+
+        void IUnit.InitializeNameParts(UnitNameParts nameParts)
+        {
+            _nameParts = nameParts;
+        }
+
+        private UnitNameParts CreateNameParts()
+        {
+            if (_nameSource is not null)
+            {
+                return _nameSource.NameParts;
+            }
+
+            if (!ReferenceEquals(PrefixSource, this) && PrefixPower != 0)
+            {
+                foreach (var prefix in MetricUnitPrefix.Prefixes)
+                {
+                    if (prefix.Power == PrefixPower && Name == string.Concat(prefix.NamePrefix, PrefixSource.Name))
+                    {
+                        return new PrefixedUnitName(prefix.NamePrefix, PrefixSource);
+                    }
+                }
+            }
+
+            return new SimpleUnitName(TUnit.GetDeclaredUnitKey((TUnit)this), Name);
+        }
 
         /// <summary>
         ///     Returns an alias of this unit.
@@ -629,13 +664,24 @@ namespace Quantify.NET.Quantities.Units.Base
                 abbreviation,
                 abr =>
                 {
+                    TUnit alias;
                     if (Conversions.TryGetValue((TUnit.BaseUnit.Abbreviation, Abbreviation), out Func<Rational128, Rational128>? conversionFromSI) &&
                         Conversions.TryGetValue((Abbreviation, TUnit.BaseUnit.Abbreviation), out Func<Rational128, Rational128>? conversionToSI))
                     {
-                        return Create(abr, name ?? Name, conversionToSI, conversionFromSI);
+                        alias = Create(abr, name ?? Name, conversionToSI, conversionFromSI);
+                    }
+                    else
+                    {
+                        alias = Create(abr, name ?? Name, FactorToBase, OffsetToBase, IsMetricPrefixAllowed);
                     }
 
-                    return Create(abr, name ?? Name, FactorToBase, OffsetToBase, IsMetricPrefixAllowed);
+                    if (name is null)
+                    {
+                        // An alias without its own name shares the name (and its localization) of this unit
+                        alias._nameSource = (TUnit)this;
+                    }
+
+                    return alias;
                 });
         }
 
@@ -673,7 +719,12 @@ namespace Quantify.NET.Quantities.Units.Base
                 throw new InvalidOperationException($"Unit {Name} ({Abbreviation}) does not have a defined factor to base unit");
             }
 
-            return UnitCache.GetOrAdd(abbreviation, abr => Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * PowerOfTen(prefix.Power), OffsetToBase, (TUnit)this, prefix.Power));
+            return UnitCache.GetOrAdd(abbreviation, abr =>
+            {
+                var prefixedUnit = Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * PowerOfTen(prefix.Power), OffsetToBase, (TUnit)this, prefix.Power);
+                prefixedUnit._nameParts = new PrefixedUnitName(prefix.NamePrefix, this);
+                return prefixedUnit;
+            });
         }
 
         private static Rational128 PowerOfTen(int power)
@@ -762,13 +813,13 @@ namespace Quantify.NET.Quantities.Units.Base
             {
                 formatted = Abbreviation;
             }
-            else if (format.IndexOfAny(['u', 'a', 'A', 'f', 'F', 'd', 'D', '*']) < 0)
+            else if (UnitFormatter.IsNameFormat(format))
             {
-                formatted = Name;
+                formatted = UnitFormatter.FormatName(this, provider);
             }
             else
             {
-                formatted = UnitFormatter.Format(Abbreviation, Name, format);
+                formatted = UnitFormatter.Format(Abbreviation, format);
             }
 
             if (formatted.AsSpan().TryCopyTo(destination))

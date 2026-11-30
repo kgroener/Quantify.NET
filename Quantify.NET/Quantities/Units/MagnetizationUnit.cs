@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -45,11 +46,11 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(electricCurrent, length, static (electricCurrentUnit, lengthUnit) =>
             {
                 var abbreviation = $"{electricCurrentUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, abr => new MagnetizationUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Of(electricCurrentUnit).Per(lengthUnit).Build(unitName => new MagnetizationUnit(
                     abr,
-                    $"{electricCurrentUnit.Name} per {lengthUnit.Name}",
+                    unitName,
                     electricCurrentUnit.FactorToBase / lengthUnit.FactorToBase,
-                    false));
+                    false)));
             });
         }
 

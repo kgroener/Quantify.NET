@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -53,10 +54,10 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
             {
                 var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻⁴";
-                return GetOrAdd(abbreviation, abr => new SnapUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Of(lengthUnit).Per(timeUnit, 4).Build(unitName => new SnapUnit(
                     abr,
-                    $"{lengthUnit.Name} per {timeUnit.Name} to the fourth power",
-                    lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+                    unitName,
+                    lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase))));
             });
         }
 

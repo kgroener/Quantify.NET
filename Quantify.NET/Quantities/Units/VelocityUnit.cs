@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -57,10 +58,10 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new VelocityUnit(
+                    abr => UnitName.Of(lengthUnit).Per(timeUnit).Build(unitName => new VelocityUnit(
                         abr,
-                        $"{lengthUnit.Name} per {timeUnit.Name}",
-                        lengthUnit.FactorToBase / timeUnit.FactorToBase));
+                        unitName,
+                        lengthUnit.FactorToBase / timeUnit.FactorToBase)));
             });
         }
 
@@ -72,6 +73,11 @@ namespace Quantify.NET.Quantities.Units
         static VelocityUnit[] IUnitMetadata<VelocityUnit>.GetDeclaredUnits()
         {
             return [MilesPerHour];
+        }
+
+        static string? IUnitMetadata<VelocityUnit>.GetDeclaredUnitKey(VelocityUnit unit)
+        {
+            return ReferenceEquals(unit, MilesPerHour) ? "VelocityUnit.MilesPerHour" : null;
         }
 
         /// <inheritdoc />

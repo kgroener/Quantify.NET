@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -151,11 +152,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{forceUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
-                        abr => new PressureUnit(
+                        abr => UnitName.Of(forceUnit).Per(areaUnit).Build(unitName => new PressureUnit(
                         abr,
-                        $"{forceUnit.Name} per {areaUnit.Name}",
+                        unitName,
                         forceUnit.FactorToBase / areaUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -183,11 +184,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻²";
                 return GetOrAdd(abbreviation,
-                        abr => new PressureUnit(
+                        abr => UnitName.Of(component1).Per(component2).And(component3, 2).Build(unitName => new PressureUnit(
                         abr,
-                        $"{component1.Name} per {component2.Name} {component3.Name} squared",
+                        unitName,
                         component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

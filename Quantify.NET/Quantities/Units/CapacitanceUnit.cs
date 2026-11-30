@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -97,11 +98,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricChargeUnit.Abbreviation}.{electricPotentialUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new CapacitanceUnit(
+                    abr => UnitName.Of(electricChargeUnit).Per(electricPotentialUnit).Build(unitName => new CapacitanceUnit(
                         abr,
-                        $"{electricChargeUnit.Name} per {electricPotentialUnit.Name}",
+                        unitName,
                         electricChargeUnit.FactorToBase / electricPotentialUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -120,12 +121,12 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}².{component2.Abbreviation}⁴.{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new CapacitanceUnit(
+                    abr => UnitName.Of(component1, 2).And(component2, 4).Per(component3).And(component4, 2).Build(unitName => new CapacitanceUnit(
                         abr,
-                        $"{component1.Name} squared {component2.Name} to the fourth power per {component3.Name} {component4.Name} squared",
+                        unitName,
                         component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase
                         / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

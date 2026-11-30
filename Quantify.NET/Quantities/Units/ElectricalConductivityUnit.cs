@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base;
 using System.Diagnostics.CodeAnalysis;
@@ -110,11 +111,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻³.{component1.Abbreviation}³.{component2.Abbreviation}²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricalConductivityUnit(
+                    abr => UnitName.Of(component1, 3).And(component2, 2).Per(component3).And(component4, 3).Build(unitName => new ElectricalConductivityUnit(
                         abr,
-                        $"{component1.Name} cubed {component2.Name} squared per {component3.Name} {component4.Name} cubed",
+                        unitName,
                          component1.FactorToBase * component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -131,11 +132,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricalConductanceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricalConductivityUnit(
+                    abr => UnitName.Of(electricalConductanceUnit).Per(lengthUnit).Build(unitName => new ElectricalConductivityUnit(
                         abr,
-                        $"{electricalConductanceUnit.Name} per {lengthUnit.Name}",
+                        unitName,
                         electricalConductanceUnit.FactorToBase / lengthUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

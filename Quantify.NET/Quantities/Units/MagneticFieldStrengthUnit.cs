@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -43,11 +44,11 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
                 var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, (abr) => new MagneticFieldStrengthUnit(
+                return GetOrAdd(abbreviation, (abr) => UnitName.Of(u1).Per(u2).Build(unitName => new MagneticFieldStrengthUnit(
                     abr,
-                    $"{u1.Name} per {u2.Name}",
+                    unitName,
                     u1.FactorToBase / u2.FactorToBase,
-                    false));
+                    false)));
             });
         }
 

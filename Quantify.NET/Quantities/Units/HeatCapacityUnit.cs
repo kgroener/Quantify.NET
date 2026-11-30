@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -92,11 +93,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{heatUnit.Abbreviation}.{temperatureUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
-                    (abr) => new HeatCapacityUnit(
+                    (abr) => UnitName.Of(heatUnit).Per(temperatureUnit).Build(unitName => new HeatCapacityUnit(
                         abr,
-                        $"{heatUnit.Name} per {temperatureUnit.Name}",
+                        unitName,
                         heatUnit.FactorToBase / temperatureUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -114,11 +115,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻².{component4.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
-                    (abr) => new HeatCapacityUnit(
+                    (abr) => UnitName.Of(component1).And(component2, 2).Per(component3, 2).And(component4).Build(unitName => new HeatCapacityUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} squared per {component3.Name} squared {component4.Name}",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
@@ -30,11 +31,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricCurrentUnit.Abbreviation}.{timeUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricChargeUnit(
+                    abr => UnitName.Of(electricCurrentUnit).And(timeUnit).Build(unitName => new ElectricChargeUnit(
                         abr,
-                        $"{electricCurrentUnit.Name} {timeUnit.Name}",
+                        unitName,
                         electricCurrentUnit.FactorToBase * timeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

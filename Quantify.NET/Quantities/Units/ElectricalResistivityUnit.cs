@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -85,11 +86,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}³.{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricalResistivityUnit(
+                    abr => UnitName.Of(component1).And(component2, 3).Per(component3, 3).And(component4, 2).Build(unitName => new ElectricalResistivityUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} cubed per {component3.Name} cubed {component4.Name} squared",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -106,11 +107,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricalResistanceUnit.Abbreviation}.{lengthUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricalResistivityUnit(
+                    abr => UnitName.Of(electricalResistanceUnit).And(lengthUnit).Build(unitName => new ElectricalResistivityUnit(
                         abr,
-                        $"{electricalResistanceUnit.Name} {lengthUnit.Name}",
+                        unitName,
                         electricalResistanceUnit.FactorToBase * lengthUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

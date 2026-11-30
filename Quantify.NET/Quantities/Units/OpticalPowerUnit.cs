@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -38,11 +39,11 @@ namespace Quantify.NET.Quantities.Units
             var abbreviation = $"{length.Abbreviation}⁻¹";
             return GetOrAdd(
                 abbreviation,
-                abr => new OpticalPowerUnit(
+                abr => UnitName.Per(length).Build(unitName => new OpticalPowerUnit(
                     abr,
-                    $"per {length.Name}",
+                    unitName,
                     1.0 / length.FactorToBase,
-                    false));
+                    false)));
         }
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None unit1, LengthUnit unit2)

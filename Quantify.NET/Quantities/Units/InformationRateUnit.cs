@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -106,11 +107,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{informationUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new InformationRateUnit(
+                    abr => UnitName.Of(informationUnit).Per(timeUnit).Build(unitName => new InformationRateUnit(
                         abr,
-                        $"{informationUnit.Name} per {timeUnit.Name}",
+                        unitName,
                         informationUnit.FactorToBase / timeUnit.FactorToBase, 
-                        false));
+                        false)));
             });
         }
 

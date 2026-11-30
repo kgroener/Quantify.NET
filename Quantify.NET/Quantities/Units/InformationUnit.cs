@@ -1,6 +1,8 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -144,9 +146,15 @@ namespace Quantify.NET.Quantities.Units
             // Cached so every access returns the same instance and the unit is known when parsing.
             private InformationUnit GetOrAdd(InformationUnit unit)
             {
+                var prefixName = _name;
                 var name = $"{_name}{unit.Name}";
                 var factor = _factor * unit.FactorToBase;
-                return InformationUnit.GetOrAdd($"{_prefix}{unit.Abbreviation}", abr => new InformationUnit(abr, name, factor, false));
+                return InformationUnit.GetOrAdd($"{_prefix}{unit.Abbreviation}", abr =>
+                {
+                    var prefixedUnit = new InformationUnit(abr, name, factor, false);
+                    ((IUnit)prefixedUnit).InitializeNameParts(new PrefixedUnitName(prefixName, unit));
+                    return prefixedUnit;
+                });
             }
         }
     }

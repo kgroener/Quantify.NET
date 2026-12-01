@@ -79,7 +79,6 @@ namespace Quantify.NET.Tests.Formatting
 
             Assert.Multiple(() =>
             {
-                //Assert.That(UnitFormatInfo.GetInstance(culture).NameLocalizer, Is.SameAs(DutchUnitNameLocalizer.Instance));
                 Assert.That(LengthUnit.Kilo.Meter.ToString("n", culture), Is.EqualTo("kilometer"));
                 Assert.That(TimeUnit.Hour.ToString("n", culture), Is.EqualTo("uur"));
             });

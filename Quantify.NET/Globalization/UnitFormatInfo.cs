@@ -15,11 +15,6 @@ namespace Quantify.NET.Globalization
     /// registered (see <see cref="Register"/>) for the provider's <see cref="CultureInfo"/>, or for the nearest parent
     /// culture, is used (e.g. <c>nl-BE</c> falls back to <c>nl</c>). When no provider is specified, the current culture is used.
     /// </para>
-    /// <para>
-    /// Dutch (<c>nl</c>, see <see cref="DutchUnitNameLocalizer"/>) is registered by default; this registration can be replaced
-    /// or removed. Cultures without a registered localizer and the invariant culture use the default (English) unit names.
-    /// Unit abbreviations are culture-independent and are never localized.
-    /// </para>
     /// </remarks>
     public sealed class UnitFormatInfo : IFormatProvider
     {
@@ -154,6 +149,19 @@ namespace Quantify.NET.Globalization
             }
 
             return ResolveNameLocalizer(provider as CultureInfo ?? CultureInfo.CurrentCulture);
+        }
+
+        /// <summary>
+        /// Gets the culture for the format provider without allocating a <see cref="UnitFormatInfo"/>.
+        /// </summary>
+        internal static CultureInfo GetCulture(IFormatProvider? provider)
+        {
+            return provider switch
+            {
+                UnitFormatInfo info => info.Culture,
+                CultureInfo culture => culture,
+                _ => provider?.GetFormat(typeof(UnitFormatInfo)) is UnitFormatInfo provided ? provided.Culture : CultureInfo.CurrentCulture
+            };
         }
 
         private static IUnitNameLocalizer ResolveNameLocalizer(CultureInfo culture)

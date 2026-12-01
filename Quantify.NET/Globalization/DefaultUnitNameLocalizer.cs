@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
@@ -28,13 +29,40 @@ namespace Quantify.NET.Globalization
         {
             ArgumentNullException.ThrowIfNull(culture);
 
-            FrozenDictionary<string, string> resources = FrozenDictionary<string, string>.Empty;
-            while(!string.IsNullOrEmpty(culture.Name) && !UnitNameResources.TryLoad($"Quantify.NET.Globalization.Resources.{culture.Name}.resources", out resources))
+            if (_localizers.TryGetValue(culture.Name, out var localizer))
             {
-                culture = culture.Parent;
+                return localizer;
             }
 
-            return _localizers.GetOrAdd(culture.Name, _ => new DefaultUnitNameLocalizer(culture, resources));
+            Stack<string> triedCultures = new();
+            triedCultures.Push(culture.Name);
+            FrozenDictionary<string, string> resources = FrozenDictionary<string, string>.Empty;
+            while (!string.IsNullOrEmpty(culture.Name) && !UnitNameResources.TryLoad($"Quantify.NET.Globalization.Resources.{culture.Name}.resources", out resources))
+            {
+                culture = culture.Parent;
+
+                // If we have already cached this culture, use the cached localizer and cache it for all the cultures we tried
+                if (_localizers.TryGetValue(culture.Name, out localizer))
+                {
+                    while (triedCultures.Count > 0)
+                    {
+                        _localizers.TryAdd(triedCultures.Pop(), localizer);
+                    }
+
+                    return localizer;
+                }
+
+                triedCultures.Push(culture.Name);
+            }
+
+            // If we have not found a localizer for any of the cultures, create a new one for the most specific culture we could find
+            var result = new DefaultUnitNameLocalizer(culture, resources);
+            while (triedCultures.Count > 0)
+            {
+                result = _localizers.GetOrAdd(triedCultures.Pop(), result);
+            }
+
+            return result;
         }
 
         /// <summary>
@@ -74,6 +102,8 @@ namespace Quantify.NET.Globalization
         }
 
         /// <summary>
+        /// Gets the name of the culture or resource for which this localizer was created, e.g. <c>en-US</c> or <c>Quantify.NET.Globalization.Resources.en-US.resources</c>.
+        /// </summary>
         public string Name { get; }
 
         private readonly FrozenDictionary<string, string> Resources;

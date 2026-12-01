@@ -49,7 +49,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, static (massUnit, lengthUnit) =>
             {
-                var abbreviation = $"{massUnit.Abbreviation}.{lengthUnit.Abbreviation}�";
+                var abbreviation = $"{massUnit.Abbreviation}.{lengthUnit.Abbreviation}²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(massUnit).And(lengthUnit, 2).Build(unitName => new MomentOfInertiaUnit(

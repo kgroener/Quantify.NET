@@ -14,7 +14,7 @@ namespace Quantify.NET.Globalization
     /// Without overrides this produces the default English names. Override <see cref="TryGetDeclaredName"/> to translate
     /// declared units, <see cref="GetPrefixName"/> to translate prefixes, and the composite hooks
     /// (<see cref="PerWord"/>, <see cref="GetPowerSuffix"/>, <see cref="GetPowerPrefix"/>, <see cref="GetTermName"/> or
-    /// <see cref="GetCompositeName"/>) to change the grammar of composed units. See <see cref="DutchUnitNameLocalizer"/> for an example.
+    /// <see cref="GetCompositeName"/>) to change the grammar of composed units. See <see cref="DefaultUnitNameLocalizer"/> for an example.
     /// </remarks>
     public abstract class UnitNameLocalizer : IUnitNameLocalizer
     {

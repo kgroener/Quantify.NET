@@ -660,6 +660,16 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         public TUnit GetAlias(string abbreviation, string? name = null)
         {
+            if (UnitCache.TryGetValue(abbreviation, out var existing))
+            {
+                return existing;
+            }
+
+            return CreateAlias(abbreviation, name);
+        }
+
+        private TUnit CreateAlias(string abbreviation, string? name)
+        {
             return UnitCache.GetOrAdd(
                 abbreviation,
                 abr =>
@@ -1465,6 +1475,25 @@ namespace Quantify.NET.Quantities.Units.Base
         private static bool TryParseInternal([NotNullWhen(true)] string? s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
         {
             return TryParseInternal(s.AsSpan(), formatProvider, out unit);
+        }
+
+        internal static bool TryParseCompositeComponent(ReadOnlySpan<char> s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            s = s.Trim();
+            if (s.IsEmpty)
+            {
+                unit = null;
+                return false;
+            }
+
+            if (TUnit.TryParseDeclaredUnit(s, formatProvider, out unit) ||
+                TUnit.TryParseCompositeUnit(s, formatProvider, out unit))
+            {
+                return true;
+            }
+
+            var culture = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
+            return TryFindKnownUnit(s, culture.CompareInfo, matchName: true, out unit);
         }
 
         private static bool TryParseInternal(ReadOnlySpan<char> s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)

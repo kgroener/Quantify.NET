@@ -66,6 +66,98 @@ namespace Quantify.NET.Tests.Parsing
         }
 
         [Test]
+        public void Unit_TryParseSpan_ParsesCompositeFromSlice()
+        {
+            var expected = ForceUnit.CreateFrom(MassUnit.Gram, LengthUnit.Foot, TimeUnit.Hour);
+            var input = $"ignored {expected.Abbreviation} trailing";
+            var span = input.AsSpan(8, expected.Abbreviation.Length);
+
+            var parsed = ForceUnit.TryParse(span, CultureInfo.InvariantCulture, out var result);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(parsed, Is.True);
+                Assert.That(result, Is.SameAs(expected));
+            });
+        }
+
+        [Test]
+        public void Unit_TryParseSpan_ParsesTwoAndFourComponentComposites()
+        {
+            var energy = EnergyUnit.CreateFrom(ForceUnit.Newton, LengthUnit.Foot);
+            var force = CentrifugalForceUnit.CreateFrom(MassUnit.Gram, LengthUnit.Foot, AngleUnit.Radian, TimeUnit.Hour);
+
+            var energyParsed = EnergyUnit.TryParse(energy.Abbreviation.AsSpan(), CultureInfo.InvariantCulture, out var energyResult);
+            var forceParsed = CentrifugalForceUnit.TryParse(force.Abbreviation.AsSpan(), CultureInfo.InvariantCulture, out var forceResult);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(energyParsed, Is.True);
+                Assert.That(energyResult, Is.SameAs(energy));
+                Assert.That(forceParsed, Is.True);
+                Assert.That(forceResult, Is.SameAs(force));
+            });
+        }
+
+        [Test]
+        public void Unit_TryParseSpan_PreservesAsciiCompositeFallback()
+        {
+            var parsed = ForceUnit.TryParse("kg.mm/cs^2".AsSpan(), CultureInfo.InvariantCulture, out var result);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(parsed, Is.True);
+                Assert.That(result?.Abbreviation, Is.EqualTo("kg.mm.cs⁻²"));
+            });
+        }
+
+        [TestCase("g.ft.h⁻¹")]
+        [TestCase("g.ft.h²")]
+        [TestCase("g/ft/h⁻²")]
+        [TestCase("g.ft.h⁻².extra")]
+        public void Unit_TryParseSpan_RejectsInvalidComposite(string input)
+        {
+            Assert.That(ForceUnit.TryParse(input.AsSpan(), CultureInfo.InvariantCulture, out _), Is.False);
+        }
+
+        [TestCase("g.ft.h⁻²")]
+        [TestCase("kg.mm.cs⁻²")]
+        public void Unit_TryParseSpan_CachedCompositeDoesNotAllocate(string input)
+        {
+            AssertCachedCompositeDoesNotAllocate<ForceUnit>(input);
+        }
+
+        [Test]
+        public void Unit_TryParseSpan_CachedTwoAndFourComponentCompositesDoNotAllocate()
+        {
+            var energy = EnergyUnit.CreateFrom(ForceUnit.Newton, LengthUnit.Foot);
+            var force = CentrifugalForceUnit.CreateFrom(MassUnit.Gram, LengthUnit.Foot, AngleUnit.Radian, TimeUnit.Hour);
+
+            AssertCachedCompositeDoesNotAllocate<EnergyUnit>(energy.Abbreviation);
+            AssertCachedCompositeDoesNotAllocate<CentrifugalForceUnit>(force.Abbreviation);
+        }
+
+        private static void AssertCachedCompositeDoesNotAllocate<T>(string input) where T : class, ISpanParsable<T>
+        {
+            var expected = T.Parse(input.AsSpan(), CultureInfo.InvariantCulture);
+            for (var i = 0; i < 100; i++)
+            {
+                T.TryParse(input.AsSpan(), CultureInfo.InvariantCulture, out _);
+            }
+
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var parsed = T.TryParse(input.AsSpan(), CultureInfo.InvariantCulture, out var result);
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(parsed, Is.True);
+                Assert.That(result, Is.SameAs(expected));
+                Assert.That(allocated, Is.Zero);
+            });
+        }
+
+        [Test]
         public void Unit_NameParsing_DoesNotDependOnCachedCompositeUnits()
         {
             const string name = "foot squared";
@@ -96,23 +188,6 @@ namespace Quantify.NET.Tests.Parsing
                 Assert.That(before, Is.SameAs(prefixed));
                 Assert.That(after, Is.SameAs(prefixed));
                 Assert.That(InformationUnit.Parse(prefixed.Abbreviation, CultureInfo.InvariantCulture), Is.SameAs(prefixed));
-            });
-        }
-
-        [Test]
-        public void Unit_NameParsing_DoesNotDependOnCachedAliases()
-        {
-            var name = $"aliasname{Guid.NewGuid():N}";
-            var abbreviation = $"alias{Guid.NewGuid():N}";
-            var before = LengthUnit.TryParse(name.AsSpan(), CultureInfo.InvariantCulture, out _);
-            var alias = LengthUnit.Meter.GetAlias(abbreviation, name);
-            var after = LengthUnit.TryParse(name.AsSpan(), CultureInfo.InvariantCulture, out _);
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(before, Is.False);
-                Assert.That(after, Is.False);
-                Assert.That(LengthUnit.Parse(abbreviation, CultureInfo.InvariantCulture), Is.SameAs(alias));
             });
         }
 

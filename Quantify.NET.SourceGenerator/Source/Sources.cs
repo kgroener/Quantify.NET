@@ -1114,17 +1114,18 @@ namespace #{NAMESPACE}#
                 unitsStringBuilder.AppendLine().Append("                ");
             }
 
-            var compositionGroups = unit.Compositions.Where(c => !c.Contains("None")).GroupBy(c => c.Length);
+            var compositionGroups = unit.Compositions.Where(c => !c.Contains("None")).GroupBy(c => c.Length).ToArray();
 
-            compositeUnitParser.AppendLine("static bool TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, out IUnit? result)").Append("        ");
+            compositeUnitParser.AppendLine($"static bool IUnitMetadata<{unit.Name}>.TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out {unit.Name} result)").Append("        ");
             compositeUnitParser.AppendLine("{").Append("            ");
-            if (compositionGroups.Count() > 0)
+            if (compositionGroups.Length > 0)
             {
-                compositeUnitParser.AppendLine("var parts = s.Split(Constants.CompositionCharacters.AsSpan());").Append("            ");
+                compositeUnitParser.AppendLine($"Span<Range> parts = stackalloc Range[{compositionGroups.Max(g => g.Key) + 1}];").Append("            ");
+                compositeUnitParser.AppendLine("var partCount = s.SplitAny(parts, Constants.CompositionCharacters.AsSpan());").Append("            ");
                 compositeUnitParser.AppendLine().Append("            ");
                 foreach (var g in compositionGroups)
                 {
-                    compositeUnitParser.AppendLine($"if (parts.Length == {g.Key})").Append("            ");
+                    compositeUnitParser.AppendLine($"if (partCount == {g.Key})").Append("            ");
                     compositeUnitParser.AppendLine("{").Append("                ");
 
                     int unitCount = 0;
@@ -1140,7 +1141,7 @@ namespace #{NAMESPACE}#
                                 compositeUnitParser.AppendLine(" && ").Append("                ");
                                 resultLine.Append(", ");
                             }
-                            compositeUnitParser.Append($"({u}.TryParse(parts[{index}], provider, out var unit{unitCount}) || {u}.TryParse(parts[{index}].TrimEnd(Constants.PowerCharacters.AsSpan()), provider, out unit{unitCount}))");
+                            compositeUnitParser.Append($"({u}.TryParseCompositeComponent(s[parts[{index}]].TrimEnd(Constants.PowerCharacters.AsSpan()), provider, out var unit{unitCount}) || {u}.TryParseCompositeComponent(s[parts[{index}]], provider, out unit{unitCount}))");
                             resultLine.Append($"unit{unitCount}");
                             index++;
                             unitCount++;
@@ -1149,7 +1150,7 @@ namespace #{NAMESPACE}#
                         compositeUnitParser.AppendLine(")").Append("                ");
                         compositeUnitParser.AppendLine("{").Append("                    ");
                         compositeUnitParser.AppendLine(resultLine.ToString()).Append("                    ");
-                        compositeUnitParser.AppendLine("return true;").Append("                ");
+                        compositeUnitParser.AppendLine("if (s.SequenceEqual(result.Abbreviation.AsSpan())) return true;").Append("                ");
                         compositeUnitParser.AppendLine("}").Append("            ");
                     }
                     compositeUnitParser.AppendLine("}").Append("            ");

@@ -37,6 +37,7 @@ namespace Quantify.NET.Tests.Parsing
         [TestCase("m", "m")]
         [TestCase("meter", "m")]
         [TestCase("km", "km")]
+        [TestCase("kilometer", "km")]
         public void Unit_ParseSpan_ParsesDeclaredNamesAndPrefixedUnits(string input, string expectedAbbreviation)
         {
             var result = LengthUnit.Parse(input.AsSpan(), CultureInfo.InvariantCulture);
@@ -62,6 +63,87 @@ namespace Quantify.NET.Tests.Parsing
             var result = AreaUnit.Parse("m²".AsSpan(), CultureInfo.InvariantCulture);
 
             Assert.That(result.Abbreviation, Is.EqualTo("m²"));
+        }
+
+        [Test]
+        public void Unit_NameParsing_DoesNotDependOnCachedCompositeUnits()
+        {
+            const string name = "foot squared";
+            var before = AreaUnit.TryParse(name.AsSpan(), CultureInfo.InvariantCulture, out _);
+            var composite = AreaUnit.CreateFrom(LengthUnit.Foot);
+            var after = AreaUnit.TryParse(name.AsSpan(), CultureInfo.InvariantCulture, out _);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(composite.Name, Is.EqualTo(name));
+                Assert.That(before, Is.False);
+                Assert.That(after, Is.False);
+                Assert.That(AreaUnit.Parse(composite.Abbreviation, CultureInfo.InvariantCulture), Is.EqualTo(composite));
+            });
+        }
+
+        [Test]
+        public void Unit_NameParsing_DoesNotDependOnCachedBinaryPrefixes()
+        {
+            const string name = "qubioctet";
+            var before = InformationUnit.Parse(name.AsSpan(), CultureInfo.InvariantCulture);
+            var prefixed = InformationUnit.Qubi.Octet;
+            var after = InformationUnit.Parse(name.AsSpan(), CultureInfo.InvariantCulture);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(prefixed.Name, Is.EqualTo(name));
+                Assert.That(before, Is.SameAs(prefixed));
+                Assert.That(after, Is.SameAs(prefixed));
+                Assert.That(InformationUnit.Parse(prefixed.Abbreviation, CultureInfo.InvariantCulture), Is.SameAs(prefixed));
+            });
+        }
+
+        [Test]
+        public void Unit_NameParsing_DoesNotDependOnCachedAliases()
+        {
+            var name = $"aliasname{Guid.NewGuid():N}";
+            var abbreviation = $"alias{Guid.NewGuid():N}";
+            var before = LengthUnit.TryParse(name.AsSpan(), CultureInfo.InvariantCulture, out _);
+            var alias = LengthUnit.Meter.GetAlias(abbreviation, name);
+            var after = LengthUnit.TryParse(name.AsSpan(), CultureInfo.InvariantCulture, out _);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(before, Is.False);
+                Assert.That(after, Is.False);
+                Assert.That(LengthUnit.Parse(abbreviation, CultureInfo.InvariantCulture), Is.SameAs(alias));
+            });
+        }
+
+        [Test]
+        public void Unit_NameParsing_RecognizesRegisteredCustomUnitAndQuantity()
+        {
+            var name = $"custom unit {Guid.NewGuid():N}";
+            var custom = LengthUnit.CreateCustomUnit($"custom{Guid.NewGuid():N}", name, 2);
+
+            var unit = LengthUnit.Parse(name.AsSpan(), CultureInfo.InvariantCulture);
+            var quantity = Length.Parse($"3 {name}", CultureInfo.InvariantCulture);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(unit, Is.SameAs(custom));
+                Assert.That(quantity.Unit, Is.SameAs(custom));
+                Assert.That(quantity.Value, Is.EqualTo(3));
+            });
+        }
+
+        [Test]
+        public void Unit_NameParsing_UsesOrdinalAbbreviationOrderForCustomNameCollisions()
+        {
+            var id = Guid.NewGuid().ToString("N");
+            var name = $"duplicate unit {id}";
+            LengthUnit.CreateCustomUnit($"z{id}", name, 2);
+            var first = LengthUnit.CreateCustomUnit($"a{id}", name, 3);
+
+            var result = LengthUnit.Parse(name, CultureInfo.InvariantCulture);
+
+            Assert.That(result, Is.SameAs(first));
         }
 
         [Test]

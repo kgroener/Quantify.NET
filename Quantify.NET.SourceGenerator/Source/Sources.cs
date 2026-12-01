@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Data;
+using System.Text;
 using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
@@ -433,6 +434,8 @@ namespace #{NAMESPACE}#
             result = null;
             return false;
         }
+
+        #{COMPOSITE_UNIT_PARSER}#
 
         static string? IUnitMetadata<#{UNIT_NAME}#>.GetDeclaredUnitKey(#{UNIT_NAME}# unit)
         {
@@ -1081,7 +1084,7 @@ namespace #{NAMESPACE}#
                 compositeUnitInterfaces.AppendLine($"/// Starts composing a new unit using {u}").Append("            ");
                 compositeUnitInterfaces.AppendLine("/// </summary>").Append("            ");
                 compositeUnitInterfaces.AppendLine($"public static abstract TCompositeUnit {u} {{ get; }}").Append("            ");
-                
+
                 prefixableUnitImplementations.AppendLine("/// <inheritdoc/>").Append("            ");
                 prefixableUnitImplementations.AppendLine($"public TCompositeUnit {u} => (TCompositeUnit)TCompositeUnit.CreateFrom(_precedingUnit, {unit.Name}.{u}.GetPrefixedUnit(_prefix));").Append("            ");
             }
@@ -1089,7 +1092,7 @@ namespace #{NAMESPACE}#
             var unitsStringBuilder = new StringBuilder();
             var declaredUnitParser = new StringBuilder();
             var declaredUnitKeys = new StringBuilder();
-            var parserIndex = 0;
+            var compositeUnitParser = new StringBuilder();
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
@@ -1111,6 +1114,52 @@ namespace #{NAMESPACE}#
                 unitsStringBuilder.AppendLine().Append("                ");
             }
 
+            var compositionGroups = unit.Compositions.Where(c => !c.Contains("None")).GroupBy(c => c.Length);
+
+            compositeUnitParser.AppendLine("static bool TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, out IUnit? result)").Append("        ");
+            compositeUnitParser.AppendLine("{").Append("            ");
+            if (compositionGroups.Count() > 0)
+            {
+                compositeUnitParser.AppendLine("var parts = s.Split(Constants.CompositionCharacters.AsSpan());").Append("            ");
+                compositeUnitParser.AppendLine().Append("            ");
+                foreach (var g in compositionGroups)
+                {
+                    compositeUnitParser.AppendLine($"if (parts.Length == {g.Key})").Append("            ");
+                    compositeUnitParser.AppendLine("{").Append("                ");
+
+                    int unitCount = 0;
+                    foreach (var c in g)
+                    {
+                        int index = 0;
+                        compositeUnitParser.Append($"if (");
+                        StringBuilder resultLine = new($"result = {unit.Name}.CreateFrom(");
+                        foreach (var u in c)
+                        {
+                            if (index > 0)
+                            {
+                                compositeUnitParser.AppendLine(" && ").Append("                ");
+                                resultLine.Append(", ");
+                            }
+                            compositeUnitParser.Append($"({u}.TryParse(parts[{index}], provider, out var unit{unitCount}) || {u}.TryParse(parts[{index}].TrimEnd(Constants.PowerCharacters.AsSpan()), provider, out unit{unitCount}))");
+                            resultLine.Append($"unit{unitCount}");
+                            index++;
+                            unitCount++;
+                        }
+                        resultLine.AppendLine(");").Append("                ");
+                        compositeUnitParser.AppendLine(")").Append("                ");
+                        compositeUnitParser.AppendLine("{").Append("                    ");
+                        compositeUnitParser.AppendLine(resultLine.ToString()).Append("                    ");
+                        compositeUnitParser.AppendLine("return true;").Append("                ");
+                        compositeUnitParser.AppendLine("}").Append("            ");
+                    }
+                    compositeUnitParser.AppendLine("}").Append("            ");
+                }
+            }
+
+            compositeUnitParser.AppendLine("result = null;").Append("            ");
+            compositeUnitParser.AppendLine("return false;").Append("        ");
+            compositeUnitParser.AppendLine("}");
+
             void AppendKey(string expression, string key)
             {
                 // Units carrying their own name parts (e.g. binary prefixed units) never reach this lookup
@@ -1120,13 +1169,11 @@ namespace #{NAMESPACE}#
             void AppendUnit(string expression)
             {
                 unitsStringBuilder.Append(expression).Append(", ");
-                declaredUnitParser.AppendLine($"var unit{parserIndex} = {expression};").Append("            ");
-                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, unit{parserIndex}.Abbreviation.AsSpan(), CompareOptions.None) == 0 || compareInfo.Compare(s, unit{parserIndex}.Name.AsSpan(), CompareOptions.None) == 0)").Append("            ");
+                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, {expression}.Abbreviation.AsSpan(), CompareOptions.None) == 0 || compareInfo.Compare(s, {expression}.Name.AsSpan(), CompareOptions.None) == 0)").Append("            ");
                 declaredUnitParser.AppendLine("{").Append("                ");
-                declaredUnitParser.AppendLine($"result = unit{parserIndex};").Append("                ");
+                declaredUnitParser.AppendLine($"result = {expression};").Append("                ");
                 declaredUnitParser.AppendLine("return true;").Append("            ");
                 declaredUnitParser.AppendLine("}").Append("            ");
-                parserIndex++;
             }
 
             var source = builder
@@ -1140,6 +1187,7 @@ namespace #{NAMESPACE}#
                 .Replace("#{UNITS}#", unitsStringBuilder.ToString())
                 .Replace("#{DECLARED_UNIT_PARSER}#", declaredUnitParser.ToString())
                 .Replace("#{DECLARED_UNIT_KEYS}#", declaredUnitKeys.ToString())
+                .Replace("#{COMPOSITE_UNIT_PARSER}#", compositeUnitParser.ToString())
                 .ToString();
 
             return source;

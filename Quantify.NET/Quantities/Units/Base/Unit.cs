@@ -1481,6 +1481,11 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
+            if (TUnit.TryParseCompositeUnit(s, formatProvider, out unit))
+            {
+                return true;
+            }
+
             var culture = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
             if (TryFindKnownUnit(s, culture.CompareInfo, matchName: true, out unit))
             {
@@ -1536,15 +1541,36 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
             }
 
-            foreach (var candidate in UnitCache.Values)
+            if (matchName)
             {
-                if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0 ||
-                    (matchName && compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0))
+                TUnit? namedCustomUnit = null;
+                lock (CustomUnitsLock)
                 {
-                    unit = candidate;
+                    foreach (var candidate in CustomUnits)
+                    {
+                        if (compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0 &&
+                            (namedCustomUnit is null || string.CompareOrdinal(candidate.Abbreviation, namedCustomUnit.Abbreviation) < 0))
+                        {
+                            namedCustomUnit = candidate;
+                        }
+                    }
+                }
+
+                if (namedCustomUnit is not null)
+                {
+                    unit = namedCustomUnit;
                     return true;
                 }
             }
+
+            //foreach (var candidate in UnitCache.Values)
+            //{
+            //    if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0)
+            //    {
+            //        unit = candidate;
+            //        return true;
+            //    }
+            //}
 
             unit = null;
             return false;

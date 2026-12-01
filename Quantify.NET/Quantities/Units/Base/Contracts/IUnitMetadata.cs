@@ -84,6 +84,12 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
             return false;
         }
 
+        internal static virtual bool TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
+        {
+            result = default;
+            return false;
+        }
+
         /// <summary>
         /// Gets the stable key (e.g. <c>LengthUnit.Meter</c>) of a declared unit, used to localize its name.
         /// </summary>

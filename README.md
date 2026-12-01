@@ -175,8 +175,13 @@ Length length = Length.Parse("5 m");
 // Parse a unit
 LengthUnit lengthUnit = LengthUnit.Parse("cm");
 PowerUnit powerUnit = PowerUnit.Parse("kg.m².s⁻³");
+LengthUnit namedUnit = LengthUnit.Parse("kilometer");
 
 ```
+
+Unit and quantity parsing accepts the default English names of declared units, their metric-prefixed variants, and registered custom units. Names are compared case-sensitively using the supplied `CultureInfo` (or the current culture when none is supplied). Declared units and their metric-prefixed variants take precedence over custom names; if custom names match each other, the unit with the first abbreviation in ordinal order is selected.
+
+Names of dynamically built composite units and aliases created with `GetAlias` are not added to name parsing merely by creating them. Declared units include binary-prefixed information units. A declared name or abbreviation may still have the same text as a dynamically built unit's name. Plurals, spelling variants, localized names, and general composite-name expressions are not guaranteed to parse. Use abbreviations for reliable interchange; formatting a unit with `n` is intended for display and does not guarantee a parse round trip.
 
 ### Arithmetic operations
 ```csharp
@@ -253,7 +258,7 @@ The unit format (`{U:...}` or the part after `|`) accepts the following flags, w
 |`d`|Middle dot (`·`) as separator|`kg·m⁻¹·s⁻²`
 |`*`|Asterisk (`*`) as separator|`kg*m⁻¹*s⁻²`
 
-can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`).
+The abbreviation formats can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`). The `n` format is for display and is not guaranteed to parse back; see [Parsing](#parsing).
 
 #### Localized unit names
 

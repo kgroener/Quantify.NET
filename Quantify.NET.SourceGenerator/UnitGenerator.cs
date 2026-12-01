@@ -50,7 +50,16 @@ namespace Quantify.NET.SourceGenerator
             List<string> prefixableUnits = [];
             List<string> nonPrefixableUnits = [];
             List<string> nonCompositeUnits = [];
+            List<string[]> compositions = [];
             var aliasUnits = new Dictionary<string, List<(string, string?)>>();
+
+            foreach(var interfaceSymbol in symbol.Interfaces)
+            {
+                if (interfaceSymbol.Name == "ICompositeUnit")
+                {
+                    compositions.Add(interfaceSymbol.TypeArguments.Select(t => t.Name).ToArray());
+                }
+            }
 
             foreach (var member in symbol.GetMembers())
             {
@@ -168,6 +177,7 @@ namespace Quantify.NET.SourceGenerator
                 NonPrefixableUnits = [.. nonPrefixableUnits],
                 NonCompositeUnits  = [.. nonCompositeUnits],
                 AliasUnits         = aliasUnits,
+                Compositions       = [.. compositions],
                 ValueType          = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "Rational128"
             };
 

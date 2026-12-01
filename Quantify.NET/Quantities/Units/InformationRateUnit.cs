@@ -100,7 +100,7 @@ namespace Quantify.NET.Quantities.Units
         public static BinaryPrefixBuilder Qubi => new(InformationUnit.Qubi);
 
         /// <inheritdoc/>
-        public static ICompositeUnit<InformationUnit, TimeUnit> CreateFrom(InformationUnit information, TimeUnit time)
+        public static InformationRateUnit CreateFrom(InformationUnit information, TimeUnit time)
         {
             return GetOrAddComposite(information, time, static (informationUnit, timeUnit) =>
             {
@@ -119,6 +119,11 @@ namespace Quantify.NET.Quantities.Units
         public bool TryGetComponents([NotNullWhen(true)] out InformationUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
         {
             return TryGetComponents<InformationUnit, TimeUnit>(out unit1, out unit2);
+        }
+
+        static ICompositeUnit<InformationUnit, TimeUnit> ICompositeUnit<InformationUnit, TimeUnit>.CreateFrom(InformationUnit unit1, TimeUnit unit2)
+        {
+            return CreateFrom(unit1, unit2);
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

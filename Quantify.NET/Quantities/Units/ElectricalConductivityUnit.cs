@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base;
 using System.Diagnostics.CodeAnalysis;
@@ -17,9 +18,8 @@ using CompositeElectricalConductivityUnitFromTimeUnitBuilder =
                 Quantify.NET.Quantities.Units.ElectricCurrentUnit,
                 Quantify.NET.Quantities.Units.MassUnit,
                 Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<
-                    Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
                     Quantify.NET.Quantities.Units.TimeUnit,
-                    Quantify.NET.Quantities.Units.ElectricCurrentUnit>,
+                    Quantify.NET.Quantities.Units.ElectricCurrentUnit,
                     Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
                         Quantify.NET.Quantities.Units.TimeUnit,
                         Quantify.NET.Quantities.Units.ElectricCurrentUnit,
@@ -46,8 +46,9 @@ namespace Quantify.NET.Quantities.Units
     /// </summary>
     [GeneratedUnit]
     public sealed partial record ElectricalConductivityUnit :
+       ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>,
        ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>, TimeUnit.IStaticTimeUnits<CompositeElectricalConductivityUnitFromTimeUnitBuilder>,
-        ICompositeUnit<ElectricalConductanceUnit, LengthUnit>, ElectricalConductanceUnit.IStaticElectricalConductanceUnits<CompositeElectricalConductivityUnitBuilder>
+         ICompositeUnit<ElectricalConductanceUnit, LengthUnit>, ElectricalConductanceUnit.IStaticElectricalConductanceUnits<CompositeElectricalConductivityUnitBuilder>
     {
         /// <inheritdoc/>
         public static CompositeElectricalConductivityUnitFromTimeUnitBuilder Second { get; } = TimeUnit.Second;
@@ -96,26 +97,39 @@ namespace Quantify.NET.Quantities.Units
 
 
         /// <summary>
-        ///     Creates a new <see cref="ElectricalConductivityUnit" /> from the given mass, length, time and electric current units
+        /// Creates a new <see cref="ElectricalConductivityUnit" /> from the given mass, length, time, and electric current units.
         /// </summary>
         /// <param name="mass"></param>
         /// <param name="length"></param>
         /// <param name="time"></param>
         /// <param name="electricCurrent"></param>
         /// <returns></returns>
-        public static ElectricalConductivityUnit CreateFrom(TimeUnit time, ElectricCurrentUnit electricCurrent, MassUnit mass, LengthUnit length)
+        public static ElectricalConductivityUnit CreateFrom(MassUnit mass, LengthUnit length, TimeUnit time, ElectricCurrentUnit electricCurrent)
         {
-            return GetOrAddComposite(time, electricCurrent, mass, length, static (component1, component2, component3, component4) =>
+            return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
             {
-                var abbreviation = $"{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻³.{component1.Abbreviation}³.{component2.Abbreviation}²";
+                var abbreviation = $"{component3.Abbreviation}³.{component4.Abbreviation}².{component1.Abbreviation}⁻¹.{component2.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricalConductivityUnit(
+                    abr => UnitName.Of(component3, 3).And(component4, 2).Per(component1).And(component2, 3).Build(unitName => new ElectricalConductivityUnit(
                         abr,
-                        $"{component1.Name} cubed {component2.Name} squared per {component3.Name} {component4.Name} cubed",
-                         component1.FactorToBase * component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        unitName,
+                        component3.FactorToBase * component3.FactorToBase * component3.FactorToBase * component4.FactorToBase * component4.FactorToBase / (component1.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase),
+                        false)));
             });
+        }
+
+        /// <summary>
+        /// Creates a conductivity unit using the time, electric current, mass, and length argument order.
+        /// </summary>
+        /// <param name="time"></param>
+        /// <param name="electricCurrent"></param>
+        /// <param name="mass"></param>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public static ElectricalConductivityUnit CreateFrom(TimeUnit time, ElectricCurrentUnit electricCurrent, MassUnit mass, LengthUnit length)
+        {
+            return CreateFrom(mass, length, time, electricCurrent);
         }
 
         /// <summary>
@@ -131,33 +145,76 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricalConductanceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricalConductivityUnit(
+                    abr => UnitName.Of(electricalConductanceUnit).Per(lengthUnit).Build(unitName => new ElectricalConductivityUnit(
                         abr,
-                        $"{electricalConductanceUnit.Name} per {lengthUnit.Name}",
+                        unitName,
                         electricalConductanceUnit.FactorToBase / lengthUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
-        static ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit> ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>.CreateFrom(TimeUnit unit1, ElectricCurrentUnit unit2, MassUnit unit3, LengthUnit unit4)
+        static ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit> ICompositeUnit<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>.CreateFrom(MassUnit unit1, LengthUnit unit2, TimeUnit unit3, ElectricCurrentUnit unit4)
         {
             return CreateFrom(unit1, unit2, unit3, unit4);
         }
 
-        static ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit> ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit>.CreateFrom(IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit> unit1, LengthUnit unit2)
+        static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>, ElectricCurrentUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>, ElectricCurrentUnit>.CreateFrom(IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit> unit1, ElectricCurrentUnit unit2)
         {
             return CreateFrom(unit1.Unit1, unit1.Unit2, unit1.Unit3, unit2);
         }
 
         /// <inheritdoc/>
-        public bool TryGetComponents([NotNullWhen(true)] out TimeUnit? unit1, [NotNullWhen(true)] out ElectricCurrentUnit? unit2, [NotNullWhen(true)] out MassUnit? unit3, [NotNullWhen(true)] out LengthUnit? unit4)
+        public bool TryGetComponents([NotNullWhen(true)] out MassUnit? unit1, [NotNullWhen(true)] out LengthUnit? unit2, [NotNullWhen(true)] out TimeUnit? unit3, [NotNullWhen(true)] out ElectricCurrentUnit? unit4)
         {
-            return TryGetComponents<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>(out unit1, out unit2, out unit3, out unit4);
+            return TryGetComponents<MassUnit, LengthUnit, TimeUnit, ElectricCurrentUnit>(out unit1, out unit2, out unit3, out unit4);
+        }
+
+        bool ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>, ElectricCurrentUnit>.TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>? unit1, [NotNullWhen(true)] out ElectricCurrentUnit? unit2)
+        {
+            if (TryGetComponents(out var mass, out var length, out var time, out var electricCurrent))
+            {
+                unit1 = new IntermediateComposedUnit<MassUnit, LengthUnit, TimeUnit>(mass, length, time);
+                unit2 = electricCurrent;
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
+        }
+
+        static ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit> ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>.CreateFrom(TimeUnit unit1, ElectricCurrentUnit unit2, MassUnit unit3, LengthUnit unit4)
+        {
+            return CreateFrom(unit3, unit4, unit1, unit2);
+        }
+
+        static ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit> ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit>.CreateFrom(IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit> unit1, LengthUnit unit2)
+        {
+            return CreateFrom(unit1.Unit3, unit2, unit1.Unit1, unit1.Unit2);
+        }
+
+        /// <inheritdoc/>
+        bool ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>.TryGetComponents([NotNullWhen(true)] out TimeUnit? unit1, [NotNullWhen(true)] out ElectricCurrentUnit? unit2, [NotNullWhen(true)] out MassUnit? unit3, [NotNullWhen(true)] out LengthUnit? unit4)
+        {
+            if (TryGetComponents(out var mass, out var length, out var time, out var electricCurrent))
+            {
+                unit1 = time;
+                unit2 = electricCurrent;
+                unit3 = mass;
+                unit4 = length;
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            unit3 = null;
+            unit4 = null;
+            return false;
         }
 
         bool ICompositeUnit<IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>, LengthUnit>.TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>? unit1, [NotNullWhen(true)] out LengthUnit? unit2)
         {
-            if (TryGetComponents(out var time, out var electricCurrent, out var mass, out var length))
+            if (TryGetComponents<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>(out var time, out var electricCurrent, out var mass, out var length))
             {
                 unit1 = new IntermediateComposedUnit<TimeUnit, ElectricCurrentUnit, MassUnit>(time, electricCurrent, mass);
                 unit2 = length;

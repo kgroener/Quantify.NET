@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -101,11 +102,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{energyUnit.Abbreviation}.{amountOfSubstanceUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, (abr) =>
-                    new ChemicalPotentialUnit(
+                    UnitName.Of(energyUnit).Per(amountOfSubstanceUnit).Build(unitName => new ChemicalPotentialUnit(
                         abr,
-                        $"{energyUnit.Name} per {amountOfSubstanceUnit.Name}",
+                        unitName,
                         energyUnit.FactorToBase / amountOfSubstanceUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -123,11 +124,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻².{component4.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, (abr) =>
-                    new ChemicalPotentialUnit(
+                    UnitName.Of(component1).And(component2, 2).Per(component3, 2).And(component4).Build(unitName => new ChemicalPotentialUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} squared per {component3.Name} squared {component4.Name}",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

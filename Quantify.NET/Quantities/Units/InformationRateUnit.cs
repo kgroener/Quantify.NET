@@ -1,4 +1,5 @@
 ﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -99,18 +100,18 @@ namespace Quantify.NET.Quantities.Units
         public static BinaryPrefixBuilder Qubi => new(InformationUnit.Qubi);
 
         /// <inheritdoc/>
-        public static ICompositeUnit<InformationUnit, TimeUnit> CreateFrom(InformationUnit information, TimeUnit time)
+        public static InformationRateUnit CreateFrom(InformationUnit information, TimeUnit time)
         {
             return GetOrAddComposite(information, time, static (informationUnit, timeUnit) =>
             {
                 var abbreviation = $"{informationUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new InformationRateUnit(
+                    abr => UnitName.Of(informationUnit).Per(timeUnit).Build(unitName => new InformationRateUnit(
                         abr,
-                        $"{informationUnit.Name} per {timeUnit.Name}",
+                        unitName,
                         informationUnit.FactorToBase / timeUnit.FactorToBase, 
-                        false));
+                        false)));
             });
         }
 
@@ -118,6 +119,11 @@ namespace Quantify.NET.Quantities.Units
         public bool TryGetComponents([NotNullWhen(true)] out InformationUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
         {
             return TryGetComponents<InformationUnit, TimeUnit>(out unit1, out unit2);
+        }
+
+        static ICompositeUnit<InformationUnit, TimeUnit> ICompositeUnit<InformationUnit, TimeUnit>.CreateFrom(InformationUnit unit1, TimeUnit unit2)
+        {
+            return CreateFrom(unit1, unit2);
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

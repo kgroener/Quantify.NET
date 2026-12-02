@@ -1,4 +1,5 @@
 ﻿using System;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -48,10 +49,10 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
             {
                 var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻⁵";
-                return GetOrAdd(abbreviation, abr => new CrackleUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Of(lengthUnit).Per(timeUnit, 5).Build(unitName => new CrackleUnit(
                     abr,
-                    $"{lengthUnit.Name} per {timeUnit.Name} to the fifth power",
-                    lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase)));
+                    unitName,
+                    lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase))));
             });
         }
 

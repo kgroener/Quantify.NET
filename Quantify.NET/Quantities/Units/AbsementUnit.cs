@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
@@ -38,10 +39,10 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new AbsementUnit(
+                    abr => UnitName.Of(lengthUnit).And(timeUnit).Build(unitName => new AbsementUnit(
                         abr,
-                        $"{lengthUnit.Name} {timeUnit.Name}",
-                        lengthUnit.FactorToBase * timeUnit.FactorToBase));
+                        unitName,
+                        lengthUnit.FactorToBase * timeUnit.FactorToBase)));
             });
         }
 

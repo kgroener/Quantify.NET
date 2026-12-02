@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -101,11 +102,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new KinematicViscosityUnit(
+                    abr => UnitName.Of(lengthUnit, 2).Per(timeUnit).Build(unitName => new KinematicViscosityUnit(
                         abr,
-                        $"{lengthUnit.Name} squared per {timeUnit.Name}",
+                        unitName,
                         lengthUnit.FactorToBase * lengthUnit.FactorToBase / timeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

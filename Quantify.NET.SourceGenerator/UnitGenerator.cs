@@ -1,4 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Quantify.NET.SourceGenerator.Models;
 using Quantify.NET.SourceGenerator.Source;
@@ -11,6 +13,8 @@ namespace Quantify.NET.SourceGenerator
     [Generator(LanguageNames.CSharp)]
     public class UnitGenerator : IIncrementalGenerator
     {
+        private const string GeneratedUnitAttributeMetadataName = "Quantify.NET.Attributes.GeneratedUnitAttribute";
+
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
 #if DEBUG_SOURCE_GENERATOR
@@ -26,6 +30,70 @@ namespace Quantify.NET.SourceGenerator
                 .Where(static m => m is not null);
 
             context.RegisterSourceOutput(unitsToGenerate, static (spc, source) => Execute(source, spc));
+
+            // Every unit (generated or hand-written) gets its compositions generated, so they can be used without reflection
+            IncrementalValuesProvider<UnitCompositionsToGenerate?> unitCompositionsToGenerate = context.SyntaxProvider.CreateSyntaxProvider(
+                    static (node, _) => node is RecordDeclarationSyntax record && record.Modifiers.Any(SyntaxKind.PartialKeyword),
+                    static (ctx, _) => GetUnitCompositionsToGenerate(ctx.SemanticModel, (RecordDeclarationSyntax)ctx.Node))
+                .Where(static m => m is not null);
+
+            context.RegisterSourceOutput(unitCompositionsToGenerate, static (spc, source) => ExecuteCompositions(source, spc));
+        }
+
+        private static void ExecuteCompositions(UnitCompositionsToGenerate? unit, SourceProductionContext spc)
+        {
+            if (unit == null)
+            {
+                return;
+            }
+
+            string source = Sources.GetUnitCompositionsSource(unit);
+
+            spc.AddSource($"{unit.Name}.Compositions.g.cs", SourceText.From(source, Encoding.UTF8));
+        }
+
+        private static UnitCompositionsToGenerate? GetUnitCompositionsToGenerate(SemanticModel semanticModel, RecordDeclarationSyntax declaration)
+        {
+            if (semanticModel.GetDeclaredSymbol(declaration) is not INamedTypeSymbol { IsAbstract: false, IsGenericType: false, ContainingType: null } symbol)
+            {
+                return null;
+            }
+
+            // Only generate once for types split over multiple partial declarations
+            if (symbol.DeclaringSyntaxReferences[0].SyntaxTree != declaration.SyntaxTree ||
+                symbol.DeclaringSyntaxReferences[0].Span != declaration.Span)
+            {
+                return null;
+            }
+
+            if (!symbol.HasAttributeWithFullyQualifiedMetadataName(GeneratedUnitAttributeMetadataName) &&
+                !symbol.AllInterfaces.Any(i => IsUnitMetadataOf(symbol, i)))
+            {
+                return null;
+            }
+
+            List<string[]> compositions = [];
+            foreach (var interfaceSymbol in symbol.AllInterfaces)
+            {
+                if (IsUnitComposition(symbol, interfaceSymbol))
+                {
+                    compositions.Add(interfaceSymbol.TypeArguments.Select(t => t.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).ToArray());
+                }
+            }
+
+            return new UnitCompositionsToGenerate
+            {
+                Name         = symbol.Name,
+                Namespace    = symbol.ContainingNamespace.IsGlobalNamespace ? null : symbol.ContainingNamespace.ToDisplayString(),
+                Compositions = [.. compositions]
+            };
+        }
+
+        private static bool IsUnitMetadataOf(INamedTypeSymbol unit, INamedTypeSymbol interfaceSymbol)
+        {
+            return interfaceSymbol is { Name: "IUnitMetadata", TypeArguments.Length: 1 } &&
+                   interfaceSymbol.ContainingNamespace?.ToDisplayString() == "Quantify.NET.Quantities.Units.Base.Contracts" &&
+                   SymbolEqualityComparer.Default.Equals(interfaceSymbol.TypeArguments[0], unit);
         }
 
         private static void Execute(UnitToGenerate? unit, SourceProductionContext spc)
@@ -50,7 +118,16 @@ namespace Quantify.NET.SourceGenerator
             List<string> prefixableUnits = [];
             List<string> nonPrefixableUnits = [];
             List<string> nonCompositeUnits = [];
+            List<string[]> compositions = [];
             var aliasUnits = new Dictionary<string, List<(string, string?)>>();
+
+            foreach(var interfaceSymbol in symbol.Interfaces)
+            {
+                if (interfaceSymbol.Name == "ICompositeUnit")
+                {
+                    compositions.Add(interfaceSymbol.TypeArguments.Select(t => t.Name).ToArray());
+                }
+            }
 
             foreach (var member in symbol.GetMembers())
             {
@@ -168,9 +245,40 @@ namespace Quantify.NET.SourceGenerator
                 NonPrefixableUnits = [.. nonPrefixableUnits],
                 NonCompositeUnits  = [.. nonCompositeUnits],
                 AliasUnits         = aliasUnits,
+                Compositions       = [.. compositions],
                 ValueType          = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "Rational128"
             };
 
+        }
+
+        /// <summary>
+        /// Determines whether the interface is a composition the unit can be created from, i.e. an <c>ICompositeUnit</c>
+        /// that neither refers to the unit itself nor to an intermediate composed unit.
+        /// </summary>
+        private static bool IsUnitComposition(INamedTypeSymbol unit, INamedTypeSymbol interfaceSymbol)
+        {
+            if (interfaceSymbol.Name != "ICompositeUnit" ||
+                interfaceSymbol.TypeArguments.Length is < 2 or > 4 ||
+                interfaceSymbol.ContainingNamespace?.ToDisplayString() != "Quantify.NET.Quantities.Units.Base.Composition.Contracts")
+            {
+                return false;
+            }
+
+            foreach (var typeArgument in interfaceSymbol.TypeArguments)
+            {
+                if (SymbolEqualityComparer.Default.Equals(typeArgument, unit))
+                {
+                    return false;
+                }
+
+                if (typeArgument is INamedTypeSymbol { IsGenericType: true, Name: "IntermediateComposedUnit" } intermediate &&
+                    intermediate.ContainingNamespace?.ToDisplayString() == "Quantify.NET.Quantities.Units.Base.Composition")
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

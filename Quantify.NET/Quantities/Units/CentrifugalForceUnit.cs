@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -93,11 +94,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{forceUnit.Abbreviation}.{angleUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new CentrifugalForceUnit(
+                    abr => UnitName.Of(forceUnit).And(angleUnit).Build(unitName => new CentrifugalForceUnit(
                         abr,
-                        $"{forceUnit.Name} {angleUnit.Name}",
+                        unitName,
                         forceUnit.FactorToBase * angleUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -116,11 +117,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}.{component4.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new CentrifugalForceUnit(
+                    abr => UnitName.Of(component1).And(component2).And(component3).Per(component4, 2).Build(unitName => new CentrifugalForceUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} {component3.Name} per {component4.Name} squared",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase * component3.FactorToBase / (component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

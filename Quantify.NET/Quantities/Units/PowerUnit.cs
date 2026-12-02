@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -228,11 +229,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PowerUnit(
+                    abr => UnitName.Of(component1).And(component2, 2).Per(component3, 3).Build(unitName => new PowerUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} squared per {component3.Name} cubed",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -249,11 +250,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{energyUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PowerUnit(
+                    abr => UnitName.Of(energyUnit).Per(timeUnit).Build(unitName => new PowerUnit(
                         abr,
-                        $"{energyUnit.Name} per {timeUnit.Name}",
+                        unitName,
                         energyUnit.FactorToBase / timeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -270,11 +271,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricPotentialUnit.Abbreviation}.{electricCurrentUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PowerUnit(
+                    abr => UnitName.Of(electricPotentialUnit).And(electricCurrentUnit).Build(unitName => new PowerUnit(
                         abr,
-                        $"{electricPotentialUnit.Name} {electricCurrentUnit.Name}",
+                        unitName,
                         electricPotentialUnit.FactorToBase * electricCurrentUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -291,11 +292,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{forceUnit.Abbreviation}.{velocityUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PowerUnit(
+                    abr => UnitName.Of(forceUnit).And(velocityUnit).Build(unitName => new PowerUnit(
                         abr,
-                        $"{forceUnit.Name} {velocityUnit.Name}",
+                        unitName,
                         forceUnit.FactorToBase * velocityUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -173,11 +174,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{massUnit.Abbreviation}.{accelerationUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new WeightUnit(
+                    abr => UnitName.Of(massUnit).And(accelerationUnit).Build(unitName => new WeightUnit(
                         abr,
-                        $"{massUnit.Name} {accelerationUnit.Name}",
+                        unitName,
                         massUnit.FactorToBase * accelerationUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

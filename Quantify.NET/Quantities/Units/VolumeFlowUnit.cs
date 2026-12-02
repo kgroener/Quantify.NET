@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using CompositeVolumeFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
@@ -138,7 +139,7 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
                 var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, abr => new VolumeFlowUnit(abr, $"{u1.Name} per {u2.Name}", u1.FactorToBase / u2.FactorToBase, false));
+                return GetOrAdd(abbreviation, abr => UnitName.Of(u1).Per(u2).Build(unitName => new VolumeFlowUnit(abr, unitName, u1.FactorToBase / u2.FactorToBase, false)));
             });
         }
 
@@ -153,11 +154,11 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
                 var abbreviation = $"{u1.Abbreviation}³.{u2.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, abr => new VolumeFlowUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Cubic(u1).Per(u2).Build(unitName => new VolumeFlowUnit(
                     abr,
-                    $"cubic {u1.Name} per {u2.Name}",
+                    unitName,
                     u1.FactorToBase * u1.FactorToBase * u1.FactorToBase / u2.FactorToBase,
-                    false));
+                    false)));
             });
         }
 

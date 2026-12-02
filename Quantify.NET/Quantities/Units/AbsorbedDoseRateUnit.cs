@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -186,11 +187,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{absorbedDoseUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new AbsorbedDoseRateUnit(
+                    abr => UnitName.Of(absorbedDoseUnit).Per(timeUnit).Build(unitName => new AbsorbedDoseRateUnit(
                         abr,
-                        $"{absorbedDoseUnit.Name} per {timeUnit.Name}",
+                        unitName,
                         absorbedDoseUnit.FactorToBase / timeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -208,11 +209,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new AbsorbedDoseRateUnit(
+                    abr => UnitName.Of(component1).Per(component2).And(component3).Build(unitName => new AbsorbedDoseRateUnit(
                         abr,
-                        $"{component1.Name} per {component2.Name} {component3.Name}",
+                        unitName,
                         component1.FactorToBase / (component2.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -229,11 +230,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new AbsorbedDoseRateUnit(
+                    abr => UnitName.Of(lengthUnit, 2).Per(timeUnit, 3).Build(unitName => new AbsorbedDoseRateUnit(
                         abr,
-                        $"{lengthUnit.Name} squared per {timeUnit.Name} cubed",
+                        unitName,
                         lengthUnit.FactorToBase * lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

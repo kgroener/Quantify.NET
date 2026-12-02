@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -178,11 +179,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new WorkUnit(
+                    abr => UnitName.Of(component1).And(component2, 2).Per(component3, 2).Build(unitName => new WorkUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} squared per {component3.Name} squared",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -199,11 +200,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{forceUnit.Abbreviation}.{lengthUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new WorkUnit(
+                    abr => UnitName.Of(forceUnit).And(lengthUnit).Build(unitName => new WorkUnit(
                         abr,
-                        $"{forceUnit.Name} {lengthUnit.Name}",
+                        unitName,
                         forceUnit.FactorToBase * lengthUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -56,11 +57,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻³.{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ReactionRateUnit(
+                    abr => UnitName.Of(component1).Per(component2, 3).Per(component3).Build(unitName => new ReactionRateUnit(
                         abr,
-                        $"{component1.Name} per {component2.Name} cubed per {component3.Name}",
+                        unitName,
                         component1.FactorToBase / (component2.FactorToBase * component2.FactorToBase * component2.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

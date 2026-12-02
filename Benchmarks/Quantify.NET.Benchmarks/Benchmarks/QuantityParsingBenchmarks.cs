@@ -29,7 +29,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         [ParamsSource(nameof(Kinds))]
         public UnitKind Kind { get; set; }
 
-        [Params("", "nl-NL")]
+        [Params("", "nl-NL", "de-DE", "fr-FR")]
         public string Culture { get; set; } = "";
 
         public static UnitKind[] Kinds => BenchmarkUnits.AllKinds;

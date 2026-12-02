@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using CompositeMolarConcentrationUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
@@ -44,11 +45,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = volumeUnit.TryGetLengthComponent(out var length)
                     ? $"{amountUnit.Abbreviation}.{length.Abbreviation}⁻³"
                     : $"{amountUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, abr => new MolarConcentrationUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Of(amountUnit).Per(volumeUnit).Build(unitName => new MolarConcentrationUnit(
                     abr,
-                    $"{amountUnit.Name} per {volumeUnit.Name}",
+                    unitName,
                     amountUnit.FactorToBase / volumeUnit.FactorToBase,
-                    false));
+                    false)));
             });
         }
 

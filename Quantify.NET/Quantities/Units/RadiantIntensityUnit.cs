@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -50,11 +51,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{powerUnit.Abbreviation}.{solidAngleUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new RadiantIntensityUnit(
+                    abr => UnitName.Of(powerUnit).Per(solidAngleUnit).Build(unitName => new RadiantIntensityUnit(
                         abr,
-                        $"{powerUnit.Name} per {solidAngleUnit.Name}",
+                        unitName,
                         powerUnit.FactorToBase / solidAngleUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

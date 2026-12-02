@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
@@ -82,6 +83,29 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         {
             result = default;
             return false;
+        }
+
+        internal static virtual bool TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
+        {
+            result = default;
+            return false;
+        }
+
+        /// <summary>
+        /// Gets the ways the unit can be composed from other units, i.e. its <c>ICompositeUnit</c> implementations.
+        /// </summary>
+        internal static virtual UnitComposition<TUnit>[] GetCompositions()
+        {
+            return [];
+        }
+
+        /// <summary>
+        /// Gets the stable key (e.g. <c>LengthUnit.Meter</c>) of a declared unit, used to localize its name.
+        /// </summary>
+        /// <returns>The key, or <see langword="null"/> when the unit is not a declared unit.</returns>
+        internal static virtual string? GetDeclaredUnitKey(TUnit unit)
+        {
+            return null;
         }
     }
 }

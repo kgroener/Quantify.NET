@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -44,11 +45,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricCurrentUnit.Abbreviation}.{areaUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new MagneticMomentUnit(
+                    abr => UnitName.Of(electricCurrentUnit).And(areaUnit).Build(unitName => new MagneticMomentUnit(
                         abr,
-                        $"{electricCurrentUnit.Name} {areaUnit.Name}",
+                        unitName,
                         electricCurrentUnit.FactorToBase * areaUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -67,11 +68,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricCurrentUnit.Abbreviation}.{lengthUnit.Abbreviation}²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new MagneticMomentUnit(
+                    abr => UnitName.Of(electricCurrentUnit).And(lengthUnit, 2).Build(unitName => new MagneticMomentUnit(
                         abr,
-                        $"{electricCurrentUnit.Name} {lengthUnit.Name} squared",
+                        unitName,
                         electricCurrentUnit.FactorToBase * (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

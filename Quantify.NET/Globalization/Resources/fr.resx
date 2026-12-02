@@ -1,0 +1,1184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AbsorbedDoseUnit.Gray" xml:space="preserve">
+    <value>gray</value>
+    <comment>Gray</comment>
+  </data>
+  <data name="AbsorbedDoseUnit.Rad" xml:space="preserve">
+    <value>rad</value>
+    <comment>rad</comment>
+  </data>
+  <data name="AmountOfSubstanceUnit.Mole" xml:space="preserve">
+    <value>mole</value>
+    <comment>mole</comment>
+  </data>
+  <data name="AmountOfSubstanceUnit.PoundMole" xml:space="preserve">
+    <value>livre-mole</value>
+    <comment>pound-mole</comment>
+  </data>
+  <data name="AngleUnit.Arcminute" xml:space="preserve">
+    <value>minute d'arc</value>
+    <comment>arcminute</comment>
+  </data>
+  <data name="AngleUnit.Arcsecond" xml:space="preserve">
+    <value>seconde d'arc</value>
+    <comment>arcsecond</comment>
+  </data>
+  <data name="AngleUnit.BinaryDegree" xml:space="preserve">
+    <value>degré binaire</value>
+    <comment>binary degree</comment>
+  </data>
+  <data name="AngleUnit.Degree" xml:space="preserve">
+    <value>degré</value>
+    <comment>degree</comment>
+  </data>
+  <data name="AngleUnit.Grad" xml:space="preserve">
+    <value>grade</value>
+    <comment>gradian</comment>
+  </data>
+  <data name="AngleUnit.HourAngle" xml:space="preserve">
+    <value>angle horaire</value>
+    <comment>hour angle</comment>
+  </data>
+  <data name="AngleUnit.Point" xml:space="preserve">
+    <value>quart</value>
+    <comment>point</comment>
+  </data>
+  <data name="AngleUnit.Quadrant" xml:space="preserve">
+    <value>quadrant</value>
+    <comment>quadrant</comment>
+  </data>
+  <data name="AngleUnit.Radian" xml:space="preserve">
+    <value>radian</value>
+    <comment>radian</comment>
+  </data>
+  <data name="AngleUnit.Revolution" xml:space="preserve">
+    <value>révolution</value>
+    <comment>revolution</comment>
+  </data>
+  <data name="AngleUnit.Turn" xml:space="preserve">
+    <value>tour</value>
+    <comment>turn</comment>
+  </data>
+  <data name="AngularFrequencyUnit.RevolutionsPerMinute" xml:space="preserve">
+    <value>tours par minute</value>
+    <comment>revolutions per minute</comment>
+  </data>
+  <data name="AreaUnit.Acre" xml:space="preserve">
+    <value>acre</value>
+    <comment>acre</comment>
+  </data>
+  <data name="AreaUnit.Are" xml:space="preserve">
+    <value>are</value>
+    <comment>are</comment>
+  </data>
+  <data name="AreaUnit.Barn" xml:space="preserve">
+    <value>barn</value>
+    <comment>barn</comment>
+  </data>
+  <data name="AreaUnit.Decare" xml:space="preserve">
+    <value>décare</value>
+    <comment>decare</comment>
+  </data>
+  <data name="AreaUnit.Hectare" xml:space="preserve">
+    <value>hectare</value>
+    <comment>hectare</comment>
+  </data>
+  <data name="CapacitanceUnit.Farad" xml:space="preserve">
+    <value>farad</value>
+    <comment>farad</comment>
+  </data>
+  <data name="ElectricChargeUnit.Coulomb" xml:space="preserve">
+    <value>coulomb</value>
+    <comment>coulomb</comment>
+  </data>
+  <data name="ElectricChargeUnit.ElementaryCharge" xml:space="preserve">
+    <value>charge élémentaire</value>
+    <comment>elementary charge</comment>
+  </data>
+  <data name="ElectricChargeUnit.Franklin" xml:space="preserve">
+    <value>franklin</value>
+    <comment>franklin</comment>
+  </data>
+  <data name="ElectricChargeUnit.Statcoulomb" xml:space="preserve">
+    <value>statcoulomb</value>
+    <comment>statcoulomb</comment>
+  </data>
+  <data name="ElectricCurrentUnit.Ampere" xml:space="preserve">
+    <value>ampère</value>
+    <comment>ampere</comment>
+  </data>
+  <data name="ElectricDipoleMomentUnit.Debye" xml:space="preserve">
+    <value>debye</value>
+    <comment>debye</comment>
+  </data>
+  <data name="ElectricPotentialDifferenceUnit.Statvolt" xml:space="preserve">
+    <value>statvolt</value>
+    <comment>statvolt</comment>
+  </data>
+  <data name="ElectricPotentialDifferenceUnit.Volt" xml:space="preserve">
+    <value>volt</value>
+    <comment>volt</comment>
+  </data>
+  <data name="ElectricPotentialUnit.Volt" xml:space="preserve">
+    <value>volt</value>
+    <comment>volt</comment>
+  </data>
+  <data name="ElectricalConductanceUnit.Mho" xml:space="preserve">
+    <value>mho</value>
+    <comment>mho</comment>
+  </data>
+  <data name="ElectricalConductanceUnit.Siemens" xml:space="preserve">
+    <value>siemens</value>
+    <comment>siemens</comment>
+  </data>
+  <data name="ElectricalResistanceUnit.Ohm" xml:space="preserve">
+    <value>ohm</value>
+    <comment>ohm</comment>
+  </data>
+  <data name="EnergyUnit.Btu" xml:space="preserve">
+    <value>British thermal unit</value>
+    <comment>British thermal unit</comment>
+  </data>
+  <data name="EnergyUnit.Calorie" xml:space="preserve">
+    <value>calorie</value>
+    <comment>calorie</comment>
+  </data>
+  <data name="EnergyUnit.ElectronVolt" xml:space="preserve">
+    <value>électronvolt</value>
+    <comment>electronvolt</comment>
+  </data>
+  <data name="EnergyUnit.Erg" xml:space="preserve">
+    <value>erg</value>
+    <comment>erg</comment>
+  </data>
+  <data name="EnergyUnit.Foe" xml:space="preserve">
+    <value>foe</value>
+    <comment>foe</comment>
+  </data>
+  <data name="EnergyUnit.Foe@B" xml:space="preserve">
+    <value>bethe</value>
+    <comment>bethe</comment>
+  </data>
+  <data name="EnergyUnit.FootPound" xml:space="preserve">
+    <value>pied-livre</value>
+    <comment>foot-pound</comment>
+  </data>
+  <data name="EnergyUnit.Joule" xml:space="preserve">
+    <value>joule</value>
+    <comment>joule</comment>
+  </data>
+  <data name="EquivalentDoseUnit.RöntgenEquivalentMan" xml:space="preserve">
+    <value>röntgen equivalent man</value>
+    <comment>röntgen equivalent man</comment>
+  </data>
+  <data name="EquivalentDoseUnit.Sievert" xml:space="preserve">
+    <value>sievert</value>
+    <comment>sievert</comment>
+  </data>
+  <data name="ForceUnit.Dyne" xml:space="preserve">
+    <value>dyne</value>
+    <comment>dyne</comment>
+  </data>
+  <data name="ForceUnit.GramForce" xml:space="preserve">
+    <value>gramme-force</value>
+    <comment>gram-force</comment>
+  </data>
+  <data name="ForceUnit.Kip" xml:space="preserve">
+    <value>kip</value>
+    <comment>kip</comment>
+  </data>
+  <data name="ForceUnit.Newton" xml:space="preserve">
+    <value>newton</value>
+    <comment>newton</comment>
+  </data>
+  <data name="ForceUnit.Pond" xml:space="preserve">
+    <value>pond</value>
+    <comment>pond</comment>
+  </data>
+  <data name="ForceUnit.PoundForce" xml:space="preserve">
+    <value>livre-force</value>
+    <comment>pound-force</comment>
+  </data>
+  <data name="ForceUnit.Poundal" xml:space="preserve">
+    <value>poundal</value>
+    <comment>poundal</comment>
+  </data>
+  <data name="ForceUnit.Sthène" xml:space="preserve">
+    <value>sthène</value>
+    <comment>sthène</comment>
+  </data>
+  <data name="ForceUnit.TonForce" xml:space="preserve">
+    <value>tonne-force</value>
+    <comment>ton-force</comment>
+  </data>
+  <data name="FrequencyUnit.CyclePerSecond" xml:space="preserve">
+    <value>cycle par seconde</value>
+    <comment>cycle per second</comment>
+  </data>
+  <data name="FrequencyUnit.Hertz" xml:space="preserve">
+    <value>hertz</value>
+    <comment>hertz</comment>
+  </data>
+  <data name="FrequencyUnit.RevolutionsPerMinute" xml:space="preserve">
+    <value>tours par minute</value>
+    <comment>revolutions per minute</comment>
+  </data>
+  <data name="HalfLifeUnit.Century" xml:space="preserve">
+    <value>siècle</value>
+    <comment>century</comment>
+  </data>
+  <data name="HalfLifeUnit.Day" xml:space="preserve">
+    <value>jour</value>
+    <comment>day</comment>
+  </data>
+  <data name="HalfLifeUnit.Decade" xml:space="preserve">
+    <value>décennie</value>
+    <comment>decade</comment>
+  </data>
+  <data name="HalfLifeUnit.Fortnight" xml:space="preserve">
+    <value>quinzaine</value>
+    <comment>fortnight</comment>
+  </data>
+  <data name="HalfLifeUnit.Hour" xml:space="preserve">
+    <value>heure</value>
+    <comment>hour</comment>
+  </data>
+  <data name="HalfLifeUnit.Minute" xml:space="preserve">
+    <value>minute</value>
+    <comment>minute</comment>
+  </data>
+  <data name="HalfLifeUnit.Month" xml:space="preserve">
+    <value>mois</value>
+    <comment>month</comment>
+  </data>
+  <data name="HalfLifeUnit.Second" xml:space="preserve">
+    <value>seconde</value>
+    <comment>second</comment>
+  </data>
+  <data name="HalfLifeUnit.Week" xml:space="preserve">
+    <value>semaine</value>
+    <comment>week</comment>
+  </data>
+  <data name="HalfLifeUnit.Year" xml:space="preserve">
+    <value>année</value>
+    <comment>year</comment>
+  </data>
+  <data name="HeatUnit.Btu" xml:space="preserve">
+    <value>British thermal unit</value>
+    <comment>British thermal unit</comment>
+  </data>
+  <data name="HeatUnit.Calorie" xml:space="preserve">
+    <value>calorie</value>
+    <comment>calorie</comment>
+  </data>
+  <data name="HeatUnit.Erg" xml:space="preserve">
+    <value>erg</value>
+    <comment>erg</comment>
+  </data>
+  <data name="HeatUnit.Foe" xml:space="preserve">
+    <value>foe</value>
+    <comment>foe</comment>
+  </data>
+  <data name="HeatUnit.Foe@B" xml:space="preserve">
+    <value>bethe</value>
+    <comment>bethe</comment>
+  </data>
+  <data name="HeatUnit.Joule" xml:space="preserve">
+    <value>joule</value>
+    <comment>joule</comment>
+  </data>
+  <data name="IlluminanceUnit.FootCandle" xml:space="preserve">
+    <value>pied-bougie</value>
+    <comment>foot-candle</comment>
+  </data>
+  <data name="IlluminanceUnit.Lux" xml:space="preserve">
+    <value>lux</value>
+    <comment>lux</comment>
+  </data>
+  <data name="IlluminanceUnit.Phot" xml:space="preserve">
+    <value>phot</value>
+    <comment>phot</comment>
+  </data>
+  <data name="ImpedanceUnit.Ohm" xml:space="preserve">
+    <value>ohm</value>
+    <comment>ohm</comment>
+  </data>
+  <data name="InductanceUnit.Henry" xml:space="preserve">
+    <value>henry</value>
+    <comment>henry</comment>
+  </data>
+  <data name="InformationUnit.Bit" xml:space="preserve">
+    <value>bit</value>
+    <comment>bit</comment>
+  </data>
+  <data name="InformationUnit.Byte" xml:space="preserve">
+    <value>byte</value>
+    <comment>byte</comment>
+  </data>
+  <data name="InformationUnit.Hartley" xml:space="preserve">
+    <value>hartley</value>
+    <comment>hartley</comment>
+  </data>
+  <data name="InformationUnit.Nat" xml:space="preserve">
+    <value>unité naturelle d'information</value>
+    <comment>natural unit of information</comment>
+  </data>
+  <data name="InformationUnit.Nibble" xml:space="preserve">
+    <value>quartet</value>
+    <comment>nibble</comment>
+  </data>
+  <data name="InformationUnit.Octet" xml:space="preserve">
+    <value>octet</value>
+    <comment>octet</comment>
+  </data>
+  <data name="InformationUnit.Shannon" xml:space="preserve">
+    <value>shannon</value>
+    <comment>shannon</comment>
+  </data>
+  <data name="KinematicViscosityUnit.Stoke" xml:space="preserve">
+    <value>stokes</value>
+    <comment>stoke</comment>
+  </data>
+  <data name="LengthUnit.Angstrom" xml:space="preserve">
+    <value>ångström</value>
+    <comment>ångström</comment>
+  </data>
+  <data name="LengthUnit.AstronomicalUnit" xml:space="preserve">
+    <value>unité astronomique</value>
+    <comment>astronomical unit</comment>
+  </data>
+  <data name="LengthUnit.Chain" xml:space="preserve">
+    <value>chaîne</value>
+    <comment>chain</comment>
+  </data>
+  <data name="LengthUnit.Fathom" xml:space="preserve">
+    <value>brasse</value>
+    <comment>fathom</comment>
+  </data>
+  <data name="LengthUnit.Foot" xml:space="preserve">
+    <value>pied</value>
+    <comment>foot</comment>
+  </data>
+  <data name="LengthUnit.Furlong" xml:space="preserve">
+    <value>furlong</value>
+    <comment>furlong</comment>
+  </data>
+  <data name="LengthUnit.Hand" xml:space="preserve">
+    <value>main</value>
+    <comment>hand</comment>
+  </data>
+  <data name="LengthUnit.Inch" xml:space="preserve">
+    <value>pouce</value>
+    <comment>inch</comment>
+  </data>
+  <data name="LengthUnit.League" xml:space="preserve">
+    <value>lieue</value>
+    <comment>league</comment>
+  </data>
+  <data name="LengthUnit.LightYear" xml:space="preserve">
+    <value>année-lumière</value>
+    <comment>light-year</comment>
+  </data>
+  <data name="LengthUnit.Meter" xml:space="preserve">
+    <value>mètre</value>
+    <comment>meter</comment>
+  </data>
+  <data name="LengthUnit.Mile" xml:space="preserve">
+    <value>mille</value>
+    <comment>mile</comment>
+  </data>
+  <data name="LengthUnit.NauticalMile" xml:space="preserve">
+    <value>mille marin</value>
+    <comment>nautical mile</comment>
+  </data>
+  <data name="LengthUnit.Parsec" xml:space="preserve">
+    <value>parsec</value>
+    <comment>parsec</comment>
+  </data>
+  <data name="LengthUnit.Perch" xml:space="preserve">
+    <value>perche</value>
+    <comment>perch</comment>
+  </data>
+  <data name="LengthUnit.Pole" xml:space="preserve">
+    <value>perche</value>
+    <comment>pole</comment>
+  </data>
+  <data name="LengthUnit.Rod" xml:space="preserve">
+    <value>perche</value>
+    <comment>rod</comment>
+  </data>
+  <data name="LengthUnit.Yard" xml:space="preserve">
+    <value>yard</value>
+    <comment>yard</comment>
+  </data>
+  <data name="LinearDensityUnit.Denier" xml:space="preserve">
+    <value>denier</value>
+    <comment>denier</comment>
+  </data>
+  <data name="LinearDensityUnit.Tex" xml:space="preserve">
+    <value>tex</value>
+    <comment>tex</comment>
+  </data>
+  <data name="LuminousFluxUnit.Lumen" xml:space="preserve">
+    <value>lumen</value>
+    <comment>lumen</comment>
+  </data>
+  <data name="LuminousIntensityUnit.Candela" xml:space="preserve">
+    <value>candela</value>
+    <comment>candela</comment>
+  </data>
+  <data name="LuminousIntensityUnit.Candlepower" xml:space="preserve">
+    <value>bougie</value>
+    <comment>candlepower</comment>
+  </data>
+  <data name="LuminousIntensityUnit.Hefnerkerze" xml:space="preserve">
+    <value>bougie Hefner</value>
+    <comment>hefnekerze</comment>
+  </data>
+  <data name="MagneticFluxDensityUnit.Gauss" xml:space="preserve">
+    <value>gauss</value>
+    <comment>gauss</comment>
+  </data>
+  <data name="MagneticFluxDensityUnit.Tesla" xml:space="preserve">
+    <value>tesla</value>
+    <comment>tesla</comment>
+  </data>
+  <data name="MagneticFluxUnit.Maxwell" xml:space="preserve">
+    <value>maxwell</value>
+    <comment>maxwell</comment>
+  </data>
+  <data name="MagneticFluxUnit.Weber" xml:space="preserve">
+    <value>weber</value>
+    <comment>weber</comment>
+  </data>
+  <data name="MassConcentrationUnit.PartsPerBillion" xml:space="preserve">
+    <value>parties par milliard</value>
+    <comment>parts per billion</comment>
+  </data>
+  <data name="MassConcentrationUnit.PartsPerMillion" xml:space="preserve">
+    <value>parties par million</value>
+    <comment>parts per million</comment>
+  </data>
+  <data name="MassConcentrationUnit.PartsPerTrillion" xml:space="preserve">
+    <value>parties par billion</value>
+    <comment>parts per trillion</comment>
+  </data>
+  <data name="MassConcentrationUnit.Percentage" xml:space="preserve">
+    <value>pour cent</value>
+    <comment>percentage</comment>
+  </data>
+  <data name="MassConcentrationUnit.Permille" xml:space="preserve">
+    <value>pour mille</value>
+    <comment>permille</comment>
+  </data>
+  <data name="MassConcentrationUnit.Permyriad" xml:space="preserve">
+    <value>pour dix mille</value>
+    <comment>permyriad</comment>
+  </data>
+  <data name="MassUnit.Gram" xml:space="preserve">
+    <value>gramme</value>
+    <comment>gram</comment>
+  </data>
+  <data name="MassUnit.Ounce" xml:space="preserve">
+    <value>once</value>
+    <comment>ounce</comment>
+  </data>
+  <data name="MassUnit.Pound" xml:space="preserve">
+    <value>livre</value>
+    <comment>pound</comment>
+  </data>
+  <data name="MassUnit.Ton" xml:space="preserve">
+    <value>tonne</value>
+    <comment>ton</comment>
+  </data>
+  <data name="OpticalPowerUnit.Diopter" xml:space="preserve">
+    <value>dioptrie</value>
+    <comment>diopter</comment>
+  </data>
+  <data name="PowerUnit.DecibelMilliwatt" xml:space="preserve">
+    <value>décibel-milliwatt</value>
+    <comment>decibel-milliwatt</comment>
+  </data>
+  <data name="PowerUnit.ElectricHorsepower" xml:space="preserve">
+    <value>cheval-vapeur électrique</value>
+    <comment>electric horsepower</comment>
+  </data>
+  <data name="PowerUnit.Horsepower" xml:space="preserve">
+    <value>cheval-vapeur britannique</value>
+    <comment>horsepower</comment>
+  </data>
+  <data name="PowerUnit.MetricHorsepower" xml:space="preserve">
+    <value>cheval-vapeur</value>
+    <comment>metric horsepower</comment>
+  </data>
+  <data name="PowerUnit.Watt" xml:space="preserve">
+    <value>watt</value>
+    <comment>watt</comment>
+  </data>
+  <data name="PressureUnit.Atmosphere" xml:space="preserve">
+    <value>atmosphère</value>
+    <comment>atmosphere</comment>
+  </data>
+  <data name="PressureUnit.Bar" xml:space="preserve">
+    <value>bar</value>
+    <comment>bar</comment>
+  </data>
+  <data name="PressureUnit.InchMercury" xml:space="preserve">
+    <value>pouce de mercure</value>
+    <comment>inch of mercury</comment>
+  </data>
+  <data name="PressureUnit.InchWater" xml:space="preserve">
+    <value>pouce d'eau</value>
+    <comment>inch of water</comment>
+  </data>
+  <data name="PressureUnit.MeterMercury" xml:space="preserve">
+    <value>mètre de mercure</value>
+    <comment>meter of mercury</comment>
+  </data>
+  <data name="PressureUnit.MeterWater" xml:space="preserve">
+    <value>mètre d'eau</value>
+    <comment>meter of water</comment>
+  </data>
+  <data name="PressureUnit.PSI" xml:space="preserve">
+    <value>livre-force par pouce carré</value>
+    <comment>pound-force per square inch</comment>
+  </data>
+  <data name="PressureUnit.Pascal" xml:space="preserve">
+    <value>pascal</value>
+    <comment>pascal</comment>
+  </data>
+  <data name="PressureUnit.Torr" xml:space="preserve">
+    <value>torr</value>
+    <comment>torr</comment>
+  </data>
+  <data name="RadioactivityUnit.Becquerel" xml:space="preserve">
+    <value>becquerel</value>
+    <comment>becquerel</comment>
+  </data>
+  <data name="RadioactivityUnit.Curie" xml:space="preserve">
+    <value>curie</value>
+    <comment>curie</comment>
+  </data>
+  <data name="RadioactivityUnit.Rutherford" xml:space="preserve">
+    <value>rutherford</value>
+    <comment>rutherford</comment>
+  </data>
+  <data name="SolidAngleUnit.Spat" xml:space="preserve">
+    <value>spat</value>
+    <comment>spat</comment>
+  </data>
+  <data name="SolidAngleUnit.Steradian" xml:space="preserve">
+    <value>stéradian</value>
+    <comment>steradian</comment>
+  </data>
+  <data name="TemperatureDifferenceUnit.DegreesCelsius" xml:space="preserve">
+    <value>degré Celsius</value>
+    <comment>degree Celsius</comment>
+  </data>
+  <data name="TemperatureDifferenceUnit.DegreesDelisle" xml:space="preserve">
+    <value>degré Delisle</value>
+    <comment>degree Delisle</comment>
+  </data>
+  <data name="TemperatureDifferenceUnit.DegreesFahrenheit" xml:space="preserve">
+    <value>degré Fahrenheit</value>
+    <comment>degree Fahrenheit</comment>
+  </data>
+  <data name="TemperatureDifferenceUnit.DegreesNewton" xml:space="preserve">
+    <value>degré Newton</value>
+    <comment>degree Newton</comment>
+  </data>
+  <data name="TemperatureDifferenceUnit.DegreesRankine" xml:space="preserve">
+    <value>degré Rankine</value>
+    <comment>degree Rankine</comment>
+  </data>
+  <data name="TemperatureDifferenceUnit.DegreesRéaumur" xml:space="preserve">
+    <value>degré Réaumur</value>
+    <comment>degree Réamur</comment>
+  </data>
+  <data name="TemperatureDifferenceUnit.DegreesRømer" xml:space="preserve">
+    <value>degré Rømer</value>
+    <comment>degree Rømer</comment>
+  </data>
+  <data name="TemperatureDifferenceUnit.Kelvin" xml:space="preserve">
+    <value>kelvin</value>
+    <comment>Kelvin</comment>
+  </data>
+  <data name="TemperatureUnit.DegreesCelsius" xml:space="preserve">
+    <value>degré Celsius</value>
+    <comment>degree Celsius</comment>
+  </data>
+  <data name="TemperatureUnit.DegreesDelisle" xml:space="preserve">
+    <value>degré Delisle</value>
+    <comment>degree Delisle</comment>
+  </data>
+  <data name="TemperatureUnit.DegreesFahrenheit" xml:space="preserve">
+    <value>degré Fahrenheit</value>
+    <comment>degree Fahrenheit</comment>
+  </data>
+  <data name="TemperatureUnit.DegreesNewton" xml:space="preserve">
+    <value>degré Newton</value>
+    <comment>degree Newton</comment>
+  </data>
+  <data name="TemperatureUnit.DegreesRankine" xml:space="preserve">
+    <value>degré Rankine</value>
+    <comment>degree Rankine</comment>
+  </data>
+  <data name="TemperatureUnit.DegreesRéaumur" xml:space="preserve">
+    <value>degré Réaumur</value>
+    <comment>degree Réamur</comment>
+  </data>
+  <data name="TemperatureUnit.DegreesRømer" xml:space="preserve">
+    <value>degré Rømer</value>
+    <comment>degree Rømer</comment>
+  </data>
+  <data name="TemperatureUnit.Kelvin" xml:space="preserve">
+    <value>kelvin</value>
+    <comment>Kelvin</comment>
+  </data>
+  <data name="TimeUnit.Century" xml:space="preserve">
+    <value>siècle</value>
+    <comment>century</comment>
+  </data>
+  <data name="TimeUnit.Day" xml:space="preserve">
+    <value>jour</value>
+    <comment>day</comment>
+  </data>
+  <data name="TimeUnit.Decade" xml:space="preserve">
+    <value>décennie</value>
+    <comment>decade</comment>
+  </data>
+  <data name="TimeUnit.Fortnight" xml:space="preserve">
+    <value>quinzaine</value>
+    <comment>fortnight</comment>
+  </data>
+  <data name="TimeUnit.Hour" xml:space="preserve">
+    <value>heure</value>
+    <comment>hour</comment>
+  </data>
+  <data name="TimeUnit.Minute" xml:space="preserve">
+    <value>minute</value>
+    <comment>minute</comment>
+  </data>
+  <data name="TimeUnit.Month" xml:space="preserve">
+    <value>mois</value>
+    <comment>month</comment>
+  </data>
+  <data name="TimeUnit.Second" xml:space="preserve">
+    <value>seconde</value>
+    <comment>second</comment>
+  </data>
+  <data name="TimeUnit.Week" xml:space="preserve">
+    <value>semaine</value>
+    <comment>week</comment>
+  </data>
+  <data name="TimeUnit.Year" xml:space="preserve">
+    <value>année</value>
+    <comment>year</comment>
+  </data>
+  <data name="VelocityUnit.MilesPerHour" xml:space="preserve">
+    <value>mille par heure</value>
+    <comment>miles per hour</comment>
+  </data>
+  <data name="VoltageUnit.Statvolt" xml:space="preserve">
+    <value>statvolt</value>
+    <comment>statvolt</comment>
+  </data>
+  <data name="VoltageUnit.Volt" xml:space="preserve">
+    <value>volt</value>
+    <comment>volt</comment>
+  </data>
+  <data name="VolumeConcentrationUnit.PartsPerBillion" xml:space="preserve">
+    <value>parties par milliard</value>
+    <comment>parts per billion</comment>
+  </data>
+  <data name="VolumeConcentrationUnit.PartsPerMillion" xml:space="preserve">
+    <value>parties par million</value>
+    <comment>parts per million</comment>
+  </data>
+  <data name="VolumeConcentrationUnit.PartsPerTrillion" xml:space="preserve">
+    <value>parties par billion</value>
+    <comment>parts per trillion</comment>
+  </data>
+  <data name="VolumeConcentrationUnit.Percentage" xml:space="preserve">
+    <value>pour cent</value>
+    <comment>percentage</comment>
+  </data>
+  <data name="VolumeConcentrationUnit.Permille" xml:space="preserve">
+    <value>pour mille</value>
+    <comment>permille</comment>
+  </data>
+  <data name="VolumeConcentrationUnit.Permyriad" xml:space="preserve">
+    <value>pour dix mille</value>
+    <comment>permyriad</comment>
+  </data>
+  <data name="VolumeUnit.CubicCentimeter" xml:space="preserve">
+    <value>centimètre cube</value>
+    <comment>cubic centimeter</comment>
+  </data>
+  <data name="VolumeUnit.Cup" xml:space="preserve">
+    <value>tasse</value>
+    <comment>cup</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Bushel" xml:space="preserve">
+    <value>boisseau impérial</value>
+    <comment>imperial bushel</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Cup" xml:space="preserve">
+    <value>tasse impériale</value>
+    <comment>imperial cup</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.FluidDram" xml:space="preserve">
+    <value>drachme liquide impériale</value>
+    <comment>fluid dram</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.FluidOunce" xml:space="preserve">
+    <value>once liquide impériale</value>
+    <comment>imperial fluid ounce</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Gallon" xml:space="preserve">
+    <value>gallon</value>
+    <comment>gallon</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Gill" xml:space="preserve">
+    <value>gill impérial</value>
+    <comment>imperial gill</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Minim" xml:space="preserve">
+    <value>minim impérial</value>
+    <comment>imperial minim</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Peck" xml:space="preserve">
+    <value>peck impérial</value>
+    <comment>imperial peck</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Pint" xml:space="preserve">
+    <value>pinte</value>
+    <comment>pint</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Quart" xml:space="preserve">
+    <value>quart</value>
+    <comment>quart</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Tablespoon" xml:space="preserve">
+    <value>cuillère à soupe impériale</value>
+    <comment>imperial tablespoon</comment>
+  </data>
+  <data name="VolumeUnit.Imperial.Teaspoon" xml:space="preserve">
+    <value>cuillère à café impériale</value>
+    <comment>imperial teaspoon</comment>
+  </data>
+  <data name="VolumeUnit.Liter" xml:space="preserve">
+    <value>litre</value>
+    <comment>liter</comment>
+  </data>
+  <data name="VolumeUnit.Tablespoon" xml:space="preserve">
+    <value>cuillère à soupe</value>
+    <comment>tablespoon</comment>
+  </data>
+  <data name="VolumeUnit.Teaspoon" xml:space="preserve">
+    <value>cuillère à café</value>
+    <comment>teaspoon</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.Bushel" xml:space="preserve">
+    <value>boisseau américain</value>
+    <comment>US bushel</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.Cup" xml:space="preserve">
+    <value>tasse américaine</value>
+    <comment>US cup</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.DryBarrel" xml:space="preserve">
+    <value>baril (sec)</value>
+    <comment>barrel (dry)</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.DryGallon" xml:space="preserve">
+    <value>gallon américain (sec)</value>
+    <comment>US gallon (dry)</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.DryPint" xml:space="preserve">
+    <value>pinte américaine (sèche)</value>
+    <comment>US pint (dry)</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.DryQuart" xml:space="preserve">
+    <value>quart américain (sec)</value>
+    <comment>US quart (dry)</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.FluidDram" xml:space="preserve">
+    <value>drachme liquide américaine</value>
+    <comment>US fluid dram</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.FluidOunce" xml:space="preserve">
+    <value>once liquide américaine</value>
+    <comment>US fluid ounce</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.Gill" xml:space="preserve">
+    <value>gill américain</value>
+    <comment>US gill</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.Hogshead" xml:space="preserve">
+    <value>barrique</value>
+    <comment>hogshead</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.LiquidBarrel" xml:space="preserve">
+    <value>baril (liquide)</value>
+    <comment>barrel (liquid)</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.LiquidPint" xml:space="preserve">
+    <value>pinte américaine (liquide)</value>
+    <comment>US pint (liquid)</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.LiquidQuart" xml:space="preserve">
+    <value>quart américain (liquide)</value>
+    <comment>US quart (liquid)</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.Minim" xml:space="preserve">
+    <value>minim américain</value>
+    <comment>US minim</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.OilBarrel" xml:space="preserve">
+    <value>baril (pétrole)</value>
+    <comment>barrel (oil)</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.Peck" xml:space="preserve">
+    <value>peck américain</value>
+    <comment>US peck</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.Tablespoon" xml:space="preserve">
+    <value>cuillère à soupe américaine</value>
+    <comment>US tablespoon</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.Teaspoon" xml:space="preserve">
+    <value>cuillère à café américaine</value>
+    <comment>US teaspoon</comment>
+  </data>
+  <data name="WeightUnit.Dyne" xml:space="preserve">
+    <value>dyne</value>
+    <comment>dyne</comment>
+  </data>
+  <data name="WeightUnit.GramWeight" xml:space="preserve">
+    <value>gramme-force</value>
+    <comment>gram-force</comment>
+  </data>
+  <data name="WeightUnit.Kip" xml:space="preserve">
+    <value>kip</value>
+    <comment>kip</comment>
+  </data>
+  <data name="WeightUnit.Newton" xml:space="preserve">
+    <value>newton</value>
+    <comment>newton</comment>
+  </data>
+  <data name="WeightUnit.Pond" xml:space="preserve">
+    <value>pond</value>
+    <comment>pond</comment>
+  </data>
+  <data name="WeightUnit.PoundWeight" xml:space="preserve">
+    <value>livre-force</value>
+    <comment>pound-force</comment>
+  </data>
+  <data name="WeightUnit.Poundal" xml:space="preserve">
+    <value>poundal</value>
+    <comment>poundal</comment>
+  </data>
+  <data name="WeightUnit.Sthène" xml:space="preserve">
+    <value>sthène</value>
+    <comment>sthène</comment>
+  </data>
+  <data name="WeightUnit.TonWeight" xml:space="preserve">
+    <value>tonne-force</value>
+    <comment>ton-force</comment>
+  </data>
+  <data name="WorkUnit.Btu" xml:space="preserve">
+    <value>British thermal unit</value>
+    <comment>British thermal unit</comment>
+  </data>
+  <data name="WorkUnit.Calorie" xml:space="preserve">
+    <value>calorie</value>
+    <comment>calorie</comment>
+  </data>
+  <data name="WorkUnit.ElectronVolt" xml:space="preserve">
+    <value>électronvolt</value>
+    <comment>electronvolt</comment>
+  </data>
+  <data name="WorkUnit.Erg" xml:space="preserve">
+    <value>erg</value>
+    <comment>erg</comment>
+  </data>
+  <data name="WorkUnit.Foe" xml:space="preserve">
+    <value>foe</value>
+    <comment>foe</comment>
+  </data>
+  <data name="WorkUnit.Foe@B" xml:space="preserve">
+    <value>bethe</value>
+    <comment>bethe</comment>
+  </data>
+  <data name="WorkUnit.FootPound" xml:space="preserve">
+    <value>pied-livre</value>
+    <comment>foot-pound</comment>
+  </data>
+  <data name="WorkUnit.Joule" xml:space="preserve">
+    <value>joule</value>
+    <comment>joule</comment>
+  </data>
+  <data name="Power2.Suffix" xml:space="preserve">
+    <value>au carré</value>
+    <comment>x^2</comment>
+  </data>
+  <data name="Power3.Suffix" xml:space="preserve">
+    <value>au cube</value>
+    <comment>x^3</comment>
+  </data>
+  <data name="Power4.Suffix" xml:space="preserve">
+    <value>à la puissance quatre</value>
+    <comment>x^4</comment>
+  </data>
+  <data name="Power5.Suffix" xml:space="preserve">
+    <value>à la puissance cinq</value>
+    <comment>x^5</comment>
+  </data>
+  <data name="Power6.Suffix" xml:space="preserve">
+    <value>à la puissance six</value>
+    <comment>x^6</comment>
+  </data>
+  <data name="Power7.Suffix" xml:space="preserve">
+    <value>à la puissance sept</value>
+    <comment>x^7</comment>
+  </data>
+  <data name="PowerN.Suffix" xml:space="preserve">
+    <value>à la puissance {0}</value>
+    <comment>x^n</comment>
+  </data>
+  <data name="VolumeUnit.USCustomary.LiquidGallon" xml:space="preserve">
+    <value>gallon américain (liquide)</value>
+    <comment>US gallon (liquid)</comment>
+  </data>
+  <data name="Per" xml:space="preserve">
+    <value>par</value>
+    <comment>per</comment>
+  </data>
+  <data name="Prefix.quetta" xml:space="preserve">
+    <value>quetta</value>
+    <comment>quetta</comment>
+  </data>
+  <data name="Prefix.ronna" xml:space="preserve">
+    <value>ronna</value>
+    <comment>ronna</comment>
+  </data>
+  <data name="Prefix.yotta" xml:space="preserve">
+    <value>yotta</value>
+    <comment>yotta</comment>
+  </data>
+  <data name="Prefix.zetta" xml:space="preserve">
+    <value>zetta</value>
+    <comment>zetta</comment>
+  </data>
+  <data name="Prefix.exa" xml:space="preserve">
+    <value>exa</value>
+    <comment>exa</comment>
+  </data>
+  <data name="Prefix.peta" xml:space="preserve">
+    <value>péta</value>
+    <comment>peta</comment>
+  </data>
+  <data name="Prefix.tera" xml:space="preserve">
+    <value>téra</value>
+    <comment>tera</comment>
+  </data>
+  <data name="Prefix.giga" xml:space="preserve">
+    <value>giga</value>
+    <comment>giga</comment>
+  </data>
+  <data name="Prefix.mega" xml:space="preserve">
+    <value>méga</value>
+    <comment>mega</comment>
+  </data>
+  <data name="Prefix.kilo" xml:space="preserve">
+    <value>kilo</value>
+    <comment>kilo</comment>
+  </data>
+  <data name="Prefix.hecto" xml:space="preserve">
+    <value>hecto</value>
+    <comment>hecto</comment>
+  </data>
+  <data name="Prefix.deca" xml:space="preserve">
+    <value>déca</value>
+    <comment>deca</comment>
+  </data>
+  <data name="Prefix.deci" xml:space="preserve">
+    <value>déci</value>
+    <comment>deci</comment>
+  </data>
+  <data name="Prefix.centi" xml:space="preserve">
+    <value>centi</value>
+    <comment>centi</comment>
+  </data>
+  <data name="Prefix.milli" xml:space="preserve">
+    <value>milli</value>
+    <comment>milli</comment>
+  </data>
+  <data name="Prefix.micro" xml:space="preserve">
+    <value>micro</value>
+    <comment>micro</comment>
+  </data>
+  <data name="Prefix.nano" xml:space="preserve">
+    <value>nano</value>
+    <comment>nano</comment>
+  </data>
+  <data name="Prefix.pico" xml:space="preserve">
+    <value>pico</value>
+    <comment>pico</comment>
+  </data>
+  <data name="Prefix.femto" xml:space="preserve">
+    <value>femto</value>
+    <comment>femto</comment>
+  </data>
+  <data name="Prefix.atto" xml:space="preserve">
+    <value>atto</value>
+    <comment>atto</comment>
+  </data>
+  <data name="Prefix.zepto" xml:space="preserve">
+    <value>zepto</value>
+    <comment>zepto</comment>
+  </data>
+  <data name="Prefix.yocto" xml:space="preserve">
+    <value>yocto</value>
+    <comment>yocto</comment>
+  </data>
+  <data name="Prefix.ronto" xml:space="preserve">
+    <value>ronto</value>
+    <comment>ronto</comment>
+  </data>
+  <data name="Prefix.quecto" xml:space="preserve">
+    <value>quecto</value>
+    <comment>quecto</comment>
+  </data>
+  <data name="DefaultCompoundCharacter" xml:space="preserve">
+    <value>-</value>
+    <comment>The default character in between compounds</comment>
+  </data>
+  <data name="Power2.Suffix.LengthUnit" xml:space="preserve">
+    <value>carré</value>
+    <comment>Square of a length, e.g. mètre carré</comment>
+  </data>
+  <data name="Power3.Suffix.LengthUnit" xml:space="preserve">
+    <value>cube</value>
+    <comment>Cube of a length, e.g. mètre cube</comment>
+  </data>
+</root>

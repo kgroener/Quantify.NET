@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using Quantify.NET.Attributes;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base;
@@ -79,11 +80,11 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
                 var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, abr => new MassConcentrationUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Of(u1).Per(u2).Build(unitName => new MassConcentrationUnit(
                     abr,
-                    $"{u1.Name} per {u2.Name}",
+                    unitName,
                     u1.FactorToBase / u2.FactorToBase,
-                    false));
+                    false)));
             });
         }
 

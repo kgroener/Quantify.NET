@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using System.Text;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -134,11 +135,11 @@ namespace Quantify.NET.Quantities.Units
                 }
 
                 var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, abr => new VolumeConcentrationUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Of(u1).Per(u2).Build(unitName => new VolumeConcentrationUnit(
                     abr,
-                    $"{u1.Name} per {u2.Name}",
+                    unitName,
                     u1.FactorToBase / u2.FactorToBase,
-                    false));
+                    false)));
             });
         }
 
@@ -156,11 +157,11 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
                 var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻³";
-                return GetOrAdd(abbreviation, abr => new VolumeConcentrationUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Of(u1).PerCubic(u2).Build(unitName => new VolumeConcentrationUnit(
                     abr,
-                    $"{u1.Name} per cubic {u2.Name}",
+                    unitName,
                     u1.FactorToBase / (u2.FactorToBase * u2.FactorToBase * u2.FactorToBase),
-                    false));
+                    false)));
             });
         }
 
@@ -183,11 +184,11 @@ namespace Quantify.NET.Quantities.Units
                 }
 
                 var abbreviation = $"{u1.Abbreviation}³.{u2.Abbreviation}";
-                return GetOrAdd(abbreviation, abr => new VolumeConcentrationUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Cubic(u1).Per(u2).Build(unitName => new VolumeConcentrationUnit(
                     abr,
-                    $"cubic {u1.Name} per {u2.Name}",
+                    unitName,
                     (u1.FactorToBase * u1.FactorToBase * u1.FactorToBase) / u2.FactorToBase,
-                    false));
+                    false)));
             });
         }
 
@@ -202,11 +203,11 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
                 var abbreviation = $"{u1.Abbreviation}³.{u2.Abbreviation}⁻³";
-                return GetOrAdd(abbreviation, abr => new VolumeConcentrationUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Cubic(u1).PerCubic(u2).Build(unitName => new VolumeConcentrationUnit(
                     abr,
-                    $"cubic {u1.Name} per cubic {u2.Name}",
+                    unitName,
                     (u1.FactorToBase * u1.FactorToBase * u1.FactorToBase) / (u2.FactorToBase * u2.FactorToBase * u2.FactorToBase),
-                    false));
+                    false)));
             });
         }
 

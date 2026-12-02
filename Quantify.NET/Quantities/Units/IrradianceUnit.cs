@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -80,18 +81,18 @@ namespace Quantify.NET.Quantities.Units
                     {
                         if (powerUnit.FactorToBase == 0)
                         {
-                            return new IrradianceUnit(
+                            return UnitName.Of(powerUnit).Per(lengthUnit, 2).Build(unitName => new IrradianceUnit(
                             abr,
-                            $"{powerUnit.Name} per {lengthUnit.Name}",
+                            unitName,
                             v => powerUnit.Convert((v * (lengthUnit.FactorToBase * lengthUnit.FactorToBase)), PowerUnit.SIBaseUnit),
-                            v => PowerUnit.SIBaseUnit.Convert(v, powerUnit) / (lengthUnit.FactorToBase * lengthUnit.FactorToBase));
+                            v => PowerUnit.SIBaseUnit.Convert(v, powerUnit) / (lengthUnit.FactorToBase * lengthUnit.FactorToBase)));
                         }
 
-                        return new IrradianceUnit(
+                        return UnitName.Of(powerUnit).Per(lengthUnit, 2).Build(unitName => new IrradianceUnit(
                             abr,
-                            $"{powerUnit.Name} per {lengthUnit.Name} squared",
+                            unitName,
                             powerUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
-                            false);
+                            false));
                     });
             });
         }
@@ -117,18 +118,18 @@ namespace Quantify.NET.Quantities.Units
                     {
                         if (powerUnit.FactorToBase == 0)
                         {
-                            return new IrradianceUnit(
+                            return UnitName.Of(powerUnit).Per(areaUnit).Build(unitName => new IrradianceUnit(
                             abr,
-                            $"{powerUnit.Name} per {areaUnit.Name}",
+                            unitName,
                             v => powerUnit.Convert((v * areaUnit.FactorToBase), PowerUnit.SIBaseUnit),
-                            v => PowerUnit.SIBaseUnit.Convert(v, powerUnit) / areaUnit.FactorToBase);
+                            v => PowerUnit.SIBaseUnit.Convert(v, powerUnit) / areaUnit.FactorToBase));
                         }
 
-                        return new IrradianceUnit(
+                        return UnitName.Of(powerUnit).Per(areaUnit).Build(unitName => new IrradianceUnit(
                         abr,
-                        $"{powerUnit.Name} per {areaUnit.Name}",
+                        unitName,
                         powerUnit.FactorToBase / areaUnit.FactorToBase,
-                        false);
+                        false));
                     });
             });
         }
@@ -146,11 +147,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{massUnit.Abbreviation}.{timeUnit.Abbreviation}⁻³";
                 return GetOrAdd(abbreviation,
                     (abr) =>
-                    new IrradianceUnit(
+                    UnitName.Of(massUnit).Per(timeUnit, 3).Build(unitName => new IrradianceUnit(
                         abr,
-                        $"{massUnit.Name} per {timeUnit.Name} cubed",
+                        unitName,
                         massUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase * timeUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

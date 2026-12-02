@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Units;
@@ -125,6 +127,32 @@ namespace Quantify.NET.Tests.Units
             });
         }
 
+        [TestCaseSource(nameof(GetUnitTypes))]
+        public void GeneratedCompositions_MatchImplementedCompositeUnitInterfaces(Type unitType)
+        {
+            string[] expected = unitType.GetInterfaces()
+                .Where(i => i.IsGenericType &&
+                            CompositeTypes.Contains(i.GetGenericTypeDefinition()) &&
+                            !i.GetGenericArguments().Any(t => t == unitType || (t.IsGenericType && Constants.IntermediateTypes.Contains(t.GetGenericTypeDefinition()))))
+                .Select(i => string.Join(", ", i.GetGenericArguments().Select(t => t.Name)))
+                .ToArray();
+
+            var actual = ((IEnumerable<Type[]>)typeof(UnitMetadataAndCompositionTests)
+                    .GetMethod(nameof(GetCompositionTypes), BindingFlags.NonPublic | BindingFlags.Static)!
+                    .MakeGenericMethod(unitType)
+                    .Invoke(null, null)!)
+                .Select(types => string.Join(", ", types.Select(t => t.Name)))
+                .ToArray();
+
+            Assert.That(actual, Is.EquivalentTo(expected));
+        }
+
+        [Test]
+        public void EnumerateUnits_IncludesCompositeUnitsOfHandWrittenUnits()
+        {
+            Assert.That(VelocityUnit.EnumerateUnits().Take(1000), Does.Contain(VelocityUnit.CreateFrom(LengthUnit.Kilo.Meter, TimeUnit.Second)));
+        }
+
         [Test]
         public void IsSI_RecognizesExactlyOneSiBaseDimension()
         {
@@ -137,6 +165,28 @@ namespace Quantify.NET.Tests.Units
                 Assert.That(AngleUnit.Dimensions.IsSI(), Is.False);
                 Assert.That(AccelerationUnit.Dimensions.IsSI(), Is.False);
             });
+        }
+
+        private static readonly Type[] CompositeTypes = [typeof(ICompositeUnit<,>), typeof(ICompositeUnit<,,>), typeof(ICompositeUnit<,,,>)];
+
+        public static IEnumerable<TestCaseData> GetUnitTypes()
+        {
+            foreach (var unitType in typeof(Unit<>).Assembly.GetTypes())
+            {
+                if (unitType.IsAbstract || unitType.IsGenericType ||
+                    !unitType.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IUnitMetadata<>) && i.GetGenericArguments()[0] == unitType))
+                {
+                    continue;
+                }
+
+                yield return new TestCaseData(unitType).SetName($"{nameof(GeneratedCompositions_MatchImplementedCompositeUnitInterfaces)} {unitType.Name}");
+            }
+        }
+
+        private static IEnumerable<Type[]> GetCompositionTypes<TUnit>()
+            where TUnit : IUnitMetadata<TUnit>
+        {
+            return TUnit.GetCompositions().Select(c => c.Components.Select(component => component.UnitType).ToArray());
         }
 
         private static TComposite Compose<TComposite, TUnit1, TUnit2>(TUnit1 unit1, TUnit2 unit2)

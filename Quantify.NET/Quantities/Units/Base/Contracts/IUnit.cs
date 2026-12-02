@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -95,6 +96,13 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <returns><see langword="true"/> when composition metadata is available.</returns>
         bool TryGetComponents([NotNullWhen(true)] out IReadOnlyList<IUnit>? components);
 
+        /// <summary>
+        /// Gets how the name of the unit is built (declared, prefixed or composed of other units), used to localize the name.
+        /// </summary>
+        UnitNameParts NameParts { get; }
+
         internal Rational128 FactorToBase { get; }
+
+        internal void InitializeNameParts(UnitNameParts nameParts);
     }
 }

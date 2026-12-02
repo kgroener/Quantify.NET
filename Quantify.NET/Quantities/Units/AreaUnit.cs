@@ -1,3 +1,4 @@
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
 using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
@@ -112,7 +113,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static AreaUnit CreateFrom(LengthUnit length)
         {
-            return GetOrAddComposite(length, static l => GetOrAdd($"{l.Abbreviation}²", abr => new AreaUnit(abr, $"{l.Name} squared", l.FactorToBase * l.FactorToBase, false)));
+            return GetOrAddComposite(length, static l => GetOrAdd($"{l.Abbreviation}²", abr => UnitName.Of(l, 2).Build(unitName => new AreaUnit(abr, unitName, l.FactorToBase * l.FactorToBase, false))));
         }
 
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :

@@ -175,8 +175,13 @@ Length length = Length.Parse("5 m");
 // Parse a unit
 LengthUnit lengthUnit = LengthUnit.Parse("cm");
 PowerUnit powerUnit = PowerUnit.Parse("kg.m².s⁻³");
+LengthUnit namedUnit = LengthUnit.Parse("kilometer");
 
 ```
+
+Unit and quantity parsing accepts the default English names of declared units, their metric-prefixed variants, and registered custom units. Names are compared case-sensitively using the supplied `CultureInfo` (or the current culture when none is supplied). Declared units and their metric-prefixed variants take precedence over custom names; if custom names match each other, the unit with the first abbreviation in ordinal order is selected.
+
+Plurals, spelling variants, localized names, and general composite-name expressions are not guaranteed to parse. Use abbreviations for reliable interchange; formatting a unit with `n` is intended for display and does not guarantee a parse round trip.
 
 ### Arithmetic operations
 ```csharp
@@ -253,7 +258,98 @@ The unit format (`{U:...}` or the part after `|`) accepts the following flags, w
 |`d`|Middle dot (`·`) as separator|`kg·m⁻¹·s⁻²`
 |`*`|Asterisk (`*`) as separator|`kg*m⁻¹*s⁻²`
 
-can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`).
+The abbreviation formats can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`). The `n` format is for display and is not guaranteed to parse back; see [Parsing](#parsing).
+
+#### Localized unit names
+
+The format provider determines the language of full unit names (`n`); abbreviations are culture-independent and never localized. The localizer for a culture is resolved as follows:
+
+1. A `UnitFormatInfo` passed as format provider (or returned by its `GetFormat`) is used as is.
+2. Otherwise a localizer registered via `UnitFormatInfo.Register` for the culture, or for the nearest parent culture, is used.
+3. Otherwise `DefaultUnitNameLocalizer.ForCulture` provides the built-in names from the resource file of the culture, or of the nearest parent culture that has one (e.g. `nl-BE` uses `nl`).
+4. Without a resource file (and always for `CultureInfo.InvariantCulture`) the built-in English names are used.
+
+Built-in languages (might contain translation errors, if so please report them):
+
+|Culture|Resource file|Example
+|-|-|-
+|`nl` or derived cultures (e.g. `nl-NL`, `nl-BE`)|`nl.resx`|`kilometer per uur`, `meter per seconde kwadraat`, `kubieke meter`, `kilo-ohm`
+|`de` or derived cultures (e.g. `de-DE`, `de-AT`, `de-CH`)|`de.resx`|`Kilometer pro Stunde`, `Meter pro Sekunde zum Quadrat`, `Kubikmeter`, `Newtonmeter`
+|`fr` or derived cultures (e.g. `fr-FR`, `fr-BE`, `fr-CA`)|`fr.resx`|`kilomètre par heure`, `mètre par seconde au carré`, `mètre cube`, `newton-mètre`
+
+```csharp
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using Quantify.NET.Globalization;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
+
+var acceleration = Acceleration.Of(9.81, AccelerationUnit.Meter.Per.Second.Squared);
+acceleration.ToString("|n", new CultureInfo("nl-NL")); // "9,81 meter per seconde kwadraat"
+acceleration.ToString("|n", CultureInfo.InvariantCulture); // "9.81 meter per second squared"
+
+// Dutch names with other number formatting, for a single call
+var dutchNames = new UnitFormatInfo(CultureInfo.InvariantCulture, DefaultUnitNameLocalizer.ForCulture(new CultureInfo("nl-NL")));
+acceleration.ToString("|n", dutchNames); // "9.81 meter per seconde kwadraat"
+
+// Use the nl-NL names for en-US as well
+UnitFormatInfo.Register(new CultureInfo("en-US"), DefaultUnitNameLocalizer.ForCulture(new CultureInfo("nl-NL")));
+```
+
+##### Adding a built-in language
+
+The built-in languages are resource files in `Quantify.NET/Globalization/Resources`, named after the culture (e.g. `nl.resx`, `nl-NL.resx`) and embedded in the Quantify.NET assembly, so no satellite assemblies are needed. To add a language, add a `{culture}.resx` file there; `DefaultUnitNameLocalizer` builds all prefixed and composite names from the following entries:
+
+|Key|Description|Example (`nl-NL`)
+|-|-|-
+|`{UnitType}.{Property}`|Name of a declared unit (see `SimpleUnitName.Key`), e.g. `LengthUnit.Meter`, `VolumeUnit.Imperial.Gallon`, or `EnergyUnit.Foe@B` for a named alias|`TimeUnit.Hour` = `uur`
+|`Prefix.{prefix}`|Name of a metric or binary prefix, keyed by the English name|`Prefix.kilo` = `kilo`
+|`Per`|Word introducing the denominator|`per`
+|`Power{n}.Suffix`, `PowerN.Suffix`|Words written after a unit raised to power `n`; `PowerN` is the fallback with `{0}` for the power|`Power2.Suffix` = `kwadraat`, `PowerN.Suffix` = `tot de macht {0}`
+|`Power{n}.Prefix`, `PowerN.Prefix`|Word written before a unit raised to power `n`, for terms written with a prefix (e.g. `cubic meter`); without it the suffix is used|`Power3.Prefix` = `kubieke`
+|`Power{n}.Suffix.{UnitType}`, `Power{n}.Prefix.{UnitType}`|Overrides the power words for a unit type, e.g. for grammatical agreement; falls back to `Power{n}.Suffix` / `Power{n}.Prefix`|`fr`: `Power2.Suffix.LengthUnit` = `carré` (`mètre carré`, but `seconde au carré`)
+|`PowerStyle.{UnitType}`|Forces `Prefix` or `Suffix` powers for all terms of a unit type|`PowerStyle.LengthUnit` = `Prefix` (`vierkante meter`)
+|`PowerPrefixSeparator`|Written between a power prefix and the unit; a space when omitted, empty to write them as one word|`de`: empty (`Quadratmeter`)
+|`DefaultCompoundCharacter`|Written between consecutive single-word units in the numerator; a space when omitted|empty (`newtonmeter`), `fr`: `-` (`newton-mètre`)
+|`LowercaseCompoundTail`|`True` to lowercase the first letter of a word appended to a closed (unhyphenated) compound, for languages that capitalize nouns|`de`: `True` (`Kilo` + `Meter` = `Kilometer`)
+|`HyphenateCharacterCompounds`|`;`-separated letter pairs that get a hyphen when they meet at a compound boundary (case and diacritics are ignored)|`aa;ae;...;uu` (`kilo-ohm`, `ampère-uur`)
+
+Each resource file is self-contained: a file for a specific culture (e.g. `nl-NL.resx`) does not inherit entries from its parent culture's file. Entries that are missing fall back to the English names and grammar.
+
+##### Custom localizers
+
+To add or replace a language in your own application, register a localizer for a culture via `UnitFormatInfo.Register`; this takes precedence over the built-in resource files, and `UnitFormatInfo.Unregister` removes it again. 
+The easiest way to add a localizer is by creating a custom resource file and passing it to `DefaultUnitNameLocalizer.FromResource`,
+Alternatively, you can implement your own localizer by subclassing `UnitNameLocalizer` or implementing `IUnitNameLocalizer` directly. The following example shows how to derive from `UnitNameLocalizer`. 
+It builds names from the structure of each unit (`IUnit.NameParts`), so you only translate the declared units and the prefixes; prefixed and composite units (e.g. `kilometer per hour`) are composed automatically. 
+Everything that is not overridden falls back to English:
+
+```csharp
+sealed class SpanishUnitNames : UnitNameLocalizer
+{
+    // Declared units are identified by a stable key: "{UnitType}.{Property}", e.g. "LengthUnit.Meter"
+    protected override bool TryGetDeclaredName(string key, [NotNullWhen(true)] out string? name)
+    {
+        name = key switch
+        {
+            "TimeUnit.Second" => "segundo",
+            "TimeUnit.Hour" => "hora",
+            _ => null
+        };
+        return name is not null;
+    }
+
+    // Grammar of composite units: the word for "per" and powers written after ("squared") or before ("cubic") the unit
+    protected override string PerWord => "por";
+    protected override string GetPowerSuffix(uint power) => power == 2 ? "al cuadrado" : $"a la potencia {power}";
+}
+
+UnitFormatInfo.Register(new CultureInfo("es"), new SpanishUnitNames());
+
+acceleration.ToString("|n", new CultureInfo("es-ES")); // "9,81 meter por segundo al cuadrado"
+```
+
+Override `GetPrefixName` to translate metric and binary prefixes (`kilo`, `kibi`, ...), `GetPrefixedName` or `GetTermName` to change how prefixes and powers are combined with a unit, or `GetCompositeName` for a completely different word order. For full control, implement `IUnitNameLocalizer` directly. `IUnit.NameParts` describes each name as a `SimpleUnitName` (declared or custom unit, with its key), a `PrefixedUnitName` (prefix + unit) or a `CompositeUnitName` (units with their powers, negative in the denominator).
 
 ### JSON serialization
 
@@ -519,16 +615,29 @@ ones, which require building an intermediate composite expression.
 | PopUnit                         | 195.5 ns / 88 B   | 193.0 ns / 88 B   | 6,561.7 ns / 2040 B | 6,540.8 ns / 2040 B |
 | PowerUnit                       | 237.8 ns / 171 B  | 850.0 ns / 384 B  | 7,011.6 ns / 2757 B | 6,622.3 ns / 2449 B |
 
-### Quantity parsing (`Parse`, invariant culture, mean time)
+### Quantity parsing (`Parse`, mean time)
 
-| Quantity | Simple   | Prefixed  | Composite | Mixed    |
-|--------- |---------:|----------:|----------:|---------:|
-| Density  | 260.4 ns | 255.5 ns  | 10,365.6 ns | 10,293.0 ns |
-| Length   | 325.5 ns | 1,316.3 ns | 70.7 ns  | 997.8 ns |
-| Mass     | 103.9 ns | 838.6 ns  | 413.7 ns | 794.4 ns |
-| Power    | 282.3 ns | 922.1 ns  | 7,628.4 ns | 6,604.0 ns |
+| Quantity | Culture   | Simple   | Prefixed   | Composite   | Mixed      |
+|--------- |---------- |---------:|-----------:|------------:|-----------:|
+| Density  | invariant | 563.2 ns | 565.5 ns   | 5,904.8 ns  | 6,052.1 ns |
+| Density  | nl-NL     | 572.6 ns | 598.7 ns   | 6,305.4 ns  | 6,211.7 ns |
+| Density  | de-DE     | 416.6 ns | 422.2 ns   | 4,332.2 ns  | 4,268.5 ns |
+| Density  | fr-FR     | 408.3 ns | 555.9 ns   | 6,009.7 ns  | 6,011.9 ns |
+| Length   | invariant | 242.0 ns | 1,088.5 ns | 62.1 ns     | 848.1 ns   |
+| Length   | nl-NL     | 249.4 ns | 1,072.7 ns | 59.6 ns     | 835.5 ns   |
+| Length   | de-DE     | 249.6 ns | 1,103.3 ns | 61.5 ns     | 868.5 ns   |
+| Length   | fr-FR     | 248.3 ns | 1,065.0 ns | 61.4 ns     | 837.9 ns   |
+| Mass     | invariant | 90.6 ns  | 712.6 ns   | 353.9 ns    | 683.8 ns   |
+| Mass     | nl-NL     | 93.0 ns  | 724.0 ns   | 509.8 ns    | 960.9 ns   |
+| Mass     | de-DE     | 90.1 ns  | 742.1 ns   | 357.1 ns    | 699.3 ns   |
+| Mass     | fr-FR     | 91.6 ns  | 730.0 ns   | 362.9 ns    | 689.6 ns   |
+| Power    | invariant | 372.0 ns | 1,264.8 ns | 11,310.9 ns | 9,879.2 ns |
+| Power    | nl-NL     | 260.3 ns | 905.0 ns   | 7,597.8 ns  | 6,625.5 ns |
+| Power    | de-DE     | 366.9 ns | 1,239.7 ns | 7,750.6 ns  | 6,750.7 ns |
+| Power    | fr-FR     | 269.1 ns | 882.4 ns   | 7,789.8 ns  | 6,650.3 ns |
 
-Results for other cultures are within a few percent of the invariant culture.
+Parsing is allocation-free. The culture only affects number parsing (unit abbreviations are culture-invariant),
+so the differences between cultures are mostly run-to-run variance of the randomly selected input units.
 
 ### Span-based parsing (mean time)
 
@@ -547,12 +656,28 @@ Results for other cultures are within a few percent of the invariant culture.
 
 | Format       | ToString         | Interpolated  | TryFormat (span) |
 |------------- |-----------------:|--------------:|------------------:|
-| (default)    | 99.9 ns / 66 B    | 100.6 ns / 66 B | 86.9 ns / -      |
-| `{V:F1} {U}` | 570.9 ns / 1621 B | 97.9 ns / 66 B  | 595.3 ns / 1669 B |
-| `{V} {U:n}`  | 622.2 ns / 1775 B | 100.2 ns / 66 B | 626.7 ns / 1815 B |
-| `\|f`        | 117.1 ns / 90 B   | 100.1 ns / 66 B | 100.1 ns / -     |
-| `F1`         | 89.4 ns / 42 B    | 111.4 ns / 66 B | 77.7 ns / -      |
-| `F1\|af`     | 121.6 ns / 106 B  | 107.9 ns / 66 B | 93.3 ns / -      |
+| (default)    | 93.8 ns / 66 B    | 90.9 ns / 66 B  | 80.6 ns / -       |
+| `{V:F1} {U}` | 518.7 ns / 1621 B | 90.9 ns / 66 B  | 529.5 ns / 1669 B |
+| `{V} {U:n}`  | 554.5 ns / 1735 B | 94.4 ns / 66 B  | 559.7 ns / 1775 B |
+| `\|f`        | 104.2 ns / 90 B   | 90.7 ns / 66 B  | 87.3 ns / -       |
+| `F1`         | 68.4 ns / 42 B    | 91.3 ns / 66 B  | 59.1 ns / -       |
+| `F1\|af`     | 158.6 ns / 106 B  | 110.7 ns / 66 B | 93.1 ns / -       |
+
+### Localized unit names (`n` format, `PowerUnit`, mean time / allocated)
+
+| Culture   | Method                      | Simple           | Prefixed         | Composite         | Mixed             |
+|---------- |---------------------------- |-----------------:|-----------------:|------------------:|------------------:|
+| invariant | `unit.ToString("n")`        | 4.2 ns / -       | 4.2 ns / -       | 4.3 ns / -        | 4.3 ns / -        |
+| invariant | `quantity.ToString("\|n")`  | 100.4 ns / 117 B | 99.8 ns / 104 B  | 113.8 ns / 148 B  | 112.0 ns / 143 B  |
+| nl-NL     | `unit.ToString("n")`        | 14.4 ns / -      | 50.3 ns / 133 B  | 236.0 ns / 819 B  | 198.3 ns / 688 B  |
+| nl-NL     | `quantity.ToString("\|n")`  | 109.2 ns / 126 B | 144.7 ns / 237 B | 503.8 ns / 1394 B | 436.0 ns / 1155 B |
+| de-DE     | `unit.ToString("n")`        | 14.3 ns / -      | 51.3 ns / 164 B  | 246.3 ns / 904 B  | 209.7 ns / 761 B  |
+| de-DE     | `quantity.ToString("\|n")`  | 107.5 ns / 125 B | 144.0 ns / 268 B | 505.4 ns / 1424 B | 406.6 ns / 1182 B |
+| fr-FR     | `unit.ToString("n")`        | 14.2 ns / -      | 47.2 ns / 133 B  | 209.6 ns / 776 B  | 178.5 ns / 656 B  |
+| fr-FR     | `quantity.ToString("\|n")`  | 109.5 ns / 115 B | 140.0 ns / 237 B | 406.4 ns / 1185 B | 369.5 ns / 1003 B |
+
+The invariant culture returns the stored English name. Other cultures look up simple unit names in their
+resources, and compose prefixed and composite names from their parts on each call.
 
 ### JSON serialization (mean time / allocated)
 
@@ -568,8 +693,12 @@ Results for other cultures are within a few percent of the invariant culture.
 | Scenario            | Mean     |
 |-------------------- |---------:|
 | ConvertTo           | 15.37 ms |
-| ParseQuantity       | 20.77 ms |
-| Units_Length        | 25.03 ms |
-| ParseUnit_Composite | 33.57 ms |
-| FluentCompositeUnit | 37.98 ms |
-| Units_Power         | 43.78 ms |
+| ParseQuantity       | 20.88 ms |
+| Units_Length        | 29.38 ms |
+| FluentCompositeUnit | 36.37 ms |
+| ParseUnit_Composite | 40.88 ms |
+| Units_Power         | 50.76 ms |
+| FormatLocalizedName | 92.28 ms |
+
+`FormatLocalizedName` formats `5 km` with its German name, which includes loading the `de-DE` culture data and
+the embedded unit name resources.

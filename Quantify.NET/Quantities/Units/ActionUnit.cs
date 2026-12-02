@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -143,11 +144,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{energyUnit.Abbreviation}.{frequencyUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ActionUnit(
+                    abr => UnitName.Of(energyUnit).Per(frequencyUnit).Build(unitName => new ActionUnit(
                         abr,
-                        $"{energyUnit.Name} per {frequencyUnit.Name}",
+                        unitName,
                         energyUnit.FactorToBase / frequencyUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -164,11 +165,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{energyUnit.Abbreviation}.{timeUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ActionUnit(
+                    abr => UnitName.Of(energyUnit).And(timeUnit).Build(unitName => new ActionUnit(
                         abr,
-                        $"{energyUnit.Name} {timeUnit.Name}",
+                        unitName,
                         energyUnit.FactorToBase * timeUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -186,11 +187,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ActionUnit(
+                    abr => UnitName.Of(component1).And(component2, 2).Per(component3).Build(unitName => new ActionUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} squared per {component3.Name}",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / component3.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

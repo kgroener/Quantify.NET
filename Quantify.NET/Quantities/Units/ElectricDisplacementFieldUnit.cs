@@ -1,5 +1,6 @@
 ﻿
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -73,11 +74,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricChargeUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricDisplacementFieldUnit(
+                    abr => UnitName.Of(electricChargeUnit).Per(lengthUnit, 2).Build(unitName => new ElectricDisplacementFieldUnit(
                         abr,
-                        $"{electricChargeUnit.Name} per {lengthUnit.Name} squared",
+                        unitName,
                         electricChargeUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -99,11 +100,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{electricChargeUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricDisplacementFieldUnit(
+                    abr => UnitName.Of(electricChargeUnit).Per(areaUnit).Build(unitName => new ElectricDisplacementFieldUnit(
                         abr,
-                        $"{electricChargeUnit.Name} per {areaUnit.Name}",
+                        unitName,
                         electricChargeUnit.FactorToBase / areaUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -121,11 +122,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricDisplacementFieldUnit(
+                    abr => UnitName.Of(component1).And(component2).Per(component3, 2).Build(unitName => new ElectricDisplacementFieldUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} per {component3.Name} squared",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase),
-                        false));
+                        false)));
             });
         }
 
@@ -148,11 +149,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new ElectricDisplacementFieldUnit(
+                    abr => UnitName.Of(component1).And(component2).Per(component3).Build(unitName => new ElectricDisplacementFieldUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} per {component3.Name}",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase / component3.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

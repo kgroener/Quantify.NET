@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -79,11 +80,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{capacitanceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PermittivityUnit(
+                    abr => UnitName.Of(capacitanceUnit).Per(lengthUnit).Build(unitName => new PermittivityUnit(
                         abr,
-                        $"{capacitanceUnit.Name} per {lengthUnit.Name}",
+                        unitName,
                         capacitanceUnit.FactorToBase / lengthUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -97,12 +98,12 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}².{component2.Abbreviation}⁴.{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PermittivityUnit(
+                    abr => UnitName.Of(component1, 2).And(component2, 4).Per(component3).And(component4, 3).Build(unitName => new PermittivityUnit(
                         abr,
-                        $"{component1.Name} squared {component2.Name} to the fourth power per {component3.Name} {component4.Name} cubed",
+                        unitName,
                         component1.FactorToBase * component1.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase * component2.FactorToBase
                         / (component3.FactorToBase * component4.FactorToBase * component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

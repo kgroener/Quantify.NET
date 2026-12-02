@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.MassUnit;
@@ -55,11 +56,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = volumeUnit.TryGetLengthComponent(out var length)
                     ? $"{massUnit.Abbreviation}.{length.Abbreviation}⁻³"
                     : $"{massUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, abr => new DensityUnit(
+                return GetOrAdd(abbreviation, abr => UnitName.Of(massUnit).Per(volumeUnit).Build(unitName => new DensityUnit(
                     abr,
-                    $"{massUnit.Name} per {volumeUnit.Name}",
+                    unitName,
                     massUnit.FactorToBase / volumeUnit.FactorToBase,
-                    false));
+                    false)));
             });
         }
 

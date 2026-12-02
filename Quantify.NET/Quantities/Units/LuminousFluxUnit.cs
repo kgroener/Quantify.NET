@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -34,7 +35,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// Gets the SI unit of luminous flux, lumen.
         /// </summary>
-        public static LuminousFluxUnit Lumen => new("lm", "lumen", 1, true);
+        public static LuminousFluxUnit Lumen { get; } = new("lm", "lumen", 1, true);
 
         /// <inheritdoc/>
         public static LuminousFluxUnit SIBaseUnit { get; } = Candela.Steradian;
@@ -61,11 +62,11 @@ namespace Quantify.NET.Quantities.Units
                 string abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new LuminousFluxUnit(
+                    abr => UnitName.Of(u1).And(u2).Build(unitName => new LuminousFluxUnit(
                         abr,
-                        $"{u1.Name} {u2.Name}",
+                        unitName,
                         u1.FactorToBase * u2.FactorToBase,
-                        false));
+                        false)));
             });
         }
 

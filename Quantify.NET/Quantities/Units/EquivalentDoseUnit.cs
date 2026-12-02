@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Numerics;
+﻿using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using System.Diagnostics.CodeAnalysis;
@@ -142,11 +143,11 @@ namespace Quantify.NET.Quantities.Units
             {
                 var abbreviation = $"{energyUnit.Abbreviation}.{massUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
-                    (abr) => new EquivalentDoseUnit(
+                    (abr) => UnitName.Of(energyUnit).Per(massUnit).Build(unitName => new EquivalentDoseUnit(
                         abr,
-                        $"{energyUnit.Name} per {massUnit.Name}",
+                        unitName,
                         energyUnit.FactorToBase / massUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -163,11 +164,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new EquivalentDoseUnit(
+                    abr => UnitName.Of(lengthUnit, 2).Per(timeUnit, 2).Build(unitName => new EquivalentDoseUnit(
                         abr,
-                        $"{lengthUnit.Name} squared per {timeUnit.Name} squared",
+                        unitName,
                         lengthUnit.FactorToBase * lengthUnit.FactorToBase / (timeUnit.FactorToBase * timeUnit.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

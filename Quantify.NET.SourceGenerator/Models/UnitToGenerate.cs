@@ -22,5 +22,6 @@ namespace Quantify.NET.SourceGenerator.Models
         public IReadOnlyDictionary<string, List<(string Abbreviation, string? Name)>> AliasUnits { get; internal set; }
         public string? ValueType { get; internal set; }
         public string[] NonCompositeUnits { get; internal set; }
+        public string[][] Compositions { get; internal set; }
     }
 }

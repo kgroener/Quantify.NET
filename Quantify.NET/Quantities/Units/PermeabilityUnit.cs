@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -82,11 +83,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{inductanceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PermeabilityUnit(
+                    abr => UnitName.Of(inductanceUnit).Per(lengthUnit).Build(unitName => new PermeabilityUnit(
                         abr,
-                        $"{inductanceUnit.Name} per {lengthUnit.Name}",
+                        unitName,
                         inductanceUnit.FactorToBase / lengthUnit.FactorToBase,
-                        false));
+                        false)));
             });
         }
 
@@ -100,11 +101,11 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻².{component4.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => new PermeabilityUnit(
+                    abr => UnitName.Of(component1).And(component2).Per(component3, 2).Per(component4, 2).Build(unitName => new PermeabilityUnit(
                         abr,
-                        $"{component1.Name} {component2.Name} per {component3.Name} squared per {component4.Name} squared",
+                        unitName,
                         component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),
-                        false));
+                        false)));
             });
         }
 

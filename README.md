@@ -615,16 +615,29 @@ ones, which require building an intermediate composite expression.
 | PopUnit                         | 195.5 ns / 88 B   | 193.0 ns / 88 B   | 6,561.7 ns / 2040 B | 6,540.8 ns / 2040 B |
 | PowerUnit                       | 237.8 ns / 171 B  | 850.0 ns / 384 B  | 7,011.6 ns / 2757 B | 6,622.3 ns / 2449 B |
 
-### Quantity parsing (`Parse`, invariant culture, mean time)
+### Quantity parsing (`Parse`, mean time)
 
-| Quantity | Simple   | Prefixed  | Composite | Mixed    |
-|--------- |---------:|----------:|----------:|---------:|
-| Density  | 260.4 ns | 255.5 ns  | 10,365.6 ns | 10,293.0 ns |
-| Length   | 325.5 ns | 1,316.3 ns | 70.7 ns  | 997.8 ns |
-| Mass     | 103.9 ns | 838.6 ns  | 413.7 ns | 794.4 ns |
-| Power    | 282.3 ns | 922.1 ns  | 7,628.4 ns | 6,604.0 ns |
+| Quantity | Culture   | Simple   | Prefixed   | Composite   | Mixed      |
+|--------- |---------- |---------:|-----------:|------------:|-----------:|
+| Density  | invariant | 563.2 ns | 565.5 ns   | 5,904.8 ns  | 6,052.1 ns |
+| Density  | nl-NL     | 572.6 ns | 598.7 ns   | 6,305.4 ns  | 6,211.7 ns |
+| Density  | de-DE     | 416.6 ns | 422.2 ns   | 4,332.2 ns  | 4,268.5 ns |
+| Density  | fr-FR     | 408.3 ns | 555.9 ns   | 6,009.7 ns  | 6,011.9 ns |
+| Length   | invariant | 242.0 ns | 1,088.5 ns | 62.1 ns     | 848.1 ns   |
+| Length   | nl-NL     | 249.4 ns | 1,072.7 ns | 59.6 ns     | 835.5 ns   |
+| Length   | de-DE     | 249.6 ns | 1,103.3 ns | 61.5 ns     | 868.5 ns   |
+| Length   | fr-FR     | 248.3 ns | 1,065.0 ns | 61.4 ns     | 837.9 ns   |
+| Mass     | invariant | 90.6 ns  | 712.6 ns   | 353.9 ns    | 683.8 ns   |
+| Mass     | nl-NL     | 93.0 ns  | 724.0 ns   | 509.8 ns    | 960.9 ns   |
+| Mass     | de-DE     | 90.1 ns  | 742.1 ns   | 357.1 ns    | 699.3 ns   |
+| Mass     | fr-FR     | 91.6 ns  | 730.0 ns   | 362.9 ns    | 689.6 ns   |
+| Power    | invariant | 372.0 ns | 1,264.8 ns | 11,310.9 ns | 9,879.2 ns |
+| Power    | nl-NL     | 260.3 ns | 905.0 ns   | 7,597.8 ns  | 6,625.5 ns |
+| Power    | de-DE     | 366.9 ns | 1,239.7 ns | 7,750.6 ns  | 6,750.7 ns |
+| Power    | fr-FR     | 269.1 ns | 882.4 ns   | 7,789.8 ns  | 6,650.3 ns |
 
-Results for other cultures are within a few percent of the invariant culture.
+Parsing is allocation-free. The culture only affects number parsing (unit abbreviations are culture-invariant),
+so the differences between cultures are mostly run-to-run variance of the randomly selected input units.
 
 ### Span-based parsing (mean time)
 
@@ -643,12 +656,28 @@ Results for other cultures are within a few percent of the invariant culture.
 
 | Format       | ToString         | Interpolated  | TryFormat (span) |
 |------------- |-----------------:|--------------:|------------------:|
-| (default)    | 99.9 ns / 66 B    | 100.6 ns / 66 B | 86.9 ns / -      |
-| `{V:F1} {U}` | 570.9 ns / 1621 B | 97.9 ns / 66 B  | 595.3 ns / 1669 B |
-| `{V} {U:n}`  | 622.2 ns / 1775 B | 100.2 ns / 66 B | 626.7 ns / 1815 B |
-| `\|f`        | 117.1 ns / 90 B   | 100.1 ns / 66 B | 100.1 ns / -     |
-| `F1`         | 89.4 ns / 42 B    | 111.4 ns / 66 B | 77.7 ns / -      |
-| `F1\|af`     | 121.6 ns / 106 B  | 107.9 ns / 66 B | 93.3 ns / -      |
+| (default)    | 93.8 ns / 66 B    | 90.9 ns / 66 B  | 80.6 ns / -       |
+| `{V:F1} {U}` | 518.7 ns / 1621 B | 90.9 ns / 66 B  | 529.5 ns / 1669 B |
+| `{V} {U:n}`  | 554.5 ns / 1735 B | 94.4 ns / 66 B  | 559.7 ns / 1775 B |
+| `\|f`        | 104.2 ns / 90 B   | 90.7 ns / 66 B  | 87.3 ns / -       |
+| `F1`         | 68.4 ns / 42 B    | 91.3 ns / 66 B  | 59.1 ns / -       |
+| `F1\|af`     | 158.6 ns / 106 B  | 110.7 ns / 66 B | 93.1 ns / -       |
+
+### Localized unit names (`n` format, `PowerUnit`, mean time / allocated)
+
+| Culture   | Method                      | Simple           | Prefixed         | Composite         | Mixed             |
+|---------- |---------------------------- |-----------------:|-----------------:|------------------:|------------------:|
+| invariant | `unit.ToString("n")`        | 4.2 ns / -       | 4.2 ns / -       | 4.3 ns / -        | 4.3 ns / -        |
+| invariant | `quantity.ToString("\|n")`  | 100.4 ns / 117 B | 99.8 ns / 104 B  | 113.8 ns / 148 B  | 112.0 ns / 143 B  |
+| nl-NL     | `unit.ToString("n")`        | 14.4 ns / -      | 50.3 ns / 133 B  | 236.0 ns / 819 B  | 198.3 ns / 688 B  |
+| nl-NL     | `quantity.ToString("\|n")`  | 109.2 ns / 126 B | 144.7 ns / 237 B | 503.8 ns / 1394 B | 436.0 ns / 1155 B |
+| de-DE     | `unit.ToString("n")`        | 14.3 ns / -      | 51.3 ns / 164 B  | 246.3 ns / 904 B  | 209.7 ns / 761 B  |
+| de-DE     | `quantity.ToString("\|n")`  | 107.5 ns / 125 B | 144.0 ns / 268 B | 505.4 ns / 1424 B | 406.6 ns / 1182 B |
+| fr-FR     | `unit.ToString("n")`        | 14.2 ns / -      | 47.2 ns / 133 B  | 209.6 ns / 776 B  | 178.5 ns / 656 B  |
+| fr-FR     | `quantity.ToString("\|n")`  | 109.5 ns / 115 B | 140.0 ns / 237 B | 406.4 ns / 1185 B | 369.5 ns / 1003 B |
+
+The invariant culture returns the stored English name. Other cultures look up simple unit names in their
+resources, and compose prefixed and composite names from their parts on each call.
 
 ### JSON serialization (mean time / allocated)
 
@@ -664,8 +693,12 @@ Results for other cultures are within a few percent of the invariant culture.
 | Scenario            | Mean     |
 |-------------------- |---------:|
 | ConvertTo           | 15.37 ms |
-| ParseQuantity       | 20.77 ms |
-| Units_Length        | 25.03 ms |
-| ParseUnit_Composite | 33.57 ms |
-| FluentCompositeUnit | 37.98 ms |
-| Units_Power         | 43.78 ms |
+| ParseQuantity       | 20.88 ms |
+| Units_Length        | 29.38 ms |
+| FluentCompositeUnit | 36.37 ms |
+| ParseUnit_Composite | 40.88 ms |
+| Units_Power         | 50.76 ms |
+| FormatLocalizedName | 92.28 ms |
+
+`FormatLocalizedName` formats `5 km` with its German name, which includes loading the `de-DE` culture data and
+the embedded unit name resources.

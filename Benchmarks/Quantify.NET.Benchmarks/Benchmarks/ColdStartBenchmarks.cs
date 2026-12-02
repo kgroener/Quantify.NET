@@ -48,5 +48,14 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         {
             return Length.Of(5, LengthUnit.Meter).ConvertTo(LengthUnit.Foot);
         }
+
+        /// <summary>
+        /// Includes loading the embedded German unit name resources on first use.
+        /// </summary>
+        [Benchmark]
+        public string FormatLocalizedName()
+        {
+            return Length.Of(5, LengthUnit.Kilo.Meter).ToString("|n", CultureInfo.GetCultureInfo("de-DE"));
+        }
     }
 }

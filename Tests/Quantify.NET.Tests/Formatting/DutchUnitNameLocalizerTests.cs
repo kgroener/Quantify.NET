@@ -90,7 +90,7 @@ namespace Quantify.NET.Tests.Formatting
             Assert.Multiple(() =>
             {
                 Assert.That(TimeUnit.Hour.ToString("n", CultureInfo.GetCultureInfo("en-US")), Is.EqualTo("hour"));
-                Assert.That(TimeUnit.Hour.ToString("n", CultureInfo.GetCultureInfo("de-DE")), Is.EqualTo("hour"));
+                Assert.That(TimeUnit.Hour.ToString("n", CultureInfo.GetCultureInfo("fy-NL")), Is.EqualTo("hour"));
                 Assert.That(TimeUnit.Hour.ToString("n", CultureInfo.InvariantCulture), Is.EqualTo("hour"));
             });
         }

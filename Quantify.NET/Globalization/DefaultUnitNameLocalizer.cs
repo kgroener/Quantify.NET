@@ -84,10 +84,8 @@ namespace Quantify.NET.Globalization
         /// <param name="resources">The resources for the specified culture.</param>
         /// <remarks> When the resources for the specified culture are not found, this localizer will fall back to the default (English) names.</remarks>
         private DefaultUnitNameLocalizer(CultureInfo culture, FrozenDictionary<string, string> resources)
+            : this(culture.Name, resources)
         {
-            Name = culture.Name;
-            Resources = resources;
-            HyphenateCharacterCompounds = Resources.TryGetValue("HyphenateCharacterCompounds", out var hyphenate) ? FrozenSet.ToFrozenSet(hyphenate.Split(';'), StringComparer.Ordinal) : FrozenSet<string>.Empty;
         }
 
         /// <summary>
@@ -95,10 +93,18 @@ namespace Quantify.NET.Globalization
         /// </summary>
         /// <param name="resource">The manifest resource name, e.g. <c>Quantify.NET.Globalization.Resources.en-US.resources</c>.</param>
         private DefaultUnitNameLocalizer(string resource)
+            : this(resource, UnitNameResources.Load(resource))
         {
-            Name = resource;
-            Resources = UnitNameResources.Load(resource);
+        }
+
+        private DefaultUnitNameLocalizer(string name, FrozenDictionary<string, string> resources)
+        {
+            Name = name;
+            Resources = resources;
             HyphenateCharacterCompounds = Resources.TryGetValue("HyphenateCharacterCompounds", out var hyphenate) ? FrozenSet.ToFrozenSet(hyphenate.Split(';'), StringComparer.Ordinal) : FrozenSet<string>.Empty;
+            DefaultCompoundCharacter = Resources.TryGetValue("DefaultCompoundCharacter", out var compoundCharacter) ? compoundCharacter : " ";
+            PowerPrefixSeparator = Resources.TryGetValue("PowerPrefixSeparator", out var powerPrefixSeparator) ? powerPrefixSeparator : " ";
+            LowercaseCompoundTail = Resources.TryGetValue("LowercaseCompoundTail", out var lowercase) && bool.TryParse(lowercase, out var isLowercase) && isLowercase;
         }
 
         /// <summary>
@@ -112,6 +118,21 @@ namespace Quantify.NET.Globalization
         /// The set of character compounds that should be hyphenated.
         /// </summary>
         private readonly FrozenSet<string> HyphenateCharacterCompounds;
+
+        /// <summary>
+        /// The text in between consecutive single-word units in a composite name, e.g. an empty string for <c>newtonmeter</c>.
+        /// </summary>
+        private readonly string DefaultCompoundCharacter;
+
+        /// <summary>
+        /// The text in between a power prefix and the unit name; an empty string compounds them, e.g. <c>Quadratmeter</c>.
+        /// </summary>
+        private readonly string PowerPrefixSeparator;
+
+        /// <summary>
+        /// Whether the first letter of a word appended to a closed compound is lowercased, e.g. <c>Kilo</c> + <c>Meter</c> becomes <c>Kilometer</c>.
+        /// </summary>
+        private readonly bool LowercaseCompoundTail;
 
         /// <inheritdoc />
         protected override string PerWord => Resources.TryGetValue("Per", out var name) ? name : base.PerWord;
@@ -167,23 +188,41 @@ namespace Quantify.NET.Globalization
         /// <inheritdoc />
         protected override string GetTermName(UnitNameTerm term)
         {
-            if (Resources.TryGetValue($"PowerStyle.{term.Unit.GetType().Name}", out var style) && Enum.TryParse<UnitNamePowerStyle>(style, out var powerStyle))
+            if (Resources.Count == 0)
             {
-                var power = (uint)Math.Abs(term.Power);
-                if (power <= 1)
-                {
-                    return GetName(term.Unit);
-                }
-
-                if (powerStyle == UnitNamePowerStyle.Prefix && GetPowerPrefix(power) is { } powerPrefix)
-                {
-                    return string.Concat(powerPrefix, " ", GetName(term.Unit));
-                }
-
-                return string.Concat(GetName(term.Unit), " ", GetPowerSuffix(power));
+                return base.GetTermName(term);
             }
 
-            return base.GetTermName(term);
+            var power = (uint)Math.Abs(term.Power);
+            var unitName = GetName(term.Unit);
+            if (power <= 1)
+            {
+                return unitName;
+            }
+
+            var unitType = term.Unit.GetType().Name;
+            var powerStyle = Resources.TryGetValue($"PowerStyle.{unitType}", out var style) && Enum.TryParse<UnitNamePowerStyle>(style, out var forcedStyle)
+                ? forcedStyle
+                : term.PowerStyle;
+
+            if (powerStyle == UnitNamePowerStyle.Prefix && GetPowerPrefix(power, unitType) is { } powerPrefix)
+            {
+                return PowerPrefixSeparator.Length == 0
+                    ? Compound(powerPrefix, unitName)
+                    : string.Concat(powerPrefix, PowerPrefixSeparator, unitName);
+            }
+
+            return string.Concat(unitName, " ", GetPowerSuffix(power, unitType));
+        }
+
+        private string GetPowerSuffix(uint power, string unitType)
+        {
+            return Resources.TryGetValue($"Power{power}.Suffix.{unitType}", out var name) ? name : GetPowerSuffix(power);
+        }
+
+        private string? GetPowerPrefix(uint power, string unitType)
+        {
+            return Resources.TryGetValue($"Power{power}.Prefix.{unitType}", out var name) ? name : GetPowerPrefix(power);
         }
 
         /// <inheritdoc />
@@ -205,10 +244,12 @@ namespace Quantify.NET.Globalization
                 {
                     if (IsCompoundClash(previousWord, termName))
                     {
-                        builder.Append('-');
+                        builder.Append('-').Append(DefaultCompoundCharacter).Append(termName);
                     }
-
-                    builder.Append(Resources.TryGetValue("DefaultCompoundCharacter", out var compoundCharacter) ? compoundCharacter : " ").Append(termName);
+                    else
+                    {
+                        builder.Append(DefaultCompoundCharacter).Append(DefaultCompoundCharacter.Length == 0 ? CompoundTail(termName) : termName);
+                    }
                 }
                 else
                 {
@@ -239,7 +280,24 @@ namespace Quantify.NET.Globalization
         /// <returns></returns>
         protected virtual string Compound(string prefix, string name)
         {
-            return IsCompoundClash(prefix, name) ? string.Concat(prefix, "-", name) : string.Concat(prefix, name);
+            return IsCompoundClash(prefix, name) ? string.Concat(prefix, "-", name) : string.Concat(prefix, CompoundTail(name));
+        }
+
+        /// <summary>
+        /// Gets the word as it is written when appended to a closed compound, see <see cref="LowercaseCompoundTail"/>.
+        /// </summary>
+        private string CompoundTail(string word)
+        {
+            if (!LowercaseCompoundTail || word.Length == 0 || !char.IsUpper(word[0]))
+            {
+                return word;
+            }
+
+            return string.Create(word.Length, word, static (span, w) =>
+            {
+                w.AsSpan().CopyTo(span);
+                span[0] = char.ToLowerInvariant(w[0]);
+            });
         }
 
         private bool IsCompoundClash(string first, string second)

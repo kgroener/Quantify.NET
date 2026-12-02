@@ -181,7 +181,7 @@ LengthUnit namedUnit = LengthUnit.Parse("kilometer");
 
 Unit and quantity parsing accepts the default English names of declared units, their metric-prefixed variants, and registered custom units. Names are compared case-sensitively using the supplied `CultureInfo` (or the current culture when none is supplied). Declared units and their metric-prefixed variants take precedence over custom names; if custom names match each other, the unit with the first abbreviation in ordinal order is selected.
 
-Names of dynamically built composite units and aliases created with `GetAlias` are not added to name parsing merely by creating them. Declared units include binary-prefixed information units. A declared name or abbreviation may still have the same text as a dynamically built unit's name. Plurals, spelling variants, localized names, and general composite-name expressions are not guaranteed to parse. Use abbreviations for reliable interchange; formatting a unit with `n` is intended for display and does not guarantee a parse round trip.
+Plurals, spelling variants, localized names, and general composite-name expressions are not guaranteed to parse. Use abbreviations for reliable interchange; formatting a unit with `n` is intended for display and does not guarantee a parse round trip.
 
 ### Arithmetic operations
 ```csharp
@@ -269,11 +269,13 @@ The format provider determines the language of full unit names (`n`); abbreviati
 3. Otherwise `DefaultUnitNameLocalizer.ForCulture` provides the built-in names from the resource file of the culture, or of the nearest parent culture that has one (e.g. `nl-BE` uses `nl`).
 4. Without a resource file (and always for `CultureInfo.InvariantCulture`) the built-in English names are used.
 
-Built-in languages:
+Built-in languages (might contain translation errors, if so please report them):
 
 |Culture|Resource file|Example
 |-|-|-
 |`nl` or derived cultures (e.g. `nl-NL`, `nl-BE`)|`nl.resx`|`kilometer per uur`, `meter per seconde kwadraat`, `kubieke meter`, `kilo-ohm`
+|`de` or derived cultures (e.g. `de-DE`, `de-AT`, `de-CH`)|`de.resx`|`Kilometer pro Stunde`, `Meter pro Sekunde zum Quadrat`, `Kubikmeter`, `Newtonmeter`
+|`fr` or derived cultures (e.g. `fr-FR`, `fr-BE`, `fr-CA`)|`fr.resx`|`kilomètre par heure`, `mètre par seconde au carré`, `mètre cube`, `newton-mètre`
 
 ```csharp
 using System.Diagnostics.CodeAnalysis;
@@ -305,8 +307,11 @@ The built-in languages are resource files in `Quantify.NET/Globalization/Resourc
 |`Per`|Word introducing the denominator|`per`
 |`Power{n}.Suffix`, `PowerN.Suffix`|Words written after a unit raised to power `n`; `PowerN` is the fallback with `{0}` for the power|`Power2.Suffix` = `kwadraat`, `PowerN.Suffix` = `tot de macht {0}`
 |`Power{n}.Prefix`, `PowerN.Prefix`|Word written before a unit raised to power `n`, for terms written with a prefix (e.g. `cubic meter`); without it the suffix is used|`Power3.Prefix` = `kubieke`
+|`Power{n}.Suffix.{UnitType}`, `Power{n}.Prefix.{UnitType}`|Overrides the power words for a unit type, e.g. for grammatical agreement; falls back to `Power{n}.Suffix` / `Power{n}.Prefix`|`fr`: `Power2.Suffix.LengthUnit` = `carré` (`mètre carré`, but `seconde au carré`)
 |`PowerStyle.{UnitType}`|Forces `Prefix` or `Suffix` powers for all terms of a unit type|`PowerStyle.LengthUnit` = `Prefix` (`vierkante meter`)
-|`DefaultCompoundCharacter`|Written between consecutive single-word units in the numerator; a space when omitted|empty (`newtonmeter`)
+|`PowerPrefixSeparator`|Written between a power prefix and the unit; a space when omitted, empty to write them as one word|`de`: empty (`Quadratmeter`)
+|`DefaultCompoundCharacter`|Written between consecutive single-word units in the numerator; a space when omitted|empty (`newtonmeter`), `fr`: `-` (`newton-mètre`)
+|`LowercaseCompoundTail`|`True` to lowercase the first letter of a word appended to a closed (unhyphenated) compound, for languages that capitalize nouns|`de`: `True` (`Kilo` + `Meter` = `Kilometer`)
 |`HyphenateCharacterCompounds`|`;`-separated letter pairs that get a hyphen when they meet at a compound boundary (case and diacritics are ignored)|`aa;ae;...;uu` (`kilo-ohm`, `ampère-uur`)
 
 Each resource file is self-contained: a file for a specific culture (e.g. `nl-NL.resx`) does not inherit entries from its parent culture's file. Entries that are missing fall back to the English names and grammar.
@@ -320,28 +325,28 @@ It builds names from the structure of each unit (`IUnit.NameParts`), so you only
 Everything that is not overridden falls back to English:
 
 ```csharp
-sealed class GermanUnitNames : UnitNameLocalizer
+sealed class SpanishUnitNames : UnitNameLocalizer
 {
     // Declared units are identified by a stable key: "{UnitType}.{Property}", e.g. "LengthUnit.Meter"
     protected override bool TryGetDeclaredName(string key, [NotNullWhen(true)] out string? name)
     {
         name = key switch
         {
-            "TimeUnit.Second" => "Sekunde",
-            "TimeUnit.Hour" => "Stunde",
+            "TimeUnit.Second" => "segundo",
+            "TimeUnit.Hour" => "hora",
             _ => null
         };
         return name is not null;
     }
 
     // Grammar of composite units: the word for "per" and powers written after ("squared") or before ("cubic") the unit
-    protected override string PerWord => "pro";
-    protected override string GetPowerSuffix(uint power) => power == 2 ? "zum Quadrat" : $"hoch {power}";
+    protected override string PerWord => "por";
+    protected override string GetPowerSuffix(uint power) => power == 2 ? "al cuadrado" : $"a la potencia {power}";
 }
 
-UnitFormatInfo.Register(new CultureInfo("de"), new GermanUnitNames());
+UnitFormatInfo.Register(new CultureInfo("es"), new SpanishUnitNames());
 
-acceleration.ToString("|n", new CultureInfo("de-DE")); // "9,81 meter pro Sekunde zum Quadrat"
+acceleration.ToString("|n", new CultureInfo("es-ES")); // "9,81 meter por segundo al cuadrado"
 ```
 
 Override `GetPrefixName` to translate metric and binary prefixes (`kilo`, `kibi`, ...), `GetPrefixedName` or `GetTermName` to change how prefixes and powers are combined with a unit, or `GetCompositeName` for a completely different word order. For full control, implement `IUnitNameLocalizer` directly. `IUnit.NameParts` describes each name as a `SimpleUnitName` (declared or custom unit, with its key), a `PrefixedUnitName` (prefix + unit) or a `CompositeUnitName` (units with their powers, negative in the denominator).

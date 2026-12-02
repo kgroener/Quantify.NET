@@ -103,7 +103,7 @@ namespace Quantify.NET.Tests.Parsing
         public void Unit_Parse_ParsesFourComponentCompositeBeforeItIsCreated()
         {
             var parsed = MagneticReluctanceUnit.TryParse("ms².mA².mg⁻¹.km⁻²".AsSpan(), CultureInfo.InvariantCulture, out var result);
-            var expected = MagneticReluctanceUnit.CreateFrom(TimeUnit.Milli.Second, ElectricCurrentUnit.Milli.Ampere, MassUnit.Milli.Gram, LengthUnit.Kilo.Meter);
+            var expected = MagneticReluctanceUnit.CreateFrom(MassUnit.Milli.Gram, LengthUnit.Kilo.Meter, TimeUnit.Milli.Second, ElectricCurrentUnit.Milli.Ampere);
 
             Assert.Multiple(() =>
             {

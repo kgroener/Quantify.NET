@@ -81,7 +81,7 @@ namespace Quantify.NET.Quantities.Units
                     {
                         if (powerUnit.FactorToBase == 0)
                         {
-                            return UnitName.Of(powerUnit).Per(lengthUnit).Build(unitName => new HeatFluxUnit(
+                            return UnitName.Of(powerUnit).Per(lengthUnit, 2).Build(unitName => new HeatFluxUnit(
                             abr,
                             unitName,
                             v => powerUnit.Convert((v * (lengthUnit.FactorToBase * lengthUnit.FactorToBase)), PowerUnit.SIBaseUnit),

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
@@ -88,6 +89,14 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         {
             result = default;
             return false;
+        }
+
+        /// <summary>
+        /// Gets the ways the unit can be composed from other units, i.e. its <c>ICompositeUnit</c> implementations.
+        /// </summary>
+        internal static virtual UnitComposition<TUnit>[] GetCompositions()
+        {
+            return [];
         }
 
         /// <summary>

@@ -1194,6 +1194,38 @@ namespace #{NAMESPACE}#
             return source;
         }
 
+        public static string GetUnitCompositionsSource(UnitCompositionsToGenerate unit)
+        {
+            var source = new StringBuilder();
+            source.AppendLine("#nullable enable");
+            source.AppendLine();
+            if (unit.Namespace is not null)
+            {
+                source.AppendLine($"namespace {unit.Namespace}");
+                source.AppendLine("{");
+            }
+
+            source.AppendLine($"    partial record {unit.Name}");
+            source.AppendLine("    {");
+            source.AppendLine($"        static global::Quantify.NET.Quantities.Units.Base.Composition.UnitComposition<{unit.Name}>[] global::Quantify.NET.Quantities.Units.Base.Contracts.IUnitMetadata<{unit.Name}>.GetCompositions()");
+            source.AppendLine("        {");
+            source.AppendLine("            return [");
+            foreach (var composition in unit.Compositions)
+            {
+                source.AppendLine($"                global::Quantify.NET.Quantities.Units.Base.Composition.UnitComposition.Of<{unit.Name}, {string.Join(", ", composition)}>(),");
+            }
+
+            source.AppendLine("            ];");
+            source.AppendLine("        }");
+            source.AppendLine("    }");
+            if (unit.Namespace is not null)
+            {
+                source.AppendLine("}");
+            }
+
+            return source.ToString();
+        }
+
         internal static string? GetQuantityListSource(IReadOnlyList<QuantityToGenerate> quantities)
         {
             StringBuilder source = new();

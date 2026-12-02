@@ -5,7 +5,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -35,7 +34,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly HashSet<TUnit> CustomUnits = new();
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]> Compositions;
+        private static readonly Lazy<UnitComposition<TUnit>[]> Compositions;
 
         // ReSharper disable once StaticMemberInGenericType
         private static readonly ConcurrentDictionary<(string, string), Func<Rational128, Rational128>> Conversions;
@@ -209,23 +208,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             BaseUnits = new Lazy<TUnit[]>(GenerateUnits);
 
-            Compositions = new Lazy<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod)[]>(
-                () => typeof(TUnit).GetInterfaces()
-                    .Where(IsCompositeUnitType)
-                    .Select(
-                        i =>
-                        {
-                            Type[] types = i.GetGenericArguments();
-                            var createMethod = typeof(TUnit).GetMethodFromBase(nameof(ICompositeUnit<None, None>.CreateFrom), BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, types)!;
-                            return (
-                                Types: types,
-                                TryParseMethods: types.Select(
-                                        t => t.GetMethodFromBase(nameof(TryParse), BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, typeof(string), typeof(IFormatProvider), t.MakeByRefType())!)
-                                    .ToArray(),
-                                CreateMethod: createMethod
-                            );
-                        })
-                    .ToArray());
+            Compositions = new Lazy<UnitComposition<TUnit>[]>(TUnit.GetCompositions);
         }
 
         /// <summary>
@@ -328,28 +311,27 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
             }
 
-            foreach (var composite in Compositions.Value.OrderBy(c => c.Types.Length))
+            foreach (var composite in Compositions.Value.OrderBy(c => c.Components.Length))
             {
-                foreach (var args in GetArguments(composite.Types))
+                foreach (var args in GetArguments(composite.Components))
                 {
-                    var unit = (TUnit)composite.CreateMethod.Invoke(null, args)!;
-                    yield return unit;
+                    yield return composite.Create(args);
                 }
             }
         }
 
-        private static IEnumerable<object[]> GetArguments(Type[] types)
+        private static IEnumerable<IUnit[]> GetArguments(UnitCompositionComponent[] components)
         {
-            var enumerators = new IEnumerator<object>?[types.Length];
-            var cachedUnits = new List<object>[types.Length];
-            var exhausted = new bool[types.Length];
-            var arguments = new object[types.Length];
+            var enumerators = new IEnumerator<IUnit>?[components.Length];
+            var cachedUnits = new List<IUnit>[components.Length];
+            var exhausted = new bool[components.Length];
+            var arguments = new IUnit[components.Length];
 
             try
             {
-                for (var i = 0; i < types.Length; i++)
+                for (var i = 0; i < components.Length; i++)
                 {
-                    var enumerator = EnumerateUnitsOfType(types[i]).GetEnumerator();
+                    var enumerator = components[i].EnumerateUnits().GetEnumerator();
                     enumerators[i] = enumerator;
                     if (!enumerator.MoveNext())
                     {
@@ -360,7 +342,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
 
                 // The last component is the outermost loop so the first component varies fastest, e.g. b.s⁻¹, B.s⁻¹, kb.s⁻¹, ... before b.m⁻¹.
-                foreach (var permutation in Expand(types.Length - 1))
+                foreach (var permutation in Expand(components.Length - 1))
                 {
                     yield return permutation;
                 }
@@ -373,11 +355,11 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
             }
 
-            IEnumerable<object[]> Expand(int dimension)
+            IEnumerable<IUnit[]> Expand(int dimension)
             {
                 if (dimension < 0)
                 {
-                    yield return (object[])arguments.Clone();
+                    yield return (IUnit[])arguments.Clone();
                     yield break;
                 }
 
@@ -407,23 +389,6 @@ namespace Quantify.NET.Quantities.Units.Base
                         yield return permutation;
                     }
                 }
-            }
-        }
-
-        private static IEnumerable<object> EnumerateUnitsOfType(Type unitType)
-        {
-            if (unitType == typeof(None))
-            {
-                // Single-component compositions (e.g. squared, cubed or reciprocal units) use None as placeholder for the absent component
-                yield return None.Unit;
-                yield break;
-            }
-            var unitsEnumerable = typeof(Unit<>).MakeGenericType(unitType).GetMethod(nameof(EnumerateUnits), BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) is MethodInfo unitsMethod
-                ? (IEnumerable<object>)unitsMethod.Invoke(null, null)!
-                : throw new InvalidOperationException($"Unit type {unitType.FullName} does not have a static EnumerateUnits method.");
-            foreach (var unit in unitsEnumerable)
-            {
-                yield return unit;
             }
         }
 
@@ -1182,13 +1147,13 @@ namespace Quantify.NET.Quantities.Units.Base
             StringBuilder unitBuilder = new();
             var matches = Regexes.UnitCompositionRegex.Matches(abbreviation);
 
-            Dictionary<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, IUnit>> validCompositions =
-                Compositions.Value.Where(c => c.Types.Count(t => t != typeof(None)) <= matches.Count)
+            Dictionary<UnitComposition<TUnit>, Dictionary<int, IUnit>> validCompositions =
+                Compositions.Value.Where(c => c.Components.Count(t => !t.IsNone) <= matches.Count)
                     .ToDictionary(
                         k => k,
                         v =>
                         {
-                            if (v.Types[0] == typeof(None))
+                            if (v.Components[0].IsNone)
                             {
                                 return new Dictionary<int, IUnit> { { 0, None.SIBaseUnit } };
                             }
@@ -1211,10 +1176,10 @@ namespace Quantify.NET.Quantities.Units.Base
                 var unitGroup = match.Groups["UNIT"];
                 var powerGroup = match.Groups["POWER"];
 
-                foreach (KeyValuePair<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, IUnit>> composition in validCompositions.ToArray())
+                foreach (KeyValuePair<UnitComposition<TUnit>, Dictionary<int, IUnit>> composition in validCompositions.ToArray())
                 {
                     // If the composition is already 'full' but we haven't processed all matches yet, then it is not valid
-                    if (composition.Value.Count == composition.Key.TryParseMethods.Length)
+                    if (composition.Value.Count == composition.Key.Components.Length)
                     {
                         validCompositions.Remove(composition.Key);
                         continue;
@@ -1246,19 +1211,18 @@ namespace Quantify.NET.Quantities.Units.Base
 
                     intermediateUnit.Append(unitGroup.Value);
 
-                    // Call the try parse method for the current composition
-                    var tryParseMethod = composition.Key.TryParseMethods[composition.Value.Count];
-                    object?[] parameters = [intermediateUnit.ToString(), CultureInfo.InvariantCulture, null];
-                    if (!(bool)tryParseMethod.Invoke(null, parameters)!)
+                    // Try to parse the next component of the current composition
+                    var component = composition.Key.Components[composition.Value.Count];
+                    if (!component.TryParse(intermediateUnit.ToString(), CultureInfo.InvariantCulture, out IUnit? parsedComponent))
                     {
-                        if (composition.Key.TryParseMethods.Length - composition.Value.Count > matches.Count - matchIndex - 1)
+                        if (composition.Key.Components.Length - composition.Value.Count > matches.Count - matchIndex - 1)
                         {
                             validCompositions.Remove(composition.Key);
                         }
                     }
                     else
                     {
-                        composition.Value.Add(matchIndex + 1, (IUnit)parameters[2]!);
+                        composition.Value.Add(matchIndex + 1, parsedComponent);
                     }
                 }
 
@@ -1308,10 +1272,9 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            KeyValuePair<(Type[] Types, MethodInfo[] TryParseMethods, MethodInfo CreateMethod), Dictionary<int, IUnit>> result = validCompositions.Single();
-            var createMethod = result.Key.CreateMethod;
+            KeyValuePair<UnitComposition<TUnit>, Dictionary<int, IUnit>> result = validCompositions.Single();
             components = result.Value.Values.ToArray();
-            var createdUnit = (TUnit)createMethod.Invoke(null, components)!;
+            var createdUnit = result.Key.Create(components);
 
             if (createdUnit.Abbreviation != unitBuilder.ToString())
             {
@@ -1453,23 +1416,6 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             return CompositeCache.GetOrAdd(key, creation(component1, component2, component3, component4));
-        }
-
-        private static bool IsCompositeUnitType(Type i)
-        {
-            if (!i.IsGenericType)
-            {
-                return false;
-            }
-
-            if (i.GetGenericArguments()
-                .Any(t => t == typeof(TUnit) || (t.IsGenericType && IntermediateTypes.Contains(t.GetGenericTypeDefinition()))))
-            {
-                return false;
-            }
-
-            var genericTypeDefinition = i.GetGenericTypeDefinition();
-            return CompositeTypes.Contains(genericTypeDefinition);
         }
 
         private static bool TryParseInternal([NotNullWhen(true)] string? s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)

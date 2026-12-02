@@ -1592,15 +1592,6 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
             }
 
-            //foreach (var candidate in UnitCache.Values)
-            //{
-            //    if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0)
-            //    {
-            //        unit = candidate;
-            //        return true;
-            //    }
-            //}
-
             unit = null;
             return false;
         }

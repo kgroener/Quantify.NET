@@ -16,9 +16,8 @@ using CompositeElectricalConductanceUnitFromTimeUnitBuilder =
                 Quantify.NET.Quantities.Units.ElectricCurrentUnit,
                 Quantify.NET.Quantities.Units.MassUnit,
                 Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<
-                    Quantify.NET.Quantities.Units.Base.Composition.IntermediateComposedUnit<
                     Quantify.NET.Quantities.Units.TimeUnit,
-                    Quantify.NET.Quantities.Units.ElectricCurrentUnit>,
+                    Quantify.NET.Quantities.Units.ElectricCurrentUnit,
                     Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
                         Quantify.NET.Quantities.Units.TimeUnit,
                         Quantify.NET.Quantities.Units.ElectricCurrentUnit,
@@ -92,18 +91,18 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new(mass: -1, length: -2, time: 3, electricCurrent: 2);
 
         /// <summary>
-        ///     Creates a new <see cref="ElectricalConductanceUnit" /> from the given mass, length, time and electric current units
+        ///     Creates a new <see cref="ElectricalConductanceUnit" /> from the given time, electric current, mass and length units
         /// </summary>
-        /// <param name="mass"></param>
-        /// <param name="length"></param>
         /// <param name="time"></param>
         /// <param name="electricCurrent"></param>
+        /// <param name="mass"></param>
+        /// <param name="length"></param>
         /// <returns></returns>
         public static ElectricalConductanceUnit CreateFrom(TimeUnit time, ElectricCurrentUnit electricCurrent, MassUnit mass, LengthUnit length)
         {
             return GetOrAddComposite(time, electricCurrent, mass, length, static (component1, component2, component3, component4) =>
             {
-                var abbreviation = $"{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻².{component1.Abbreviation}³.{component2.Abbreviation}²";
+                var abbreviation = $"{component1.Abbreviation}³.{component2.Abbreviation}².{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1, 3).And(component2, 2).Per(component3).And(component4, 2).Build(unitName => new ElectricalConductanceUnit(

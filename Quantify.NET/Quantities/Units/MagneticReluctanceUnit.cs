@@ -5,30 +5,30 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
-using CompositeMagneticReluctanceUnitFromMassUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+using CompositeMagneticReluctanceUnitFromTimeUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
     Quantify.NET.Quantities.Units.TimeUnit,
-        Quantify.NET.Quantities.Units.ElectricCurrentUnit.CompositeUnitBuilder<
-        Quantify.NET.Quantities.Units.TimeUnit, 
-    Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
+    Quantify.NET.Quantities.Units.ElectricCurrentUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.TimeUnit,
+        Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
             Quantify.NET.Quantities.Units.TimeUnit,
             Quantify.NET.Quantities.Units.ElectricCurrentUnit,
             Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+                Quantify.NET.Quantities.Units.TimeUnit,
+                Quantify.NET.Quantities.Units.ElectricCurrentUnit,
+                Quantify.NET.Quantities.Units.MassUnit,
+                Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<
                     Quantify.NET.Quantities.Units.TimeUnit,
                     Quantify.NET.Quantities.Units.ElectricCurrentUnit,
-                    Quantify.NET.Quantities.Units.MassUnit,
-                    Quantify.NET.Quantities.Units.MassUnit.CompositeUnitBuilder<
+                    Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
                         Quantify.NET.Quantities.Units.TimeUnit,
                         Quantify.NET.Quantities.Units.ElectricCurrentUnit,
-                        Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
+                        Quantify.NET.Quantities.Units.MassUnit,
+                        Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
                             Quantify.NET.Quantities.Units.TimeUnit,
                             Quantify.NET.Quantities.Units.ElectricCurrentUnit,
-                            Quantify.NET.Quantities.Units.MassUnit, 
-                            Quantify.NET.Quantities.Units.Base.Composition.SquaredUnitBuilder<
-                                Quantify.NET.Quantities.Units.TimeUnit,
-                                Quantify.NET.Quantities.Units.ElectricCurrentUnit,
-                                Quantify.NET.Quantities.Units.MassUnit,
-                                Quantify.NET.Quantities.Units.LengthUnit,
-                                Quantify.NET.Quantities.Units.MagneticReluctanceUnit>>>>>>>;
+                            Quantify.NET.Quantities.Units.MassUnit,
+                            Quantify.NET.Quantities.Units.LengthUnit,
+                            Quantify.NET.Quantities.Units.MagneticReluctanceUnit>>>>>>>;
 
 namespace Quantify.NET.Quantities.Units
 {
@@ -39,28 +39,28 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record MagneticReluctanceUnit :
         ICompositeUnit<None, InductanceUnit>,
         ICompositeUnit<TimeUnit, ElectricCurrentUnit, MassUnit, LengthUnit>,
-        TimeUnit.IStaticTimeUnits<CompositeMagneticReluctanceUnitFromMassUnitBuilder>
+        TimeUnit.IStaticTimeUnits<CompositeMagneticReluctanceUnitFromTimeUnitBuilder>
     {
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Second { get; } = TimeUnit.Second;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Second { get; } = TimeUnit.Second;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Minute { get; } = TimeUnit.Minute;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Minute { get; } = TimeUnit.Minute;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Hour { get; } = TimeUnit.Hour;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Hour { get; } = TimeUnit.Hour;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Day { get; } = TimeUnit.Day;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Day { get; } = TimeUnit.Day;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Week { get; } = TimeUnit.Week;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Week { get; } = TimeUnit.Week;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Month { get; } = TimeUnit.Month;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Month { get; } = TimeUnit.Month;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Year { get; } = TimeUnit.Year;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Year { get; } = TimeUnit.Year;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Decade { get; } = TimeUnit.Decade;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Decade { get; } = TimeUnit.Decade;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Fortnight { get; } = TimeUnit.Fortnight;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Fortnight { get; } = TimeUnit.Fortnight;
         /// <inheritdoc/>
-        public static CompositeMagneticReluctanceUnitFromMassUnitBuilder Century { get; } = TimeUnit.Century;
+        public static CompositeMagneticReluctanceUnitFromTimeUnitBuilder Century { get; } = TimeUnit.Century;
 
         /// <summary>
         /// Gets a builder for creating composite inductance units expressed per magnetic reluctance unit.
@@ -102,7 +102,7 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <summary>
-        /// Creates a new instance of <see cref="MagneticReluctanceUnit"/> from the given mass, length, time and electric current units
+        /// Creates a new instance of <see cref="MagneticReluctanceUnit"/> from the given time, electric current, mass and length units
         /// </summary>
         /// <param name="time"></param>
         /// <param name="electricCurrent"></param>
@@ -113,7 +113,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(time, electricCurrent, mass, length, static (component1, component2, component3, component4) =>
             {
-                var abbreviation = $"{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻².{component1.Abbreviation}².{component2.Abbreviation}²";
+                var abbreviation = $"{component1.Abbreviation}².{component2.Abbreviation}².{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1, 2).And(component2, 2).Per(component3).And(component4, 2).Build(unitName => new MagneticReluctanceUnit(
@@ -168,33 +168,33 @@ namespace Quantify.NET.Quantities.Units
         }
 
         partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
-            TimeUnit.IBaseTimeUnits<CompositeMagneticReluctanceUnitFromMassUnitBuilder>
+            TimeUnit.IBaseTimeUnits<CompositeMagneticReluctanceUnitFromTimeUnitBuilder>
         {
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Second => TimeUnit.Second.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Second => TimeUnit.Second.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Minute => TimeUnit.Minute.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Minute => TimeUnit.Minute.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Hour => TimeUnit.Hour.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Hour => TimeUnit.Hour.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Day => TimeUnit.Day.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Day => TimeUnit.Day.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Week => TimeUnit.Week.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Week => TimeUnit.Week.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Month => TimeUnit.Month.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Month => TimeUnit.Month.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Year => TimeUnit.Year.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Year => TimeUnit.Year.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Decade => TimeUnit.Decade.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Decade => TimeUnit.Decade.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Fortnight => TimeUnit.Fortnight.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Fortnight => TimeUnit.Fortnight.GetPrefixedUnit(_prefix);
             /// <inheritdoc/>
-            public CompositeMagneticReluctanceUnitFromMassUnitBuilder Century => TimeUnit.Century.GetPrefixedUnit(_prefix);
+            public CompositeMagneticReluctanceUnitFromTimeUnitBuilder Century => TimeUnit.Century.GetPrefixedUnit(_prefix);
         }
 
 
         partial interface IPrefixableMagneticReluctanceUnits<out TCompositeUnit> :
-            TimeUnit.IPrefixableBaseTimeUnits<CompositeMagneticReluctanceUnitFromMassUnitBuilder>
+            TimeUnit.IPrefixableBaseTimeUnits<CompositeMagneticReluctanceUnitFromTimeUnitBuilder>
         {
         }
     }

@@ -100,6 +100,22 @@ namespace Quantify.NET.Tests.Parsing
         }
 
         [Test]
+        public void Unit_Parse_ParsesFourComponentCompositeBeforeItIsCreated()
+        {
+            var parsed = MagneticReluctanceUnit.TryParse("ms².mA².mg⁻¹.km⁻²".AsSpan(), CultureInfo.InvariantCulture, out var result);
+            var expected = MagneticReluctanceUnit.CreateFrom(TimeUnit.Milli.Second, ElectricCurrentUnit.Milli.Ampere, MassUnit.Milli.Gram, LengthUnit.Kilo.Meter);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(expected.Abbreviation, Is.EqualTo("ms².mA².mg⁻¹.km⁻²"));
+                Assert.That(parsed, Is.True);
+                Assert.That(result, Is.SameAs(expected));
+                Assert.That(ElectricalConductivityUnit.TryParse("s^3*A^2/g/m^3", CultureInfo.InvariantCulture, out var ascii), Is.True);
+                Assert.That(ascii?.Abbreviation, Is.EqualTo("s³.A².g⁻¹.m⁻³"));
+            });
+        }
+
+        [Test]
         public void Unit_TryParseSpan_PreservesAsciiCompositeFallback()
         {
             var parsed = ForceUnit.TryParse("kg.mm/cs^2".AsSpan(), CultureInfo.InvariantCulture, out var result);

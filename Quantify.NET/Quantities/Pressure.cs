@@ -1,7 +1,9 @@
-using Quantify.NET.Quantities.Base;
 using Quantify.NET.Attributes;
+using Quantify.NET.Numerics;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
+using System;
 using System.Numerics;
 
 namespace Quantify.NET.Quantities
@@ -147,14 +149,129 @@ namespace Quantify.NET.Quantities
 
             return PressureGradient<TValue>.Of(left.ConvertToBaseUnit().Value / right.ConvertToBaseUnit().Value, PressureGradientUnit.BaseUnit);
         }
+
+
     }
 
-    // TODO
-    //[GeneratedQuantity]
-    //public readonly partial struct Pressure<TOffset> : IQuantity<Pressure, double, PressureUnit<TOffset>>
-    //    where TOffset : IPressureOffset
-    //{ 
-    
-    //}
+    [GeneratedQuantity]
+    public readonly partial struct Pressure<TValue, TReference> : IQuantity<Pressure<TValue, TReference>, TValue, PressureUnit<TReference>, Pressure<TValue, Differential>, PressureUnit<Differential>>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+        where TReference : IPressureOffset<TReference>
+    {
 
+        /// <summary>
+        /// Explicitly converts a <see cref="Pressure{TValue, TReference}"/> to a <see cref="Pressure{TValue}"/> by converting the value to the base form of the unit and adding the reference pressure.
+        /// </summary>
+        /// <param name="pressure"></param>
+        public static explicit operator Pressure<TValue>(Pressure<TValue, TReference> pressure)
+        {
+            return Pressure<TValue>.Of(pressure.Value, pressure.Unit.BaseForm) + TReference.Reference.Cast<TValue>();
+        }
+
+        /// <summary>
+        /// Converts the pressure to the specified reference pressure.
+        /// </summary>
+        /// <typeparam name="TReferenceTo">The reference pressure type to convert to.</typeparam>
+        /// <returns>The pressure expressed using the specified reference pressure.</returns>
+        public Pressure<TValue, TReferenceTo> ConvertTo<TReferenceTo>()
+            where TReferenceTo : IPressureOffset<TReferenceTo>
+        {
+            return TReference.ConvertTo<TValue, TReferenceTo>(this);
+        }
+    }
+
+    /// <summary>
+    /// An absolute pressure offset
+    /// </summary>
+    public struct Absolute : IPressureOffset<Absolute>
+    {
+        /// <inheritdoc/>
+        public static string PostFix { get; } = "(a)";
+
+        /// <inheritdoc/>
+        public static Pressure<Rational128> Reference { get; } = Pressure<Rational128>.Of(0, PressureUnit.Pascal);
+    }
+
+    /// <summary>
+    /// A gauge pressure offset
+    /// </summary>
+    public struct Gauge : IPressureOffset<Gauge>
+    {
+        /// <inheritdoc/>
+        public static string PostFix { get; } = "(g)";
+
+        /// <inheritdoc/>
+        public static Pressure<Rational128> Reference { get; } = Pressure<Rational128>.Of(1, PressureUnit.Atmosphere);
+    }
+
+    /// <summary>
+    /// A differential pressure offset
+    /// </summary>
+    public struct Differential : IPressureOffset<Differential>
+    {
+
+        /// <inheritdoc/>
+        public static string PostFix { get; } = "(d)";
+
+        /// <inheritdoc/>
+        public static Pressure<Rational128> Reference { get; } = Pressure<Rational128>.Of(0, PressureUnit.Pascal);
+
+        /// <inheritdoc/>
+        public static Pressure<TValue, TReferenceTo> ConvertTo<TValue, TReferenceTo>(Pressure<TValue, Differential> pressure)
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+            where TReferenceTo : IPressureOffset<TReferenceTo>
+        {
+            if (typeof(Differential) == typeof(TReferenceTo))
+
+            {
+                return Pressure<TValue, TReferenceTo>.Of(pressure.Value, pressure.Unit.BaseForm.ReferencedTo<TReferenceTo>());
+            }
+
+            throw new InvalidOperationException($"Cannot convert from {nameof(Differential)} pressure to {typeof(TReferenceTo).Name} pressure. Reference pressure is unknown.");
+        }
+    }
+
+    /// <summary>
+    /// A pressure offset
+    /// </summary>
+    public interface IPressureOffset<TSelf>
+        where TSelf : IPressureOffset<TSelf>
+    {
+        /// <summary>
+        /// The postfix for the pressure unit
+        /// </summary>
+        static abstract string PostFix { get; }
+
+        /// <summary>
+        /// The reference value for the pressure unit
+        /// </summary>
+        static abstract Pressure<Rational128> Reference { get; }
+
+        /// <summary>
+        /// Converts a pressure with this offset to a pressure with the specified offset.
+        /// </summary>
+        /// <typeparam name="TValue"></typeparam>
+        /// <typeparam name="TReferenceTo"></typeparam>
+        /// <param name="pressure"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        static virtual Pressure<TValue, TReferenceTo> ConvertTo<TValue, TReferenceTo>(Pressure<TValue, TSelf> pressure)
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+            where TReferenceTo : IPressureOffset<TReferenceTo>
+        {
+            if (typeof(TSelf) == typeof(TReferenceTo))
+            {
+                return Pressure<TValue, TReferenceTo>.Of(pressure.Value, pressure.Unit.BaseForm.ReferencedTo<TReferenceTo>());
+            }
+
+            if (typeof(TReferenceTo) != typeof(Differential))
+            {
+                // Cast to the referenceless (absolute) pressure, then subtract the reference pressure of the target offset.
+                Pressure<TValue> referencedPressure = (Pressure<TValue>)pressure - TReferenceTo.Reference.Cast<TValue>();
+                return Pressure<TValue, TReferenceTo>.Of(referencedPressure.Value, pressure.Unit.BaseForm.ReferencedTo<TReferenceTo>());
+            }
+
+            throw new InvalidOperationException($"Cannot convert from {typeof(TSelf).Name} to {nameof(Differential)} pressure. Reference pressure is unknown.");
+        }
+    }
 }

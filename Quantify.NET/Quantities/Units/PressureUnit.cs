@@ -1,18 +1,13 @@
-﻿using Quantify.NET.Globalization;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
-using System.Diagnostics.CodeAnalysis;
-using Quantify.NET.Attributes;
+using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-
-using CompositePressureUnitFromForceBuilder =
-    Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
-    Quantify.NET.Quantities.Units.ForceUnit,
-    Quantify.NET.Quantities.Units.AreaUnit,
-    Quantify.NET.Quantities.Units.AreaUnit.CompositeAreaBuilder<
-        Quantify.NET.Quantities.Units.ForceUnit,
-        Quantify.NET.Quantities.Units.PressureUnit>>;
-
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using CompositePressureUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.MassUnit,
     Quantify.NET.Quantities.Units.LengthUnit,
@@ -26,12 +21,17 @@ using CompositePressureUnitBuilder = Quantify.NET.Quantities.Units.Base.Composit
                Quantify.NET.Quantities.Units.LengthUnit,
                Quantify.NET.Quantities.Units.TimeUnit,
                Quantify.NET.Quantities.Units.PressureUnit>>>>;
-
-using Quantify.NET.Quantities.Units.Base;
+using CompositePressureUnitFromForceBuilder =
+    Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
+    Quantify.NET.Quantities.Units.ForceUnit,
+    Quantify.NET.Quantities.Units.AreaUnit,
+    Quantify.NET.Quantities.Units.AreaUnit.CompositeAreaBuilder<
+        Quantify.NET.Quantities.Units.ForceUnit,
+        Quantify.NET.Quantities.Units.PressureUnit>>;
 
 namespace Quantify.NET.Quantities.Units
 {
-    
+
 
     /// <summary>
     /// Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.
@@ -245,21 +245,6 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<ForceUnit, LengthUnit>(out unit1, out unit2);
         }
 
-        /// <summary>
-        /// Returns the pressure unit as an absolute offset.
-        /// </summary>
-        public PressureUnit<Absolute> Absolute => new PressureUnit<Absolute>(this);
-
-        /// <summary>
-        /// Returns the pressure unit as a gauge offset.
-        /// </summary>
-        public PressureUnit<Gauge> Gauge => new PressureUnit<Gauge>(this);
-
-        /// <summary>
-        /// Returns the pressure unit as a differential offset.
-        /// </summary>
-        public PressureUnit<Differential> Differential => new PressureUnit<Differential>(this);
-
         partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
             ForceUnit.IBaseForceUnits<CompositePressureUnitFromForceBuilder>,
             MassUnit.IBaseMassUnits<CompositePressureUnitBuilder>
@@ -309,70 +294,120 @@ namespace Quantify.NET.Quantities.Units
             MassUnit.IPrefixableBaseMassUnits<CompositePressureUnitBuilder>
         {
         }
+
+
     }
 
-    /// <summary>
-    /// A pressure offset
-    /// </summary>
-    public interface IPressureOffset
-    {
-        /// <summary>
-        /// The postfix for the pressure unit
-        /// </summary>
-        static abstract string PostFix { get; }
-    }
-
-    /// <summary>
-    /// An absolute pressure offset
-    /// </summary>
-    public struct Absolute : IPressureOffset
-    {
-        /// <inheritdoc/>
-        public static string PostFix { get; } = "(a)";
-    }
-
-    /// <summary>
-    /// A gauge pressure offset
-    /// </summary>
-    public struct Gauge : IPressureOffset
-    {
-        /// <inheritdoc/>
-        public static string PostFix { get; } = "(g)";
-    }
-
-    /// <summary>
-    /// A differential pressure offset
-    /// </summary>
-    public struct Differential : IPressureOffset
-    {
-
-        /// <inheritdoc/>
-        public static string PostFix { get; } = "(d)";
-    }
+   
 
     /// <summary>
     /// Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.
     /// </summary>
-    /// <typeparam name="TOffset"></typeparam>
-    public record PressureUnit<TOffset> : PressureUnit
-        where TOffset : IPressureOffset
+    /// <typeparam name="TReference">The reference pressure offset type</typeparam>
+    public record PressureUnit<TReference> :
+        Unit<PressureUnit<TReference>>, IUnitMetadata<PressureUnit<TReference>>,
+        IDeltaUnit<PressureUnit<Differential>, PressureUnit<TReference>>
+        where TReference : IPressureOffset<TReference>
     {
         /// <summary>
         /// Creates a new instance of <see cref="PressureUnit"/>
         /// </summary>
-        /// <param name="original"></param>
-        public PressureUnit(PressureUnit original) : base(original)
+        /// <param name="baseForm"></param>
+        public PressureUnit(PressureUnit baseForm) : base($"{baseForm.Abbreviation} {TReference.PostFix}", baseForm.Name, baseForm.FactorToBase, baseForm.IsMetricPrefixAllowed)
         {
+            BaseForm = baseForm;
+        }
+
+        /// <inheritdoc/>
+        public static PressureUnit<TReference> SIBaseUnit => PressureUnit.SIBaseUnit.ReferencedTo<TReference>();
+
+        /// <inheritdoc/>
+        public static PressureUnit<TReference> BaseUnit => PressureUnit.BaseUnit.ReferencedTo<TReference>();
+
+        /// <inheritdoc/>
+        public static Dimensions Dimensions => PressureUnit.Dimensions;
+
+        /// <summary>
+        /// Gets the base form of this pressure unit, which is the unit without any reference offset.
+        /// </summary>
+        public PressureUnit BaseForm { get; }
+
+        /// <inheritdoc/>
+        public static PressureUnit<Differential> CreateFrom(PressureUnit<TReference> unit)
+        {
+            return new PressureUnit<Differential>(unit.BaseForm);
+        }
+
+        static PressureUnit<TReference>[] IUnitMetadata<PressureUnit<TReference>>.GetDeclaredUnits()
+        {
+            return GetDeclaredUnits<PressureUnit>();
+        }
+
+        private static PressureUnit<TReference>[] GetDeclaredUnits<T>() where T : IUnitMetadata<PressureUnit>
+        {
+            return T.GetDeclaredUnits().Select(u => new PressureUnit<TReference>(u)).ToArray();
+        }
+
+        /// <inheritdoc/>
+        protected override PressureUnit<TReference> Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
+        {
+            throw new NotSupportedException("Creating a new PressureUnit<TReference> is not supported. Use the PressureUnit.ReferencedTo<TReference>() method to create a new instance.");
+        }
+
+        /// <inheritdoc/>
+        protected override PressureUnit<TReference> Create(string abbreviation, string name, Rational128 factor, Rational128 offset, PressureUnit<TReference> source, int prefixPower)
+        {
+            throw new NotSupportedException("Creating a new PressureUnit<TReference> is not supported. Use the PressureUnit.ReferencedTo<TReference>() method to create a new instance.");
+        }
+
+        /// <inheritdoc/>
+        protected override PressureUnit<TReference> Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
+        {
+            throw new NotSupportedException("Creating a new PressureUnit<TReference> is not supported. Use the PressureUnit.ReferencedTo<TReference>() method to create a new instance.");
+        }
+    }
+
+    /// <summary>
+    /// Extension methods for <see cref="PressureUnit"/>
+    /// </summary>
+    public static class PressureUnitExtensions
+    {
+        /// <summary>
+        /// Gets a <see cref="PressureUnit{TOffset}"/> that is referenced to the specified <typeparamref name="TOffset"/>.
+        /// </summary>
+        public static PressureUnit<TOffset> ReferencedTo<TOffset>(this PressureUnit unit) where TOffset : IPressureOffset<TOffset>
+        {
+            return new PressureUnit<TOffset>(unit);
         }
 
         /// <summary>
-        /// The abbreviation for the pressure unit
+        /// Interprets the <see cref="PressureUnit"/> as an absolute pressure unit. (referenced to a perfect vacuum)
         /// </summary>
-        public new string Abbreviation => $"{base.Abbreviation} {TOffset.PostFix}";
+        /// <param name="unit"></param>
+        /// <returns></returns>
+        public static PressureUnit<Absolute> Absolute(this PressureUnit unit)
+        {
+            return new PressureUnit<Absolute>(unit);
+        }
 
         /// <summary>
-        /// The name of the pressure unit
+        /// Interprets the <see cref="PressureUnit"/> as a gauge pressure unit. (referenced to atmospheric pressure)
         /// </summary>
-        public new string Name => $"{base.Name} {TOffset.PostFix}";
+        /// <param name="unit"></param>
+        /// <returns></returns>
+        public static PressureUnit<Gauge> Gauge(this PressureUnit unit)
+        {
+            return new PressureUnit<Gauge>(unit);
+        }
+
+        /// <summary>
+        /// Interprets the <see cref="PressureUnit"/> as a differential pressure unit. (referenced to another pressure)
+        /// </summary>
+        /// <param name="unit"></param>
+        /// <returns></returns>
+        public static PressureUnit<Differential> Differential(this PressureUnit unit)
+        {
+            return new PressureUnit<Differential>(unit);
+        }
     }
 }

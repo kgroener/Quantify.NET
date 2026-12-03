@@ -15,7 +15,7 @@ namespace Quantify.NET.Quantities.Base
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
-            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
             if (quantity.Unit is null || other.Unit is null)
@@ -61,7 +61,7 @@ namespace Quantify.NET.Quantities.Base
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
-            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
             if (format is null or "" or "{V} {U}")
@@ -100,7 +100,7 @@ namespace Quantify.NET.Quantities.Base
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
-            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
             if (format.IsEmpty || format.SequenceEqual("{V} {U}"))
@@ -182,7 +182,7 @@ namespace Quantify.NET.Quantities.Base
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
-            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
             ArgumentNullException.ThrowIfNull(s);
@@ -193,7 +193,7 @@ namespace Quantify.NET.Quantities.Base
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
-            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
             if (!TryParse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(s, provider, out var result))
@@ -208,7 +208,7 @@ namespace Quantify.NET.Quantities.Base
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
-            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
             return TryParse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(s.AsSpan(), provider, out result);
@@ -218,7 +218,7 @@ namespace Quantify.NET.Quantities.Base
             where TQuantity : struct, IQuantity<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>
             where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
-            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+            where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
             var span = s.Trim();

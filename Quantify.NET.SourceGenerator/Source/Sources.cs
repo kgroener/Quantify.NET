@@ -84,6 +84,17 @@ namespace #{NAMESPACE}#
             return Of(Unit.Convert(Value, #{QUANTITY_UNIT}#.SIBaseUnit), #{QUANTITY_UNIT}#.SIBaseUnit);
         }
 
+        /// <summary>
+        /// Casts this <see cref=""#{QUANTITY_NAME}#{#{QUANTITY_VALUE}#}""/> to a <see cref=""#{QUANTITY_NAME}#{TOther}""/>
+        /// </summary>
+        /// <typeparam name=""TOther""></typeparam>
+        /// <returns></returns>
+        public #{QUANTITY_OTHER_TYPE}# Cast<TOther>()
+            where TOther : struct, IFloatingPoint<TOther>, IPowerFunctions<TOther>
+        {
+            return #{QUANTITY_OTHER_TYPE}#.Of(TOther.CreateChecked(Value), Unit);
+        }
+
         /// <inheritdoc />
         public int CompareTo(#{QUANTITY_TYPE}# other)
         {
@@ -184,9 +195,9 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        public static IQuantity<T> Create<T>(T value, IUnit unit) where T : struct, IFloatingPoint<T>, IPowerFunctions<T>
+        public static IQuantity<TOther> Create<TOther>(TOther value, IUnit unit) where TOther : struct, IFloatingPoint<TOther>, IPowerFunctions<TOther>
         {
-            return new #{QUANTITY_NAME}#<T>(value, (#{QUANTITY_UNIT}#)unit);
+            return new #{QUANTITY_OTHER_TYPE}#(value, (#{QUANTITY_UNIT}#)unit);
         }
 
         /// <inheritdoc />
@@ -332,7 +343,7 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public static #{QUANTITY_TYPE}# operator +(#{QUANTITY_TYPE}# left, #{QUANTITY_DELTA}# right)
         {
-            var delta = right.ConvertTo(left.Unit.AsDelta<#{QUANTITY_DELTA_UNIT}#>());
+            var delta = right.ConvertTo(#{QUANTITY_LEFT_DELTA_UNIT}#);
 
             return new #{QUANTITY_TYPE}#(left.Value + delta.Value, left.Unit);
         }
@@ -340,7 +351,7 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public static #{QUANTITY_TYPE}# operator -(#{QUANTITY_TYPE}# left, #{QUANTITY_DELTA}# right)
         {
-            var delta = right.ConvertTo(left.Unit.AsDelta<#{QUANTITY_DELTA_UNIT}#>());
+            var delta = right.ConvertTo(#{QUANTITY_LEFT_DELTA_UNIT}#);
 
             return new #{QUANTITY_TYPE}#(left.Value - delta.Value, left.Unit);
         }
@@ -1018,10 +1029,19 @@ namespace #{NAMESPACE}#
         {
             var builder = new StringBuilder(QuantitySource);
 
+            string otherType;
+
             if (quantity.TValue?.StartsWith("T") == true)
             {
-                builder.Replace("#{GENERIC_QUANTITY_METHODS}#",
-                    """
+                otherType = quantity.TSelf.Replace(quantity.TValue!, "TOther");
+                if (quantity.TSelf.Contains(',') == true)
+                {
+                    builder.Replace("#{GENERIC_QUANTITY_METHODS}#", string.Empty);
+                }
+                else
+                {
+                    builder.Replace("#{GENERIC_QUANTITY_METHODS}#",
+                        """
                     /// <summary>
                             /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
                             /// </summary>
@@ -1033,9 +1053,11 @@ namespace #{NAMESPACE}#
                             public static explicit operator #{QUANTITY_TYPE}#(#{QUANTITY_NAME}# value) => Of(#{QUANTITY_VALUE}#.CreateChecked(value.Value), value.Unit);
                             
                     """);
+                }
             }
             else
             {
+                otherType = $"{quantity.TSelf}<TOther>";
                 builder.Replace("#{GENERIC_QUANTITY_METHODS}#", string.Empty);
             }
 
@@ -1045,8 +1067,12 @@ namespace #{NAMESPACE}#
                 .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)
                 .Replace("#{QUANTITY_NAME}#", quantity.Name!)
                 .Replace("#{QUANTITY_TYPE}#", quantity.TSelf!)
+                .Replace("#{QUANTITY_OTHER_TYPE}#", otherType)
                 .Replace("#{QUANTITY_VALUE}#", quantity.TValue!)
                 .Replace("#{QUANTITY_UNIT}#", quantity.TUnit!)
+                .Replace("#{QUANTITY_LEFT_DELTA_UNIT}#", quantity.IsDeltaUnitProvidedByUnit
+                    ? $"{quantity.TUnit}.CreateFrom(left.Unit)"
+                    : $"left.Unit.AsDelta<{quantity.TDeltaUnit}>()")
                 .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
                 .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit!)
                 .ToString();

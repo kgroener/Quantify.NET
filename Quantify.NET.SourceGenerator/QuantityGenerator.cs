@@ -99,7 +99,17 @@ namespace Quantify.NET.SourceGenerator
             var namespaceValue = symbol.GetFullNamespace();
 
             INamedTypeSymbol unitSymbol = (INamedTypeSymbol)typeArguments[2];
+            ITypeSymbol deltaUnitSymbol = typeArguments[4];
             var unitNamespace = unitSymbol.GetFullNamespace();
+
+            // The delta unit is normally provided by the delta unit type itself (TDeltaUnit : IDeltaUnit<TDeltaUnit, TUnit>).
+            // When the quantity unit provides it instead (TUnit : IDeltaUnit<TDeltaUnit, TUnit>), e.g. PressureUnit<TReference>,
+            // AsDelta<TDeltaUnit>() cannot be used and the unit's CreateFrom is called directly.
+            var isDeltaUnitProvidedByUnit = !SymbolEqualityComparer.Default.Equals(unitSymbol, deltaUnitSymbol) &&
+                unitSymbol.AllInterfaces.Any(i =>
+                    i.ConstructedFrom.HasFullyQualifiedMetadataName("Quantify.NET.Quantities.Units.Base.Composition.Contracts.IDeltaUnit`2") &&
+                    SymbolEqualityComparer.Default.Equals(i.TypeArguments[0], deltaUnitSymbol) &&
+                    SymbolEqualityComparer.Default.Equals(i.TypeArguments[1], unitSymbol));
             var unitName = unitSymbol.Name;
 
             var declaration = symbol.IsGenericType
@@ -119,7 +129,8 @@ namespace Quantify.NET.SourceGenerator
                 TValue = typeArguments[1].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 TUnit = unitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 TDelta = typeArguments[3].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-                TDeltaUnit = typeArguments[4].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TDeltaUnit = deltaUnitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                IsDeltaUnitProvidedByUnit = isDeltaUnitProvidedByUnit,
                 TValueConstraints = typeConstraints,
                 UnitNamespace = unitNamespace,
                 UnitName = unitName

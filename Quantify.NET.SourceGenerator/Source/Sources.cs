@@ -1096,13 +1096,21 @@ namespace #{NAMESPACE}#
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
-                AppendUnit(u);
+                if (unit.UnitNames.TryGetValue(u, out var unitName))
+                {
+                    AppendUnit(u, unitName.Abbreviation, unitName.Name);
+                }
+                else
+                {
+                    AppendUnit(u, null, null);
+                }
+
                 AppendKey(u, $"{unit.Name}.{u}");
 
                 foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
                 {
                     string aliasName = name != null ? $"\"{name}\"" : "null";
-                    AppendUnit($"{u}.GetAlias(\"{abbreviation}\", {aliasName})");
+                    AppendUnit($"{u}.GetAlias(\"{abbreviation}\", {aliasName})", abbreviation, name);
 
                     // Aliases without a name share the name of the aliased unit
                     if (name != null)
@@ -1167,14 +1175,21 @@ namespace #{NAMESPACE}#
                 declaredUnitKeys.AppendLine($"if (ReferenceEquals(unit, {expression})) return \"{key}\";").Append("            ");
             }
 
-            void AppendUnit(string expression)
+            void AppendUnit(string expression, string? abbreviation, string? name)
             {
                 unitsStringBuilder.Append(expression).Append(", ");
-                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, {expression}.Abbreviation.AsSpan(), CompareOptions.None) == 0 || compareInfo.Compare(s, {expression}.Name.AsSpan(), CompareOptions.None) == 0)").Append("            ");
+                if (abbreviation is null && name is null)
+                {
+                    return;
+                }
+
+                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, \"{Escape(abbreviation)}\".AsSpan(), CompareOptions.None) == 0{(name is not null ? $" || compareInfo.Compare(s, \"{Escape(name)}\".AsSpan(), CompareOptions.None) == 0" : string.Empty)})").Append("            ");
                 declaredUnitParser.AppendLine("{").Append("                ");
                 declaredUnitParser.AppendLine($"result = {expression};").Append("                ");
                 declaredUnitParser.AppendLine("return true;").Append("            ");
                 declaredUnitParser.AppendLine("}").Append("            ");
+
+                string? Escape(string? str) => str?.Replace("\"", "\\\"");
             }
 
             var source = builder

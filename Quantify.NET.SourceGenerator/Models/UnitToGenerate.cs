@@ -23,5 +23,6 @@ namespace Quantify.NET.SourceGenerator.Models
         public string? ValueType { get; internal set; }
         public string[] NonCompositeUnits { get; internal set; }
         public string[][] Compositions { get; internal set; }
+        public Dictionary<string, (string Abbreviation, string Name)> UnitNames { get; internal set; }
     }
 }

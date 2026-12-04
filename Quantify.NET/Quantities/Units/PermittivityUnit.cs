@@ -77,7 +77,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(current, time, mass, lengthUnit);
                 }
 
-                var abbreviation = $"{capacitanceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{capacitanceUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(capacitanceUnit).Per(lengthUnit).Build(unitName => new PermittivityUnit(
@@ -95,7 +95,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(current, time, mass, length, static (component1, component2, component3, component4) =>
             {
-                var abbreviation = $"{component1.Abbreviation}².{component2.Abbreviation}⁴.{component3.Abbreviation}⁻¹.{component4.Abbreviation}⁻³";
+                var abbreviation = $"{component1.Abbreviation}²·{component2.Abbreviation}⁴·{component3.Abbreviation}⁻¹·{component4.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1, 2).And(component2, 4).Per(component3).And(component4, 3).Build(unitName => new PermittivityUnit(

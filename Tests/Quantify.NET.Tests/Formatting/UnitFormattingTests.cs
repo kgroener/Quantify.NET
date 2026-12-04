@@ -8,15 +8,15 @@ namespace Quantify.NET.Tests.Formatting
 {
     public class UnitFormattingTests
     {
-        [TestCase(null, "9.81 m.s⁻²")]
-        [TestCase("{V} {U}", "9.81 m.s⁻²")]
-        [TestCase("{V:F1} {U}", "9.8 m.s⁻²")]
+        [TestCase(null, "9.81 m·s⁻²")]
+        [TestCase("{V} {U}", "9.81 m·s⁻²")]
+        [TestCase("{V:F1} {U}", "9.8 m·s⁻²")]
         [TestCase("{V} {U:n}", "9.81 meter per second squared")]
         [TestCase("{V} {U:a}", "9.81 m.s^-2")]
         [TestCase("{V} {U:f}", "9.81 m/s²")]
         [TestCase("{V} {U:af}", "9.81 m/s^2")]
         [TestCase("{V:F1} {U:af}", "9.8 m/s^2")]
-        [TestCase("F1", "9.8 m.s⁻²")]
+        [TestCase("F1", "9.8 m·s⁻²")]
         [TestCase("F1|af", "9.8 m/s^2")]
         [TestCase("|f", "9.81 m/s²")]
         public void Acceleration_ToString_Formatted(string format, string expected)
@@ -26,16 +26,38 @@ namespace Quantify.NET.Tests.Formatting
             Assert.That(quantity.ToString(format, CultureInfo.InvariantCulture), Is.EqualTo(expected));
         }
 
-        [TestCase("u", "kg.m⁻¹.s⁻²")]
-        [TestCase("f", "kg/(m.s²)")]
-        [TestCase("fd", "kg/(m·s²)")]
+        [TestCase("u", "kg·m⁻¹·s⁻²")]
+        [TestCase("f", "kg/(m·s²)")]
+        [TestCase("a", "kg.m^-1.s^-2")]
+        [TestCase("*", "kg*m⁻¹*s⁻²")]
         [TestCase("af*", "kg/(m*s^2)")]
-        [TestCase("d", "kg·m⁻¹·s⁻²")]
         public void Pressure_UnitToString_Formatted(string format, string expected)
         {
-            var unit = PressureUnit.Parse("kg.m⁻¹.s⁻²", CultureInfo.InvariantCulture);
+            var unit = PressureUnit.Parse("kg·m⁻¹·s⁻²", CultureInfo.InvariantCulture);
 
             Assert.That(unit.ToString(format, CultureInfo.InvariantCulture), Is.EqualTo(expected));
+        }
+
+        [TestCase("kg.m⁻¹.s⁻²")]
+        [TestCase("kg*m⁻¹*s⁻²")]
+        [TestCase("kg×m⁻¹×s⁻²")]
+        [TestCase("kg.m^-1.s^-2")]
+        public void Pressure_UnitParse_AcceptsAlternativeSeparators(string input)
+        {
+            var unit = PressureUnit.Parse(input, CultureInfo.InvariantCulture);
+
+            Assert.That(unit.Abbreviation, Is.EqualTo("kg·m⁻¹·s⁻²"));
+        }
+
+        [Test]
+        public void FootPound_ParsesWithDotSeparator()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(EnergyUnit.FootPound.Abbreviation, Is.EqualTo("ft·lbf"));
+                Assert.That(EnergyUnit.Parse("ft.lbf", CultureInfo.InvariantCulture), Is.EqualTo(EnergyUnit.FootPound));
+                Assert.That(EnergyUnit.Parse("ft·lbf", CultureInfo.InvariantCulture), Is.EqualTo(EnergyUnit.FootPound));
+            });
         }
 
         [TestCase("f", "1/s")]
@@ -67,7 +89,7 @@ namespace Quantify.NET.Tests.Formatting
             Assert.That(quantity.TryFormat(buffer[..2], out written, default, CultureInfo.InvariantCulture), Is.False);
             Assert.That(written, Is.EqualTo(0));
 
-            Assert.That(string.Create(CultureInfo.InvariantCulture, $"{quantity:F1}"), Is.EqualTo("9.8 m.s⁻²"));
+            Assert.That(string.Create(CultureInfo.InvariantCulture, $"{quantity:F1}"), Is.EqualTo("9.8 m·s⁻²"));
         }
 
         [Test]

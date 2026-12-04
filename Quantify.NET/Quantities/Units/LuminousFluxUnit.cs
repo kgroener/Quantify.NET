@@ -59,7 +59,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
-                string abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}";
+                string abbreviation = $"{u1.Abbreviation}·{u2.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(u1).And(u2).Build(unitName => new LuminousFluxUnit(

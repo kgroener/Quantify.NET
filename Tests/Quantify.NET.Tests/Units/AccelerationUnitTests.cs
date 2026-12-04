@@ -10,7 +10,7 @@ namespace Quantify.NET.Tests.Units
         public void AccelerationUnit_BaseUnit_Correct()
         {
             var baseUnit = AccelerationUnit.SIBaseUnit;
-            Assert.That(baseUnit.Abbreviation, Is.EqualTo("m.s⁻²"));
+            Assert.That(baseUnit.Abbreviation, Is.EqualTo("m·s⁻²"));
             Assert.That(baseUnit.Name, Is.EqualTo("meter per second squared"));
         }
 
@@ -21,7 +21,7 @@ namespace Quantify.NET.Tests.Units
             var timeUnit = TimeUnit.Second;
             var accelerationUnit = AccelerationUnit.CreateFrom(lengthUnit, timeUnit);
 
-            Assert.That(accelerationUnit.Abbreviation, Is.EqualTo("m.s⁻²"));
+            Assert.That(accelerationUnit.Abbreviation, Is.EqualTo("m·s⁻²"));
             Assert.That(accelerationUnit.Name, Is.EqualTo("meter per second squared"));
         }
 
@@ -30,14 +30,14 @@ namespace Quantify.NET.Tests.Units
         {
             var prefixedUnit = AccelerationUnit.Kilo.Meter.Per.Micro.Second.Squared;
 
-            Assert.That(prefixedUnit.Abbreviation, Is.EqualTo("km.µs⁻²"));
+            Assert.That(prefixedUnit.Abbreviation, Is.EqualTo("km·µs⁻²"));
         }
 
         [Test]
         public void AccelerationUnit_CompositeUnits_Correct()
         {
             var meterPerSecondSquared = AccelerationUnit.Meter.Per.Second.Squared;
-            Assert.That(meterPerSecondSquared.Abbreviation, Is.EqualTo("m.s⁻²"));
+            Assert.That(meterPerSecondSquared.Abbreviation, Is.EqualTo("m·s⁻²"));
             Assert.That(meterPerSecondSquared.Name, Is.EqualTo("meter per second squared"));
         }
 

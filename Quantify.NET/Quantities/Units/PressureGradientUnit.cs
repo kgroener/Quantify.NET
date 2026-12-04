@@ -63,7 +63,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(pressure, length, static (pressureUnit, lengthUnit) =>
             {
-                var abbreviation = $"{pressureUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{pressureUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(pressureUnit).Per(lengthUnit).Build(unitName => new PressureGradientUnit(

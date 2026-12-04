@@ -22,7 +22,7 @@ namespace Quantify.NET.Tests.Quantities
             var areaDensity = new AreaDensity(10, AreaDensityUnit.CreateFrom((MassUnit)"kg", AreaUnit.CreateFrom(LengthUnit.Meter)));
             var length = new Length(200, (LengthUnit)"cm");
 
-            OperatorAssert.IsExpected(areaDensity / length, 5, "kg.m⁻³");
+            OperatorAssert.IsExpected(areaDensity / length, 5, "kg·m⁻³");
         }
 
         [Test]

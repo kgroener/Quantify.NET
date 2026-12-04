@@ -28,7 +28,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         [Benchmark]
         public PowerUnit ParseUnit_Composite()
         {
-            return PowerUnit.Parse("kg.m².s⁻³", CultureInfo.InvariantCulture);
+            return PowerUnit.Parse("kg·m²·s⁻³", CultureInfo.InvariantCulture);
         }
 
         [Benchmark]

@@ -11,8 +11,8 @@ namespace Quantify.NET.Tests.Quantities
             new(value, AngularVelocityUnit.CreateFrom((AngleUnit)angle, (TimeUnit)time));
 
         // α = ω / t
-        [TestCase(10, "rad", "s", 2, "s", 5, "rad.s⁻²")]
-        [TestCase(360, "°", "min", 30, "s", 720, "°.min⁻²")]
+        [TestCase(10, "rad", "s", 2, "s", 5, "rad·s⁻²")]
+        [TestCase(360, "°", "min", 30, "s", 720, "°·min⁻²")]
         public void AngularVelocity_DividedByTime_IsAngularAcceleration(double a, string angleA, string timeA, double b, string unitB, double expected, string expectedUnit)
         {
             OperatorAssert.IsExpected(Omega(a, angleA, timeA) / new Time(b, (TimeUnit)unitB), expected, expectedUnit);

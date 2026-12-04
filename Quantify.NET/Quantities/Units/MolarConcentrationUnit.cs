@@ -43,8 +43,8 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(amount, volume, static (amountUnit, volumeUnit) =>
             {
                 var abbreviation = volumeUnit.TryGetLengthComponent(out var length)
-                    ? $"{amountUnit.Abbreviation}.{length.Abbreviation}⁻³"
-                    : $"{amountUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
+                    ? $"{amountUnit.Abbreviation}·{length.Abbreviation}⁻³"
+                    : $"{amountUnit.Abbreviation}·{volumeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(amountUnit).Per(volumeUnit).Build(unitName => new MolarConcentrationUnit(
                     abr,
                     unitName,

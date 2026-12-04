@@ -99,7 +99,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
             {
-                var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{lengthUnit.Abbreviation}²·{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(lengthUnit, 2).Per(timeUnit).Build(unitName => new KinematicViscosityUnit(

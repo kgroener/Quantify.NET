@@ -24,7 +24,7 @@ namespace Quantify.NET.Quantities.Base
         }
 
         /// <summary>
-        /// Replaces a composed unit (e.g. N.m or kJ.s⁻¹) by an equivalent named unit, with or without metric prefix (e.g. J or kW), if one exists.
+        /// Replaces a composed unit (e.g. N·m or kJ·s⁻¹) by an equivalent named unit, with or without metric prefix (e.g. J or kW), if one exists.
         /// </summary>
         public static TUnit Simplify<TUnit>(this TUnit unit)
             where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
@@ -116,7 +116,7 @@ namespace Quantify.NET.Quantities.Base
             return null;
         }
 
-        private static bool IsComposed(string abbreviation) => abbreviation.IndexOf('.') >= 0 || abbreviation.IndexOf('⁻') >= 0;
+        private static bool IsComposed(string abbreviation) => abbreviation.IndexOf('·') >= 0 || abbreviation.IndexOf('⁻') >= 0;
 
         private static bool IsSameFactor(double a, double b) => Math.Abs(a - b) <= 1e-12 * Math.Abs(b);
 

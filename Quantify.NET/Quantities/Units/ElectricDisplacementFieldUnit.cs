@@ -71,7 +71,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricCharge, length, static (electricChargeUnit, lengthUnit) =>
             {
-                var abbreviation = $"{electricChargeUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                var abbreviation = $"{electricChargeUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(electricChargeUnit).Per(lengthUnit, 2).Build(unitName => new ElectricDisplacementFieldUnit(
@@ -97,7 +97,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(electricChargeUnit, length);
                 }
 
-                var abbreviation = $"{electricChargeUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{electricChargeUnit.Abbreviation}·{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(electricChargeUnit).Per(areaUnit).Build(unitName => new ElectricDisplacementFieldUnit(
@@ -119,7 +119,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricCurrent, time, length, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻²";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2).Per(component3, 2).Build(unitName => new ElectricDisplacementFieldUnit(
@@ -146,7 +146,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(component1, component2, length);
                 }
 
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2).Per(component3).Build(unitName => new ElectricDisplacementFieldUnit(

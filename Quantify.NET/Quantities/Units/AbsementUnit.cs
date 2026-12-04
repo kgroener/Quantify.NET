@@ -36,7 +36,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
             {
-                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                var abbreviation = $"{lengthUnit.Abbreviation}·{timeUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(lengthUnit).And(timeUnit).Build(unitName => new AbsementUnit(

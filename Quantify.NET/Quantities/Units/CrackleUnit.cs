@@ -48,7 +48,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
             {
-                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻⁵";
+                var abbreviation = $"{lengthUnit.Abbreviation}·{timeUnit.Abbreviation}⁻⁵";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(lengthUnit).Per(timeUnit, 5).Build(unitName => new CrackleUnit(
                     abr,
                     unitName,

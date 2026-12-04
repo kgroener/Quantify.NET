@@ -49,7 +49,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static AbsorbedDoseRate operator /(AbsorbedDose left, Time right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return AbsorbedDoseRate.Of(left.Value / right.Value, AbsorbedDoseRateUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -99,7 +99,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static AbsorbedDoseRate<TValue> operator /(AbsorbedDose<TValue> left, Time<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return AbsorbedDoseRate<TValue>.Of(left.Value / right.Value, AbsorbedDoseRateUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

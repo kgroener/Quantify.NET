@@ -7,8 +7,8 @@ namespace Quantify.NET.Tests.Quantities
     // ω = θ / t, unit rad/s (BIPM SI Brochure 9th ed., Table 4/5; NIST SP 811 §7.10).
     public class AngleTests
     {
-        [TestCase(10, "rad", 2, "s", 5, "rad.s⁻¹")]
-        [TestCase(360, "°", 1, "min", 360, "°.min⁻¹")]
+        [TestCase(10, "rad", 2, "s", 5, "rad·s⁻¹")]
+        [TestCase(360, "°", 1, "min", 360, "°·min⁻¹")]
         public void Angle_DividedByTime_IsAngularFrequency(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
         {
             var result = new Angle(a, (AngleUnit)unitA) / new Time(b, (TimeUnit)unitB);

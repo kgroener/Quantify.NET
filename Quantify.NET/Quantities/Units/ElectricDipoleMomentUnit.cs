@@ -115,7 +115,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricCharge, length, static (electricChargeUnit, lengthUnit) =>
             {
-                var abbreviation = $"{electricChargeUnit.Abbreviation}.{lengthUnit.Abbreviation}";
+                var abbreviation = $"{electricChargeUnit.Abbreviation}·{lengthUnit.Abbreviation}";
                 return GetOrAdd(abbreviation,
                     abr => UnitName.Of(electricChargeUnit).And(lengthUnit).Build(unitName => new ElectricDipoleMomentUnit(
                     abr,
@@ -136,7 +136,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(length, time, electricCurrent, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}";
                 return GetOrAdd(abbreviation,
                     abr => UnitName.Of(component1).And(component2).And(component3).Build(unitName => new ElectricDipoleMomentUnit(
                     abr,

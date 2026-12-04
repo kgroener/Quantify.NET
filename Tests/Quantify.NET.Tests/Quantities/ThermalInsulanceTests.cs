@@ -44,7 +44,7 @@ namespace Quantify.NET.Tests.Quantities
         {
             ThermalInsulanceUnit unit = ThermalInsulanceUnit.Kilo.Meter.Squared.Kelvin.Per.Watt;
 
-            Assert.That(unit.ToString(), Is.EqualTo("km².K.W⁻¹"));
+            Assert.That(unit.ToString(), Is.EqualTo("km²·K·W⁻¹"));
         }
 
         [Test]

@@ -40,7 +40,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static TemperatureGradient operator /(TemperatureDifference left, Length right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return TemperatureGradient.Of(left.Value / right.Value, TemperatureGradientUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -77,7 +77,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ThermalResistance operator /(TemperatureDifference left, Power right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ThermalResistance.Of(left.Value / right.Value, ThermalResistanceUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -99,7 +99,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static TemperatureGradient<TValue> operator /(TemperatureDifference<TValue> left, Length<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return TemperatureGradient<TValue>.Of(left.Value / right.Value, TemperatureGradientUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -136,7 +136,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ThermalResistance<TValue> operator /(TemperatureDifference<TValue> left, Power<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ThermalResistance<TValue>.Of(left.Value / right.Value, ThermalResistanceUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

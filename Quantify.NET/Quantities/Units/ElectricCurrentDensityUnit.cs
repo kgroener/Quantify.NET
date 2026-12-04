@@ -48,7 +48,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(electricCurrentUnit, length);
                 }
 
-                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}·{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(electricCurrentUnit).Per(areaUnit).Build(unitName => new ElectricCurrentDensityUnit(
                     abr,
                     unitName,
@@ -67,7 +67,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricCurrent, length, static (electricCurrentUnit, lengthUnit) =>
             {
-                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻²";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(electricCurrentUnit).Per(lengthUnit, 2).Build(unitName => new ElectricCurrentDensityUnit(
                     abr,
                     unitName,

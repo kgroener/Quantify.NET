@@ -195,7 +195,7 @@ Length length = Length.Parse("5 m");
 
 // Parse a unit
 LengthUnit lengthUnit = LengthUnit.Parse("cm");
-PowerUnit powerUnit = PowerUnit.Parse("kg.m².s⁻³");
+PowerUnit powerUnit = PowerUnit.Parse("kg·m²·s⁻³"); // "kg.m².s⁻³", "kg*m^2/s^3" are accepted as well
 LengthUnit namedUnit = LengthUnit.Parse("kilometer");
 
 ```
@@ -246,22 +246,21 @@ using Quantify.NET.Quantities.Units;
 var acceleration = Acceleration.Of(9.81, AccelerationUnit.Meter.Per.Second.Squared);
 
 // Default
-acceleration.ToString();                    // "9.81 m.s⁻²"
+acceleration.ToString();                    // "9.81 m·s⁻²"
 
 // Template with value ({V}) and unit ({U}) placeholders
-acceleration.ToString("{V:F1} {U}");        // "9.8 m.s⁻²"
+acceleration.ToString("{V:F1} {U}");        // "9.8 m·s⁻²"
 acceleration.ToString("{V} {U:n}");         // "9.81 meter per second squared"
 acceleration.ToString("{V:F1} {U:af}");     // "9.8 m/s^2"
 
 // Shorthand: "<valueFormat>|<unitFormat>"
-acceleration.ToString("F1");                // "9.8 m.s⁻²"
+acceleration.ToString("F1");                // "9.8 m·s⁻²"
 acceleration.ToString("F1|af");             // "9.8 m/s^2"
 acceleration.ToString("|f");                // "9.81 m/s²"
 
 // Units can be formatted directly as well
-var pressure = PressureUnit.Parse("kg.m⁻¹.s⁻²");
-pressure.ToString("f", null);               // "kg/(m.s²)"
-pressure.ToString("fd", null);              // "kg/(m·s²)"
+var pressure = PressureUnit.Parse("kg·m⁻¹·s⁻²");
+pressure.ToString("f", null);               // "kg/(m·s²)"
 pressure.ToString("af*", null);             // "kg/(m*s^2)"
 FrequencyUnit.Per.Second.ToString("f", null); // "1/s"
 ```
@@ -270,16 +269,15 @@ The value format (`{V:...}` or the part before `|`) accepts any standard or cust
 
 The unit format (`{U:...}` or the part after `|`) accepts the following flags, which can be combined:
 
-|Flag|Description|Example (kg.m⁻¹.s⁻²)
+|Flag|Description|Example (kg·m⁻¹·s⁻²)
 |---|---|---
-|`u` (default)|Abbreviation|`kg.m⁻¹.s⁻²`
+|`u` (default)|Abbreviation, with a middle dot (`·`) as separator|`kg·m⁻¹·s⁻²`
 |`n`|Full unit name|`kilogram per meter per second squared`
-|`a`|Plain ASCII: powers as `^n`, `µ` as `u`|`kg.m^-1.s^-2`
-|`f`|Fraction (non-reciprocal) notation|`kg/(m.s²)`
-|`d`|Middle dot (`·`) as separator|`kg·m⁻¹·s⁻²`
+|`a`|Plain ASCII: powers as `^n`, `µ` as `u`, `·` as `.`|`kg.m^-1.s^-2`
+|`f`|Fraction (non-reciprocal) notation|`kg/(m·s²)`
 |`*`|Asterisk (`*`) as separator|`kg*m⁻¹*s⁻²`
 
-The abbreviation formats can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`). The `n` format is for display and is not guaranteed to parse back; see [Parsing](#parsing).
+The abbreviation formats can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`). Besides the middle dot (`·`), a period (`.`), asterisk (`*`) or multiplication sign (`×`) is accepted as separator when parsing (e.g. `kg.m⁻¹.s⁻²`). The `n` format is for display and is not guaranteed to parse back; see [Parsing](#parsing).
 
 #### Localized unit names
 

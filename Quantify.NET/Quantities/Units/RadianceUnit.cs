@@ -62,7 +62,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(power, solidAngle, length, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻²";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}⁻¹·{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).Per(component2).Per(component3, 2).Build(unitName => new RadianceUnit(

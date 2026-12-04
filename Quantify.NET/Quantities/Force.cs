@@ -29,7 +29,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricFieldStrength operator /(Force left, ElectricCharge right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricFieldStrength.Of(left.Value / right.Value, ElectricFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -50,7 +50,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Pressure operator /(Force left, Area right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Pressure.Of(left.Value / right.Value, PressureUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -155,7 +155,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricFieldStrength<TValue> operator /(Force<TValue> left, ElectricCharge<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricFieldStrength<TValue>.Of(left.Value / right.Value, ElectricFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -176,7 +176,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Pressure<TValue> operator /(Force<TValue> left, Area<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Pressure<TValue>.Of(left.Value / right.Value, PressureUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

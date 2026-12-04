@@ -156,7 +156,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static RadiantIntensity operator /(Power left, SolidAngle right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return RadiantIntensity.Of(left.Value / right.Value, RadiantIntensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -307,7 +307,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static RadiantIntensity<TValue> operator /(Power<TValue> left, SolidAngle<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return RadiantIntensity<TValue>.Of(left.Value / right.Value, RadiantIntensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

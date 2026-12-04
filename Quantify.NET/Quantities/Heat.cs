@@ -21,7 +21,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static HeatCapacity operator /(Heat left, TemperatureDifference right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return HeatCapacity.Of(left.Value / right.Value, HeatCapacityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -59,7 +59,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static HeatCapacity<TValue> operator /(Heat<TValue> left, TemperatureDifference<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return HeatCapacity<TValue>.Of(left.Value / right.Value, HeatCapacityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

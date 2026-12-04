@@ -18,7 +18,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static InformationRate operator /(Information left, Time right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return InformationRate.Of(left.Value / right.Value, (InformationRateUnit)InformationRateUnit.CreateFrom(left.Unit, right.Unit));
             }
@@ -52,7 +52,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static InformationRate<TValue> operator /(Information<TValue> left, Time<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return InformationRate<TValue>.Of(left.Value / right.Value, (InformationRateUnit)InformationRateUnit.CreateFrom(left.Unit, right.Unit));
             }

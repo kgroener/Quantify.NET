@@ -124,7 +124,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricFieldStrength operator /(ElectricPotentialDifference left, Length right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricFieldStrength.Of(left.Value / right.Value, ElectricFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -187,7 +187,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricFieldStrength<TValue> operator /(ElectricPotentialDifference<TValue> left, Length<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricFieldStrength<TValue>.Of(left.Value / right.Value, ElectricFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

@@ -141,7 +141,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(energyUnit, time);
                 }
 
-                var abbreviation = $"{energyUnit.Abbreviation}.{frequencyUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{energyUnit.Abbreviation}·{frequencyUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(energyUnit).Per(frequencyUnit).Build(unitName => new ActionUnit(
@@ -162,7 +162,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(energy, time, static (energyUnit, timeUnit) =>
             {
-                var abbreviation = $"{energyUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                var abbreviation = $"{energyUnit.Abbreviation}·{timeUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(energyUnit).And(timeUnit).Build(unitName => new ActionUnit(
@@ -184,7 +184,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}²·{component3}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2, 2).Per(component3).Build(unitName => new ActionUnit(

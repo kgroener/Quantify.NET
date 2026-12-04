@@ -141,7 +141,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(energy, mass, static (energyUnit, massUnit) =>
             {
-                var abbreviation = $"{energyUnit.Abbreviation}.{massUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{energyUnit.Abbreviation}·{massUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
                     (abr) => UnitName.Of(energyUnit).Per(massUnit).Build(unitName => new EquivalentDoseUnit(
                         abr,
@@ -161,7 +161,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
             {
-                var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻²";
+                var abbreviation = $"{lengthUnit.Abbreviation}²·{timeUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(lengthUnit, 2).Per(timeUnit, 2).Build(unitName => new EquivalentDoseUnit(

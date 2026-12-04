@@ -388,6 +388,7 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Numerics;
 using System;
 using System.Diagnostics.CodeAnalysis;
@@ -1175,7 +1176,7 @@ namespace #{NAMESPACE}#
                         compositeUnitParser.AppendLine(")").Append("                ");
                         compositeUnitParser.AppendLine("{").Append("                    ");
                         compositeUnitParser.AppendLine(resultLine.ToString()).Append("                    ");
-                        compositeUnitParser.AppendLine("if (s.SequenceEqual(result.Abbreviation.AsSpan())) return true;").Append("                ");
+                        compositeUnitParser.AppendLine("if (QuantityHelper.AbbreviationEquals(s, result.Abbreviation)) return true;").Append("                ");
                         compositeUnitParser.AppendLine("}").Append("            ");
                     }
                     compositeUnitParser.AppendLine("}").Append("            ");

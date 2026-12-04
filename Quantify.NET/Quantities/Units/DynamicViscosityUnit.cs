@@ -140,7 +140,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(mass, length, timeUnit);
                 }
 
-                var abbreviation = $"{pressureUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                var abbreviation = $"{pressureUnit.Abbreviation}·{timeUnit.Abbreviation}";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(pressureUnit).And(timeUnit).Build(unitName => new DynamicViscosityUnit(
                     abr,
                     unitName,
@@ -160,7 +160,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}⁻¹·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(component1).Per(component2).And(component3).Build(unitName => new DynamicViscosityUnit(
                     abr,
                     unitName,
@@ -180,7 +180,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, time, area, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(component1).And(component2).Per(component3).Build(unitName => new DynamicViscosityUnit(
                     abr,
                     unitName,

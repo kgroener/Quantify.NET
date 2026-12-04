@@ -112,7 +112,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricPotentialDifference operator /(Energy left, ElectricCharge right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricPotentialDifference.Of(left.Value / right.Value, ElectricPotentialDifferenceUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -154,7 +154,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricChargeDensity operator /(ElectricCharge left, Volume right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricChargeDensity.Of(left.Value / right.Value, ElectricChargeDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -167,7 +167,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricDisplacementField operator /(ElectricCharge left, Area right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricDisplacementField.Of(left.Value / right.Value, ElectricDisplacementFieldUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -273,7 +273,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricPotentialDifference<TValue> operator /(Energy<TValue> left, ElectricCharge<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricPotentialDifference<TValue>.Of(left.Value / right.Value, ElectricPotentialDifferenceUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -315,7 +315,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricChargeDensity<TValue> operator /(ElectricCharge<TValue> left, Volume<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricChargeDensity<TValue>.Of(left.Value / right.Value, ElectricChargeDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -328,7 +328,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricDisplacementField<TValue> operator /(ElectricCharge<TValue> left, Area<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricDisplacementField<TValue>.Of(left.Value / right.Value, ElectricDisplacementFieldUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

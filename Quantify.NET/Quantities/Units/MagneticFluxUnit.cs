@@ -86,7 +86,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricPotential, time, static (electricPotentialUnit, timeUnit) =>
             {
-                var abbreviation = $"{electricPotentialUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                var abbreviation = $"{electricPotentialUnit.Abbreviation}·{timeUnit.Abbreviation}";
                 return GetOrAdd(abbreviation,
                     abr =>
                     {
@@ -113,7 +113,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻².{component4.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}²·{component3.Abbreviation}⁻²·{component4.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
                     abr =>
                     {

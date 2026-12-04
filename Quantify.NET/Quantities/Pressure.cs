@@ -72,7 +72,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static PressureGradient operator /(Pressure left, Length right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return PressureGradient.Of(left.Value / right.Value, PressureGradientUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -142,7 +142,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static PressureGradient<TValue> operator /(Pressure<TValue> left, Length<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return PressureGradient<TValue>.Of(left.Value / right.Value, PressureGradientUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

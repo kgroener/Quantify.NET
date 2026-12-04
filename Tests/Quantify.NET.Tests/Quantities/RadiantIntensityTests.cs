@@ -19,7 +19,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void RadiantIntensity_SIBaseUnit_IsWattPerSteradian()
         {
-            Assert.That(RadiantIntensityUnit.SIBaseUnit.Abbreviation, Is.EqualTo("W.sr⁻¹"));
+            Assert.That(RadiantIntensityUnit.SIBaseUnit.Abbreviation, Is.EqualTo("W·sr⁻¹"));
         }
 
         [Test]

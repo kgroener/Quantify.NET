@@ -70,7 +70,7 @@ namespace Quantify.NET.Tests.Units
             {
                 Assert.That(CapacitanceUnit.Nano.Farad.Abbreviation, Is.EqualTo("nF"));
                 Assert.That(ElectricChargeUnit.Milli.Coulomb.Abbreviation, Is.EqualTo("mC"));
-                Assert.That(ElectricChargeUnit.Milli.Ampere.Hour.Abbreviation, Is.EqualTo("mA.h"));
+                Assert.That(ElectricChargeUnit.Milli.Ampere.Hour.Abbreviation, Is.EqualTo("mA·h"));
                 Assert.That(VoltageUnit.Kilo.Volt.Abbreviation, Is.EqualTo("kV"));
                 Assert.That(ElectricPotentialUnit.Kilo.Volt.Abbreviation, Is.EqualTo("kV"));
                 Assert.That(ElectricPotentialDifferenceUnit.Milli.Volt.Abbreviation, Is.EqualTo("mV"));

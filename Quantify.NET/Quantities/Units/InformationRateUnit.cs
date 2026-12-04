@@ -104,7 +104,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(information, time, static (informationUnit, timeUnit) =>
             {
-                var abbreviation = $"{informationUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{informationUnit.Abbreviation}·{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(informationUnit).Per(timeUnit).Build(unitName => new InformationRateUnit(

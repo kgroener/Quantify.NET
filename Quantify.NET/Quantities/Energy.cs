@@ -49,7 +49,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power operator /(Energy left, Time right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Power.Of(left.Value / right.Value, PowerUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -96,7 +96,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static AbsorbedDose operator /(Energy left, Mass right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return AbsorbedDose.Of(left.Value / right.Value, AbsorbedDoseUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -117,7 +117,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static EnergyDensity operator /(Energy left, Volume right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return EnergyDensity.Of(left.Value / right.Value, EnergyDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -138,7 +138,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Entropy operator /(Energy left, Temperature right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Entropy.Of(left.Value / right.Value, EntropyUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -159,7 +159,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MolarEnergy operator /(Energy left, AmountOfSubstance right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MolarEnergy.Of(left.Value / right.Value, MolarEnergyUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -196,7 +196,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Action operator /(Energy left, Frequency right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Action.Of(left.Value / right.Value, ActionUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -241,7 +241,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Power<TValue> operator /(Energy<TValue> left, Time<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Power<TValue>.Of(left.Value / right.Value, PowerUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -288,7 +288,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static AbsorbedDose<TValue> operator /(Energy<TValue> left, Mass<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return AbsorbedDose<TValue>.Of(left.Value / right.Value, AbsorbedDoseUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -309,7 +309,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static EnergyDensity<TValue> operator /(Energy<TValue> left, Volume<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return EnergyDensity<TValue>.Of(left.Value / right.Value, EnergyDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -330,7 +330,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Entropy<TValue> operator /(Energy<TValue> left, Temperature<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Entropy<TValue>.Of(left.Value / right.Value, EntropyUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -351,7 +351,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MolarEnergy<TValue> operator /(Energy<TValue> left, AmountOfSubstance<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MolarEnergy<TValue>.Of(left.Value / right.Value, MolarEnergyUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

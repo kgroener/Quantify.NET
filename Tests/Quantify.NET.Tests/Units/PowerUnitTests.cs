@@ -26,7 +26,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         public void TestCreateFromMassLengthTime()
         {
             var unit = PowerUnit.CreateFrom(MassUnit.Gram, LengthUnit.Meter, TimeUnit.Second);
-            Assert.That(unit.Abbreviation, Is.EqualTo("g.m².s⁻³"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("g·m²·s⁻³"));
             Assert.That(unit.Name, Is.EqualTo("gram meter squared per second cubed"));
         }
 
@@ -34,7 +34,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         public void TestCreateFromEnergyTime()
         {
             var unit = PowerUnit.CreateFrom(EnergyUnit.Joule, TimeUnit.Second);
-            Assert.That(unit.Abbreviation, Is.EqualTo("J.s⁻¹"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("J·s⁻¹"));
             Assert.That(unit.Name, Is.EqualTo("joule per second"));
         }
 
@@ -42,7 +42,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         public void TestCreateFromForceVelocity()
         {
             var unit = PowerUnit.CreateFrom(ForceUnit.Newton, VelocityUnit.Meter.Per.Second);
-            Assert.That(unit.Abbreviation, Is.EqualTo("N.m.s⁻¹"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("N·m·s⁻¹"));
             Assert.That(unit.Name, Is.EqualTo("newton meter per second"));
         }
 
@@ -50,7 +50,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         public void TestSIBaseUnit()
         {
             var unit = PowerUnit.SIBaseUnit;
-            Assert.That(unit.Abbreviation, Is.EqualTo("kg.m².s⁻³"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("kg·m²·s⁻³"));
             Assert.That(unit.Name, Is.EqualTo("kilogram meter squared per second cubed"));
         }
 
@@ -58,14 +58,14 @@ namespace Quantify.NET.Tests.Quantities.Units
         public void TestCompositeUnitBuilder()
         {
             var unit = PowerUnit.Gram.Meter.Squared.Per.Second.Cubed;
-            Assert.That(unit.Abbreviation, Is.EqualTo("g.m².s⁻³"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("g·m²·s⁻³"));
         }
 
         [Test]
         public void TestCompositeUnitBuilder2()
         {
             var unit = PowerUnit.FootPound.Per.Second;
-            Assert.That(unit.Abbreviation, Is.EqualTo("ft.lbf.s⁻¹"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("ft·lbf·s⁻¹"));
             Assert.That(PowerUnit.Parse(unit.Abbreviation), Is.EqualTo(unit));
         }
 

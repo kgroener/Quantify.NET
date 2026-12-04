@@ -45,7 +45,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, static (massUnit, lengthUnit) =>
             {
-                var abbreviation = $"{massUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                var abbreviation = $"{massUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(massUnit).Per(lengthUnit, 2).Build(unitName => new AreaDensityUnit(
@@ -71,7 +71,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(massUnit, length);
                 }
 
-                var abbreviation = $"{massUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{massUnit.Abbreviation}·{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(massUnit).Per(areaUnit).Build(unitName => new AreaDensityUnit(

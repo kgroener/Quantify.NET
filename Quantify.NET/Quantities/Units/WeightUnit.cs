@@ -171,7 +171,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, acceleration, static (massUnit, accelerationUnit) =>
             {
-                var abbreviation = $"{massUnit.Abbreviation}.{accelerationUnit.Abbreviation}";
+                var abbreviation = $"{massUnit.Abbreviation}·{accelerationUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(massUnit).And(accelerationUnit).Build(unitName => new WeightUnit(

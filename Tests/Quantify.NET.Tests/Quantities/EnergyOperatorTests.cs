@@ -13,7 +13,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Energy(3600, EnergyUnit.BaseUnit);
             var right = new Time(60, TimeUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 60, "J.s⁻¹");
+            OperatorAssert.IsExpected(left / right, 60, "J·s⁻¹");
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Energy(3, EnergyUnit.BaseUnit);
             var right = new Time(2, TimeUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 6, "J.s");
+            OperatorAssert.IsExpected(left * right, 6, "J·s");
         }
 
         [Test]
@@ -130,7 +130,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Time(2, TimeUnit.BaseUnit);
             var right = new Energy(3, EnergyUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 6, "J.s");
+            OperatorAssert.IsExpected(left * right, 6, "J·s");
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Energy(6.62607015e-34, EnergyUnit.BaseUnit);
             var right = new Frequency(1, FrequencyUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 6.62607015e-34, "J.Hz⁻¹");
+            OperatorAssert.IsExpected(left / right, 6.62607015e-34, "J·Hz⁻¹");
         }
 
         [Test]

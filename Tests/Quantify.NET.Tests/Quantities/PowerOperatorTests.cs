@@ -40,7 +40,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Power(4 * System.Math.PI, PowerUnit.BaseUnit);
             var right = new SolidAngle(4 * System.Math.PI, SolidAngleUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 1, "J.s⁻¹.sr⁻¹");
+            OperatorAssert.IsExpected(left / right, 1, "J·s⁻¹·sr⁻¹");
         }
     }
 }

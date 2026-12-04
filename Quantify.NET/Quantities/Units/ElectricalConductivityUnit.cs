@@ -108,7 +108,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
             {
-                var abbreviation = $"{component3.Abbreviation}³.{component4.Abbreviation}².{component1.Abbreviation}⁻¹.{component2.Abbreviation}⁻³";
+                var abbreviation = $"{component3.Abbreviation}³·{component4.Abbreviation}²·{component1.Abbreviation}⁻¹·{component2.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component3, 3).And(component4, 2).Per(component1).And(component2, 3).Build(unitName => new ElectricalConductivityUnit(
@@ -142,7 +142,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricalConductance, length, static (electricalConductanceUnit, lengthUnit) =>
             {
-                var abbreviation = $"{electricalConductanceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{electricalConductanceUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(electricalConductanceUnit).Per(lengthUnit).Build(unitName => new ElectricalConductivityUnit(

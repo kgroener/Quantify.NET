@@ -29,7 +29,7 @@ namespace Quantify.NET.Tests.Formatting
         private static readonly DictionaryLocalizer TestLocalizer = new(new Dictionary<string, string>
         {
             ["m"] = "meter-fy",
-            ["m.s⁻²"] = "meter per sekonde kwadraat",
+            ["m·s⁻²"] = "meter per sekonde kwadraat",
         });
 
         [TearDown]
@@ -116,7 +116,7 @@ namespace Quantify.NET.Tests.Formatting
             {
                 Assert.That(quantity.ToString("{V} {U:n}", Frisian), Is.EqualTo("9,81 meter per sekonde kwadraat"));
                 Assert.That(quantity.ToString("|n", Frisian), Is.EqualTo("9,81 meter per sekonde kwadraat"));
-                Assert.That(quantity.ToString(null, Frisian), Is.EqualTo("9,81 m.s⁻²"));
+                Assert.That(quantity.ToString(null, Frisian), Is.EqualTo("9,81 m·s⁻²"));
             });
         }
 

@@ -102,16 +102,16 @@ namespace Quantify.NET.Tests.Parsing
         [Test]
         public void Unit_Parse_ParsesFourComponentCompositeBeforeItIsCreated()
         {
-            var parsed = MagneticReluctanceUnit.TryParse("ms².mA².mg⁻¹.km⁻²".AsSpan(), CultureInfo.InvariantCulture, out var result);
+            var parsed = MagneticReluctanceUnit.TryParse("ms²·mA²·mg⁻¹·km⁻²".AsSpan(), CultureInfo.InvariantCulture, out var result);
             var expected = MagneticReluctanceUnit.CreateFrom(MassUnit.Milli.Gram, LengthUnit.Kilo.Meter, TimeUnit.Milli.Second, ElectricCurrentUnit.Milli.Ampere);
 
             Assert.Multiple(() =>
             {
-                Assert.That(expected.Abbreviation, Is.EqualTo("ms².mA².mg⁻¹.km⁻²"));
+                Assert.That(expected.Abbreviation, Is.EqualTo("ms²·mA²·mg⁻¹·km⁻²"));
                 Assert.That(parsed, Is.True);
                 Assert.That(result, Is.SameAs(expected));
                 Assert.That(ElectricalConductivityUnit.TryParse("s^3*A^2/g/m^3", CultureInfo.InvariantCulture, out var ascii), Is.True);
-                Assert.That(ascii?.Abbreviation, Is.EqualTo("s³.A².g⁻¹.m⁻³"));
+                Assert.That(ascii?.Abbreviation, Is.EqualTo("s³·A²·g⁻¹·m⁻³"));
             });
         }
 
@@ -123,11 +123,12 @@ namespace Quantify.NET.Tests.Parsing
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.True);
-                Assert.That(result?.Abbreviation, Is.EqualTo("kg.mm.cs⁻²"));
+                Assert.That(result?.Abbreviation, Is.EqualTo("kg·mm·cs⁻²"));
             });
         }
 
         [TestCase("g.ft.h⁻¹")]
+        [TestCase("g·ft·h⁻¹")]
         [TestCase("g.ft.h²")]
         [TestCase("g/ft/h⁻²")]
         [TestCase("g.ft.h⁻².extra")]
@@ -137,7 +138,9 @@ namespace Quantify.NET.Tests.Parsing
         }
 
         [TestCase("g.ft.h⁻²")]
+        [TestCase("g·ft·h⁻²")]
         [TestCase("kg.mm.cs⁻²")]
+        [TestCase("kg·mm·cs⁻²")]
         public void Unit_TryParseSpan_CachedCompositeDoesNotAllocate(string input)
         {
             AssertCachedCompositeDoesNotAllocate<ForceUnit>(input);

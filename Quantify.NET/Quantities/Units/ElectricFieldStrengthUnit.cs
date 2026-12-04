@@ -117,7 +117,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricPotentialDifference, length, static (electricPotentialDifferenceUnit, lengthUnit) =>
             {
-                var abbreviation = $"{electricPotentialDifferenceUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{electricPotentialDifferenceUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(electricPotentialDifferenceUnit).Per(lengthUnit).Build(unitName => new ElectricFieldStrengthUnit(
@@ -140,7 +140,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, electricCurrent, static (component1, component2, component3, component4) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻³.{component4.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻³·{component4.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2).Per(component3, 3).And(component4).Build(unitName => new ElectricFieldStrengthUnit(
@@ -161,7 +161,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, electricCharge, static (forceUnit, electricChargeUnit) =>
             {
-                var abbreviation = $"{forceUnit.Abbreviation}.{electricChargeUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{forceUnit.Abbreviation}·{electricChargeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(forceUnit).Per(electricChargeUnit).Build(unitName => new ElectricFieldStrengthUnit(

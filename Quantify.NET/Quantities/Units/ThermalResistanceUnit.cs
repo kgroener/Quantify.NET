@@ -17,7 +17,7 @@ namespace Quantify.NET.Quantities.Units
     /// Thermal resistance is the temperature difference required to drive one unit of heat flow.
     /// </summary>
     /// <remarks>
-    /// Use <see cref="SIBaseUnit"/> for K.W⁻¹, or build a unit by chaining a temperature difference unit, <c>Per</c>
+    /// Use <see cref="SIBaseUnit"/> for K·W⁻¹, or build a unit by chaining a temperature difference unit, <c>Per</c>
     /// and a power unit, e.g. <c>ThermalResistanceUnit.Kelvin.Per.Watt</c> or <c>ThermalResistanceUnit.DegreesCelsius.Per.Kilo.Watt</c>.
     /// </remarks>
     [GeneratedUnit]
@@ -88,7 +88,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(temperature, power, static (temperatureUnit, powerUnit) =>
             {
-                var abbreviation = $"{temperatureUnit.Abbreviation}.{powerUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{temperatureUnit.Abbreviation}·{powerUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(temperatureUnit).Per(powerUnit).Build(unitName => new ThermalResistanceUnit(

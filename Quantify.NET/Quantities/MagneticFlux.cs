@@ -30,7 +30,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticFluxDensity operator /(MagneticFlux left, Area right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MagneticFluxDensity.Of(left.Value / right.Value, MagneticFluxDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -76,7 +76,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticFluxDensity<TValue> operator /(MagneticFlux<TValue> left, Area<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MagneticFluxDensity<TValue>.Of(left.Value / right.Value, MagneticFluxDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

@@ -315,26 +315,6 @@ acceleration.ToString("|n", dutchNames); // "9.81 meter per seconde kwadraat"
 UnitFormatInfo.Register(new CultureInfo("en-US"), DefaultUnitNameLocalizer.ForCulture(new CultureInfo("nl-NL")));
 ```
 
-##### Adding a built-in language
-
-The built-in languages are resource files in `Quantify.NET/Globalization/Resources`, named after the culture (e.g. `nl.resx`, `nl-NL.resx`) and embedded in the Quantify.NET assembly, so no satellite assemblies are needed. To add a language, add a `{culture}.resx` file there; `DefaultUnitNameLocalizer` builds all prefixed and composite names from the following entries:
-
-|Key|Description|Example (`nl-NL`)
-|-|-|-
-|`{UnitType}.{Property}`|Name of a declared unit (see `SimpleUnitName.Key`), e.g. `LengthUnit.Meter`, `VolumeUnit.Imperial.Gallon`, or `EnergyUnit.Foe@B` for a named alias|`TimeUnit.Hour` = `uur`
-|`Prefix.{prefix}`|Name of a metric or binary prefix, keyed by the English name|`Prefix.kilo` = `kilo`
-|`Per`|Word introducing the denominator|`per`
-|`Power{n}.Suffix`, `PowerN.Suffix`|Words written after a unit raised to power `n`; `PowerN` is the fallback with `{0}` for the power|`Power2.Suffix` = `kwadraat`, `PowerN.Suffix` = `tot de macht {0}`
-|`Power{n}.Prefix`, `PowerN.Prefix`|Word written before a unit raised to power `n`, for terms written with a prefix (e.g. `cubic meter`); without it the suffix is used|`Power3.Prefix` = `kubieke`
-|`Power{n}.Suffix.{UnitType}`, `Power{n}.Prefix.{UnitType}`|Overrides the power words for a unit type, e.g. for grammatical agreement; falls back to `Power{n}.Suffix` / `Power{n}.Prefix`|`fr`: `Power2.Suffix.LengthUnit` = `carré` (`mètre carré`, but `seconde au carré`)
-|`PowerStyle.{UnitType}`|Forces `Prefix` or `Suffix` powers for all terms of a unit type|`PowerStyle.LengthUnit` = `Prefix` (`vierkante meter`)
-|`PowerPrefixSeparator`|Written between a power prefix and the unit; a space when omitted, empty to write them as one word|`de`: empty (`Quadratmeter`)
-|`DefaultCompoundCharacter`|Written between consecutive single-word units in the numerator; a space when omitted|empty (`newtonmeter`), `fr`: `-` (`newton-mètre`)
-|`LowercaseCompoundTail`|`True` to lowercase the first letter of a word appended to a closed (unhyphenated) compound, for languages that capitalize nouns|`de`: `True` (`Kilo` + `Meter` = `Kilometer`)
-|`HyphenateCharacterCompounds`|`;`-separated letter pairs that get a hyphen when they meet at a compound boundary (case and diacritics are ignored)|`aa;ae;...;uu` (`kilo-ohm`, `ampère-uur`)
-
-Each resource file is self-contained: a file for a specific culture (e.g. `nl-NL.resx`) does not inherit entries from its parent culture's file. Entries that are missing fall back to the English names and grammar.
-
 ##### Custom localizers
 
 To add or replace a language in your own application, register a localizer for a culture via `UnitFormatInfo.Register`; this takes precedence over the built-in resource files, and `UnitFormatInfo.Unregister` removes it again. 
@@ -463,7 +443,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Impulse|N.s|Impulse is the integral of force with respect to time, representing the change in momentum of an object.|[link](https://en.wikipedia.org/wiki/Impulse_%28physics%29)
 |Inductance|H|Inductance is the tendency of an electrical conductor to oppose a change in the electric current flowing through it.|[link](https://en.wikipedia.org/wiki/Inductance)
 |Information|b|Information is the amount of (digital) data, expressed in bits, bytes, octets or their metric (kB) and binary (KiB) multiples.|[link](https://en.wikipedia.org/wiki/Units_of_information)
-|InformationRate|b.s^-1^|Information rate (bit rate) is the amount of information transferred or processed per unit of time.|[link](https://en.wikipedia.org/wiki/Bit_rate)
+|InformationRate|b.s^-1|Information rate (bit rate) is the amount of information transferred or processed per unit of time.|[link](https://en.wikipedia.org/wiki/Bit_rate)
 |Intensity|W.m^-2|In physics and many other areas of science and engineering the intensity or flux of radiant energy is the power transferred per unit area, where the area is measured on the plane perpendicular to the direction of propagation of the energy.|[link](https://en.wikipedia.org/wiki/Intensity_%28physics%29)
 |Irradiance|W.m^-2|In radiometry, irradiance is the radiant flux received by a surface per unit area.|[link](https://en.wikipedia.org/wiki/Irradiance)
 |Jerk|m.s^-3|The rate of change of acceleration over time.|[link](https://en.wikipedia.org/wiki/Jerk_%28physics%29)
@@ -545,8 +525,9 @@ Pressure<double, Gauge> tyreInPascal = tyre.ConvertTo(PressureUnit.Pascal.Gauge(
 var drop = Pressure<double, Differential>.Of(30000, PressureUnit.Pascal.Differential());
 Pressure<double, Gauge> afterLeak = tyre - drop;                // 1.9 bar (g)
 
-// Casting to an unreferenced Pressure<TValue> adds the reference pressure (i.e. returns the absolute pressure)
-Pressure<double> absolute = (Pressure<double>)tyre;             // 3.21325 bar
+// Casting to an unreferenced Pressure<TValue> ignores the reference pressure, the value is reinterpreted.
+var atm = Pressure<double, Gauge>.Of(0, PressureUnit.Bar.Gauge());
+Pressure<double> unreferenced = (Pressure<double>)atm;          // 0 bar
 ```
 
 To convert between references, use the `ConvertTo<TReferenceTo>` method of `Pressure<TValue, TReference>`.

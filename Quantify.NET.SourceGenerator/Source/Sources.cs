@@ -1029,18 +1029,11 @@ namespace #{NAMESPACE}#
         {
             var builder = new StringBuilder(QuantitySource);
 
-            string otherType;
+            string otherType = quantity.TOtherSelf!;
 
-            if (quantity.TValue?.StartsWith("T") == true)
+            if (quantity.IncludeGenericQuantityMethods)
             {
-                otherType = quantity.TSelf.Replace(quantity.TValue!, "TOther");
-                if (quantity.TSelf.Contains(',') == true)
-                {
-                    builder.Replace("#{GENERIC_QUANTITY_METHODS}#", string.Empty);
-                }
-                else
-                {
-                    builder.Replace("#{GENERIC_QUANTITY_METHODS}#",
+                builder.Replace("#{GENERIC_QUANTITY_METHODS}#",
                         """
                     /// <summary>
                             /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
@@ -1053,14 +1046,11 @@ namespace #{NAMESPACE}#
                             public static explicit operator #{QUANTITY_TYPE}#(#{QUANTITY_NAME}# value) => Of(#{QUANTITY_VALUE}#.CreateChecked(value.Value), value.Unit);
                             
                     """);
-                }
             }
             else
             {
-                otherType = $"{quantity.TSelf}<TOther>";
                 builder.Replace("#{GENERIC_QUANTITY_METHODS}#", string.Empty);
             }
-
 
             var source = builder
                 .Replace("#{NAMESPACE}#", quantity.Namespace!)

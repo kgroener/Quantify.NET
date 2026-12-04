@@ -4,6 +4,27 @@
 
 A library to make usages of quantities easier and safer. 
 
+## Table of Contents
+
+- [Key Features](#key-features)
+- [Installation](#installation)
+- [Usage](#usage)
+  - [Basic usage](#basic-usage)
+  - [Complex units](#more-complex-units)
+  - [Fluent quantity builders](#fluent-quantity-builders)
+  - [Unit metadata and composition](#unit-metadata-and-composition)
+  - [Enumerating quantities and units](#enumerating-quantities-and-units)
+  - [Parsing](#parsing)
+  - [Arithmetic operations](#arithmetic-operations)
+  - [Formatting](#formatting)
+  - [JSON serialization](#json-serialization)
+  - [Comparison](#comparison)
+- [Supported Quantities](#supported-quantities)
+  - [Pressure References (Absolute, Gauge and Differential)](#pressure-references-absolute-gauge-and-differential)
+- [Examples](#examples)
+- [License](#license)
+- [Benchmarks](#benchmarks)
+
 ## Key Features
 
 - **Strongly typed quantities and units**: Quantify.NET uses a strongly typed approach to quantities and units. This means, for example, that you can't pass a length to a mass parameter. Reducing the risk of errors in your code.
@@ -471,7 +492,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Permittivity|F.m^-1|Permittivity is a measure of how much electric field is 'permitted' to pass through a material.|[link](https://en.wikipedia.org/wiki/Permittivity)
 |Pop|m.s^-6|Pop is the sixth derivative of position|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position#Sixth_derivative)
 |Power|W|Power is the rate at which work is done or energy is transferred.|[link](https://en.wikipedia.org/wiki/Power_%28physics%29)
-|Pressure|Pa|Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.|[link](https://en.wikipedia.org/wiki/Pressure)
+|Pressure|Pa|Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed. Absolute, gauge and differential pressures are supported through `Pressure<TValue, TReference>`, see [pressure references](#pressure-references-absolute-gauge-and-differential).|[link](https://en.wikipedia.org/wiki/Pressure)
 |PressureGradient|Pa.m^-1|Pressure gradient is the change of pressure per unit of length.|[link](https://en.wikipedia.org/wiki/Pressure_gradient)
 |Radiance|W.sr^-1.m^-2|Radiance is the radiant flux emitted per unit solid angle per unit projected area.|[link](https://en.wikipedia.org/wiki/Radiance)
 |RadiantIntensity|W.sr^-1|Radiant intensity is the radiant flux emitted per unit solid angle.|[link](https://en.wikipedia.org/wiki/Radiant_intensity)
@@ -494,6 +515,50 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |VolumeFlow|m^3^.s^-1^|Volume flow is the movement of a volume per unit of time.|[link](https://en.wikipedia.org/wiki/Volumetric_flow_rate)
 |Weight|N|Weight is the force exerted on an object due to gravity. Not to be confused with mass, which is the amount of matter in an object.|[link](https://en.wikipedia.org/wiki/Weight)
 |Work|J|Work is a measure of energy transfer that occurs when an object is moved over a distance by an external force.|[link](https://en.wikipedia.org/wiki/Work_(physics))
+
+### Pressure references (absolute, gauge and differential)
+
+Pressures are often measured relative to a reference. `Pressure<TValue, TReference>` stores the reference in the type, so pressures with different references can't be mixed by accident:
+
+|Reference|Postfix|Referenced to|
+|---|---|---|
+|`Absolute`|`(a)`|A perfect vacuum (0 Pa)|
+|`Gauge`|`(g)`|Standard atmospheric pressure (1 atm = 101325 Pa)|
+|`Differential`|`(d)`|Another, unknown pressure (a pressure difference)|
+
+Referenced units are created from any `PressureUnit` with the `Absolute()`, `Gauge()`, `Differential()` or `ReferencedTo<TReference>()` extension methods:
+
+```csharp
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
+
+PressureUnit<Gauge> barGauge = PressureUnit.Bar.Gauge();          // "bar (g)"
+PressureUnit<Absolute> pascalAbsolute = PressureUnit.Pascal.Absolute(); // "Pa (a)"
+PressureUnit<Differential> barDifferential = PressureUnit.Bar.ReferencedTo<Differential>(); // "bar (d)"
+PressureUnit unreferenced = barGauge.BaseForm;                   // PressureUnit.Bar
+
+var tyre = Pressure<double, Gauge>.Of(2.2, PressureUnit.Bar.Gauge());
+
+// Unit conversions keep the reference
+Pressure<double, Gauge> tyreInPascal = tyre.ConvertTo(PressureUnit.Pascal.Gauge()); // 220000 Pa (g)
+
+// Differential pressures are the delta type: they can be added to or subtracted from any referenced pressure.
+// The result keeps the unit and reference of the left operand.
+var drop = Pressure<double, Differential>.Of(30000, PressureUnit.Pascal.Differential());
+Pressure<double, Gauge> afterLeak = tyre - drop;                // 1.9 bar (g)
+
+// Casting to an unreferenced Pressure<TValue> adds the reference pressure (i.e. returns the absolute pressure)
+Pressure<double> absolute = (Pressure<double>)tyre;             // 3.21325 bar
+```
+
+To convert between references, use the `ConvertTo<TReferenceTo>` method of `Pressure<TValue, TReference>`.
+
+```csharp
+var absoluteTyre = tyre.ConvertTo<Absolute>();   // 3.21325 bar (a)
+var gaugeTyre = absoluteTyre.ConvertTo<Gauge>(); // 2.2 bar (g)
+```
+
+A differential pressure has no known reference, so converting it to or from `Absolute` or `Gauge` throws an `InvalidOperationException`.
 
 ## Examples
 

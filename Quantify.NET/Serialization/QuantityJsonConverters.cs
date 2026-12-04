@@ -80,7 +80,7 @@ namespace Quantify.NET.Serialization
     /// </summary>
     public sealed class QuantityJsonConverter<TSelf, TValue, TUnit, TDelta, TDeltaUnit> : JsonConverter<TSelf>
         where TSelf : struct, IQuantity<TSelf, TValue, TUnit, TDelta, TDeltaUnit>
-        where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit>
+        where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
         where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
         where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
         where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>

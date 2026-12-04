@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using System.Text;
+using Microsoft.CodeAnalysis.CSharp;
 using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
@@ -82,6 +83,17 @@ namespace #{NAMESPACE}#
         public #{QUANTITY_TYPE}# ConvertToSIUnit()
         {
             return Of(Unit.Convert(Value, #{QUANTITY_UNIT}#.SIBaseUnit), #{QUANTITY_UNIT}#.SIBaseUnit);
+        }
+
+        /// <summary>
+        /// Casts this <see cref=""#{QUANTITY_NAME}#{#{QUANTITY_VALUE}#}""/> to a <see cref=""#{QUANTITY_NAME}#{TOther}""/>
+        /// </summary>
+        /// <typeparam name=""TOther""></typeparam>
+        /// <returns></returns>
+        public #{QUANTITY_OTHER_TYPE}# Cast<TOther>()
+            where TOther : struct, IFloatingPoint<TOther>, IPowerFunctions<TOther>
+        {
+            return #{QUANTITY_OTHER_TYPE}#.Of(TOther.CreateChecked(Value), Unit);
         }
 
         /// <inheritdoc />
@@ -184,9 +196,9 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        public static IQuantity<T> Create<T>(T value, IUnit unit) where T : struct, IFloatingPoint<T>, IPowerFunctions<T>
+        public static IQuantity<TOther> Create<TOther>(TOther value, IUnit unit) where TOther : struct, IFloatingPoint<TOther>, IPowerFunctions<TOther>
         {
-            return new #{QUANTITY_NAME}#<T>(value, (#{QUANTITY_UNIT}#)unit);
+            return new #{QUANTITY_OTHER_TYPE}#(value, (#{QUANTITY_UNIT}#)unit);
         }
 
         /// <inheritdoc />
@@ -332,7 +344,7 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public static #{QUANTITY_TYPE}# operator +(#{QUANTITY_TYPE}# left, #{QUANTITY_DELTA}# right)
         {
-            var delta = right.ConvertTo(left.Unit.AsDelta<#{QUANTITY_DELTA_UNIT}#>());
+            var delta = right.ConvertTo(#{QUANTITY_LEFT_DELTA_UNIT}#);
 
             return new #{QUANTITY_TYPE}#(left.Value + delta.Value, left.Unit);
         }
@@ -340,7 +352,7 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         public static #{QUANTITY_TYPE}# operator -(#{QUANTITY_TYPE}# left, #{QUANTITY_DELTA}# right)
         {
-            var delta = right.ConvertTo(left.Unit.AsDelta<#{QUANTITY_DELTA_UNIT}#>());
+            var delta = right.ConvertTo(#{QUANTITY_LEFT_DELTA_UNIT}#);
 
             return new #{QUANTITY_TYPE}#(left.Value - delta.Value, left.Unit);
         }
@@ -1018,10 +1030,12 @@ namespace #{NAMESPACE}#
         {
             var builder = new StringBuilder(QuantitySource);
 
-            if (quantity.TValue?.StartsWith("T") == true)
+            string otherType = quantity.TOtherSelf!;
+
+            if (quantity.IncludeGenericQuantityMethods)
             {
                 builder.Replace("#{GENERIC_QUANTITY_METHODS}#",
-                    """
+                        """
                     /// <summary>
                             /// Creates a new instance of #{QUANTITY_NAME}# with the given value and unit.
                             /// </summary>
@@ -1039,14 +1053,17 @@ namespace #{NAMESPACE}#
                 builder.Replace("#{GENERIC_QUANTITY_METHODS}#", string.Empty);
             }
 
-
             var source = builder
                 .Replace("#{NAMESPACE}#", quantity.Namespace!)
                 .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)
                 .Replace("#{QUANTITY_NAME}#", quantity.Name!)
                 .Replace("#{QUANTITY_TYPE}#", quantity.TSelf!)
+                .Replace("#{QUANTITY_OTHER_TYPE}#", otherType)
                 .Replace("#{QUANTITY_VALUE}#", quantity.TValue!)
                 .Replace("#{QUANTITY_UNIT}#", quantity.TUnit!)
+                .Replace("#{QUANTITY_LEFT_DELTA_UNIT}#", quantity.IsDeltaUnitProvidedByUnit
+                    ? $"{quantity.TUnit}.CreateFrom(left.Unit)"
+                    : $"left.Unit.AsDelta<{quantity.TDeltaUnit}>()")
                 .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
                 .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit!)
                 .ToString();
@@ -1096,13 +1113,21 @@ namespace #{NAMESPACE}#
 
             foreach (var u in unit.PrefixableUnits.Concat(unit.NonPrefixableUnits).Concat(unit.NonCompositeUnits))
             {
-                AppendUnit(u);
+                if (unit.UnitNames.TryGetValue(u, out var unitName))
+                {
+                    AppendUnit(u, unitName.Abbreviation, unitName.Name);
+                }
+                else
+                {
+                    AppendUnit(u, null, null);
+                }
+
                 AppendKey(u, $"{unit.Name}.{u}");
 
                 foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
                 {
                     string aliasName = name != null ? $"\"{name}\"" : "null";
-                    AppendUnit($"{u}.GetAlias(\"{abbreviation}\", {aliasName})");
+                    AppendUnit($"{u}.GetAlias(\"{abbreviation}\", {aliasName})", abbreviation, name);
 
                     // Aliases without a name share the name of the aliased unit
                     if (name != null)
@@ -1167,14 +1192,21 @@ namespace #{NAMESPACE}#
                 declaredUnitKeys.AppendLine($"if (ReferenceEquals(unit, {expression})) return \"{key}\";").Append("            ");
             }
 
-            void AppendUnit(string expression)
+            void AppendUnit(string expression, string? abbreviation, string? name)
             {
                 unitsStringBuilder.Append(expression).Append(", ");
-                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, {expression}.Abbreviation.AsSpan(), CompareOptions.None) == 0 || compareInfo.Compare(s, {expression}.Name.AsSpan(), CompareOptions.None) == 0)").Append("            ");
+                if (abbreviation is null && name is null)
+                {
+                    return;
+                }
+
+                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, {Escape(abbreviation)}.AsSpan(), CompareOptions.None) == 0{(name is not null ? $" || compareInfo.Compare(s, {Escape(name)}.AsSpan(), CompareOptions.None) == 0" : string.Empty)})").Append("            ");
                 declaredUnitParser.AppendLine("{").Append("                ");
                 declaredUnitParser.AppendLine($"result = {expression};").Append("                ");
                 declaredUnitParser.AppendLine("return true;").Append("            ");
                 declaredUnitParser.AppendLine("}").Append("            ");
+
+                string? Escape(string? str) => SymbolDisplay.FormatLiteral(str ?? string.Empty, quote: true);
             }
 
             var source = builder

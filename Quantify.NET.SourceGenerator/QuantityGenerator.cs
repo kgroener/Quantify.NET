@@ -99,12 +99,32 @@ namespace Quantify.NET.SourceGenerator
             var namespaceValue = symbol.GetFullNamespace();
 
             INamedTypeSymbol unitSymbol = (INamedTypeSymbol)typeArguments[2];
+            ITypeSymbol deltaUnitSymbol = typeArguments[4];
             var unitNamespace = unitSymbol.GetFullNamespace();
+
+            // The delta unit is normally provided by the delta unit type itself (TDeltaUnit : IDeltaUnit<TDeltaUnit, TUnit>).
+            // When the quantity unit provides it instead (TUnit : IDeltaUnit<TDeltaUnit, TUnit>), e.g. PressureUnit<TReference>,
+            // AsDelta<TDeltaUnit>() cannot be used and the unit's CreateFrom is called directly.
+            var isDeltaUnitProvidedByUnit = !SymbolEqualityComparer.Default.Equals(unitSymbol, deltaUnitSymbol) &&
+                unitSymbol.AllInterfaces.Any(i =>
+                    i.ConstructedFrom.HasFullyQualifiedMetadataName("Quantify.NET.Quantities.Units.Base.Composition.Contracts.IDeltaUnit`2") &&
+                    SymbolEqualityComparer.Default.Equals(i.TypeArguments[0], deltaUnitSymbol) &&
+                    SymbolEqualityComparer.Default.Equals(i.TypeArguments[1], unitSymbol));
             var unitName = unitSymbol.Name;
 
             var declaration = symbol.IsGenericType
                 ? $"{name}<{string.Join(", ", symbol.TypeParameters.Select(t => t.Name))}>"
                 : name;
+
+            var selfSymbol = typeArguments[0];
+            var valueSymbol = typeArguments[1];
+            var selfDisplayString = selfSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            var isValueTypeParameter = valueSymbol is ITypeParameterSymbol;
+            var otherSelf = isValueTypeParameter
+                ? GetDisplayStringWithReplacedTypeArgument(selfSymbol, valueSymbol, "TOther")
+                : $"{selfDisplayString}<TOther>";
+            var includeGenericQuantityMethods = isValueTypeParameter &&
+                selfSymbol is INamedTypeSymbol { TypeArguments.Length: 1 };
 
             var typeConstraints = string.Join(" ", symbol.TypeParameters
                 .Select(t => $"where {t.Name} : {(t.HasValueTypeConstraint ? "struct, " : "")}{(t.HasReferenceTypeConstraint ? "class, " : "")}{string.Join(", ", t.ConstraintTypes)}"));
@@ -115,11 +135,14 @@ namespace Quantify.NET.SourceGenerator
                 Declaration = declaration,
                 HintName = symbol.IsGenericType ? $"{name}`{symbol.Arity}" : name,
                 Namespace = namespaceValue,
-                TSelf = typeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-                TValue = typeArguments[1].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TSelf = selfDisplayString,
+                TValue = valueSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TOtherSelf = otherSelf,
+                IncludeGenericQuantityMethods = includeGenericQuantityMethods,
                 TUnit = unitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 TDelta = typeArguments[3].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-                TDeltaUnit = typeArguments[4].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TDeltaUnit = deltaUnitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                IsDeltaUnitProvidedByUnit = isDeltaUnitProvidedByUnit,
                 TValueConstraints = typeConstraints,
                 UnitNamespace = unitNamespace,
                 UnitName = unitName
@@ -135,6 +158,50 @@ namespace Quantify.NET.SourceGenerator
             }
 
             return quantity;
+        }
+
+        /// <summary>
+        /// Returns the fully qualified display string of <paramref name="type"/> in which every type argument equal to
+        /// <paramref name="typeArgument"/> is replaced by <paramref name="replacement"/> (e.g. <c>Pressure&lt;T, TReference&gt;</c>
+        /// becomes <c>Pressure&lt;TOther, TReference&gt;</c>). Namespaces and type names are left untouched.
+        /// </summary>
+        private static string GetDisplayStringWithReplacedTypeArgument(ITypeSymbol type, ITypeSymbol typeArgument, string replacement)
+        {
+            if (SymbolEqualityComparer.Default.Equals(type, typeArgument))
+            {
+                return replacement;
+            }
+
+            if (type is not INamedTypeSymbol namedType || !ContainsTypeArgument(namedType, typeArgument))
+            {
+                return type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            }
+
+            string prefix = namedType.ContainingType is not null
+                ? $"{GetDisplayStringWithReplacedTypeArgument(namedType.ContainingType, typeArgument, replacement)}."
+                : namedType.ContainingNamespace is null || namedType.ContainingNamespace.IsGlobalNamespace
+                    ? "global::"
+                    : $"{namedType.ContainingNamespace.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}.";
+
+            string typeArguments = namedType.TypeArguments.Length > 0
+                ? $"<{string.Join(", ", namedType.TypeArguments.Select(t => GetDisplayStringWithReplacedTypeArgument(t, typeArgument, replacement)))}>"
+                : string.Empty;
+
+            return $"{prefix}{namedType.Name}{typeArguments}";
+        }
+
+        private static bool ContainsTypeArgument(INamedTypeSymbol type, ITypeSymbol typeArgument)
+        {
+            foreach (ITypeSymbol argument in type.TypeArguments)
+            {
+                if (SymbolEqualityComparer.Default.Equals(argument, typeArgument) ||
+                    (argument is INamedTypeSymbol namedArgument && ContainsTypeArgument(namedArgument, typeArgument)))
+                {
+                    return true;
+                }
+            }
+
+            return type.ContainingType is not null && ContainsTypeArgument(type.ContainingType, typeArgument);
         }
 
         private static QuantityBuilderPath[] GetBuilderPaths(Compilation compilation, INamedTypeSymbol unitSymbol)

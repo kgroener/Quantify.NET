@@ -83,8 +83,8 @@ namespace Quantify.NET.SourceGenerator
 
             return new UnitCompositionsToGenerate
             {
-                Name         = symbol.Name,
-                Namespace    = symbol.ContainingNamespace.IsGlobalNamespace ? null : symbol.ContainingNamespace.ToDisplayString(),
+                Name = symbol.Name,
+                Namespace = symbol.ContainingNamespace.IsGlobalNamespace ? null : symbol.ContainingNamespace.ToDisplayString(),
                 Compositions = [.. compositions]
             };
         }
@@ -120,8 +120,9 @@ namespace Quantify.NET.SourceGenerator
             List<string> nonCompositeUnits = [];
             List<string[]> compositions = [];
             var aliasUnits = new Dictionary<string, List<(string, string?)>>();
+            var unitNames = new Dictionary<string, (string, string?)>();
 
-            foreach(var interfaceSymbol in symbol.Interfaces)
+            foreach (var interfaceSymbol in symbol.Interfaces)
             {
                 if (interfaceSymbol.Name == "ICompositeUnit")
                 {
@@ -157,6 +158,12 @@ namespace Quantify.NET.SourceGenerator
                                 if (!nestedPropertySymbol.Type.HasOrInheritsFromType(propertySymbol.ContainingType))
                                 {
                                     continue;
+                                }
+
+                                var nestedUnitConstructorArguments = GetUnitConstructorArguments(nestedPropertySymbol, semanticModel);
+                                if (nestedUnitConstructorArguments.Abbreviation is not null && nestedUnitConstructorArguments.Name is not null)
+                                {
+                                    unitNames.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}", nestedUnitConstructorArguments);
                                 }
 
                                 // Process nested properties
@@ -199,6 +206,12 @@ namespace Quantify.NET.SourceGenerator
                     continue;
                 }
 
+                var unitConstructorArguments = GetUnitConstructorArguments(propertySymbol, semanticModel);
+                if (unitConstructorArguments.Abbreviation is not null && unitConstructorArguments.Name is not null)
+                {
+                    unitNames.Add(propertySymbol.Name, unitConstructorArguments);
+                }
+                
                 bool isNonCompositeUnit = propertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.NonCompositeUnitAttribute");
                 if (isNonCompositeUnit)
                 {
@@ -239,16 +252,50 @@ namespace Quantify.NET.SourceGenerator
 
             return new UnitToGenerate
             {
-                Name               = name,
-                Namespace          = namespaceValue,
-                PrefixableUnits    = [.. prefixableUnits],
+                Name = name,
+                Namespace = namespaceValue,
+                PrefixableUnits = [.. prefixableUnits],
                 NonPrefixableUnits = [.. nonPrefixableUnits],
-                NonCompositeUnits  = [.. nonCompositeUnits],
-                AliasUnits         = aliasUnits,
-                Compositions       = [.. compositions],
-                ValueType          = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "Rational128"
+                NonCompositeUnits = [.. nonCompositeUnits],
+                AliasUnits = aliasUnits,
+                UnitNames = unitNames,
+                Compositions = [.. compositions],
+                ValueType = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "Rational128"
             };
 
+        }
+
+        private static (string? Abbreviation, string? Name) GetUnitConstructorArguments(IPropertySymbol propertySymbol, SemanticModel semanticModel, CancellationToken ct = default)
+        {
+            foreach (SyntaxReference reference in propertySymbol.DeclaringSyntaxReferences)
+            {
+                if (reference.GetSyntax(ct) is not PropertyDeclarationSyntax declaration)
+                {
+                    continue;
+                }
+
+                // `{ get; } = new(...)` -> Initializer, `=> new(...)` -> ExpressionBody
+                ExpressionSyntax? value = declaration.Initializer?.Value ?? declaration.ExpressionBody?.Expression;
+
+                // Matches both `new(...)` (ImplicitObjectCreationExpressionSyntax) and `new PressureUnit(...)`
+                if (value is not BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: { Count: >= 2 } args })
+                {
+                    continue;
+                }
+
+                // A partial type can be split over several files, so use the model for the right tree
+                SemanticModel model = semanticModel.SyntaxTree == declaration.SyntaxTree
+                    ? semanticModel
+                    : semanticModel.Compilation.GetSemanticModel(declaration.SyntaxTree);
+
+                // GetConstantValue also resolves consts, nameof(...), "a" + "b", etc.
+                string? first = model.GetConstantValue(args[0].Expression, ct).Value as string;
+                string? second = model.GetConstantValue(args[1].Expression, ct).Value as string;
+
+                return (first, second);
+            }
+
+            return (null, null);
         }
 
         /// <summary>

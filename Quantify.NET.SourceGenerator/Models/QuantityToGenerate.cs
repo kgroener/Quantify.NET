@@ -8,9 +8,12 @@
         public string? Namespace { get; internal set; }
         public string? TSelf { get; internal set; }
         public string? TValue { get; internal set; }
+        public string? TOtherSelf { get; internal set; }
+        public bool IncludeGenericQuantityMethods { get; internal set; }
         public string? TUnit { get; internal set; }
         public string? TDelta { get; set; }
         public string? TDeltaUnit { get; set; }
+        public bool IsDeltaUnitProvidedByUnit { get; set; }
         public string? UnitNamespace { get; internal set; }
         public string? UnitName { get; internal set; }
         public string? TValueConstraints { get; set; }

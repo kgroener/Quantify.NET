@@ -1516,7 +1516,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             var normalized = NormalizeAsciiNotation(unitText);
-            if (normalized is null || normalized == unitText)
+            if (normalized is null)
             {
                 unit = null;
                 return false;

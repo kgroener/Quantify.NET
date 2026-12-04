@@ -35,7 +35,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// </summary>
         public static bool IsNameFormat(ReadOnlySpan<char> format)
         {
-            return format.Contains('n') || format.Contains('N') || format.IndexOfAny(['u', 'a', 'A', 'f', 'F', '*']) < 0;
+            return format.Contains('n') || format.Contains('N');
         }
 
         /// <summary>

@@ -156,6 +156,13 @@ namespace Quantify.NET.Tests.Parsing
             AssertCachedCompositeDoesNotAllocate<CentrifugalForceUnit>(force.Abbreviation);
         }
 
+
+        [TestCase("m·us⁻²")]
+        public void TryParse_WithASCIIMicroPrefix_CanBeParsed(string input)
+        {
+            Assert.That(AccelerationUnit.TryParse(input.AsSpan(), CultureInfo.InvariantCulture, out _), Is.True);
+        }
+
         private static void AssertCachedCompositeDoesNotAllocate<T>(string input) where T : class, ISpanParsable<T>
         {
             var expected = T.Parse(input.AsSpan(), CultureInfo.InvariantCulture);

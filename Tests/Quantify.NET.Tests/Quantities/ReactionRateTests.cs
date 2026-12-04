@@ -18,7 +18,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void ReactionRate_SIBaseUnit_IsMolePerCubicMeterPerSecond()
         {
-            Assert.That(ReactionRateUnit.SIBaseUnit.Abbreviation, Is.EqualTo("mol.m⁻³.s⁻¹"));
+            Assert.That(ReactionRateUnit.SIBaseUnit.Abbreviation, Is.EqualTo("mol·m⁻³·s⁻¹"));
         }
 
         [Test]

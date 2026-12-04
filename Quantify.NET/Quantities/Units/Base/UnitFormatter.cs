@@ -14,16 +14,20 @@ namespace Quantify.NET.Quantities.Units.Base
     /// <remarks>
     /// Supported flags (can be combined, e.g. "af"):
     /// <list type="bullet">
-    /// <item><c>u</c> - abbreviation (default), e.g. <c>m.s⁻²</c></item>
+    /// <item><c>u</c> - abbreviation (default), using a middle dot (·) as separator, e.g. <c>m·s⁻²</c></item>
     /// <item><c>n</c> - full unit name, e.g. <c>meter per second squared</c> (localized, see <see cref="Quantify.NET.Globalization.UnitFormatInfo"/>)</item>
-    /// <item><c>a</c> - plain ASCII, e.g. <c>m.s^-2</c> (µ is written as u)</item>
-    /// <item><c>f</c> - fraction (non-reciprocal) notation, e.g. <c>m/s²</c> or <c>kg/(m.s²)</c></item>
-    /// <item><c>d</c> - use a middle dot (·) as separator, e.g. <c>kg·m²</c></item>
+    /// <item><c>a</c> - plain ASCII, e.g. <c>m.s^-2</c> (µ is written as u and the middle dot as .)</item>
+    /// <item><c>f</c> - fraction (non-reciprocal) notation, e.g. <c>m/s²</c> or <c>kg/(m·s²)</c></item>
     /// <item><c>*</c> - use an asterisk (*) as separator, e.g. <c>kg*m^2</c></item>
     /// </list>
     /// </remarks>
     internal static class UnitFormatter
     {
+        /// <summary>
+        /// The separator between the components of a composed unit abbreviation, e.g. <c>kg·m²</c>.
+        /// </summary>
+        public const char Separator = '·';
+
         private const string SuperscriptDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
         /// <summary>
@@ -31,7 +35,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// </summary>
         public static bool IsNameFormat(ReadOnlySpan<char> format)
         {
-            return format.Contains('n') || format.Contains('N') || format.IndexOfAny(['u', 'a', 'A', 'f', 'F', 'd', 'D', '*']) < 0;
+            return format.Contains('n') || format.Contains('N');
         }
 
         /// <summary>
@@ -55,24 +59,23 @@ namespace Quantify.NET.Quantities.Units.Base
 
             bool ascii = format.Contains('a') || format.Contains('A');
             bool fraction = format.Contains('f') || format.Contains('F');
-            string separator = format.Contains('d') || format.Contains('D')
-                ? "·"
-                : format.Contains('*') ? "*" : ".";
+            bool asterisk = format.Contains('*');
+            string separator = asterisk ? "*" : "·";
 
             string result = abbreviation;
 
-            if ((fraction || separator != ".") && !abbreviation.Contains('/'))
+            if ((fraction || asterisk) && !abbreviation.Contains('/'))
             {
                 // Fast path: the overwhelming majority of units are a single token (e.g. "m", "kg", "Hz"), so
                 // avoid the Split/LINQ pipeline below and parse/format that single token directly.
-                if (abbreviation.IndexOf('.') < 0)
+                if (abbreviation.IndexOf(Separator) < 0)
                 {
                     var (unit, power) = ParseToken(abbreviation);
                     result = fraction && power < 0 ? $"1/{FormatToken(unit, -power)}" : FormatToken(unit, power);
                 }
                 else
                 {
-                    var tokens = abbreviation.Split('.').Select(ParseToken).ToList();
+                    var tokens = abbreviation.Split(Separator).Select(ParseToken).ToList();
                     result = fraction ? FormatFraction(tokens, separator) : string.Join(separator, tokens.Select(t => FormatToken(t.Unit, t.Power)));
                 }
             }

@@ -51,18 +51,18 @@ namespace Quantify.NET.Tests.Quantities
                 InformationRate.Of(1, InformationRateUnit.Mega.Byte.Per.Second));
         }
 
-        [TestCase("b.s⁻¹", 1d)]
-        [TestCase("B.s⁻¹", 8d)]
-        [TestCase("kb.s⁻¹", 1e3)]
-        [TestCase("Mb.s⁻¹", 1e6)]
-        [TestCase("MB.s⁻¹", 8e6)]
-        [TestCase("Gb.s⁻¹", 1e9)]
-        [TestCase("KiB.s⁻¹", 8192d)]
-        [TestCase("MiB.s⁻¹", 8388608d)]
-        [TestCase("Gib.s⁻¹", 1073741824d)]
-        [TestCase("ko.s⁻¹", 8e3)]
+        [TestCase("b·s⁻¹", 1d)]
+        [TestCase("B·s⁻¹", 8d)]
+        [TestCase("kb·s⁻¹", 1e3)]
+        [TestCase("Mb·s⁻¹", 1e6)]
+        [TestCase("MB·s⁻¹", 8e6)]
+        [TestCase("Gb·s⁻¹", 1e9)]
+        [TestCase("KiB·s⁻¹", 8192d)]
+        [TestCase("MiB·s⁻¹", 8388608d)]
+        [TestCase("Gib·s⁻¹", 1073741824d)]
+        [TestCase("ko·s⁻¹", 8e3)]
         [TestCase("nibble.s⁻¹", 4d)]
-        [TestCase("B.h⁻¹", 8d / 3600d)]
+        [TestCase("B·h⁻¹", 8d / 3600d)]
         [TestCase("MB/s", 8e6)]
         public void InformationRate_OneUnit_ConvertsToExpectedBitsPerSecond(string abbreviation, double expectedBitsPerSecond)
         {
@@ -71,11 +71,11 @@ namespace Quantify.NET.Tests.Quantities
             Assert.That(rate.ConvertTo(InformationRateUnit.SIBaseUnit).Value, Is.EqualTo(expectedBitsPerSecond).Within(1e-12).Percent);
         }
 
-        [TestCase("100 Mb/s", 100d, "Mb.s⁻¹")]
-        [TestCase("10 kb/s", 10d, "kb.s⁻¹")]
-        [TestCase("2 MiB/s", 2d, "MiB.s⁻¹")]
-        [TestCase("1.5 GB.s⁻¹", 1.5d, "GB.s⁻¹")]
-        [TestCase("3 KiB.s⁻¹", 3d, "KiB.s⁻¹")]
+        [TestCase("100 Mb/s", 100d, "Mb·s⁻¹")]
+        [TestCase("10 kb/s", 10d, "kb·s⁻¹")]
+        [TestCase("2 MiB/s", 2d, "MiB·s⁻¹")]
+        [TestCase("1.5 GB.s⁻¹", 1.5d, "GB·s⁻¹")]
+        [TestCase("3 KiB.s⁻¹", 3d, "KiB·s⁻¹")]
         public void InformationRate_Parse(string text, double expectedValue, string expectedUnit)
         {
             var rate = InformationRate.Parse(text, Invariant);
@@ -95,8 +95,8 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void InformationRate_ToString()
         {
-            Assert.That(InformationRate.Of(100, InformationRateUnit.Mega.Bit.Per.Second).ToString(null, Invariant), Is.EqualTo("100 Mb.s⁻¹"));
-            Assert.That(InformationRate.Of(2.5, InformationRateUnit.Gibi.Byte.Per.Second).ToString(null, Invariant), Is.EqualTo("2.5 GiB.s⁻¹"));
+            Assert.That(InformationRate.Of(100, InformationRateUnit.Mega.Bit.Per.Second).ToString(null, Invariant), Is.EqualTo("100 Mb·s⁻¹"));
+            Assert.That(InformationRate.Of(2.5, InformationRateUnit.Gibi.Byte.Per.Second).ToString(null, Invariant), Is.EqualTo("2.5 GiB·s⁻¹"));
         }
 
         [Test]

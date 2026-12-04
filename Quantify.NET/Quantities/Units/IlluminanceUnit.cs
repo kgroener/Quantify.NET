@@ -74,7 +74,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(luminousIntensity, solidAngle, length, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻²";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2).Per(component3, 2).Build(unitName => new IlluminanceUnit(
@@ -101,7 +101,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(component1, component2, length);
                 }
 
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2).Per(component3).Build(unitName => new IlluminanceUnit(

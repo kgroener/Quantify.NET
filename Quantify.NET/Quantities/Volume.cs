@@ -39,7 +39,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static VolumeFlow operator /(Volume left, Time right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return VolumeFlow.Of(left.Value / right.Value, VolumeFlowUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -86,7 +86,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static VolumeFlow<TValue> operator /(Volume<TValue> left, Time<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return VolumeFlow<TValue>.Of(left.Value / right.Value, VolumeFlowUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

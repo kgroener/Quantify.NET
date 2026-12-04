@@ -19,7 +19,7 @@ namespace Quantify.NET.Tests.Units
             var energyUnit = EnergyUnit.CreateFrom(mass, length, time);
 
             // Assert
-            Assert.That(energyUnit.Abbreviation, Is.EqualTo("kg.m².s⁻²"));
+            Assert.That(energyUnit.Abbreviation, Is.EqualTo("kg·m²·s⁻²"));
             Assert.That(energyUnit.Name, Is.EqualTo("kilogram meter squared per second squared"));
             Assert.That(energyUnit.FactorToBase, Is.EqualTo(Rational128.One));
         }
@@ -35,7 +35,7 @@ namespace Quantify.NET.Tests.Units
             var energyUnit = EnergyUnit.CreateFrom(force, length);
 
             // Assert
-            Assert.That(energyUnit.Abbreviation, Is.EqualTo("N.m"));
+            Assert.That(energyUnit.Abbreviation, Is.EqualTo("N·m"));
             Assert.That(energyUnit.Name, Is.EqualTo("newton meter"));
             Assert.That(energyUnit.FactorToBase, Is.EqualTo(Rational128.One));
         }
@@ -47,7 +47,7 @@ namespace Quantify.NET.Tests.Units
             var siBaseUnit = EnergyUnit.SIBaseUnit;
 
             // Assert
-            Assert.That(siBaseUnit.Abbreviation, Is.EqualTo("kg.m².s⁻²"));
+            Assert.That(siBaseUnit.Abbreviation, Is.EqualTo("kg·m²·s⁻²"));
             Assert.That(siBaseUnit.Name, Is.EqualTo("kilogram meter squared per second squared"));
             Assert.That(siBaseUnit.FactorToBase, Is.EqualTo(Rational128.One));
         }
@@ -71,7 +71,7 @@ namespace Quantify.NET.Tests.Units
             var unit = EnergyUnit.Kilo.Gram.Milli.Meter.Squared.Per.Centi.Second.Squared;
 
             // Assert
-            Assert.That(unit.Abbreviation, Is.EqualTo("kg.mm².cs⁻²"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("kg·mm²·cs⁻²"));
             Assert.That(unit.Name, Is.EqualTo("kilogram millimeter squared per centisecond squared"));
         }
 
@@ -82,7 +82,7 @@ namespace Quantify.NET.Tests.Units
             var unit = EnergyUnit.Pico.Sthène.Meter;
 
             // Assert
-            Assert.That(unit.Abbreviation, Is.EqualTo("psn.m"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("psn·m"));
             Assert.That(unit.Name, Is.EqualTo("picosthène meter"));
         }
 
@@ -93,7 +93,7 @@ namespace Quantify.NET.Tests.Units
             var unit = EnergyUnit.TonForce.AstronomicalUnit;
 
             // Assert
-            Assert.That(unit.Abbreviation, Is.EqualTo("tf.AU"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("tf·AU"));
             Assert.That(unit.Name, Is.EqualTo("ton-force astronomical unit"));
         }
     }

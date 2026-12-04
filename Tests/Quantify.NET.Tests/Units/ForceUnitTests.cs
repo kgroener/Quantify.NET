@@ -11,7 +11,7 @@ namespace Quantify.NET.Tests.Units
         {
             var baseUnit = ForceUnit.SIBaseUnit;
 
-            Assert.That(baseUnit.Abbreviation, Is.EqualTo("kg.m.s⁻²"));
+            Assert.That(baseUnit.Abbreviation, Is.EqualTo("kg·m·s⁻²"));
             Assert.That(baseUnit.Name, Is.EqualTo("kilogram meter per second squared"));
         }
 
@@ -20,7 +20,7 @@ namespace Quantify.NET.Tests.Units
         {
             var unit = ForceUnit.CreateFrom(MassUnit.Ton, LengthUnit.Yard, TimeUnit.Hour);
 
-            Assert.That(unit.Abbreviation, Is.EqualTo("t.yd.h⁻²"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("t·yd·h⁻²"));
             Assert.That(unit.Name, Is.EqualTo("ton yard per hour squared"));
         }
 
@@ -29,7 +29,7 @@ namespace Quantify.NET.Tests.Units
         {
             var unit = ForceUnit.Kilo.Gram.Milli.Meter.Per.Centi.Second.Squared;
 
-            Assert.That(unit.Abbreviation, Is.EqualTo("kg.mm.cs⁻²"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("kg·mm·cs⁻²"));
             Assert.That(unit.Name, Is.EqualTo("kilogram millimeter per centisecond squared"));
         }
 
@@ -38,7 +38,7 @@ namespace Quantify.NET.Tests.Units
         {
             var unit = ForceUnit.Gram.Meter.Per.Second.Squared;
 
-            Assert.That(unit.Abbreviation, Is.EqualTo("g.m.s⁻²"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("g·m·s⁻²"));
             Assert.That(unit.Name, Is.EqualTo("gram meter per second squared"));
         }
 
@@ -62,7 +62,7 @@ namespace Quantify.NET.Tests.Units
         [TestCase("pdl", "poundal")]
         [TestCase("kp", "kilopond")]
         [TestCase("kip", "kip")]
-        [TestCase("kg.mm.cs⁻²", "kilogram millimeter per centisecond squared")]
+        [TestCase("kg·mm·cs⁻²", "kilogram millimeter per centisecond squared")]
         public void ParseUnit_CorrectUnit(string str, string expectedName)
         {
             var unit = ForceUnit.Parse(str, CultureInfo.InvariantCulture);

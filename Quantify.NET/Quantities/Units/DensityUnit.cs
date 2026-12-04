@@ -54,8 +54,8 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(mass, volume, static (massUnit, volumeUnit) =>
             {
                 var abbreviation = volumeUnit.TryGetLengthComponent(out var length)
-                    ? $"{massUnit.Abbreviation}.{length.Abbreviation}⁻³"
-                    : $"{massUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
+                    ? $"{massUnit.Abbreviation}·{length.Abbreviation}⁻³"
+                    : $"{massUnit.Abbreviation}·{volumeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(massUnit).Per(volumeUnit).Build(unitName => new DensityUnit(
                     abr,
                     unitName,

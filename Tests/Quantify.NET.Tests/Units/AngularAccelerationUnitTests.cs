@@ -10,7 +10,7 @@ namespace Quantify.NET.Tests.Units
         public void AngularAccelerationUnit_ArcSecondUnit_Correct()
         {
             var baseUnit = AngularAccelerationUnit.Arcsecond.Per.Second.Squared;
-            Assert.That(baseUnit.Abbreviation, Is.EqualTo("″.s⁻²"));
+            Assert.That(baseUnit.Abbreviation, Is.EqualTo("″·s⁻²"));
             Assert.That(baseUnit.Name, Is.EqualTo("arcsecond per second squared"));
 
             Assert.That(AngularAccelerationUnit.Parse(baseUnit.Abbreviation).Abbreviation, Is.EqualTo(baseUnit.Abbreviation));

@@ -76,7 +76,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(angle, time, static (angleUnit, timeUnit) =>
             {
-                var abbreviation = $"{angleUnit.Abbreviation}.{timeUnit.Abbreviation}⁻²";
+                var abbreviation = $"{angleUnit.Abbreviation}·{timeUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(angleUnit).Per(timeUnit, 2).Build(unitName => new AngularAccelerationUnit(

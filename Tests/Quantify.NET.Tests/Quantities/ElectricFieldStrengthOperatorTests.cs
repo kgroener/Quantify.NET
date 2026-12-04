@@ -40,7 +40,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Force(0.01, ForceUnit.BaseUnit);
             var right = new ElectricCharge(2e-6, ElectricChargeUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 5000, "N.C⁻¹");
+            OperatorAssert.IsExpected(left / right, 5000, "N·C⁻¹");
         }
 
         [Test]

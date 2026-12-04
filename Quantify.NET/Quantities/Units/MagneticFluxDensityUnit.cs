@@ -89,7 +89,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(magneticFluxUnit, length);
                 }
 
-                var abbreviation = $"{magneticFluxUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{magneticFluxUnit.Abbreviation}·{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(magneticFluxUnit).Per(areaUnit).Build(unitName => new MagneticFluxDensityUnit(
@@ -110,7 +110,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(magneticFlux, length, static (magneticFluxUnit, lengthUnit) =>
             {
-                var abbreviation = $"{magneticFluxUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                var abbreviation = $"{magneticFluxUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(magneticFluxUnit).Per(lengthUnit, 2).Build(unitName => new MagneticFluxDensityUnit(
@@ -143,7 +143,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, time, electricCurrent, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻².{component3.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}⁻²·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).Per(component2, 2).And(component3).Build(unitName => new MagneticFluxDensityUnit(

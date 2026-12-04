@@ -28,7 +28,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static AreaDensity operator /(Mass left, Area right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return AreaDensity.Of(left.Value / right.Value, AreaDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -44,7 +44,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Density operator /(Mass left, Volume right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Density.Of(left.Value / right.Value, DensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -57,7 +57,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static LinearDensity operator /(Mass left, Length right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return LinearDensity.Of(left.Value / right.Value, LinearDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -94,7 +94,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MassFlow operator /(Mass left, Time right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MassFlow.Of(left.Value / right.Value, MassFlowUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -143,7 +143,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static AreaDensity<TValue> operator /(Mass<TValue> left, Area<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return AreaDensity<TValue>.Of(left.Value / right.Value, AreaDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -159,7 +159,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Density<TValue> operator /(Mass<TValue> left, Volume<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Density<TValue>.Of(left.Value / right.Value, DensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -172,7 +172,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static LinearDensity<TValue> operator /(Mass<TValue> left, Length<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return LinearDensity<TValue>.Of(left.Value / right.Value, LinearDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -209,7 +209,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MassFlow<TValue> operator /(Mass<TValue> left, Time<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MassFlow<TValue>.Of(left.Value / right.Value, MassFlowUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

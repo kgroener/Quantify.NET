@@ -105,7 +105,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         ///   The foot-pound is a unit of energy, equal to 1.3558179483314004 joules.
         /// </summary>
-        public static WorkUnit FootPound { get; } = new("ft.lbf", "foot-pound", new Rational128(3389544870828501, 2500000000000000), false);
+        public static WorkUnit FootPound { get; } = new("ft·lbf", "foot-pound", new Rational128(3389544870828501, 2500000000000000), false);
 
         /// <summary>
         ///  The joule is the SI unit of energy, where 1 joule is equal to the energy transferred to an object when a force of 1 newton acts on that object in the direction of the force's motion through a distance of 1 metre.
@@ -176,7 +176,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻²";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}²·{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2, 2).Per(component3, 2).Build(unitName => new WorkUnit(
@@ -197,7 +197,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, length, static (forceUnit, lengthUnit) =>
             {
-                var abbreviation = $"{forceUnit.Abbreviation}.{lengthUnit.Abbreviation}";
+                var abbreviation = $"{forceUnit.Abbreviation}·{lengthUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(forceUnit).And(lengthUnit).Build(unitName => new WorkUnit(

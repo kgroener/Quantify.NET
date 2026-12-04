@@ -226,7 +226,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}².{component3.Abbreviation}⁻³";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}²·{component3.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2, 2).Per(component3, 3).Build(unitName => new PowerUnit(
@@ -247,7 +247,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(energy, time, static (energyUnit, timeUnit) =>
             {
-                var abbreviation = $"{energyUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{energyUnit.Abbreviation}·{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(energyUnit).Per(timeUnit).Build(unitName => new PowerUnit(
@@ -268,7 +268,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricPotential, electricCurrent, static (electricPotentialUnit, electricCurrentUnit) =>
             {
-                var abbreviation = $"{electricPotentialUnit.Abbreviation}.{electricCurrentUnit.Abbreviation}";
+                var abbreviation = $"{electricPotentialUnit.Abbreviation}·{electricCurrentUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(electricPotentialUnit).And(electricCurrentUnit).Build(unitName => new PowerUnit(
@@ -289,7 +289,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, velocity, static (forceUnit, velocityUnit) =>
             {
-                var abbreviation = $"{forceUnit.Abbreviation}.{velocityUnit.Abbreviation}";
+                var abbreviation = $"{forceUnit.Abbreviation}·{velocityUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(forceUnit).And(velocityUnit).Build(unitName => new PowerUnit(

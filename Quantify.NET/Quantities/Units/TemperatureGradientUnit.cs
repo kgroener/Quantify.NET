@@ -60,7 +60,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(temperature, length, static (temperatureUnit, lengthUnit) =>
             {
-                var abbreviation = $"{temperatureUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{temperatureUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(temperatureUnit).Per(lengthUnit).Build(unitName => new TemperatureGradientUnit(

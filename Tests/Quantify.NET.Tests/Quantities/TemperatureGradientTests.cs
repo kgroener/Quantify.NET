@@ -13,7 +13,7 @@ namespace Quantify.NET.Tests.Quantities
 
             Assert.That(value.Value, Is.Zero);
             Assert.That(value.Unit, Is.EqualTo(TemperatureGradientUnit.SIBaseUnit));
-            Assert.That(TemperatureGradientUnit.SIBaseUnit.Abbreviation, Is.EqualTo("K.m⁻¹"));
+            Assert.That(TemperatureGradientUnit.SIBaseUnit.Abbreviation, Is.EqualTo("K·m⁻¹"));
         }
 
         [Test]

@@ -87,7 +87,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, time, static (forceUnit, timeUnit) =>
             {
-                var abbreviation = $"{forceUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                var abbreviation = $"{forceUnit.Abbreviation}·{timeUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(forceUnit).And(timeUnit).Build(unitName => new ImpulseUnit(
@@ -109,7 +109,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}.{component3.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).And(component2).Per(component3).Build(unitName => new ImpulseUnit(

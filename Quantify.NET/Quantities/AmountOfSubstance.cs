@@ -20,7 +20,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MolarConcentration operator /(AmountOfSubstance left, Volume right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MolarConcentration.Of(left.Value / right.Value, MolarConcentrationUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -72,7 +72,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MolarConcentration<TValue> operator /(AmountOfSubstance<TValue> left, Volume<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MolarConcentration<TValue>.Of(left.Value / right.Value, MolarConcentrationUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

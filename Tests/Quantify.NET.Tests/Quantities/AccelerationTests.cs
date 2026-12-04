@@ -40,9 +40,9 @@ namespace Quantify.NET.Tests.Quantities
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
-        [TestCase(10, "m/s^2", "+", 15, "km/h^2", 10.001157407407407, "m.s⁻²")]
-        [TestCase(15, "km/h^2", "+", 10, "m/s^2", 129615.0, "km.h⁻²")]
-        [TestCase(1, "km/d^2", "-", 1.736, "m/h^2", 0, "km.d⁻²", 1E-4)]
+        [TestCase(10, "m/s^2", "+", 15, "km/h^2", 10.001157407407407, "m·s⁻²")]
+        [TestCase(15, "km/h^2", "+", 10, "m/s^2", 129615.0, "km·h⁻²")]
+        [TestCase(1, "km/d^2", "-", 1.736, "m/h^2", 0, "km·d⁻²", 1E-4)]
         public void Acceleration_Math_CorrectResult(
             double valueA,
             string unitA,
@@ -75,27 +75,10 @@ namespace Quantify.NET.Tests.Quantities
             Assert.That(result.Unit.ToString(), Is.EqualTo(expectedResultUnit));
         }
 
-        //[TestCase(1, "m/s^2", null, "1 m/s^2")]
-        //[TestCase(1, "m.s^-2", null, "1 m.s^-2")]
-        //[TestCase(1, "m/s^2", "L", "1 meter per second squared")]
-        //[TestCase(1, "km/s^2", "s", "1 km/s²")]
-        //[TestCase(1, "km/s^2", "S", "1 km/s^2")]
-        //[TestCase(1, "km/s^2", "Rs", "1 km·s⁻²")]
-        //[TestCase(1, "km/s^2", "RS", "1 km.s^-2")]
-        //[TestCase(1, "km/s^2", "L", "1 kilometer per second squared")]
-        //[TestCase(1, "m/min^2", "0.00:S", "1.00 m/min^2")]
-        //[TestCase(1, "ft/s^2", "0.00:L", "1.00 foot per second squared")]
-        //[TestCase(1, "m/ms^2", "0.00:L", "1.00 meter per millisecond squared")]
-        //public void Acceleration_ToString_CorrectFormatting(double value, string unit, string format, string expectedResult)
-        //{
-        //    var quantity = new Acceleration(value, (AccelerationUnit)unit);
-        //    Assert.That( quantity.ToString(format), Is.EqualTo(expectedResult));
-        //}
-
         // v = a·t (NIST SP 811, Table 2: m/s² · s = m/s).
-        [TestCase(9.80665, "m/s^2", 2, "s", 19.6133, "m.s⁻¹")]
-        [TestCase(10, "km/h^2", 30, "min", 5, "km.h⁻¹")]
-        [TestCase(1, "m/s^2", 1, "min", 60, "m.s⁻¹")]
+        [TestCase(9.80665, "m/s^2", 2, "s", 19.6133, "m·s⁻¹")]
+        [TestCase(10, "km/h^2", 30, "min", 5, "km·h⁻¹")]
+        [TestCase(1, "m/s^2", 1, "min", 60, "m·s⁻¹")]
         public void Acceleration_MultipliedByTime_IsVelocity(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
         {
             var acceleration = new Acceleration(a, (AccelerationUnit)unitA);

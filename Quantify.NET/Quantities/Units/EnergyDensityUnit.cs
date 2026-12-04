@@ -88,7 +88,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(energy, length, static (energyUnit, lengthUnit) =>
             {
-                var abbreviation = $"{energyUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻³";
+                var abbreviation = $"{energyUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(energyUnit).Per(lengthUnit, 3).Build(unitName => new EnergyDensityUnit(
@@ -114,7 +114,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(energyUnit, length);
                 }
 
-                var abbreviation = $"{energyUnit.Abbreviation}.{volumeUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{energyUnit.Abbreviation}·{volumeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(energyUnit).Per(volumeUnit).Build(unitName => new EnergyDensityUnit(
@@ -136,7 +136,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, length, time, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻²";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}⁻¹·{component3.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).Per(component2).And(component3, 2).Build(unitName => new EnergyDensityUnit(

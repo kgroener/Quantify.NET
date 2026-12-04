@@ -76,7 +76,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new ElectricCharge(1.602176634e-19, ElectricChargeUnit.BaseUnit);
             var right = new Length(1e-10, LengthUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 1.602176634e-29, "C.m");
+            OperatorAssert.IsExpected(left * right, 1.602176634e-29, "C·m");
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Length(1e-10, LengthUnit.BaseUnit);
             var right = new ElectricCharge(1.602176634e-19, ElectricChargeUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left * right, 1.602176634e-29, "C.m");
+            OperatorAssert.IsExpected(left * right, 1.602176634e-29, "C·m");
         }
 
         [Test]
@@ -94,7 +94,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new ElectricCharge(6, ElectricChargeUnit.BaseUnit);
             var right = new Volume(2, VolumeUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 3, "C.m⁻³");
+            OperatorAssert.IsExpected(left / right, 3, "C·m⁻³");
         }
 
         [Test]
@@ -103,7 +103,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new ElectricCharge(6, ElectricChargeUnit.BaseUnit);
             var right = new Area(3, AreaUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 2, "C.m⁻²");
+            OperatorAssert.IsExpected(left / right, 2, "C·m⁻²");
         }
     }
 }

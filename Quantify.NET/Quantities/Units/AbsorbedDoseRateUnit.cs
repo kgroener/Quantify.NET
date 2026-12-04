@@ -184,7 +184,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(absorbedDose, time, static (absorbedDoseUnit, timeUnit) =>
             {
-                var abbreviation = $"{absorbedDoseUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{absorbedDoseUnit.Abbreviation}·{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(absorbedDoseUnit).Per(timeUnit).Build(unitName => new AbsorbedDoseRateUnit(
@@ -206,7 +206,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(energy, mass, time, static (component1, component2, component3) =>
             {
-                var abbreviation = $"{component1.Abbreviation}.{component2.Abbreviation}⁻¹.{component3.Abbreviation}⁻¹";
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}⁻¹·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(component1).Per(component2).And(component3).Build(unitName => new AbsorbedDoseRateUnit(
@@ -227,7 +227,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
             {
-                var abbreviation = $"{lengthUnit.Abbreviation}².{timeUnit.Abbreviation}⁻³";
+                var abbreviation = $"{lengthUnit.Abbreviation}²·{timeUnit.Abbreviation}⁻³";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(lengthUnit, 2).Per(timeUnit, 3).Build(unitName => new AbsorbedDoseRateUnit(

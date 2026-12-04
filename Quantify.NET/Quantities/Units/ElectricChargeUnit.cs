@@ -28,7 +28,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricCurrent, time, static (electricCurrentUnit, timeUnit) =>
             {
-                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{timeUnit.Abbreviation}";
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}·{timeUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(electricCurrentUnit).And(timeUnit).Build(unitName => new ElectricChargeUnit(

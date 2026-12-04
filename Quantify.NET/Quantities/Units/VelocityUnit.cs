@@ -55,7 +55,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(length, time, static (lengthUnit, timeUnit) =>
             {
-                var abbreviation = $"{lengthUnit.Abbreviation}.{timeUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{lengthUnit.Abbreviation}·{timeUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(lengthUnit).Per(timeUnit).Build(unitName => new VelocityUnit(

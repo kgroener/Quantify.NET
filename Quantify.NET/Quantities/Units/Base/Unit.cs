@@ -363,7 +363,7 @@ namespace Quantify.NET.Quantities.Units.Base
                     cachedUnits[i] = [enumerator.Current];
                 }
 
-                // The last component is the outermost loop so the first component varies fastest, e.g. b.s⁻¹, B.s⁻¹, kb.s⁻¹, ... before b.m⁻¹.
+                // The last component is the outermost loop so the first component varies fastest, e.g. b·s⁻¹, B·s⁻¹, kb·s⁻¹, ... before b·m⁻¹.
                 foreach (var permutation in Expand(components.Length - 1))
                 {
                     yield return permutation;
@@ -549,8 +549,8 @@ namespace Quantify.NET.Quantities.Units.Base
         ///     Formats the unit.
         /// </summary>
         /// <param name="format">
-        ///     Combinable format flags: <c>u</c> abbreviation (default), <c>n</c> full name, <c>a</c> plain ASCII (e.g. m.s^-2),
-        ///     <c>f</c> fraction notation (e.g. m/s²), <c>d</c> middle dot separator (e.g. kg·m²), <c>*</c> asterisk separator.
+        ///     Combinable format flags: <c>u</c> abbreviation with a middle dot separator (default, e.g. kg·m²), <c>n</c> full name, <c>a</c> plain ASCII (e.g. m.s^-2),
+        ///     <c>f</c> fraction notation (e.g. m/s²), <c>*</c> asterisk separator.
         /// </param>
         /// <param name="formatProvider">
         ///     Determines the language of the full name (<c>n</c>), see <see cref="Quantify.NET.Globalization.UnitFormatInfo"/>.
@@ -1217,7 +1217,7 @@ namespace Quantify.NET.Quantities.Units.Base
                         continue;
                     }
 
-                    // For units that contain '.' or '/' in their abbreviation, e.g. ft.lbf (foot-pound)
+                    // For units that contain '·' or '/' in their abbreviation, e.g. ft·lbf (foot-pound)
                     // Try to match a combination of previous matches and the current one
                     var isFirst = true;
                     var intermediateUnit = new StringBuilder();
@@ -1284,7 +1284,7 @@ namespace Quantify.NET.Quantities.Units.Base
                         power *= -1;
                     }
 
-                    unitBuilder.Append('.');
+                    unitBuilder.Append(UnitFormatter.Separator);
                 }
 
                 unitBuilder.Append(unitGroup.Value);
@@ -1516,7 +1516,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             var normalized = NormalizeAsciiNotation(unitText);
-            if (normalized is null || normalized == unitText)
+            if (normalized is null)
             {
                 unit = null;
                 return false;
@@ -1575,15 +1575,15 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "1/s", "m2") to the canonical notation (e.g. "m.s⁻²").
+        /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "m.s-2", "1/s", "m2") to the canonical notation (e.g. "m·s⁻²").
         /// Returns null if the input cannot be tokenized.
         /// </summary>
         private static string? NormalizeAsciiNotation(string s, bool replaceAsciiMicro = false)
         {
             var input = new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
-                .Replace('*', '.')
-                .Replace('·', '.')
-                .Replace('×', '.');
+                .Replace('*', UnitFormatter.Separator)
+                .Replace('.', UnitFormatter.Separator)
+                .Replace('×', UnitFormatter.Separator);
 
             if (input.StartsWith("1/", StringComparison.Ordinal))
             {
@@ -1613,7 +1613,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
                 if (builder.Length > 0)
                 {
-                    builder.Append('.');
+                    builder.Append(UnitFormatter.Separator);
                 }
 
                 var unitText = match.Groups["UNIT"].Value;

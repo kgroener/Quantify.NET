@@ -42,7 +42,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Velocity operator /(Length left, Time right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Velocity.Of(left.Value / right.Value, VelocityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -93,7 +93,7 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Velocity<TValue> operator /(Length<TValue> left, Time<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return Velocity<TValue>.Of(left.Value / right.Value, VelocityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

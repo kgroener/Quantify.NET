@@ -48,7 +48,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(power, solidAngle, static (powerUnit, solidAngleUnit) =>
             {
-                var abbreviation = $"{powerUnit.Abbreviation}.{solidAngleUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{powerUnit.Abbreviation}·{solidAngleUnit.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(powerUnit).Per(solidAngleUnit).Build(unitName => new RadiantIntensityUnit(

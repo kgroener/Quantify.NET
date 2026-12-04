@@ -75,7 +75,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(power, length, static (powerUnit, lengthUnit) =>
             {
-                var abbreviation = $"{powerUnit.Abbreviation}.{lengthUnit.Abbreviation}⁻²";
+                var abbreviation = $"{powerUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻²";
                 return GetOrAdd(abbreviation,
                     (abr) =>
                     {
@@ -112,7 +112,7 @@ namespace Quantify.NET.Quantities.Units
                     return CreateFrom(powerUnit, length);
                 }
 
-                var abbreviation = $"{powerUnit.Abbreviation}.{areaUnit.Abbreviation}⁻¹";
+                var abbreviation = $"{powerUnit.Abbreviation}·{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
                     (abr) =>
                     {
@@ -144,7 +144,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(mass, time, static (massUnit, timeUnit) =>
             {
-                var abbreviation = $"{massUnit.Abbreviation}.{timeUnit.Abbreviation}⁻³";
+                var abbreviation = $"{massUnit.Abbreviation}·{timeUnit.Abbreviation}⁻³";
                 return GetOrAdd(abbreviation,
                     (abr) =>
                     UnitName.Of(massUnit).Per(timeUnit, 3).Build(unitName => new IntensityUnit(

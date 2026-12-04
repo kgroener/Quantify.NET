@@ -138,7 +138,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
-                var abbreviation = $"{u1.Abbreviation}.{u2.Abbreviation}⁻¹";
+                var abbreviation = $"{u1.Abbreviation}·{u2.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(u1).Per(u2).Build(unitName => new VolumeFlowUnit(abr, unitName, u1.FactorToBase / u2.FactorToBase, false)));
             });
         }
@@ -153,7 +153,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(unit1, unit2, static (u1, u2) =>
             {
-                var abbreviation = $"{u1.Abbreviation}³.{u2.Abbreviation}⁻¹";
+                var abbreviation = $"{u1.Abbreviation}³·{u2.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, abr => UnitName.Cubic(u1).Per(u2).Build(unitName => new VolumeFlowUnit(
                     abr,
                     unitName,

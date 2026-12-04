@@ -7,8 +7,8 @@ namespace Quantify.NET.Tests.Quantities
     // L = I·ω, kg·m²/s = kg·m² · rad/s (BIPM SI Brochure 9th ed., Table 5; rad is dimensionless).
     public class AngularMomentumTests
     {
-        [TestCase(10, "kg", "m", "s", 2, "kg", "m", 5, "rad.s⁻¹")]
-        [TestCase(1, "kg", "m", "min", 0.5, "kg", "m", 2, "rad.min⁻¹")]
+        [TestCase(10, "kg", "m", "s", 2, "kg", "m", 5, "rad·s⁻¹")]
+        [TestCase(1, "kg", "m", "min", 0.5, "kg", "m", 2, "rad·min⁻¹")]
         public void AngularMomentum_DividedByMomentOfInertia_IsAngularVelocity(double a, string massA, string lengthA, string timeA, double b, string massB, string lengthB, double expected, string expectedUnit)
         {
             var momentum = new AngularMomentum(a, AngularMomentumUnit.CreateFrom((MassUnit)massA, (LengthUnit)lengthA, (TimeUnit)timeA));

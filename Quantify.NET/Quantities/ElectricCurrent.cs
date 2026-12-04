@@ -59,7 +59,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCurrentDensity operator /(ElectricCurrent left, Area right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricCurrentDensity.Of(left.Value / right.Value, ElectricCurrentDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -80,7 +80,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticFieldStrength operator /(ElectricCurrent left, Length right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MagneticFieldStrength.Of(left.Value / right.Value, MagneticFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -154,7 +154,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricCurrentDensity<TValue> operator /(ElectricCurrent<TValue> left, Area<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricCurrentDensity<TValue>.Of(left.Value / right.Value, ElectricCurrentDensityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -175,7 +175,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static MagneticFieldStrength<TValue> operator /(ElectricCurrent<TValue> left, Length<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return MagneticFieldStrength<TValue>.Of(left.Value / right.Value, MagneticFieldStrengthUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

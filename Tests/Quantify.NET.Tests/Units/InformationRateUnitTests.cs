@@ -16,7 +16,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         {
             var unit = InformationRateUnit.SIBaseUnit;
 
-            Assert.That(unit.Abbreviation, Is.EqualTo("b.s⁻¹"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("b·s⁻¹"));
             Assert.That(unit.Name, Is.EqualTo("bit per second"));
             Assert.That(InformationRateUnit.BaseUnit, Is.SameAs(unit));
         }
@@ -32,7 +32,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         {
             var unit = (InformationRateUnit)InformationRateUnit.CreateFrom(InformationUnit.Byte, TimeUnit.Second);
 
-            Assert.That(unit.Abbreviation, Is.EqualTo("B.s⁻¹"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("B·s⁻¹"));
             Assert.That(unit.Name, Is.EqualTo("byte per second"));
             Assert.That(unit, Is.SameAs(InformationRateUnit.Byte.Per.Second));
         }
@@ -42,7 +42,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         {
             var unit = (InformationRateUnit)InformationRateUnit.CreateFrom(InformationUnit.Kibi.Byte, TimeUnit.Second);
 
-            Assert.That(unit.Abbreviation, Is.EqualTo("KiB.s⁻¹"));
+            Assert.That(unit.Abbreviation, Is.EqualTo("KiB·s⁻¹"));
             Assert.That(unit.Name, Is.EqualTo("kibibyte per second"));
         }
 
@@ -59,31 +59,31 @@ namespace Quantify.NET.Tests.Quantities.Units
         [Test]
         public void TestCompositeUnitBuilder_BaseInformationUnits()
         {
-            Assert.That(InformationRateUnit.Bit.Per.Second.Abbreviation, Is.EqualTo("b.s⁻¹"));
-            Assert.That(InformationRateUnit.Byte.Per.Second.Abbreviation, Is.EqualTo("B.s⁻¹"));
-            Assert.That(InformationRateUnit.Octet.Per.Second.Abbreviation, Is.EqualTo("o.s⁻¹"));
-            Assert.That(InformationRateUnit.Nibble.Per.Second.Abbreviation, Is.EqualTo("nibble.s⁻¹"));
-            Assert.That(InformationRateUnit.Shannon.Per.Second.Abbreviation, Is.EqualTo("Sh.s⁻¹"));
-            Assert.That(InformationRateUnit.Nat.Per.Second.Abbreviation, Is.EqualTo("nat.s⁻¹"));
-            Assert.That(InformationRateUnit.Hartley.Per.Second.Abbreviation, Is.EqualTo("Hart.s⁻¹"));
+            Assert.That(InformationRateUnit.Bit.Per.Second.Abbreviation, Is.EqualTo("b·s⁻¹"));
+            Assert.That(InformationRateUnit.Byte.Per.Second.Abbreviation, Is.EqualTo("B·s⁻¹"));
+            Assert.That(InformationRateUnit.Octet.Per.Second.Abbreviation, Is.EqualTo("o·s⁻¹"));
+            Assert.That(InformationRateUnit.Nibble.Per.Second.Abbreviation, Is.EqualTo("nibble·s⁻¹"));
+            Assert.That(InformationRateUnit.Shannon.Per.Second.Abbreviation, Is.EqualTo("Sh·s⁻¹"));
+            Assert.That(InformationRateUnit.Nat.Per.Second.Abbreviation, Is.EqualTo("nat·s⁻¹"));
+            Assert.That(InformationRateUnit.Hartley.Per.Second.Abbreviation, Is.EqualTo("Hart·s⁻¹"));
         }
 
         [Test]
         public void TestPrefixedCompositeUnitBuilder()
         {
-            Assert.That(InformationRateUnit.Kilo.Bit.Per.Second.Abbreviation, Is.EqualTo("kb.s⁻¹"));
-            Assert.That(InformationRateUnit.Mega.Byte.Per.Second.Abbreviation, Is.EqualTo("MB.s⁻¹"));
-            Assert.That(InformationRateUnit.Giga.Octet.Per.Second.Abbreviation, Is.EqualTo("Go.s⁻¹"));
+            Assert.That(InformationRateUnit.Kilo.Bit.Per.Second.Abbreviation, Is.EqualTo("kb·s⁻¹"));
+            Assert.That(InformationRateUnit.Mega.Byte.Per.Second.Abbreviation, Is.EqualTo("MB·s⁻¹"));
+            Assert.That(InformationRateUnit.Giga.Octet.Per.Second.Abbreviation, Is.EqualTo("Go·s⁻¹"));
             Assert.That(InformationRateUnit.Kilo.Bit.Per.Second.Name, Is.EqualTo("kilobit per second"));
         }
 
         [Test]
         public void TestBinaryPrefixedCompositeUnitBuilder()
         {
-            Assert.That(InformationRateUnit.Kibi.Bit.Per.Second.Abbreviation, Is.EqualTo("Kib.s⁻¹"));
-            Assert.That(InformationRateUnit.Mebi.Byte.Per.Second.Abbreviation, Is.EqualTo("MiB.s⁻¹"));
-            Assert.That(InformationRateUnit.Gibi.Octet.Per.Second.Abbreviation, Is.EqualTo("Gio.s⁻¹"));
-            Assert.That(InformationRateUnit.Tebi.Byte.Per.Hour.Abbreviation, Is.EqualTo("TiB.h⁻¹"));
+            Assert.That(InformationRateUnit.Kibi.Bit.Per.Second.Abbreviation, Is.EqualTo("Kib·s⁻¹"));
+            Assert.That(InformationRateUnit.Mebi.Byte.Per.Second.Abbreviation, Is.EqualTo("MiB·s⁻¹"));
+            Assert.That(InformationRateUnit.Gibi.Octet.Per.Second.Abbreviation, Is.EqualTo("Gio·s⁻¹"));
+            Assert.That(InformationRateUnit.Tebi.Byte.Per.Hour.Abbreviation, Is.EqualTo("TiB·h⁻¹"));
             Assert.That(InformationRateUnit.Mebi.Byte.Per.Second.Name, Is.EqualTo("mebibyte per second"));
         }
 
@@ -108,11 +108,11 @@ namespace Quantify.NET.Tests.Quantities.Units
             Assert.That(InformationRateUnit.Mebi.Byte.Per.Second, Is.SameAs(InformationRateUnit.Mebi.Byte.Per.Second));
         }
 
-        [TestCase("kb/s", "kb.s⁻¹")]
-        [TestCase("MB/s", "MB.s⁻¹")]
-        [TestCase("MiB/s", "MiB.s⁻¹")]
-        [TestCase("Gib.s⁻¹", "Gib.s⁻¹")]
-        [TestCase("B/h", "B.h⁻¹")]
+        [TestCase("kb/s", "kb·s⁻¹")]
+        [TestCase("MB/s", "MB·s⁻¹")]
+        [TestCase("MiB/s", "MiB·s⁻¹")]
+        [TestCase("Gib·s⁻¹", "Gib·s⁻¹")]
+        [TestCase("B/h", "B·h⁻¹")]
         public void TestParse(string text, string expectedAbbreviation)
         {
             var unit = InformationRateUnit.Parse(text, Invariant);
@@ -123,7 +123,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         [Test]
         public void TestParse_ReturnsSameInstanceAsBuilder()
         {
-            Assert.That(InformationRateUnit.Parse("MiB.s⁻¹", Invariant), Is.SameAs(InformationRateUnit.Mebi.Byte.Per.Second));
+            Assert.That(InformationRateUnit.Parse("MiB·s⁻¹", Invariant), Is.SameAs(InformationRateUnit.Mebi.Byte.Per.Second));
         }
 
         [Test]
@@ -132,7 +132,7 @@ namespace Quantify.NET.Tests.Quantities.Units
             var abbreviations = InformationRateUnit.EnumerateUnits().Take(200).Select(u => u.Abbreviation).ToArray();
 
             Assert.That(abbreviations[0], Is.EqualTo(InformationRateUnit.SIBaseUnit.Abbreviation));
-            Assert.That(abbreviations, Is.SupersetOf(new[] { "kb.s⁻¹", "Mb.s⁻¹", "Gb.s⁻¹", "kB.s⁻¹", "MB.s⁻¹", "GB.s⁻¹", "KiB.s⁻¹", "MiB.s⁻¹", "ko.s⁻¹" }));
+            Assert.That(abbreviations, Is.SupersetOf(new[] { "kb·s⁻¹", "Mb·s⁻¹", "Gb·s⁻¹", "kB·s⁻¹", "MB·s⁻¹", "GB·s⁻¹", "KiB·s⁻¹", "MiB·s⁻¹", "ko·s⁻¹" }));
         }
 
         [Test]
@@ -140,7 +140,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         {
             var abbreviations = InformationRateUnit.EnumerateUnits().Take(1000).Select(u => u.Abbreviation).ToArray();
 
-            Assert.That(abbreviations, Is.SupersetOf(new[] { "kb.m⁻¹", "MB.h⁻¹", "GiB.d⁻¹" }));
+            Assert.That(abbreviations, Is.SupersetOf(new[] { "kb·m⁻¹", "MB·h⁻¹", "GiB·d⁻¹" }));
         }
     }
 }

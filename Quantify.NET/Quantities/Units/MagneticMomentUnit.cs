@@ -42,7 +42,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricCurrent, area, static (electricCurrentUnit, areaUnit) =>
             {
-                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{areaUnit.Abbreviation}";
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}·{areaUnit.Abbreviation}";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(electricCurrentUnit).And(areaUnit).Build(unitName => new MagneticMomentUnit(
@@ -65,7 +65,7 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(electricCurrent, length, static (electricCurrentUnit, lengthUnit) =>
             {
-                var abbreviation = $"{electricCurrentUnit.Abbreviation}.{lengthUnit.Abbreviation}²";
+                var abbreviation = $"{electricCurrentUnit.Abbreviation}·{lengthUnit.Abbreviation}²";
                 return GetOrAdd(
                     abbreviation,
                     abr => UnitName.Of(electricCurrentUnit).And(lengthUnit, 2).Build(unitName => new MagneticMomentUnit(

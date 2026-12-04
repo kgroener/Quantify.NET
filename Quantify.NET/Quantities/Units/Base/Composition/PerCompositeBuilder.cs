@@ -9,7 +9,7 @@ namespace Quantify.NET.Quantities.Units.Base.Composition
     /// This is not a complete unit yet: continue the chain with <see cref="Per"/> followed by the denominator unit.
     /// </summary>
     /// <remarks>
-    /// Example: <c>ThermalResistanceUnit.Kelvin.Per.Watt</c> produces a complete <c>ThermalResistanceUnit</c> (K.W⁻¹).
+    /// Example: <c>ThermalResistanceUnit.Kelvin.Per.Watt</c> produces a complete <c>ThermalResistanceUnit</c> (K·W⁻¹).
     /// </remarks>
     /// <typeparam name="TUnit1">The unit type of the numerator.</typeparam>
     /// <typeparam name="TUnit2">The unit type of the denominator.</typeparam>

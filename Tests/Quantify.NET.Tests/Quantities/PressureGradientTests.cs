@@ -18,7 +18,7 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void PressureGradient_SIBaseUnit_IsPascalPerMeter()
         {
-            Assert.That(PressureGradientUnit.SIBaseUnit.Abbreviation, Is.EqualTo("Pa.m⁻¹"));
+            Assert.That(PressureGradientUnit.SIBaseUnit.Abbreviation, Is.EqualTo("Pa·m⁻¹"));
         }
 
         [Test]

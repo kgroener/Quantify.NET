@@ -286,5 +286,27 @@ namespace Quantify.NET.Quantities.Base
             result = TQuantity.Of(value, unit);
             return true;
         }
+
+        /// <summary>
+        /// Determines whether the input matches the (canonical) abbreviation, accepting a '.' in the input for a '·' separator.
+        /// </summary>
+        public static bool AbbreviationEquals(ReadOnlySpan<char> s, string abbreviation)
+        {
+            if (s.Length != abbreviation.Length)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (s[i] != abbreviation[i] && !(s[i] == '.' && abbreviation[i] == UnitFormatter.Separator))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
     }
 }

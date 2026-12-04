@@ -64,7 +64,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricalConductivity operator /(ElectricalConductance left, Length right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricalConductivity.Of(left.Value / right.Value, ElectricalConductivityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }
@@ -129,7 +129,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static ElectricalConductivity<TValue> operator /(ElectricalConductance<TValue> left, Length<TValue> right)
         {
-            if (right.Unit.Abbreviation.IndexOf('.') < 0)
+            if (right.Unit.Abbreviation.IndexOf('·') < 0)
             {
                 return ElectricalConductivity<TValue>.Of(left.Value / right.Value, ElectricalConductivityUnit.CreateFrom(left.Unit, right.Unit).Simplify());
             }

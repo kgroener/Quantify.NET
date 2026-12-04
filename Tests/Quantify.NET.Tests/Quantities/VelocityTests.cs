@@ -46,9 +46,9 @@ namespace Quantify.NET.Tests.Types
             Assert.That(convertedFrom.Value, Is.EqualTo(valueFrom).Within(3).Ulps);
         }
 
-        [TestCase(10, "m/s", "+", 15, "km/h", 14.166666666666668, "m.s⁻¹")]
-        [TestCase(15, "km/h", "+", 10, "m/s", 51, "km.h⁻¹")]
-        [TestCase(1, "km/d", "-", 41.66666666666666666, "m/h", 0, "km.d⁻¹")]
+        [TestCase(10, "m/s", "+", 15, "km/h", 14.166666666666668, "m·s⁻¹")]
+        [TestCase(15, "km/h", "+", 10, "m/s", 51, "km·h⁻¹")]
+        [TestCase(1, "km/d", "-", 41.66666666666666666, "m/h", 0, "km·d⁻¹")]
         //[TestCase(1, "c", "-", 1, "ly/yr", 0, "c", 1E-3)]
         public void Velocity_Math_CorrectResult(
             double valueA,

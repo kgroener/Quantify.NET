@@ -13,7 +13,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = Information.Of(1, InformationUnit.Giga.Byte);
             var right = Time.Of(10, TimeUnit.Second);
 
-            OperatorAssert.IsExpected(left / right, 0.1, "GB.s⁻¹");
+            OperatorAssert.IsExpected(left / right, 0.1, "GB·s⁻¹");
         }
 
         [Test]
@@ -34,7 +34,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = Information.Of(1, InformationUnit.Kilo.Bit);
             var right = Time.Of(2, TimeUnit.Kilo.Second);
 
-            OperatorAssert.IsExpected(left / right, 0.5, "kb.ks⁻¹");
+            OperatorAssert.IsExpected(left / right, 0.5, "kb·ks⁻¹");
         }
 
         [Test]

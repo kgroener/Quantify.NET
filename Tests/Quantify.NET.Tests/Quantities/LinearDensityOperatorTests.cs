@@ -31,7 +31,7 @@ namespace Quantify.NET.Tests.Quantities
             var left = new Mass(2, MassUnit.BaseUnit);
             var right = new Length(4, LengthUnit.BaseUnit);
 
-            OperatorAssert.IsExpected(left / right, 0.5, "kg.m⁻¹");
+            OperatorAssert.IsExpected(left / right, 0.5, "kg·m⁻¹");
         }
 
         [Test]

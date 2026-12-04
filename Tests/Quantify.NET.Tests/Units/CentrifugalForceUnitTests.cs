@@ -17,7 +17,7 @@ namespace Quantify.NET.Tests.Quantities.Units
             var result = CentrifugalForceUnit.CreateFrom(force, angle);
 
             // Assert
-            Assert.That(result.Abbreviation, Is.EqualTo("N.rad"));
+            Assert.That(result.Abbreviation, Is.EqualTo("N·rad"));
             Assert.That(result.Name, Is.EqualTo("newton radian"));
             Assert.That(result.FactorToBase, Is.EqualTo(force.FactorToBase * angle.FactorToBase));
         }
@@ -35,7 +35,7 @@ namespace Quantify.NET.Tests.Quantities.Units
             var result = CentrifugalForceUnit.CreateFrom(mass, length, angle, time);
 
             // Assert
-            Assert.That(result.Abbreviation, Is.EqualTo("kg.m.rad.s⁻²"));
+            Assert.That(result.Abbreviation, Is.EqualTo("kg·m·rad·s⁻²"));
             Assert.That(result.Name, Is.EqualTo("kilogram meter radian per second squared"));
             Assert.That(result.FactorToBase, Is.EqualTo(mass.FactorToBase * length.FactorToBase * angle.FactorToBase / (time.FactorToBase * time.FactorToBase)));
         }
@@ -47,7 +47,7 @@ namespace Quantify.NET.Tests.Quantities.Units
             var result = CentrifugalForceUnit.Kilo.Gram.Centi.Meter.Kilo.Radian.Per.Milli.Second.Squared;
 
             // Assert
-            Assert.That(result.Abbreviation, Is.EqualTo("kg.cm.krad.ms⁻²"));
+            Assert.That(result.Abbreviation, Is.EqualTo("kg·cm·krad·ms⁻²"));
             Assert.That(result.Name, Is.EqualTo("kilogram centimeter kiloradian per millisecond squared"));
         }
 

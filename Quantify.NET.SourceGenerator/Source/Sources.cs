@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using System.Text;
+using Microsoft.CodeAnalysis.CSharp;
 using Quantify.NET.SourceGenerator.Models;
 
 namespace Quantify.NET.SourceGenerator.Source
@@ -1199,13 +1200,13 @@ namespace #{NAMESPACE}#
                     return;
                 }
 
-                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, \"{Escape(abbreviation)}\".AsSpan(), CompareOptions.None) == 0{(name is not null ? $" || compareInfo.Compare(s, \"{Escape(name)}\".AsSpan(), CompareOptions.None) == 0" : string.Empty)})").Append("            ");
+                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, {Escape(abbreviation)}.AsSpan(), CompareOptions.None) == 0{(name is not null ? $" || compareInfo.Compare(s, {Escape(name)}.AsSpan(), CompareOptions.None) == 0" : string.Empty)})").Append("            ");
                 declaredUnitParser.AppendLine("{").Append("                ");
                 declaredUnitParser.AppendLine($"result = {expression};").Append("                ");
                 declaredUnitParser.AppendLine("return true;").Append("            ");
                 declaredUnitParser.AppendLine("}").Append("            ");
 
-                string? Escape(string? str) => str?.Replace("\"", "\\\"");
+                string? Escape(string? str) => SymbolDisplay.FormatLiteral(str ?? string.Empty, quote: true);
             }
 
             var source = builder

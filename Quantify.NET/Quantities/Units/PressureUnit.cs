@@ -8,6 +8,7 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using CompositePressureUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.MassUnit,
     Quantify.NET.Quantities.Units.LengthUnit,
@@ -309,6 +310,10 @@ namespace Quantify.NET.Quantities.Units
         IDeltaUnit<PressureUnit<Differential>, PressureUnit<TReference>>
         where TReference : IPressureOffset<TReference>
     {
+        // One wrapper per base unit instance, so the identity-keyed caches of Unit<TUnit> (e.g. LinearConversions) stay bounded.
+        // Must be declared before SIBaseUnit and BaseUnit, which are initialized through it.
+        private static readonly ConditionalWeakTable<PressureUnit, PressureUnit<TReference>> WrappersByBaseForm = new();
+
         /// <summary>
         /// Creates a new instance of <see cref="PressureUnit"/>
         /// </summary>
@@ -318,11 +323,17 @@ namespace Quantify.NET.Quantities.Units
             BaseForm = baseForm;
         }
 
-        /// <inheritdoc/>
-        public static PressureUnit<TReference> SIBaseUnit => PressureUnit.SIBaseUnit.ReferencedTo<TReference>();
+        private PressureUnit(string abbreviation, string name, Rational128 factor, Rational128 offset, PressureUnit<TReference> source, int prefixPower, PressureUnit baseForm)
+             : base(abbreviation, name, factor, offset, source.IsMetricPrefixAllowed, source, prefixPower)
+         {
+             BaseForm = baseForm;
+         }
 
         /// <inheritdoc/>
-        public static PressureUnit<TReference> BaseUnit => PressureUnit.BaseUnit.ReferencedTo<TReference>();
+        public static PressureUnit<TReference> SIBaseUnit { get; } = GetOrCreate(PressureUnit.SIBaseUnit);
+
+        /// <inheritdoc/>
+        public static PressureUnit<TReference> BaseUnit { get; } = GetOrCreate(PressureUnit.BaseUnit);
 
         /// <inheritdoc/>
         public static Dimensions Dimensions => PressureUnit.Dimensions;
@@ -335,7 +346,16 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc/>
         public static PressureUnit<Differential> CreateFrom(PressureUnit<TReference> unit)
         {
-            return new PressureUnit<Differential>(unit.BaseForm);
+            return PressureUnit<Differential>.GetOrCreate(unit.BaseForm);
+        }
+
+        /// <summary>
+        /// Gets the cached <see cref="PressureUnit{TReference}"/> for the given base form, creating it on first use.
+        /// </summary>
+        internal static PressureUnit<TReference> GetOrCreate(PressureUnit baseForm)
+        {
+            ArgumentNullException.ThrowIfNull(baseForm);
+            return WrappersByBaseForm.GetValue(baseForm, static u => new PressureUnit<TReference>(u));
         }
 
         static PressureUnit<TReference>[] IUnitMetadata<PressureUnit<TReference>>.GetDeclaredUnits()
@@ -345,7 +365,7 @@ namespace Quantify.NET.Quantities.Units
 
         private static PressureUnit<TReference>[] GetDeclaredUnits<T>() where T : IUnitMetadata<PressureUnit>
         {
-            return T.GetDeclaredUnits().Select(u => new PressureUnit<TReference>(u)).ToArray();
+            return T.GetDeclaredUnits().Select(GetOrCreate).ToArray();
         }
 
         /// <inheritdoc/>
@@ -357,7 +377,8 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc/>
         protected override PressureUnit<TReference> Create(string abbreviation, string name, Rational128 factor, Rational128 offset, PressureUnit<TReference> source, int prefixPower)
         {
-            throw new NotSupportedException("Creating a new PressureUnit<TReference> is not supported. Use the PressureUnit.ReferencedTo<TReference>() method to create a new instance.");
+             var baseForm = source.BaseForm.GetPrefixedUnit(MetricUnitPrefix.Prefixes.Single(prefix => prefix.Power == prefixPower));
+             return new PressureUnit<TReference>(abbreviation, name, factor, offset, source, prefixPower, baseForm);
         }
 
         /// <inheritdoc/>
@@ -377,7 +398,7 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static PressureUnit<TOffset> ReferencedTo<TOffset>(this PressureUnit unit) where TOffset : IPressureOffset<TOffset>
         {
-            return new PressureUnit<TOffset>(unit);
+            return PressureUnit<TOffset>.GetOrCreate(unit);
         }
 
         /// <summary>
@@ -387,7 +408,7 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PressureUnit<Absolute> Absolute(this PressureUnit unit)
         {
-            return new PressureUnit<Absolute>(unit);
+            return PressureUnit<Absolute>.GetOrCreate(unit);
         }
 
         /// <summary>
@@ -397,7 +418,7 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PressureUnit<Gauge> Gauge(this PressureUnit unit)
         {
-            return new PressureUnit<Gauge>(unit);
+            return PressureUnit<Gauge>.GetOrCreate(unit);
         }
 
         /// <summary>
@@ -407,7 +428,7 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PressureUnit<Differential> Differential(this PressureUnit unit)
         {
-            return new PressureUnit<Differential>(unit);
+            return PressureUnit<Differential>.GetOrCreate(unit);
         }
     }
 }

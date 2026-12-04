@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Numerics;
+using System.Reflection;
 using NUnit.Framework;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities;
@@ -76,6 +78,78 @@ namespace Quantify.NET.Tests.Quantities
                 Assert.That(delta.BaseForm, Is.EqualTo(PressureUnit.Bar));
                 Assert.That(delta.Abbreviation, Is.EqualTo("bar (d)"));
             });
+        }
+
+        [Test]
+        public void Unit_ReferencedWrappers_AreCachedPerBaseForm()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(PressureUnit.Bar.Gauge(), Is.SameAs(PressureUnit.Bar.Gauge()));
+                Assert.That(PressureUnit.Bar.ReferencedTo<Gauge>(), Is.SameAs(PressureUnit.Bar.Gauge()));
+                Assert.That(PressureUnit.Bar.Absolute(), Is.SameAs(PressureUnit.Bar.ReferencedTo<Absolute>()));
+                Assert.That(PressureUnit.Bar.Differential(), Is.SameAs(PressureUnit.Bar.ReferencedTo<Differential>()));
+                Assert.That(PressureUnit<Gauge>.CreateFrom(PressureUnit.Bar.Gauge()), Is.SameAs(PressureUnit.Bar.Differential()));
+                Assert.That(PressureUnit<Absolute>.CreateFrom(PressureUnit.Bar.Absolute()), Is.SameAs(PressureUnit<Gauge>.CreateFrom(PressureUnit.Bar.Gauge())));
+            });
+        }
+
+        [Test]
+        public void Unit_BaseUnits_AreInitializedOnce()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(PressureUnit<Gauge>.BaseUnit, Is.SameAs(PressureUnit<Gauge>.BaseUnit));
+                Assert.That(PressureUnit<Gauge>.BaseUnit, Is.SameAs(PressureUnit.BaseUnit.Gauge()));
+                Assert.That(PressureUnit<Gauge>.SIBaseUnit, Is.SameAs(PressureUnit<Gauge>.SIBaseUnit));
+                Assert.That(PressureUnit<Gauge>.SIBaseUnit, Is.SameAs(PressureUnit.SIBaseUnit.Gauge()));
+            });
+        }
+
+        [Test]
+        public void ReferencedPressureArithmetic_ReusesUnitInstances()
+        {
+            var gauge = Pressure<T, Gauge>.Of(V(2), PressureUnit.Bar.Gauge());
+            var delta = Pressure<T, Differential>.Of(V(50000), PressureUnit.Pascal.Differential());
+
+            var first = gauge + delta;
+            var second = gauge + delta;
+            var third = gauge - delta;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(second.Unit, Is.SameAs(first.Unit));
+                Assert.That(third.Unit, Is.SameAs(first.Unit));
+                Assert.That(first.Unit, Is.SameAs(PressureUnit.Bar.Gauge()));
+            });
+        }
+
+        [Test]
+        [NonParallelizable]
+        public void ReferencedPressureArithmetic_DoesNotGrowConversionCache()
+        {
+            var gauge = Pressure<T, Gauge>.Of(V(2), PressureUnit.Bar.Gauge());
+            var delta = Pressure<T, Differential>.Of(V(50000), PressureUnit.Pascal.Differential());
+
+            _ = gauge + delta;
+            _ = gauge - delta;
+            _ = delta.ConvertToBaseUnit();
+            var countAfterWarmUp = LinearConversionCount<PressureUnit<Differential>>();
+
+            for (var i = 0; i < 100; i++)
+            {
+                _ = gauge + delta;
+                _ = gauge - delta;
+                _ = delta.ConvertToBaseUnit();
+            }
+
+            Assert.That(LinearConversionCount<PressureUnit<Differential>>(), Is.EqualTo(countAfterWarmUp));
+        }
+
+        private static int LinearConversionCount<TUnit>()
+        {
+            var field = typeof(TUnit).BaseType!.GetField("LinearConversions", BindingFlags.NonPublic | BindingFlags.Static)!;
+            return ((ICollection)field.GetValue(null)!).Count;
         }
 
         [Test]

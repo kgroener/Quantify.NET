@@ -153,19 +153,24 @@ namespace Quantify.NET.Quantities
 
     }
 
+    /// <summary>
+    /// Pressure is the force applied perpendicular to the surface of an object per unit area over which that force is distributed.
+    /// </summary>
+    /// <typeparam name="TValue">The numeric type of the pressure value.</typeparam>
+    /// <typeparam name="TReference">The reference pressure type.</typeparam>
     [GeneratedQuantity]
     public readonly partial struct Pressure<TValue, TReference> : IQuantity<Pressure<TValue, TReference>, TValue, PressureUnit<TReference>, Pressure<TValue, Differential>, PressureUnit<Differential>>
         where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
         where TReference : IPressureOffset<TReference>
     {
-
         /// <summary>
-        /// Explicitly converts a <see cref="Pressure{TValue, TReference}"/> to a <see cref="Pressure{TValue}"/> by converting the value to the base form of the unit and adding the reference pressure.
+        /// Explicitly casts a <see cref="Pressure{TValue, TReference}"/> to a <see cref="Pressure{TValue}"/> by converting the value to the base form of the unit.
+        /// It does not change the value, it is just reinterpreted. Use <see cref="ConvertTo{TReferenceTo}"/> to convert to a specific reference pressure.
         /// </summary>
         /// <param name="pressure"></param>
         public static explicit operator Pressure<TValue>(Pressure<TValue, TReference> pressure)
         {
-            return Pressure<TValue>.Of(pressure.Value, pressure.Unit.BaseForm) + TReference.Reference.Cast<TValue>();
+            return Pressure<TValue>.Of(pressure.Value, pressure.Unit.BaseForm);
         }
 
         /// <summary>
@@ -267,7 +272,7 @@ namespace Quantify.NET.Quantities
             if (typeof(TReferenceTo) != typeof(Differential))
             {
                 // Cast to the referenceless (absolute) pressure, then subtract the reference pressure of the target offset.
-                Pressure<TValue> referencedPressure = (Pressure<TValue>)pressure - TReferenceTo.Reference.Cast<TValue>();
+                Pressure<TValue> referencedPressure = (Pressure<TValue>)pressure + TSelf.Reference.Cast<TValue>() - TReferenceTo.Reference.Cast<TValue>();
                 return Pressure<TValue, TReferenceTo>.Of(referencedPressure.Value, pressure.Unit.BaseForm.ReferencedTo<TReferenceTo>());
             }
 

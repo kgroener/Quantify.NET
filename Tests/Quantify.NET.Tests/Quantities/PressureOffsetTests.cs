@@ -119,16 +119,16 @@ namespace Quantify.NET.Tests.Quantities
             });
         }
 
-        [TestCase(1, 2.01325)]
-        [TestCase(0, 1.01325)]
-        [TestCase(-1.01325, 0)]
-        public void ExplicitCast_Gauge_AddsAtmosphericPressure(double gaugeBar, double expectedBar)
+        [TestCase(1)]
+        [TestCase(0)]
+        [TestCase(-1.01325)]
+        public void ExplicitCast_Gauge_KeepsValue(double gaugeBar)
         {
             var gauge = Pressure<T, Gauge>.Of(V(gaugeBar), PressureUnit.Bar.Gauge());
 
             var pressure = (Pressure<T>)gauge;
 
-            Assert.That(D(pressure.ConvertTo(PressureUnit.Bar).Value), Is.EqualTo(expectedBar).Within(Tolerance));
+            Assert.That(D(pressure.ConvertTo(PressureUnit.Bar).Value), Is.EqualTo(gaugeBar).Within(Tolerance));
         }
 
         [Test]

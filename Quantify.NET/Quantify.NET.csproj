@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>Quantify.NET</AssemblyName>
+		<RootNamespace>Quantify.NET</RootNamespace>
+		<Configurations>Debug;Release</Configurations>
+		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+		<CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
+		<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+		<PackageProjectUrl>https://github.com/kgroener/Quantify.NET</PackageProjectUrl>
+		<Description>A library to make usages of quantities easier and safer. </Description>
+		<RepositoryUrl>https://github.com/kgroener/Quantify.NET</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageTags>quantity;conversion;units</PackageTags>
+		<PackageIcon>Quantify.NET_Icon_128x128.png</PackageIcon>
+		<Nullable>enable</Nullable>
+		<GenerateDocumentationFile>True</GenerateDocumentationFile>
+		<Title>Quantify.NET</Title>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Include="..\README.md">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
+	  <None Include="..\SolutionItems\Quantify.NET_Icon_128x128.png">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Quantify.NET.SourceGenerator\Quantify.NET.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+	</ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-![alt text](SolutionItems/Quantify.NET_Social.png)
+![Quantify.NET](https://raw.githubusercontent.com/kgroener/Quantify.NET/development/SolutionItems/Quantify.NET_Social.png)
 
 # Quantify.NET
 

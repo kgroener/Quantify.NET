@@ -1,5 +1,6 @@
 ﻿using Quantify.NET.Quantities.Base.Contracts;
 using System;
+using System.Linq;
 using System.Numerics;
 
 namespace Quantify.NET.Quantities.Base
@@ -19,7 +20,7 @@ namespace Quantify.NET.Quantities.Base
         /// <returns>True if the quantity was successfully parsed; otherwise, false.</returns>
         public static bool TryParse<TValue>(string s, IFormatProvider? provider, out IQuantity<TValue>? quantity) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
         {
-            foreach (var q in QuantityList.GetQuantities())
+            foreach (var q in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))
             {
                 if (q.TryParse<TValue>(s, provider, out var qParsed))
                 {

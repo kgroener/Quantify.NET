@@ -34,7 +34,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
         public static bool TryParse(string s, IFormatProvider? provider, out IUnit? unit)
         {
-            foreach (var quantity in QuantityList.GetQuantities())
+            foreach (var quantity in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))
             {
                 if (quantity.TryParseUnit(s, provider, out unit))
                 {

@@ -145,7 +145,8 @@ namespace Quantify.NET.SourceGenerator
                 IsDeltaUnitProvidedByUnit = isDeltaUnitProvidedByUnit,
                 TValueConstraints = typeConstraints,
                 UnitNamespace = unitNamespace,
-                UnitName = unitName
+                UnitName = unitName,
+                ParsePriority = GetParsePriority(symbol)
             };
 
             if (symbol.IsGenericType && symbol.Arity == 1)
@@ -158,6 +159,16 @@ namespace Quantify.NET.SourceGenerator
             }
 
             return quantity;
+        }
+
+        private static int GetParsePriority(INamedTypeSymbol symbol)
+        {
+            var attribute = symbol.GetAttributes()
+                .FirstOrDefault(a => a.AttributeClass?.HasFullyQualifiedMetadataName("Quantify.NET.Attributes.GeneratedQuantityAttribute") == true);
+
+            return attribute?.NamedArguments.FirstOrDefault(n => n.Key == "ParsePriority").Value.Value is int priority
+                ? priority
+                : 0;
         }
 
         /// <summary>

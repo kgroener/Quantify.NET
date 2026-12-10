@@ -126,11 +126,11 @@ namespace Quantify.NET.Tests.Quantities
             });
         }
 
-        [TestCase("3 J")]
-        [TestCase("4 N")]
-        [TestCase("100 °C")]
-        [TestCase("1 s")]
-        public void TryParse_UnitSharedByMultipleQuantities_ReturnsQuantityOfFirstMatchingType(string input)
+        [TestCase("3 J", typeof(Energy<double>))]
+        [TestCase("4 N", typeof(Force<double>))]
+        [TestCase("100 °C", typeof(Temperature<double>))]
+        [TestCase("1 s", typeof(Time<double>))]
+        public void TryParse_UnitSharedByMultipleQuantities_ReturnsQuantityOfMostCommonUsedType(string input, Type expectedType)
         {
             var matches = new List<object>();
             foreach (var entry in QuantityList.GetQuantities())
@@ -147,8 +147,7 @@ namespace Quantify.NET.Tests.Quantities
             {
                 Assert.That(matches, Has.Count.GreaterThan(1), "Test input is expected to be ambiguous between quantities.");
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf(matches[0].GetType()));
-                Assert.That((object?)quantity, Is.EqualTo((object?)matches[0]));
+                Assert.That((object?)quantity, Is.TypeOf(expectedType));
             });
         }
 

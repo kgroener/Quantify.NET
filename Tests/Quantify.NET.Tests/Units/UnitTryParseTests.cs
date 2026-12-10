@@ -116,7 +116,7 @@ namespace Quantify.NET.Tests.Units
         public void TryParse_AbbreviationSharedByMultipleQuantities_ReturnsUnitOfFirstMatchingQuantity(string input)
         {
             var matches = new List<IUnit>();
-            foreach (var quantity in QuantityList.GetQuantities())
+            foreach (var quantity in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))
             {
                 if (quantity.TryParseUnit(input, CultureInfo.InvariantCulture, out var match))
                 {

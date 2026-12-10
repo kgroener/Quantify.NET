@@ -375,6 +375,32 @@ namespace #{NAMESPACE}#
             return self.Value;
         }
 
+        /// <inheritdoc />
+        public static bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit)
+        {
+            if(#{QUANTITY_UNIT}#.TryParse(s, provider, out var u))
+            {
+                unit = u;
+                return true;
+            }
+
+            unit = null;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public static bool TryParse<TOtherValue>(string s, IFormatProvider? provider, out IQuantity<TOtherValue>? quantity) where TOtherValue : struct, IFloatingPoint<TOtherValue>, IPowerFunctions<TOtherValue>
+        {
+            if(#{QUANTITY_NAME}#<TOtherValue>.TryParse(s, provider, out var q))
+            {
+                quantity = q;
+                return true;
+            }
+
+            quantity = null;
+            return false;
+        }
+
         #{GENERIC_QUANTITY_METHODS}#
     }
 }
@@ -1270,6 +1296,7 @@ namespace #{NAMESPACE}#
             source.AppendLine("using System.Collections.Generic;");
             source.AppendLine("using Quantify.NET.Quantities;");
             source.AppendLine("using Quantify.NET.Quantities.Base.Contracts;");
+            source.AppendLine("using Quantify.NET.Quantities.Units.Base;");
             source.AppendLine("using Quantify.NET.Quantities.Units.Base.Contracts;");
             source.AppendLine();
             source.AppendLine("namespace Quantify.NET.Quantities");
@@ -1279,16 +1306,18 @@ namespace #{NAMESPACE}#
             source.AppendLine("    /// </summary>");
             source.AppendLine("    public static class QuantityList");
             source.AppendLine("    {");
+            source.AppendLine("        private static IReadOnlyList<Quantity>? _quantities;");
+            source.AppendLine();
             source.AppendLine("        /// <summary>");
             source.AppendLine("        /// Gets a list of all quantities.");
             source.AppendLine("        /// </summary>");
             source.AppendLine("        public static IReadOnlyList<Quantity> GetQuantities()");
             source.AppendLine("        {");
-            source.AppendLine("            return new List<Quantity>");
+            source.AppendLine("            return _quantities ??= new List<Quantity>");
             source.AppendLine("            {");
             foreach (var quantity in quantities)
             {
-                source.AppendLine($"                new Quantity<{quantity.Name}>(\"{quantity.Name}\"),");
+                source.AppendLine($"                new Quantity<{quantity.Name}, {quantity.TUnit}>(\"{quantity.Name}\", {quantity.ParsePriority}),");
             }
             source.AppendLine("            };");
             source.AppendLine("        }");
@@ -1302,15 +1331,22 @@ namespace #{NAMESPACE}#
                                            /// Creates a new Quantity
                                            /// </summary>
                                            /// <param name="name"></param>
-                                           protected internal Quantity(string name)
+                                           /// <param name="parsePriority"></param>
+                                           protected internal Quantity(string name, int parsePriority = 0)
                                            {
                                                Name = name;
+                                               ParsePriority = parsePriority;
                                            }
-                                       
+
                                            /// <summary>
                                            /// The name of the quantity
                                            /// </summary>
                                            public string Name { get; }
+
+                                           /// <summary>
+                                           /// Priority used to pick this quantity when parsed input matches multiple quantities with the same dimensions. Higher values are preferred.
+                                           /// </summary>
+                                           internal int ParsePriority { get; }
                                        
                                            /// <summary>
                                            /// Creates a new quantity with the specified backing value type
@@ -1325,11 +1361,36 @@ namespace #{NAMESPACE}#
                                            /// Gets a list of all units for this quantity
                                            /// </summary>
                                            public abstract IEnumerable<IUnit> EnumerateUnits();
+
+                                           /// <summary>
+                                           /// Tries to parse to a unit of the given quantity from the given string representation.
+                                           /// </summary>
+                                           /// <param name="s">The string representation of the unit.</param>
+                                           /// <param name="provider">An optional format provider.</param>
+                                           /// <param name="unit">The parsed unit, if successful.</param>
+                                           /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
+                                           public abstract bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit);
+
+                                           /// <summary>
+                                           /// Tries to parse a unit of the given quantity from the given string representation.
+                                           /// </summary>
+                                           /// <param name="s">The string representation of the unit.</param>
+                                           /// <param name="provider">An optional format provider.</param>
+                                           /// <param name="unit">The parsed unit, if successful.</param>
+                                           /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
+                                           public abstract bool TryParse<TValue>(string s, IFormatProvider? provider, out IQuantity<TValue>? quantity) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>;
+
+                                           /// <summary>
+                                           /// Gets the dimensions of the quantity.
+                                           /// </summary>
+                                           public abstract Dimensions GetDimensions();
                                        }
                                        
-                                       internal class Quantity<TQuantity> : Quantity where TQuantity : IQuantity
+                                       internal class Quantity<TQuantity, TUnit> : Quantity 
+                                            where TQuantity : IQuantity
+                                            where TUnit : IUnit<TUnit>, IUnitMetadata<TUnit>
                                        {
-                                           public Quantity(string name) : base(name)
+                                           public Quantity(string name, int parsePriority = 0) : base(name, parsePriority)
                                            {
                                            }
                                        
@@ -1352,6 +1413,26 @@ namespace #{NAMESPACE}#
                                            {
                                                return TQuantity.EnumerateUnits();
                                            }
+
+                                           /// <inheritdoc/>
+                                           public override bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit)
+                                           {
+                                               return TQuantity.TryParseUnit(s, provider, out unit);
+                                           }
+
+                                           /// <inheritdoc/>
+                                           public override bool TryParse<TValue>(string s, IFormatProvider? provider, out IQuantity<TValue>? quantity)
+                                           {
+                                               return TQuantity.TryParse(s, provider, out quantity);
+                                           }
+
+                                           /// <inheritdoc/>
+                                           public override Dimensions GetDimensions()
+                                           {
+                                               return TUnit.Dimensions;
+                                           }
+  
+
                                        }
                               """);
 

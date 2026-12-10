@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System;
+using System.Runtime.InteropServices;
 
 namespace Quantify.NET.Quantities.Units.Base
 {
@@ -6,7 +7,7 @@ namespace Quantify.NET.Quantities.Units.Base
     /// Represents the dimensions of a unit.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    public readonly struct Dimensions
+    public readonly struct Dimensions : IComparable<Dimensions>, IEquatable<Dimensions>
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="Dimensions"/> struct.
@@ -93,9 +94,47 @@ namespace Quantify.NET.Quantities.Units.Base
         [FieldOffset(0)]
         public readonly long Hash;
 
-        //public bool IsSI()
-        //{
-        //    return (Hash & (Hash - 1)) == 0;
-        //}
+        /// <summary>
+        /// Compares this instance with another <see cref="Dimensions"/> instance and returns an integer that indicates whether this instance precedes, follows, or occurs in the same position in the sort order as the other instance.
+        /// More complex dimensions are considered greater than less complex dimensions. If the complexity is equal, the hash codes are compared.
+        /// </summary>
+        /// <param name="other"></param>
+        /// <returns></returns>
+        public int CompareTo(Dimensions other)
+        {
+            int complexity = GetComplexity();
+            int otherComplexity = other.GetComplexity();
+
+            if (complexity != otherComplexity)
+            {
+                return complexity.CompareTo(otherComplexity);
+            }
+
+            return Hash.CompareTo(other.Hash);
+        }
+
+        /// <summary>
+        /// Compares this instance with another <see cref="Dimensions"/> instance and returns a value indicating whether they are equal.
+        /// </summary>
+        /// <param name="other"></param>
+        /// <returns></returns>
+        public bool Equals(Dimensions other)
+        {
+            return Hash == other.Hash;
+        }
+
+        internal int GetComplexity()
+        {
+            int timeComplexity = sbyte.IsNegative(Time) ? -Time + 1 : Time;
+            int lengthComplexity = sbyte.IsNegative(Length) ? -Length + 1 : Length;
+            int massComplexity = sbyte.IsNegative(Mass) ? -Mass + 1 : Mass;
+            int electricCurrentComplexity = sbyte.IsNegative(ElectricCurrent) ? -ElectricCurrent + 1 : ElectricCurrent;
+            int temperatureComplexity = sbyte.IsNegative(Temperature) ? -Temperature + 1 : Temperature;
+            int amountOfSubstanceComplexity = sbyte.IsNegative(AmountOfSubstance) ? -AmountOfSubstance + 1 : AmountOfSubstance;
+            int luminousIntensityComplexity = sbyte.IsNegative(LuminousIntensity) ? -LuminousIntensity + 1 : LuminousIntensity;
+            int otherComplexity = sbyte.IsNegative(Other) ? -Other + 1 : Other;
+
+            return timeComplexity + lengthComplexity + massComplexity + electricCurrentComplexity + temperatureComplexity + amountOfSubstanceComplexity + luminousIntensityComplexity + otherComplexity;
+        }
     }
 }

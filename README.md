@@ -200,7 +200,7 @@ LengthUnit namedUnit = LengthUnit.Parse("kilometer");
 
 ```
 
-Unit and quantity parsing accepts the default English names of declared units, their metric-prefixed variants, and registered custom units. Names are compared case-sensitively using the supplied `CultureInfo` (or the current culture when none is supplied). Declared units and their metric-prefixed variants take precedence over custom names; if custom names match each other, the unit with the first abbreviation in ordinal order is selected.
+Unit and quantity parsing accepts the abbreviations and default English names of declared units, their metric-prefixed variants, and registered custom units. Custom units can also be used as components of composite units (e.g. `"myunit·s⁻¹"`). Names are compared case-sensitively using the supplied `CultureInfo` (or the current culture when none is supplied). Declared units and their metric-prefixed variants take precedence over custom units, and a custom abbreviation takes precedence over a custom name; if custom names match each other, the unit with the first abbreviation in ordinal order is selected.
 
 Plurals, spelling variants, localized names, and general composite-name expressions are not guaranteed to parse. Use abbreviations for reliable interchange; formatting a unit with `n` is intended for display and does not guarantee a parse round trip.
 

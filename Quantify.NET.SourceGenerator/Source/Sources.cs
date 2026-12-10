@@ -1346,7 +1346,7 @@ namespace #{NAMESPACE}#
                                            /// <summary>
                                            /// Priority used to pick this quantity when parsed input matches multiple quantities with the same dimensions. Higher values are preferred.
                                            /// </summary>
-                                           public int ParsePriority { get; }
+                                           internal int ParsePriority { get; }
                                        
                                            /// <summary>
                                            /// Creates a new quantity with the specified backing value type

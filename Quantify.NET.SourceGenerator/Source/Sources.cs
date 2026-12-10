@@ -375,6 +375,32 @@ namespace #{NAMESPACE}#
             return self.Value;
         }
 
+        /// <inheritdoc />
+        public static bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit)
+        {
+            if(#{QUANTITY_UNIT}#.TryParse(s, provider, out var u))
+            {
+                unit = u;
+                return true;
+            }
+
+            unit = null;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public static bool TryParse<TOtherValue>(string s, IFormatProvider? provider, out IQuantity<TOtherValue>? quantity) where TOtherValue : struct, IFloatingPoint<TOtherValue>, IPowerFunctions<TOtherValue>
+        {
+            if(#{QUANTITY_NAME}#<TOtherValue>.TryParse(s, provider, out var q))
+            {
+                quantity = q;
+                return true;
+            }
+
+            quantity = null;
+            return false;
+        }
+
         #{GENERIC_QUANTITY_METHODS}#
     }
 }
@@ -1325,6 +1351,24 @@ namespace #{NAMESPACE}#
                                            /// Gets a list of all units for this quantity
                                            /// </summary>
                                            public abstract IEnumerable<IUnit> EnumerateUnits();
+
+                                           /// <summary>
+                                           /// Tries to parse to a unit of the given quantity from the given string representation.
+                                           /// </summary>
+                                           /// <param name="s">The string representation of the unit.</param>
+                                           /// <param name="provider">An optional format provider.</param>
+                                           /// <param name="unit">The parsed unit, if successful.</param>
+                                           /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
+                                           public abstract bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit);
+
+                                           /// <summary>
+                                           /// Tries to parse a unit of the given quantity from the given string representation.
+                                           /// </summary>
+                                           /// <param name="s">The string representation of the unit.</param>
+                                           /// <param name="provider">An optional format provider.</param>
+                                           /// <param name="unit">The parsed unit, if successful.</param>
+                                           /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
+                                           public abstract bool TryParse<TValue>(string s, IFormatProvider? provider, out IQuantity<TValue>? quantity) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>;
                                        }
                                        
                                        internal class Quantity<TQuantity> : Quantity where TQuantity : IQuantity
@@ -1351,6 +1395,18 @@ namespace #{NAMESPACE}#
                                            public override IEnumerable<IUnit> EnumerateUnits()
                                            {
                                                return TQuantity.EnumerateUnits();
+                                           }
+
+                                           /// <inheritdoc/>
+                                           public override bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit)
+                                           {
+                                               return TQuantity.TryParseUnit(s, provider, out unit);
+                                           }
+
+                                           /// <inheritdoc/>
+                                           public override bool TryParse<TValue>(string s, IFormatProvider? provider, out IQuantity<TValue>? quantity)
+                                           {
+                                               return TQuantity.TryParse(s, provider, out quantity);
                                            }
                                        }
                               """);

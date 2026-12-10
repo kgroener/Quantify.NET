@@ -235,6 +235,51 @@ namespace Quantify.NET.Tests.Parsing
         }
 
         [Test]
+        public void Unit_AbbreviationParsing_RecognizesRegisteredCustomUnitAndQuantity()
+        {
+            var abbreviation = $"custom{Guid.NewGuid():N}";
+            var custom = LengthUnit.CreateCustomUnit(abbreviation, $"custom unit {Guid.NewGuid():N}", 2);
+
+            var parsed = LengthUnit.TryParse(abbreviation.AsSpan(), CultureInfo.InvariantCulture, out var unit);
+            var quantity = Length.Parse($"3 {abbreviation}", CultureInfo.InvariantCulture);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(parsed, Is.True);
+                Assert.That(unit, Is.SameAs(custom));
+                Assert.That(quantity.Unit, Is.SameAs(custom));
+                Assert.That(quantity.Value, Is.EqualTo(3));
+            });
+        }
+
+        [Test]
+        public void Unit_AbbreviationParsing_RecognizesCompositeWithCustomComponent()
+        {
+            var custom = LengthUnit.CreateCustomUnit($"custom{Guid.NewGuid():N}", $"custom unit {Guid.NewGuid():N}", 2);
+            var expected = VelocityUnit.CreateFrom(custom, TimeUnit.Second);
+
+            var parsed = VelocityUnit.TryParse(expected.Abbreviation.AsSpan(), CultureInfo.InvariantCulture, out var result);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(parsed, Is.True);
+                Assert.That(result, Is.SameAs(expected));
+            });
+        }
+
+        [Test]
+        public void Unit_AbbreviationParsing_PrefersCustomAbbreviationOverCustomName()
+        {
+            var id = Guid.NewGuid().ToString("N");
+            var byAbbreviation = LengthUnit.CreateCustomUnit($"b{id}", $"first {id}", 2);
+            LengthUnit.CreateCustomUnit($"a{id}", $"b{id}", 3);
+
+            var result = LengthUnit.Parse($"b{id}", CultureInfo.InvariantCulture);
+
+            Assert.That(result, Is.SameAs(byAbbreviation));
+        }
+
+        [Test]
         public void Unit_NameParsing_UsesOrdinalAbbreviationOrderForCustomNameCollisions()
         {
             var id = Guid.NewGuid().ToString("N");

@@ -142,6 +142,22 @@ namespace Quantify.NET.Tests.Units
             Assert.That(unit.Abbreviation, Is.EqualTo("cm²·kgf⁻¹"));
         }
 
+        // Regression: the foot alias "'" was not recognized as part of a unit when decomposing composite abbreviations
+        [Test]
+        public void Pressure_AllUnitsIncludingAliases_ToCompressibility_RoundTripsThroughParse()
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var pressure in PressureUnit.Units)
+                {
+                    var unit = CompressibilityUnit.CreateFrom(pressure);
+
+                    Assert.That(CompressibilityUnit.TryParse(unit.Abbreviation, CultureInfo.InvariantCulture, out var parsed), Is.True, unit.Abbreviation);
+                    Assert.That(parsed, Is.EqualTo(unit), unit.Abbreviation);
+                }
+            });
+        }
+
         [Test]
         public void Pressure_FootOfMercury_ToInchOfMercury_ConvertsCorrectly()
         {

@@ -38,6 +38,9 @@ namespace Quantify.NET.Tests.Units
             yield return Case("C/cm²", () => ElectricDisplacementFieldUnit.CreateFrom(ElectricChargeUnit.Coulomb, SquareCentimeter));
             yield return Case("g/cm²", () => AreaDensityUnit.CreateFrom(MassUnit.Gram, SquareCentimeter));
             yield return Case("cd·sr/cm²", () => IlluminanceUnit.CreateFrom(LuminousIntensityUnit.Candela, SolidAngleUnit.Steradian, SquareCentimeter));
+            yield return Case("lm/m²", () => IlluminanceUnit.CreateFrom(LuminousFluxUnit.Lumen, SquareMeter));
+            yield return Case("lm/cm²", () => IlluminanceUnit.CreateFrom(LuminousFluxUnit.Lumen, SquareCentimeter));
+            yield return Case("lm/in²", () => IlluminanceUnit.CreateFrom(LuminousFluxUnit.Lumen, SquareInch));
             yield return Case("cm²/gf", () => CompressibilityUnit.CreateFrom(SquareCentimeter, ForceUnit.GramForce));
             yield return Case("g/cm³", () => DensityUnit.CreateFrom(MassUnit.Gram, CubicCentimeter));
             yield return Case("lb/ft³", () => DensityUnit.CreateFrom(MassUnit.Pound, CubicFoot));

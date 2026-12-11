@@ -1297,16 +1297,26 @@ namespace Quantify.NET.Quantities.Units.Base
                 matchIndex++;
             }
 
-            if (validCompositions.Count != 1)
+            if (validCompositions.Count == 0)
             {
                 unit = null;
                 components = null;
                 return false;
             }
 
-            KeyValuePair<UnitComposition<TUnit>, Dictionary<int, IUnit>> result = validCompositions.Single();
-            components = result.Value.Values.ToArray();
-            var createdUnit = result.Key.Create(components);
+            TUnit createdUnit;
+            if (validCompositions.Count == 1)
+            {
+                KeyValuePair<UnitComposition<TUnit>, Dictionary<int, IUnit>> result = validCompositions.Single();
+                components = result.Value.Values.ToArray();
+                createdUnit = result.Key.Create(components);
+            }
+            else if (!TryResolveAmbiguousCompositions(validCompositions, unitBuilder.ToString(), out components, out createdUnit!))
+            {
+                unit = null;
+                components = null;
+                return false;
+            }
 
             if (createdUnit.Abbreviation != unitBuilder.ToString())
             {
@@ -1317,6 +1327,48 @@ namespace Quantify.NET.Quantities.Units.Base
             unit = UnitsByAbbreviation.GetOrAdd(createdUnit.Abbreviation, createdUnit);
             ParsedComposites[abbreviation] = (unit, components);
             return true;
+        }
+
+        /// <summary>
+        /// Resolves the case where multiple compositions match the same abbreviation, e.g. cd·sr·m⁻² matches both
+        /// (luminous intensity, solid angle, length) and (luminous flux, length) because cd·sr is a luminous flux unit.
+        /// This is only valid when all matching compositions create the same unit; the most granular decomposition is then used.
+        /// </summary>
+        private static bool TryResolveAmbiguousCompositions(
+            Dictionary<UnitComposition<TUnit>, Dictionary<int, IUnit>> validCompositions,
+            string expectedAbbreviation,
+            [NotNullWhen(true)] out IUnit[]? components,
+            [NotNullWhen(true)] out TUnit? unit)
+        {
+            components = null;
+            unit = null;
+
+            foreach (var composition in validCompositions
+                .Where(c => c.Value.Count == c.Key.Components.Length)
+                .OrderByDescending(c => c.Key.Components.Length))
+            {
+                var candidateComponents = composition.Value.Values.ToArray();
+                var candidate = composition.Key.Create(candidateComponents);
+
+                if (candidate.Abbreviation != expectedAbbreviation)
+                {
+                    continue;
+                }
+
+                if (unit is null)
+                {
+                    unit = candidate;
+                    components = candidateComponents;
+                }
+                else if (!unit.Equals(candidate))
+                {
+                    components = null;
+                    unit = null;
+                    return false;
+                }
+            }
+
+            return unit is not null;
         }
 
         /// <summary>

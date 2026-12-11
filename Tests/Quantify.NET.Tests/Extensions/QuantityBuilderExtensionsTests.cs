@@ -79,6 +79,22 @@ namespace Quantify.NET.Tests.Extensions
         }
 
         [Test]
+        public void DeclaredWattHour_AndComposedWattHour_CreateDistinctEnergyUnits()
+        {
+            Energy declared = 100d.Kilo.WattHour;
+            Energy composed = 100d.Kilo.Watt.Hour;
+            Energy<double> genericDeclared = 100d.WattHour;
+            Energy<double> genericComposed = 100d.Watt.Hour;
+
+            Assert.That(declared.Unit, Is.SameAs(EnergyUnit.Kilo.WattHour));
+            Assert.That(composed.Unit, Is.EqualTo(EnergyUnit.Kilo.Watt.Hour));
+            Assert.That(genericDeclared.Unit, Is.SameAs(EnergyUnit.WattHour));
+            Assert.That(genericComposed.Unit, Is.EqualTo(EnergyUnit.Watt.Hour));
+            Assert.That(declared.Value, Is.EqualTo(100d));
+            Assert.That(composed.ConvertTo(declared.Unit).Value, Is.EqualTo(100d));
+        }
+
+        [Test]
         public void PrefixedGramRoot_CreatesPrefixedQuantities()
         {
             Force<double> force = 100d.Kilo.Gram.Meter.Per.Second.Squared;

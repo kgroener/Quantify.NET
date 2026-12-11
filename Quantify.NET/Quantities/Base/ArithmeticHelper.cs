@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
@@ -117,6 +118,28 @@ namespace Quantify.NET.Quantities.Base
         }
 
         private static bool IsComposed(string abbreviation) => abbreviation.IndexOf('·') >= 0 || abbreviation.IndexOf('⁻') >= 0;
+
+        /// <summary>
+        /// Gets the energy unit for the product of a power and a time unit, e.g. kW × h = kWh, W × s = J or hp × h = hp·h.
+        /// Returns false for composed (e.g. J/s) or non-linear (e.g. dBm) units, which can not be combined into a single energy unit.
+        /// </summary>
+        public static bool TryGetEnergyUnit(PowerUnit power, TimeUnit time, [NotNullWhen(true)] out EnergyUnit? energy)
+        {
+            if (IsComposedOrNonLinear(power) || IsComposedOrNonLinear(time))
+            {
+                energy = null;
+                return false;
+            }
+
+            energy = EnergyUnit.CreateFrom(power, time).Simplify();
+            return true;
+        }
+
+        private static bool IsComposedOrNonLinear<TUnit>(TUnit unit)
+            where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
+        {
+            return IsComposed(unit.Abbreviation) || unit.Abbreviation.IndexOf('/') >= 0 || !unit.IsLinearConversion(TUnit.BaseUnit);
+        }
 
         private static bool IsSameFactor(double a, double b) => Math.Abs(a - b) <= 1e-12 * Math.Abs(b);
 

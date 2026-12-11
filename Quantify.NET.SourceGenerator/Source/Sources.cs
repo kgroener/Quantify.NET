@@ -799,14 +799,16 @@ namespace #{NAMESPACE}#
 
         private sealed class QuantityBuilderNode
         {
-            public QuantityBuilderNode(string name, string className)
+            public QuantityBuilderNode(string name, string[] path)
             {
                 Name = name;
-                ClassName = className;
+                Path = path;
+                ClassName = string.Concat(path) + "Builder";
             }
 
             public string Name { get; }
-            public string ClassName { get; }
+            public string[] Path { get; }
+            public string ClassName { get; set; }
             public Dictionary<string, QuantityBuilderNode> Children { get; } = new(StringComparer.Ordinal);
             public List<(QuantityToGenerate Quantity, QuantityBuilderPath Path)> Terminals { get; } = [];
             public bool SupportsPrefix => Terminals.Any(static t => t.Path.PrefixedUnitExpressionFormat is not null) || Children.Values.Any(static c => c.SupportsPrefix);
@@ -820,14 +822,13 @@ namespace #{NAMESPACE}#
                 foreach (QuantityBuilderPath path in quantity.BuilderPaths)
                 {
                     QuantityBuilderNode? node = null;
-                    var className = new StringBuilder();
-                    foreach (string segment in path.Segments)
+                    for (int i = 0; i < path.Segments.Length; i++)
                     {
-                        className.Append(segment);
+                        string segment = path.Segments[i];
                         Dictionary<string, QuantityBuilderNode> nodes = node?.Children ?? roots;
                         if (!nodes.TryGetValue(segment, out QuantityBuilderNode? next))
                         {
-                            next = new QuantityBuilderNode(segment, className + "Builder");
+                            next = new QuantityBuilderNode(segment, path.Segments.Take(i + 1).ToArray());
                             nodes.Add(segment, next);
                         }
 
@@ -842,6 +843,8 @@ namespace #{NAMESPACE}#
             {
                 return null;
             }
+
+            AssignUniqueClassNames(roots.Values);
 
             var source = new StringBuilder();
             source.AppendLine("#nullable enable");
@@ -907,6 +910,45 @@ namespace #{NAMESPACE}#
             source.AppendLine("    }");
             source.AppendLine("}");
             return source.ToString();
+        }
+
+        /// <summary>
+        /// Concatenated segment names can collide, e.g. the declared unit WattHour and the composed path Watt.Hour.
+        /// Shorter paths keep the concatenated name, longer colliding paths get their segments separated by underscores.
+        /// </summary>
+        private static void AssignUniqueClassNames(IEnumerable<QuantityBuilderNode> roots)
+        {
+            var nodes = new List<QuantityBuilderNode>();
+            var pending = new Stack<QuantityBuilderNode>(roots);
+            while (pending.Count > 0)
+            {
+                QuantityBuilderNode node = pending.Pop();
+                nodes.Add(node);
+                foreach (QuantityBuilderNode child in node.Children.Values)
+                {
+                    pending.Push(child);
+                }
+            }
+
+            var usedNames = new HashSet<string>(StringComparer.Ordinal) { "PrefixBuilder" };
+            foreach (QuantityBuilderNode node in nodes
+                         .OrderBy(static n => n.Path.Length)
+                         .ThenBy(static n => string.Join(".", n.Path), StringComparer.Ordinal))
+            {
+                if (usedNames.Add(node.ClassName))
+                {
+                    continue;
+                }
+
+                string separatedName = string.Join("_", node.Path) + "Builder";
+                string className = separatedName;
+                for (int suffix = 2; !usedNames.Add(className); suffix++)
+                {
+                    className = separatedName + suffix;
+                }
+
+                node.ClassName = className;
+            }
         }
 
         private static void AppendQuantityBuilderNode(StringBuilder source, QuantityBuilderNode node)

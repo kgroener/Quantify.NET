@@ -38,6 +38,8 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static CompositeActionUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
         /// <inheritdoc />
+        public static CompositeActionUnitBuilder WattHour { get; } = EnergyUnit.WattHour;
+        /// <inheritdoc />
         public static CompositeActionUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
         /// <inheritdoc />
         public static CompositeActionUnitBuilder Joule { get; } = EnergyUnit.Joule;
@@ -202,17 +204,19 @@ namespace Quantify.NET.Quantities.Units
             /// <inheritdoc />
             public CompositeActionUnitBuilder Erg => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
             /// <inheritdoc />
-            public CompositeActionUnitBuilder Foe => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder Foe => EnergyUnit.Foe.GetPrefixedUnit(_prefix);
             /// <inheritdoc />
-            public CompositeActionUnitBuilder FootPound => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder FootPound => EnergyUnit.FootPound.GetPrefixedUnit(_prefix);
             /// <inheritdoc />
-            public CompositeActionUnitBuilder Btu => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder Btu => EnergyUnit.Btu.GetPrefixedUnit(_prefix);
             /// <inheritdoc />
-            public CompositeActionUnitBuilder Calorie => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
             /// <inheritdoc />
-            public CompositeActionUnitBuilder ElectronVolt => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder WattHour => EnergyUnit.WattHour.GetPrefixedUnit(_prefix);
             /// <inheritdoc />
-            public CompositeActionUnitBuilder Joule => EnergyUnit.Erg.GetPrefixedUnit(_prefix);
+            public CompositeActionUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeActionUnitBuilder Joule => EnergyUnit.Joule.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc />
             public CompositeActionUnitFromMassBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);

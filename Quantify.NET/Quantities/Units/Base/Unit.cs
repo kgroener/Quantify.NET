@@ -1331,8 +1331,11 @@ namespace Quantify.NET.Quantities.Units.Base
 
         /// <summary>
         /// Resolves the case where multiple compositions match the same abbreviation, e.g. cd·sr·m⁻² matches both
-        /// (luminous intensity, solid angle, length) and (luminous flux, length) because cd·sr is a luminous flux unit.
-        /// This is only valid when all matching compositions create the same unit; the most granular decomposition is then used.
+        /// (luminous intensity, solid angle, length) and (luminous flux, length) because cd·sr is a luminous flux unit,
+        /// and hp·h matches both (power, time) as horsepower hour and (force, length) as hectopond hand.
+        /// The most granular composition is preferred, followed by declaration order, consistent with the generated
+        /// composite parsing. Only the preferred candidate is created, because composed units are interned by abbreviation
+        /// and creating a less plausible interpretation first would claim the abbreviation.
         /// </summary>
         private static bool TryResolveAmbiguousCompositions(
             Dictionary<UnitComposition<TUnit>, Dictionary<int, IUnit>> validCompositions,
@@ -1340,35 +1343,26 @@ namespace Quantify.NET.Quantities.Units.Base
             [NotNullWhen(true)] out IUnit[]? components,
             [NotNullWhen(true)] out TUnit? unit)
         {
-            components = null;
-            unit = null;
-
-            foreach (var composition in validCompositions
+            // OrderByDescending is stable, so compositions with equal granularity keep their declaration order
+            var candidates = validCompositions
                 .Where(c => c.Value.Count == c.Key.Components.Length)
-                .OrderByDescending(c => c.Key.Components.Length))
+                .OrderByDescending(c => c.Key.Components.Length);
+
+            foreach (var (composition, parsedComponents) in candidates)
             {
-                var candidateComponents = composition.Value.Values.ToArray();
-                var candidate = composition.Key.Create(candidateComponents);
-
-                if (candidate.Abbreviation != expectedAbbreviation)
+                var candidateComponents = parsedComponents.Values.ToArray();
+                var candidate = composition.Create(candidateComponents);
+                if (candidate.Abbreviation == expectedAbbreviation)
                 {
-                    continue;
-                }
-
-                if (unit is null)
-                {
-                    unit = candidate;
                     components = candidateComponents;
-                }
-                else if (!unit.Equals(candidate))
-                {
-                    components = null;
-                    unit = null;
-                    return false;
+                    unit = candidate;
+                    return true;
                 }
             }
 
-            return unit is not null;
+            components = null;
+            unit = null;
+            return false;
         }
 
         /// <summary>

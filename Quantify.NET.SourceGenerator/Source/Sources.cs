@@ -1170,7 +1170,7 @@ namespace #{NAMESPACE}#
                 foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
                 {
                     var aliasAbbreviation = Escape(abbreviation);
-                    string aliasName = name != null ? $"\"{name}\"" : "null";
+                    string aliasName = name != null ? Escape(name) : "null";
                     AppendUnit($"{u}.GetAlias({aliasAbbreviation}, {aliasName})", abbreviation, name);
 
                     // Aliases without a name share the name of the aliased unit
@@ -1182,7 +1182,6 @@ namespace #{NAMESPACE}#
 
                 unitsStringBuilder.AppendLine().Append("                ");
 
-                string? Escape(string? str) => SymbolDisplay.FormatLiteral(str ?? string.Empty, quote: true);
             }
 
             var compositionGroups = unit.Compositions.Where(c => !c.Contains("None")).GroupBy(c => c.Length).ToArray();
@@ -1235,7 +1234,7 @@ namespace #{NAMESPACE}#
             void AppendKey(string expression, string key)
             {
                 // Units carrying their own name parts (e.g. binary prefixed units) never reach this lookup
-                declaredUnitKeys.AppendLine($"if (ReferenceEquals(unit, {expression})) return \"{key}\";").Append("            ");
+                declaredUnitKeys.AppendLine($"if (ReferenceEquals(unit, {expression})) return {Escape(key)};").Append("            ");
             }
 
             void AppendUnit(string expression, string? abbreviation, string? name)
@@ -1251,9 +1250,9 @@ namespace #{NAMESPACE}#
                 declaredUnitParser.AppendLine($"result = {expression};").Append("                ");
                 declaredUnitParser.AppendLine("return true;").Append("            ");
                 declaredUnitParser.AppendLine("}").Append("            ");
-
-                string? Escape(string? str) => SymbolDisplay.FormatLiteral(str ?? string.Empty, quote: true);
             }
+
+            string Escape(string? str) => SymbolDisplay.FormatLiteral(str ?? string.Empty, quote: true);
 
             var source = builder
                 .Replace("#{NAMESPACE}#", unit.Namespace!)

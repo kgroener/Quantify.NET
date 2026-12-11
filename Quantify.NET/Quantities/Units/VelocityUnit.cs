@@ -77,12 +77,14 @@ namespace Quantify.NET.Quantities.Units
 
         static VelocityUnit[] IUnitMetadata<VelocityUnit>.GetDeclaredUnits()
         {
-            return [MilesPerHour];
+            return [Knot, MilesPerHour];
         }
 
         static string? IUnitMetadata<VelocityUnit>.GetDeclaredUnitKey(VelocityUnit unit)
         {
-            return ReferenceEquals(unit, MilesPerHour) ? "VelocityUnit.MilesPerHour" : null;
+            if (ReferenceEquals(unit, Knot)) return "VelocityUnit.Knot";
+            if (ReferenceEquals(unit, MilesPerHour)) return "VelocityUnit.MilesPerHour";
+            return null;
         }
 
         /// <inheritdoc />

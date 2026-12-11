@@ -90,10 +90,10 @@ namespace Quantify.NET.Quantities.Units
         public static PressureUnit InchWater { get; } = new("inH₂O", "inch of water", 249.08890833333334, false);
 
         /// <summary>
-        /// The inch of mercury is a unit of pressure equal to 3,386.3886666666667 pascals.
+        /// The inch of mercury is a unit of pressure equal to 3,386.388640341 pascals.
         /// </summary>
         [UnitAlias("\"Hg")]
-        public static PressureUnit InchMercury { get; } = new("inHg", "inch of mercury", 3386.3886666666667, false);
+        public static PressureUnit InchMercury { get; } = new("inHg", "inch of mercury", 3386.388640341, false);
 
         /// <summary>
         /// The foot of water is a unit of pressure equal to 2,989.0669 pascals.

@@ -141,5 +141,13 @@ namespace Quantify.NET.Tests.Units
 
             Assert.That(unit.Abbreviation, Is.EqualTo("cm²·kgf⁻¹"));
         }
+
+        [Test]
+        public void Pressure_FootOfMercury_ToInchOfMercury_ConvertsCorrectly()
+        {
+            var footOfMercury = new Pressure(1, PressureUnit.FootMercury);
+            var inInches = footOfMercury.ConvertTo(PressureUnit.InchMercury);
+            Assert.That(inInches.Value, Is.EqualTo(12).Within(1).Ulps);
+        }
     }
 }

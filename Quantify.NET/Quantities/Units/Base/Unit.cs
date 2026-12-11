@@ -1665,8 +1665,28 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
+            // Engineering notation where everything after the solidus is the denominator, e.g. "W/m·K" for W/(m·K).
+            // Only tried when the strict left-to-right reading (W·K/m) is not a valid unit of this type.
+            var grouped = NormalizeAsciiNotation(unitText, groupDenominator: true);
+            if (grouped is not null && grouped != normalized && TryGetComponents(grouped, out _, out unit))
+            {
+                return true;
+            }
+
             var microNormalized = NormalizeAsciiNotation(unitText, replaceAsciiMicro: true);
-            return microNormalized is not null && microNormalized != normalized && TryGetComponents(microNormalized, out _, out unit);
+            if (microNormalized is not null && microNormalized != normalized && TryGetComponents(microNormalized, out _, out unit))
+            {
+                return true;
+            }
+
+            var microGrouped = NormalizeAsciiNotation(unitText, replaceAsciiMicro: true, groupDenominator: true);
+            if (microGrouped is not null && microGrouped != grouped && microGrouped != microNormalized && TryGetComponents(microGrouped, out _, out unit))
+            {
+                return true;
+            }
+
+            unit = null;
+            return false;
         }
 
         private static bool TryFindKnownUnit(ReadOnlySpan<char> s, CompareInfo compareInfo, bool matchName, [MaybeNullWhen(false)] out TUnit unit)
@@ -1708,15 +1728,22 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "m.s-2", "1/s", "m2") to the canonical notation (e.g. "m·s⁻²").
+        /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "m.s-2", "1/s", "m2", "kg/(m.s^2)") to the canonical notation (e.g. "m·s⁻²").
+        /// When <paramref name="groupDenominator"/> is set, all terms following a solidus are part of the denominator,
+        /// e.g. "W/m.K" becomes "W·m⁻¹·K⁻¹" instead of "W·m⁻¹·K".
         /// Returns null if the input cannot be tokenized.
         /// </summary>
-        private static string? NormalizeAsciiNotation(string s, bool replaceAsciiMicro = false)
+        private static string? NormalizeAsciiNotation(string s, bool replaceAsciiMicro = false, bool groupDenominator = false)
         {
-            var input = new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
+            var input = ExpandParentheses(new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
                 .Replace('*', UnitFormatter.Separator)
                 .Replace('.', UnitFormatter.Separator)
-                .Replace('×', UnitFormatter.Separator);
+                .Replace('×', UnitFormatter.Separator));
+
+            if (input is null)
+            {
+                return null;
+            }
 
             if (input.StartsWith("1/", StringComparison.Ordinal))
             {
@@ -1725,6 +1752,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             var builder = new StringBuilder();
             var position = 0;
+            var inDenominator = false;
             foreach (Match match in Regexes.AsciiUnitTokenRegex.Matches(input))
             {
                 if (match.Length == 0)
@@ -1740,6 +1768,11 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
 
                 if (match.Groups["OPERATOR"].Value == "/")
+                {
+                    power *= -1;
+                    inDenominator = true;
+                }
+                else if (groupDenominator && inDenominator)
                 {
                     power *= -1;
                 }
@@ -1765,6 +1798,61 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             return position == input.Length && builder.Length > 0 ? builder.ToString() : null;
+        }
+
+        /// <summary>
+        /// Removes the parentheses of groups that start the unit or follow an operator, distributing a preceding solidus
+        /// over the group, e.g. "W/(m·K)" becomes "W/m/K" and "(kg·m)/s" becomes "kg·m/s".
+        /// Returns null for unbalanced, nested, empty or exponentiated groups; other parentheses are left untouched.
+        /// </summary>
+        private static string? ExpandParentheses(string input)
+        {
+            if (input.IndexOf('(') < 0)
+            {
+                return input;
+            }
+
+            var builder = new StringBuilder(input.Length);
+            var i = 0;
+            while (i < input.Length)
+            {
+                var c = input[i];
+                if (c == '(' && (i == 0 || input[i - 1] is '/' or UnitFormatter.Separator))
+                {
+                    var close = input.IndexOf(')', i + 1);
+                    if (close < 0)
+                    {
+                        return null;
+                    }
+
+                    var group = input[(i + 1)..close];
+                    var next = close + 1;
+                    if (group.Length == 0 || group.Contains('(') || (next < input.Length && input[next] is not ('/' or UnitFormatter.Separator)))
+                    {
+                        return null;
+                    }
+
+                    if (i > 0 && input[i - 1] == '/')
+                    {
+                        // a/(b·c/d) = a/b/c·d
+                        group = new string(group.Select(g => g switch
+                        {
+                            UnitFormatter.Separator => '/',
+                            '/' => UnitFormatter.Separator,
+                            _ => g
+                        }).ToArray());
+                    }
+
+                    builder.Append(group);
+                    i = next;
+                    continue;
+                }
+
+                builder.Append(c);
+                i++;
+            }
+
+            return builder.ToString();
         }
 
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit, TUnit[] baseUnits)

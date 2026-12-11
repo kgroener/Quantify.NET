@@ -57,7 +57,7 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}⁻³·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(
                     abbreviation,
-                    abr => UnitName.Of(component1).Per(component2, 3).Per(component3).Build(unitName => new ReactionRateUnit(
+                    abr => UnitName.Of(component1).Per(component2, 3).And(component3).Build(unitName => new ReactionRateUnit(
                         abr,
                         unitName,
                         component1.FactorToBase / (component2.FactorToBase * component2.FactorToBase * component2.FactorToBase * component3.FactorToBase),

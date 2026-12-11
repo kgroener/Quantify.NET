@@ -117,7 +117,7 @@ namespace Quantify.NET.Quantities.Units
                 return GetOrAdd(abbreviation,
                     abr =>
                     {
-                        return UnitName.Of(component1).And(component2, 2).Per(component3, 2).Per(component4).Build(unitName => new MagneticFluxUnit(
+                        return UnitName.Of(component1).And(component2, 2).Per(component3, 2).And(component4).Build(unitName => new MagneticFluxUnit(
                             abr,
                             unitName,
                             component1.FactorToBase * component2.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase),

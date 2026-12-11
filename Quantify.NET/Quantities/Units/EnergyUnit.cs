@@ -8,6 +8,7 @@ using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using static Quantify.NET.Quantities.Units.ForceUnit;
 using static Quantify.NET.Quantities.Units.MassUnit;
+using static Quantify.NET.Quantities.Units.PowerUnit;
 
 using CompositeEnergyUnitFromForceUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.CompositeUnitBuilder<
     Quantify.NET.Quantities.Units.ForceUnit,
@@ -33,6 +34,10 @@ using CompositeEnergyUnitBuilder = Quantify.NET.Quantities.Units.LengthUnit.Comp
                 Quantify.NET.Quantities.Units.TimeUnit,
                 Quantify.NET.Quantities.Units.EnergyUnit>>>>>;
 
+using CompositeEnergyUnitBuilderFromPower = Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
+        Quantify.NET.Quantities.Units.PowerUnit,
+        Quantify.NET.Quantities.Units.EnergyUnit>;
+
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
@@ -40,8 +45,11 @@ namespace Quantify.NET.Quantities.Units
     /// </summary>
     [GeneratedUnit]
     public sealed partial record EnergyUnit :
-                                      ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeEnergyUnitBuilder>,
-                                      ICompositeUnit<ForceUnit, LengthUnit>, IStaticForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
+        ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, IStaticMassUnits<CompositeEnergyUnitBuilder>,
+        // (Power, Time) is declared before (Force, Length): composite parsing tries compositions in declaration order,
+        // so ambiguous abbreviations such as hp·h and hp·m resolve to horsepower hour/minute instead of hectopond hand/meter.
+        ICompositeUnit<PowerUnit, TimeUnit>, IStaticPowerUnits<CompositeEnergyUnitBuilderFromPower>,
+        ICompositeUnit<ForceUnit, LengthUnit>, IStaticForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
     {
         /// <inheritdoc />
         public static CompositeEnergyUnitBuilder Gram { get; } = MassUnit.Gram;
@@ -70,12 +78,31 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static CompositeEnergyUnitFromForceUnitBuilder TonForce { get; } = ForceUnit.TonForce;
 
+        // Expression-bodied to avoid a circular static initialization with PowerUnit, which references EnergyUnit in its own builders
+        /// <inheritdoc />
+        public static CompositeEnergyUnitBuilderFromPower Watt => PowerUnit.Watt;
+
+        /// <inheritdoc />
+        public static CompositeEnergyUnitBuilderFromPower ElectricHorsepower => PowerUnit.ElectricHorsepower;
+
+        /// <inheritdoc />
+        public static CompositeEnergyUnitBuilderFromPower Horsepower => PowerUnit.Horsepower;
+
+        /// <inheritdoc />
+        public static CompositeEnergyUnitBuilderFromPower MetricHorsepower => PowerUnit.MetricHorsepower;
+
         /// <summary>
         ///    The British thermal unit (Btu) is a traditional unit of heat energy equal to about 1055.05585 joules.
         /// </summary>
         [UnitAlias("BTU")]
         [Prefixable]
         public static EnergyUnit Btu { get; } = new("Btu", "British thermal unit", new Rational128(21101117, 20000), true);
+
+        /// <summary>
+        /// The watt-hour (Wh) is a unit of energy equal to the energy transferred or expended when one watt of power is applied for one hour. It is equivalent to 3600 joules.
+        /// </summary>
+        [Prefixable]
+        public static EnergyUnit WattHour { get; } = new("Wh", "watt-hour", new Rational128(3600, 1), true);
 
         /// <summary>
         ///   The calorie is a unit of energy, equal to approximately 4.184 joules.
@@ -162,7 +189,7 @@ namespace Quantify.NET.Quantities.Units
             return TryGetComponents<MassUnit, LengthUnit, TimeUnit>(out unit1, out unit2, out unit3);
         }
 
-        
+
 
         /// <summary>
         /// Creates a new instance of <see cref="EnergyUnit"/> from the given mass, length and time units.
@@ -197,19 +224,61 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(force, length, static (forceUnit, lengthUnit) =>
             {
                 var abbreviation = $"{forceUnit.Abbreviation}·{lengthUnit.Abbreviation}";
+                var factor = forceUnit.FactorToBase * lengthUnit.FactorToBase;
+
+                // Can share its abbreviation with a power-time unit, e.g. hp·h is both hectopond hand and horsepower hour
                 return GetOrAdd(
                     abbreviation,
+                    factor,
                     abr => UnitName.Of(forceUnit).And(lengthUnit).Build(unitName => new EnergyUnit(
                         abr,
                         unitName,
-                        forceUnit.FactorToBase * lengthUnit.FactorToBase,
+                        factor,
                         false)));
             });
         }
 
+        /// <summary>
+        /// Creates a new instance of <see cref="EnergyUnit"/> from the given power and time units.
+        /// </summary>
+        /// <param name="power"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
+        public static EnergyUnit CreateFrom(PowerUnit power, TimeUnit time)
+        {
+            return GetOrAddComposite(power, time, static (powerUnit, timeUnit) =>
+            {
+                var abbreviation = $"{powerUnit.Abbreviation}·{timeUnit.Abbreviation}";
+                var factor = powerUnit.FactorToBase * timeUnit.FactorToBase;
+
+                // Can share its abbreviation with a force-length unit, e.g. hp·h is both horsepower hour and hectopond hand
+                return GetOrAdd(
+                    abbreviation,
+                    factor,
+                    abr => UnitName.Of(powerUnit).And(timeUnit).Build(unitName => new EnergyUnit(
+                        abr,
+                        unitName,
+                        factor,
+                        false)));
+            });
+        }
+
+        /// <inheritdoc />
+        static ICompositeUnit<PowerUnit, TimeUnit> ICompositeUnit<PowerUnit, TimeUnit>.CreateFrom(PowerUnit unit1, TimeUnit unit2)
+        {
+            return CreateFrom(unit1, unit2);
+        }
+
+        /// <inheritdoc />
+        public bool TryGetComponents([NotNullWhen(true)] out PowerUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2)
+        {
+            return TryGetComponents<PowerUnit, TimeUnit>(out unit1, out unit2);
+        }
+
         public partial class CompositeUnitBuilderExtended<TSelf, TUnitIn, TCompositeUnit> :
             IBaseForceUnits<CompositeEnergyUnitFromForceUnitBuilder>,
-            IMassUnits<CompositeEnergyUnitBuilder>
+            IMassUnits<CompositeEnergyUnitBuilder>,
+            IBasePowerUnits<CompositeEnergyUnitBuilderFromPower>
         {
             /// <inheritdoc />
             public CompositeEnergyUnitBuilder Gram => MassUnit.Gram.GetPrefixedUnit(_prefix);
@@ -238,11 +307,24 @@ namespace Quantify.NET.Quantities.Units
             public CompositeEnergyUnitFromForceUnitBuilder Sthène => ForceUnit.Sthène.GetPrefixedUnit(_prefix);
             /// <inheritdoc />
             public CompositeEnergyUnitFromForceUnitBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc />
+            public CompositeEnergyUnitBuilderFromPower ElectricHorsepower => PowerUnit.ElectricHorsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc />
+            public CompositeEnergyUnitBuilderFromPower Horsepower => PowerUnit.Horsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc />
+            public CompositeEnergyUnitBuilderFromPower MetricHorsepower => PowerUnit.MetricHorsepower.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc />
+            public CompositeEnergyUnitBuilderFromPower Watt => PowerUnit.Watt.GetPrefixedUnit(_prefix);
         }
 
         public partial interface IPrefixableEnergyUnits<out TCompositeUnit> :
             IPrefixableBaseMassUnits<CompositeEnergyUnitBuilder>,
-            IPrefixableBaseForceUnits<CompositeEnergyUnitFromForceUnitBuilder>
+            IPrefixableBaseForceUnits<CompositeEnergyUnitFromForceUnitBuilder>,
+            IPrefixableBasePowerUnits<CompositeEnergyUnitBuilderFromPower>
         {
 
 

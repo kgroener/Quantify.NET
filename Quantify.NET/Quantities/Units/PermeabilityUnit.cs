@@ -101,7 +101,7 @@ namespace Quantify.NET.Quantities.Units
                 var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻²·{component4.Abbreviation}⁻²";
                 return GetOrAdd(
                     abbreviation,
-                    abr => UnitName.Of(component1).And(component2).Per(component3, 2).Per(component4, 2).Build(unitName => new PermeabilityUnit(
+                    abr => UnitName.Of(component1).And(component2).Per(component3, 2).And(component4, 2).Build(unitName => new PermeabilityUnit(
                         abr,
                         unitName,
                         component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase * component4.FactorToBase * component4.FactorToBase),

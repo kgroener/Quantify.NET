@@ -41,6 +41,11 @@ namespace Quantify.NET.Quantities.Units
         public static Dimensions Dimensions { get; } = new Dimensions(length: 1, time: -1);
 
         /// <summary>
+        /// A knot (kn) is a unit of speed equal to one nautical mile per hour, commonly used in maritime and aviation contexts.
+        /// </summary>
+        public static VelocityUnit Knot { get; } = new VelocityUnit("kn", "knot", new Rational128(1852, 3600));
+
+        /// <summary>
         /// Miles per hour is a unit of speed, expressing the number of international miles covered per hour.
         /// </summary>
         public static VelocityUnit MilesPerHour { get; } = new VelocityUnit("mph", "miles per hour", new Rational128(1397, 3125));
@@ -72,12 +77,14 @@ namespace Quantify.NET.Quantities.Units
 
         static VelocityUnit[] IUnitMetadata<VelocityUnit>.GetDeclaredUnits()
         {
-            return [MilesPerHour];
+            return [Knot, MilesPerHour];
         }
 
         static string? IUnitMetadata<VelocityUnit>.GetDeclaredUnitKey(VelocityUnit unit)
         {
-            return ReferenceEquals(unit, MilesPerHour) ? "VelocityUnit.MilesPerHour" : null;
+            if (ReferenceEquals(unit, Knot)) return "VelocityUnit.Knot";
+            if (ReferenceEquals(unit, MilesPerHour)) return "VelocityUnit.MilesPerHour";
+            return null;
         }
 
         /// <inheritdoc />

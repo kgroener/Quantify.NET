@@ -38,6 +38,8 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc/>
         public static CompositeEquivalentDoseUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
+        /// <inheritdoc/>
+        public static CompositeEquivalentDoseUnitBuilder WattHour { get; } = EnergyUnit.WattHour;
 
         /// <inheritdoc/>
         public static CompositeEquivalentDoseUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
@@ -212,6 +214,8 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc/>
             public CompositeEquivalentDoseUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
+            /// <inheritdoc/>
+            public CompositeEquivalentDoseUnitBuilder WattHour => EnergyUnit.WattHour.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
             public CompositeEquivalentDoseUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);

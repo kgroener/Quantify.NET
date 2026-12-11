@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
@@ -14,7 +15,9 @@ namespace Quantify.NET.Quantities.Base
         private static class SimplifiedUnitCache<TUnit>
             where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
         {
-            public static readonly ConcurrentDictionary<string, TUnit> Cache = new();
+            // Keyed by abbreviation; the source unit is kept because different compositions can share an abbreviation
+            // with a different conversion, e.g. hp·h is both horsepower hour and hectopond hand
+            public static readonly ConcurrentDictionary<string, (TUnit Source, TUnit Simplified)> Cache = new();
         }
 
         internal static void ClearSimplificationCache<TUnit>()
@@ -35,20 +38,20 @@ namespace Quantify.NET.Quantities.Base
             }
 
             var cache = SimplifiedUnitCache<TUnit>.Cache;
-            if (cache.TryGetValue(unit.Abbreviation, out var cached))
+            if (cache.TryGetValue(unit.Abbreviation, out var cached) && Unit<TUnit>.HasSameConversion(cached.Source, unit))
             {
-                return cached;
+                return cached.Simplified;
             }
 
             if (!IsComposed(unit.Abbreviation))
             {
-                cache.TryAdd(unit.Abbreviation, unit);
+                cache.TryAdd(unit.Abbreviation, (unit, unit));
                 return unit;
             }
 
             if (unit.Abbreviation == TUnit.BaseUnit.Abbreviation)
             {
-                cache.TryAdd(unit.Abbreviation, TUnit.BaseUnit);
+                cache.TryAdd(unit.Abbreviation, (unit, TUnit.BaseUnit));
                 return TUnit.BaseUnit;
             }
 
@@ -56,7 +59,7 @@ namespace Quantify.NET.Quantities.Base
             TUnit? preferred = TryGetPrefixed(TUnit.BaseUnit, factor) ?? TryGetPrefixed(TUnit.SIBaseUnit, factor);
             if (preferred is not null)
             {
-                cache.TryAdd(unit.Abbreviation, preferred);
+                cache.TryAdd(unit.Abbreviation, (unit, preferred));
                 return preferred;
             }
 
@@ -70,7 +73,7 @@ namespace Quantify.NET.Quantities.Base
 
                 if (IsSameFactor(candidate.Convert(1d, TUnit.SIBaseUnit), factor))
                 {
-                    cache.TryAdd(unit.Abbreviation, candidate);
+                    cache.TryAdd(unit.Abbreviation, (unit, candidate));
                     return candidate;
                 }
 
@@ -88,7 +91,7 @@ namespace Quantify.NET.Quantities.Base
             }
 
             var simplified = prefixedMatch ?? unit;
-            cache.TryAdd(unit.Abbreviation, simplified);
+            cache.TryAdd(unit.Abbreviation, (unit, simplified));
             return simplified;
         }
 
@@ -117,6 +120,28 @@ namespace Quantify.NET.Quantities.Base
         }
 
         private static bool IsComposed(string abbreviation) => abbreviation.IndexOf('·') >= 0 || abbreviation.IndexOf('⁻') >= 0;
+
+        /// <summary>
+        /// Gets the energy unit for the product of a power and a time unit, e.g. kW × h = kWh, W × s = J or hp × h = hp·h.
+        /// Returns false for composed (e.g. J/s) or non-linear (e.g. dBm) units, which can not be combined into a single energy unit.
+        /// </summary>
+        public static bool TryGetEnergyUnit(PowerUnit power, TimeUnit time, [NotNullWhen(true)] out EnergyUnit? energy)
+        {
+            if (IsComposedOrNonLinear(power) || IsComposedOrNonLinear(time))
+            {
+                energy = null;
+                return false;
+            }
+
+            energy = EnergyUnit.CreateFrom(power, time).Simplify();
+            return true;
+        }
+
+        private static bool IsComposedOrNonLinear<TUnit>(TUnit unit)
+            where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
+        {
+            return IsComposed(unit.Abbreviation) || unit.Abbreviation.IndexOf('/') >= 0 || !unit.IsLinearConversion(TUnit.BaseUnit);
+        }
 
         private static bool IsSameFactor(double a, double b) => Math.Abs(a - b) <= 1e-12 * Math.Abs(b);
 

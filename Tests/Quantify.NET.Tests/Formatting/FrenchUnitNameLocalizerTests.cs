@@ -21,6 +21,12 @@ namespace Quantify.NET.Tests.Formatting
             yield return Case(VolumeUnit.Imperial.Gallon, "gallon");
             yield return Case(TemperatureUnit.DegreesCelsius, "degré Celsius");
             yield return Case(EnergyUnit.Parse("B", CultureInfo.InvariantCulture), "bethe");
+            yield return Case(EnergyUnit.WattHour, "wattheure");
+            yield return Case(EnergyUnit.WattHour.GetPrefixedUnit(MetricUnitPrefix.Kilo), "kilowattheure");
+            yield return Case(DynamicViscosityUnit.Poise, "poise");
+            yield return Case(PressureUnit.FootWater, "pied d'eau");
+            yield return Case(PressureUnit.FootMercury, "pied de mercure");
+            yield return Case(VelocityUnit.Knot, "nœud");
 
             // Prefixes
             yield return Case(LengthUnit.Kilo.Meter, "kilomètre");

@@ -73,6 +73,7 @@ namespace Quantify.NET.Quantities.Units
         /// The meter of water is a unit of pressure equal to 9,806.65 pascals.
         /// </summary>
         [Prefixable]
+        [UnitAlias("mH2O")]
         public static PressureUnit MeterWater { get; } = new("mH₂O", "meter of water", new Rational128(196133, 20), true);
 
         /// <summary>
@@ -84,14 +85,28 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The inch of water is a unit of pressure equal to 249.08890833333334 pascals.
         /// </summary>
-        [UnitAlias("inH₂O")]
-        public static PressureUnit InchWater { get; } = new("\"H₂O", "inch of water", 249.08890833333334, false);
+        [UnitAlias("\"H₂O")]
+        [UnitAlias("inH2O")]
+        public static PressureUnit InchWater { get; } = new("inH₂O", "inch of water", 249.08890833333334, false);
 
         /// <summary>
-        /// The inch of mercury is a unit of pressure equal to 3,386.3886666666667 pascals.
+        /// The inch of mercury is a unit of pressure equal to 3,386.388640341 pascals.
         /// </summary>
-        [UnitAlias("inHg")]
-        public static PressureUnit InchMercury { get; } = new("\"Hg", "inch of mercury", 3386.3886666666667, false);
+        [UnitAlias("\"Hg")]
+        public static PressureUnit InchMercury { get; } = new("inHg", "inch of mercury", 3386.388640341, false);
+
+        /// <summary>
+        /// The foot of water is a unit of pressure equal to 2,989.0669 pascals.
+        /// </summary>
+        [UnitAlias("'H₂O")]
+        [UnitAlias("ftH2O")]
+        public static PressureUnit FootWater { get; } = new("ftH₂O", "foot of water", 2989.0669, false);
+
+        /// <summary>
+        /// The foot of mercury is a unit of pressure equal to 40,636.663684092 pascals.
+        /// </summary>
+        [UnitAlias("'Hg")]
+        public static PressureUnit FootMercury { get; } = new("ftHg", "foot of mercury", 40636.663684092, false);
 
         /// <inheritdoc/>
         public static CompositePressureUnitFromForceBuilder Dyne { get; } = ForceUnit.Dyne;
@@ -151,6 +166,11 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, area, static (forceUnit, areaUnit) =>
             {
+                if (areaUnit.TryGetLengthComponent(out LengthUnit? length))
+                {
+                    return CreateFrom(forceUnit, length);
+                }
+
                 var abbreviation = $"{forceUnit.Abbreviation}·{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
                         abr => UnitName.Of(forceUnit).Per(areaUnit).Build(unitName => new PressureUnit(
@@ -169,7 +189,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PressureUnit CreateFrom(ForceUnit force, LengthUnit length)
         {
-            return GetOrAddComposite(force, length, static (forceUnit, lengthUnit) => CreateFrom(forceUnit, AreaUnit.CreateFrom(lengthUnit)));
+            return GetOrAddComposite(force, length, static (forceUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{forceUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻²";
+                return GetOrAdd(abbreviation,
+                        abr => UnitName.Of(forceUnit).Per(lengthUnit, 2).Build(unitName => new PressureUnit(
+                        abr,
+                        unitName,
+                        forceUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                        false)));
+            });
         }
 
         /// <summary>
@@ -210,13 +239,27 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<ForceUnit, LengthUnit> ICompositeUnit<ForceUnit, LengthUnit>.CreateFrom(ForceUnit unit1, LengthUnit unit2)
         {
-            return CreateFrom(unit1, AreaUnit.CreateFrom(unit2));
+            return CreateFrom(unit1, unit2);
         }
 
         /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out ForceUnit? unit1, [NotNullWhen(true)] out AreaUnit? unit2)
         {
-            return TryGetComponents<ForceUnit, AreaUnit>(out unit1, out unit2);
+            if (TryGetComponents<ForceUnit, AreaUnit>(out unit1, out unit2))
+            {
+                return true;
+            }
+
+            // Force per squared length (e.g. gf·cm⁻²) is stored by its length component
+            if (TryGetComponents<ForceUnit, LengthUnit>(out unit1, out LengthUnit? length))
+            {
+                unit2 = AreaUnit.CreateFrom(length);
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
         }
 
         /// <inheritdoc/>

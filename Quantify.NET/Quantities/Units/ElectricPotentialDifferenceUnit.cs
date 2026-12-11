@@ -70,6 +70,8 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc />
         public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
+        /// <inheritdoc />
+        public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder WattHour { get; } = EnergyUnit.WattHour;
 
         /// <inheritdoc />
         public static CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder ElectronVolt { get; } = EnergyUnit.ElectronVolt;
@@ -208,6 +210,8 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc />
             public CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder WattHour => EnergyUnit.WattHour.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc />
             public CompositeElectricPotentialDifferenceUnitFromEnergyUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);

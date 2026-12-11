@@ -192,6 +192,11 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, time, area, static (component1, component2, component3) =>
             {
+                if (component3.TryGetLengthComponent(out LengthUnit? length))
+                {
+                    return CreateFrom(component1, component2, length);
+                }
+
                 var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation, abr => UnitName.Of(component1).And(component2).Per(component3).Build(unitName => new DynamicViscosityUnit(
                     abr,
@@ -212,7 +217,12 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, time, length, static (component1, component2, component3) =>
             {
-                return CreateFrom(component1, component2, AreaUnit.CreateFrom(component3));
+                var abbreviation = $"{component1.Abbreviation}·{component2.Abbreviation}·{component3.Abbreviation}⁻²";
+                return GetOrAdd(abbreviation, abr => UnitName.Of(component1).And(component2).Per(component3, 2).Build(unitName => new DynamicViscosityUnit(
+                    abr,
+                    unitName,
+                    component1.FactorToBase * component2.FactorToBase / (component3.FactorToBase * component3.FactorToBase),
+                    false)));
             });
         }
 
@@ -232,7 +242,7 @@ namespace Quantify.NET.Quantities.Units
         }
         static ICompositeUnit<ForceUnit, TimeUnit, LengthUnit> ICompositeUnit<ForceUnit, TimeUnit, LengthUnit>.CreateFrom(ForceUnit unit1, TimeUnit unit2, LengthUnit unit3)
         {
-            return CreateFrom(unit1, unit2, AreaUnit.CreateFrom(unit3));
+            return CreateFrom(unit1, unit2, unit3);
         }
         static ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit> ICompositeUnit<IntermediateComposedUnit<MassUnit, LengthUnit>, TimeUnit>.CreateFrom(IntermediateComposedUnit<MassUnit, LengthUnit> unit1, TimeUnit unit2)
         {
@@ -244,7 +254,7 @@ namespace Quantify.NET.Quantities.Units
         }
         static ICompositeUnit<IntermediateComposedUnit<ForceUnit, TimeUnit>, LengthUnit> ICompositeUnit<IntermediateComposedUnit<ForceUnit, TimeUnit>, LengthUnit>.CreateFrom(IntermediateComposedUnit<ForceUnit, TimeUnit> unit1, LengthUnit unit2)
         {
-            return CreateFrom(unit1.Unit1, unit1.Unit2, AreaUnit.CreateFrom(unit2));
+            return CreateFrom(unit1.Unit1, unit1.Unit2, unit2);
         }
 
         /// <inheritdoc/>
@@ -274,13 +284,28 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out ForceUnit? unit1, [NotNullWhen(true)] out TimeUnit? unit2, [NotNullWhen(true)] out AreaUnit? unit3)
         {
-            return TryGetComponents<ForceUnit, TimeUnit, AreaUnit>(out unit1, out unit2, out unit3);
+            if (TryGetComponents<ForceUnit, TimeUnit, AreaUnit>(out unit1, out unit2, out unit3))
+            {
+                return true;
+            }
+
+            // Force-time per squared length (e.g. gf·s·cm⁻²) is stored by its length component
+            if (TryGetComponents<ForceUnit, TimeUnit, LengthUnit>(out unit1, out unit2, out LengthUnit? length))
+            {
+                unit3 = AreaUnit.CreateFrom(length);
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            unit3 = null;
+            return false;
         }
 
         /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out IntermediateComposedUnit<ForceUnit, TimeUnit>? unit1, [NotNullWhen(true)] out AreaUnit? unit2)
         {
-            if (TryGetComponents<ForceUnit, TimeUnit, AreaUnit>(out ForceUnit? forceUnit, out TimeUnit? timeUnit, out unit2))
+            if (TryGetComponents(out ForceUnit? forceUnit, out TimeUnit? timeUnit, out unit2))
             {
                 unit1 = new IntermediateComposedUnit<ForceUnit, TimeUnit>(forceUnit, timeUnit);
                 return true;

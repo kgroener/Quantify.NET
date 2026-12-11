@@ -166,6 +166,11 @@ namespace Quantify.NET.Quantities.Units
         {
             return GetOrAddComposite(force, area, static (forceUnit, areaUnit) =>
             {
+                if (areaUnit.TryGetLengthComponent(out LengthUnit? length))
+                {
+                    return CreateFrom(forceUnit, length);
+                }
+
                 var abbreviation = $"{forceUnit.Abbreviation}·{areaUnit.Abbreviation}⁻¹";
                 return GetOrAdd(abbreviation,
                         abr => UnitName.Of(forceUnit).Per(areaUnit).Build(unitName => new PressureUnit(
@@ -184,7 +189,16 @@ namespace Quantify.NET.Quantities.Units
         /// <returns></returns>
         public static PressureUnit CreateFrom(ForceUnit force, LengthUnit length)
         {
-            return GetOrAddComposite(force, length, static (forceUnit, lengthUnit) => CreateFrom(forceUnit, AreaUnit.CreateFrom(lengthUnit)));
+            return GetOrAddComposite(force, length, static (forceUnit, lengthUnit) =>
+            {
+                var abbreviation = $"{forceUnit.Abbreviation}·{lengthUnit.Abbreviation}⁻²";
+                return GetOrAdd(abbreviation,
+                        abr => UnitName.Of(forceUnit).Per(lengthUnit, 2).Build(unitName => new PressureUnit(
+                        abr,
+                        unitName,
+                        forceUnit.FactorToBase / (lengthUnit.FactorToBase * lengthUnit.FactorToBase),
+                        false)));
+            });
         }
 
         /// <summary>
@@ -225,13 +239,27 @@ namespace Quantify.NET.Quantities.Units
 
         static ICompositeUnit<ForceUnit, LengthUnit> ICompositeUnit<ForceUnit, LengthUnit>.CreateFrom(ForceUnit unit1, LengthUnit unit2)
         {
-            return CreateFrom(unit1, AreaUnit.CreateFrom(unit2));
+            return CreateFrom(unit1, unit2);
         }
 
         /// <inheritdoc/>
         public bool TryGetComponents([NotNullWhen(true)] out ForceUnit? unit1, [NotNullWhen(true)] out AreaUnit? unit2)
         {
-            return TryGetComponents<ForceUnit, AreaUnit>(out unit1, out unit2);
+            if (TryGetComponents<ForceUnit, AreaUnit>(out unit1, out unit2))
+            {
+                return true;
+            }
+
+            // Force per squared length (e.g. gf·cm⁻²) is stored by its length component
+            if (TryGetComponents<ForceUnit, LengthUnit>(out unit1, out LengthUnit? length))
+            {
+                unit2 = AreaUnit.CreateFrom(length);
+                return true;
+            }
+
+            unit1 = null;
+            unit2 = null;
+            return false;
         }
 
         /// <inheritdoc/>

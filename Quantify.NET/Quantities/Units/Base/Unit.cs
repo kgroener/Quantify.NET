@@ -474,7 +474,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             get
             {
-                if (TryGetComponents(Abbreviation, out IUnit[]? components, out _))
+                if (TryGetOwnComponents(out IUnit[]? components))
                 {
                     return Array.AsReadOnly(components);
                 }
@@ -484,12 +484,12 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <inheritdoc />
-        public bool IsComposite => TryGetComponents(Abbreviation, out _, out _);
+        public bool IsComposite => TryGetOwnComponents(out _);
 
         /// <inheritdoc />
         public bool TryGetComponents([NotNullWhen(true)] out IReadOnlyList<IUnit>? components)
         {
-            if (TryGetComponents(Abbreviation, out IUnit[]? componentArray, out _))
+            if (TryGetOwnComponents(out IUnit[]? componentArray))
             {
                 components = Array.AsReadOnly(componentArray);
                 return true;
@@ -1078,14 +1078,14 @@ namespace Quantify.NET.Quantities.Units.Base
             where TUnit1 : class, IUnit
             where TUnit2 : class, IUnit
         {
-            if (typeof(TUnit1) == typeof(None) && TryGetComponents(Abbreviation, out IUnit[]? components, out var unit) && components.Length == 1)
+            if (typeof(TUnit1) == typeof(None) && TryGetOwnComponents(out IUnit[]? components) && components.Length == 1)
             {
                 unit1 = None.Unit as TUnit1;
                 unit2 = components[0] as TUnit2;
                 return unit1 is not null && unit2 is not null;
             }
 
-            if (TryGetComponents(Abbreviation, out components, out unit) && components.Length == 2)
+            if (TryGetOwnComponents(out components) && components.Length == 2)
             {
                 unit1 = components[0] as TUnit1;
                 unit2 = components[1] as TUnit2;
@@ -1112,7 +1112,7 @@ namespace Quantify.NET.Quantities.Units.Base
             where TUnit2 : class, IUnit
             where TUnit3 : class, IUnit
         {
-            if (TryGetComponents(Abbreviation, out IUnit[]? components, out var unit) && components.Length == 3)
+            if (TryGetOwnComponents(out IUnit[]? components) && components.Length == 3)
             {
                 unit1 = components[0] as TUnit1;
                 unit2 = components[1] as TUnit2;
@@ -1144,7 +1144,7 @@ namespace Quantify.NET.Quantities.Units.Base
             where TUnit3 : class, IUnit
             where TUnit4 : class, IUnit
         {
-            if (TryGetComponents(Abbreviation, out IUnit[]? components, out var unit) && components.Length == 4)
+            if (TryGetOwnComponents(out IUnit[]? components) && components.Length == 4)
             {
                 unit1 = components[0] as TUnit1;
                 unit2 = components[1] as TUnit2;
@@ -1169,7 +1169,17 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         protected static bool TryGetComponents(string abbreviation, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
         {
-            if (ParsedComposites.TryGetValue(abbreviation, out (TUnit Unit, IUnit[] Components) cache))
+            return TryGetComponents(abbreviation, null, out components, out unit);
+        }
+
+        /// <summary>
+        /// Tries to get the individual unit components from a composed unit.
+        /// When <paramref name="expected"/> is given, only an interpretation with the same conversion as that unit is accepted.
+        /// </summary>
+        private static bool TryGetComponents(string abbreviation, TUnit? expected, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
+        {
+            if (ParsedComposites.TryGetValue(abbreviation, out (TUnit Unit, IUnit[] Components) cache)
+                && (expected is null || HasSameConversion(cache.Unit, expected)))
             {
                 unit = cache.Unit;
                 components = cache.Components;
@@ -1305,13 +1315,20 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             TUnit createdUnit;
+            var isPreferred = true;
             if (validCompositions.Count == 1)
             {
                 KeyValuePair<UnitComposition<TUnit>, Dictionary<int, IUnit>> result = validCompositions.Single();
                 components = result.Value.Values.ToArray();
                 createdUnit = result.Key.Create(components);
+                if (expected is not null && !HasSameConversion(createdUnit, expected))
+                {
+                    unit = null;
+                    components = null;
+                    return false;
+                }
             }
-            else if (!TryResolveAmbiguousCompositions(validCompositions, unitBuilder.ToString(), out components, out createdUnit!))
+            else if (!TryResolveAmbiguousCompositions(validCompositions, unitBuilder.ToString(), expected, out components, out createdUnit!, out isPreferred))
             {
                 unit = null;
                 components = null;
@@ -1324,8 +1341,16 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            unit = UnitsByAbbreviation.GetOrAdd(createdUnit.Abbreviation, createdUnit);
-            ParsedComposites[abbreviation] = (unit, components);
+            // The abbreviation may already be interned by another composition with a different conversion (e.g. hectopond hand for hp·h)
+            TUnit interned = UnitsByAbbreviation.GetOrAdd(createdUnit.Abbreviation, createdUnit);
+            unit = HasSameConversion(interned, createdUnit) ? interned : createdUnit;
+
+            // Only the preferred interpretation represents the abbreviation, a less plausible one requested by a specific unit is not cached
+            if (isPreferred)
+            {
+                ParsedComposites[abbreviation] = (unit, components);
+            }
+
             return true;
         }
 
@@ -1334,34 +1359,45 @@ namespace Quantify.NET.Quantities.Units.Base
         /// (luminous intensity, solid angle, length) and (luminous flux, length) because cd·sr is a luminous flux unit,
         /// and hp·h matches both (power, time) as horsepower hour and (force, length) as hectopond hand.
         /// The most granular composition is preferred, followed by declaration order, consistent with the generated
-        /// composite parsing. Only the preferred candidate is created, because composed units are interned by abbreviation
-        /// and creating a less plausible interpretation first would claim the abbreviation.
+        /// composite parsing. When <paramref name="expectedUnit"/> is given, the interpretation with the same conversion
+        /// as that unit is selected instead, and <paramref name="isPreferred"/> tells whether it is also the preferred one.
         /// </summary>
         private static bool TryResolveAmbiguousCompositions(
             Dictionary<UnitComposition<TUnit>, Dictionary<int, IUnit>> validCompositions,
             string expectedAbbreviation,
+            TUnit? expectedUnit,
             [NotNullWhen(true)] out IUnit[]? components,
-            [NotNullWhen(true)] out TUnit? unit)
+            [NotNullWhen(true)] out TUnit? unit,
+            out bool isPreferred)
         {
             // OrderByDescending is stable, so compositions with equal granularity keep their declaration order
             var candidates = validCompositions
                 .Where(c => c.Value.Count == c.Key.Components.Length)
                 .OrderByDescending(c => c.Key.Components.Length);
 
+            isPreferred = true;
             foreach (var (composition, parsedComponents) in candidates)
             {
                 var candidateComponents = parsedComponents.Values.ToArray();
                 var candidate = composition.Create(candidateComponents);
-                if (candidate.Abbreviation == expectedAbbreviation)
+                if (candidate.Abbreviation != expectedAbbreviation)
+                {
+                    continue;
+                }
+
+                if (expectedUnit is null || HasSameConversion(candidate, expectedUnit))
                 {
                     components = candidateComponents;
                     unit = candidate;
                     return true;
                 }
+
+                isPreferred = false;
             }
 
             components = null;
             unit = null;
+            isPreferred = false;
             return false;
         }
 
@@ -1371,12 +1407,42 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         protected IUnit[] GetComponents()
         {
-            if (TryGetComponents(Abbreviation, out IUnit[]? components, out _))
+            if (TryGetOwnComponents(out IUnit[]? components))
             {
                 return components;
             }
 
             return [(TUnit)this];
+        }
+
+        /// <summary>
+        /// Gets the components of this unit. Different compositions can produce the same abbreviation (e.g. hp·h is both
+        /// horsepower hour and hectopond hand), so only an interpretation with the same conversion as this unit is accepted.
+        /// </summary>
+        private bool TryGetOwnComponents([NotNullWhen(true)] out IUnit[]? components)
+        {
+            return TryGetComponents(Abbreviation, (TUnit)this, out components, out _);
+        }
+
+        /// <summary>
+        /// Determines whether two units convert to the base unit identically, tolerating rounding of the rational factors.
+        /// </summary>
+        internal static bool HasSameConversion(TUnit unit, TUnit other)
+        {
+            return ReferenceEquals(unit, other)
+                || (IsSameValue(unit.FactorToBase, other.FactorToBase) && IsSameValue(unit.OffsetToBase, other.OffsetToBase));
+        }
+
+        private static bool IsSameValue(Rational128 a, Rational128 b)
+        {
+            if (a == b)
+            {
+                return true;
+            }
+
+            double x = (double)a;
+            double y = (double)b;
+            return Math.Abs(x - y) <= 1e-12 * Math.Max(Math.Abs(x), Math.Abs(y));
         }
 
         /// <summary>
@@ -1421,6 +1487,27 @@ namespace Quantify.NET.Quantities.Units.Base
         protected static TUnit GetOrAdd(string abbreviation, Func<string, TUnit> creation)
         {
             return UnitsByAbbreviation.GetOrAdd(abbreviation, creation);
+        }
+
+        /// <summary>
+        /// Gets the canonical unit instance for the abbreviation, creating and registering it on first use.
+        /// Different compositions can produce the same abbreviation with a different conversion, e.g. hp·h is both horsepower hour
+        /// (power × time) and hectopond hand (force × length). If the canonical instance does not have the expected factor,
+        /// a distinct, non-interned instance is returned so the conversion of the requested composition is preserved.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="factorToBase">The factor to the base unit of the requested composition.</param>
+        /// <param name="creation"></param>
+        /// <returns></returns>
+        protected static TUnit GetOrAdd(string abbreviation, Rational128 factorToBase, Func<string, TUnit> creation)
+        {
+            TUnit unit = UnitsByAbbreviation.GetOrAdd(abbreviation, creation);
+            if (IsSameValue(unit.FactorToBase, factorToBase) && Rational128.IsZero(unit.OffsetToBase))
+            {
+                return unit;
+            }
+
+            return creation(abbreviation);
         }
 
         /// <summary>

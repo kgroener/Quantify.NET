@@ -224,12 +224,16 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(force, length, static (forceUnit, lengthUnit) =>
             {
                 var abbreviation = $"{forceUnit.Abbreviation}·{lengthUnit.Abbreviation}";
+                var factor = forceUnit.FactorToBase * lengthUnit.FactorToBase;
+
+                // Can share its abbreviation with a power-time unit, e.g. hp·h is both hectopond hand and horsepower hour
                 return GetOrAdd(
                     abbreviation,
+                    factor,
                     abr => UnitName.Of(forceUnit).And(lengthUnit).Build(unitName => new EnergyUnit(
                         abr,
                         unitName,
-                        forceUnit.FactorToBase * lengthUnit.FactorToBase,
+                        factor,
                         false)));
             });
         }
@@ -245,12 +249,16 @@ namespace Quantify.NET.Quantities.Units
             return GetOrAddComposite(power, time, static (powerUnit, timeUnit) =>
             {
                 var abbreviation = $"{powerUnit.Abbreviation}·{timeUnit.Abbreviation}";
+                var factor = powerUnit.FactorToBase * timeUnit.FactorToBase;
+
+                // Can share its abbreviation with a force-length unit, e.g. hp·h is both horsepower hour and hectopond hand
                 return GetOrAdd(
                     abbreviation,
+                    factor,
                     abr => UnitName.Of(powerUnit).And(timeUnit).Build(unitName => new EnergyUnit(
                         abr,
                         unitName,
-                        powerUnit.FactorToBase * timeUnit.FactorToBase,
+                        factor,
                         false)));
             });
         }

@@ -73,6 +73,7 @@ namespace Quantify.NET.Quantities.Units
         /// The meter of water is a unit of pressure equal to 9,806.65 pascals.
         /// </summary>
         [Prefixable]
+        [UnitAlias("mH2O")]
         public static PressureUnit MeterWater { get; } = new("mH₂O", "meter of water", new Rational128(196133, 20), true);
 
         /// <summary>
@@ -84,14 +85,28 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The inch of water is a unit of pressure equal to 249.08890833333334 pascals.
         /// </summary>
-        [UnitAlias("inH₂O")]
-        public static PressureUnit InchWater { get; } = new("\"H₂O", "inch of water", 249.08890833333334, false);
+        [UnitAlias("\"H₂O")]
+        [UnitAlias("inH2O")]
+        public static PressureUnit InchWater { get; } = new("inH₂O", "inch of water", 249.08890833333334, false);
 
         /// <summary>
         /// The inch of mercury is a unit of pressure equal to 3,386.3886666666667 pascals.
         /// </summary>
         [UnitAlias("inHg")]
         public static PressureUnit InchMercury { get; } = new("\"Hg", "inch of mercury", 3386.3886666666667, false);
+
+        /// <summary>
+        /// The foot of water is a unit of pressure equal to 2,989.0669 pascals.
+        /// </summary>
+        [UnitAlias("'H₂O")]
+        [UnitAlias("ftH2O")]
+        public static PressureUnit FootWater { get; } = new("ftH₂O", "foot of water", 2989.0669, false);
+
+        /// <summary>
+        /// The foot of mercury is a unit of pressure equal to 40,636.663684092 pascals.
+        /// </summary>
+        [UnitAlias("'Hg")]
+        public static PressureUnit FootMercury { get; } = new("ftHg", "foot of mercury", 40636.663684092, false);
 
         /// <inheritdoc/>
         public static CompositePressureUnitFromForceBuilder Dyne { get; } = ForceUnit.Dyne;

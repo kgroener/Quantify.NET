@@ -1127,17 +1127,20 @@ namespace #{NAMESPACE}#
 
                 foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
                 {
+                    var aliasAbbreviation = Escape(abbreviation);
                     string aliasName = name != null ? $"\"{name}\"" : "null";
-                    AppendUnit($"{u}.GetAlias(\"{abbreviation}\", {aliasName})", abbreviation, name);
+                    AppendUnit($"{u}.GetAlias({aliasAbbreviation}, {aliasName})", abbreviation, name);
 
                     // Aliases without a name share the name of the aliased unit
                     if (name != null)
                     {
-                        AppendKey($"{u}.GetAlias(\"{abbreviation}\", {aliasName})", $"{unit.Name}.{u}@{abbreviation}");
+                        AppendKey($"{u}.GetAlias({aliasAbbreviation}, {aliasName})", $"{unit.Name}.{u}@{abbreviation}");
                     }
                 }
 
                 unitsStringBuilder.AppendLine().Append("                ");
+
+                string? Escape(string? str) => SymbolDisplay.FormatLiteral(str ?? string.Empty, quote: true);
             }
 
             var compositionGroups = unit.Compositions.Where(c => !c.Contains("None")).GroupBy(c => c.Length).ToArray();

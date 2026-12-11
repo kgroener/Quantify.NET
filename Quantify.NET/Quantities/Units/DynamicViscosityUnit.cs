@@ -44,6 +44,13 @@ namespace Quantify.NET.Quantities.Units
         ICompositeUnit<PressureUnit, TimeUnit>, PressureUnit.IStaticPressureUnits<CompositeDynamicViscosityUnitBuilder>,
         ICompositeUnit<MassUnit, LengthUnit, TimeUnit>, MassUnit.IStaticMassUnits<CompositeDynamicViscosityUnitFromBaseUnitsBuilder>
     {
+
+        /// <summary>
+        /// Poise is a unit of dynamic viscosity in the CGS system of units. It is defined as one dyne-second per square centimeter (1 P = 0.1 Pa·s).  It is named after Jean Léonard Marie Poiseuille, known for the Hagen–Poiseuille equation.
+        /// </summary>
+        [Prefixable]
+        public static DynamicViscosityUnit Poise { get; } = new ("P", "poise", 0.1, true);
+
         /// <inheritdoc/>
         public static CompositeDynamicViscosityUnitFromForceBuilder Dyne { get; } = ForceUnit.Dyne;
 
@@ -99,6 +106,12 @@ namespace Quantify.NET.Quantities.Units
         public static CompositeDynamicViscosityUnitBuilder InchMercury { get; } = PressureUnit.InchMercury;
 
         /// <inheritdoc/>
+        public static CompositeDynamicViscosityUnitBuilder FootWater { get; } = PressureUnit.FootWater;
+
+        /// <inheritdoc/>
+        public static CompositeDynamicViscosityUnitBuilder FootMercury { get; } = PressureUnit.FootMercury;
+
+        /// <inheritdoc/>
         public static CompositeDynamicViscosityUnitFromBaseUnitsBuilder Gram { get; } = MassUnit.Gram;
 
         /// <inheritdoc/>
@@ -118,7 +131,6 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc/>
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -1, time: -1);
-
 
         /// <summary>
         /// Creates a new dynamic viscosity unit from the given pressure and time units.
@@ -330,6 +342,12 @@ namespace Quantify.NET.Quantities.Units
             public CompositeDynamicViscosityUnitBuilder MeterMercury => PressureUnit.MeterMercury.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
+            public CompositeDynamicViscosityUnitBuilder FootWater => PressureUnit.FootWater.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositeDynamicViscosityUnitBuilder FootMercury => PressureUnit.FootMercury.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
             public CompositeDynamicViscosityUnitFromBaseUnitsBuilder Pound => MassUnit.Pound.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc/>
@@ -367,6 +385,7 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc/>
             public CompositeDynamicViscosityUnitFromForceBuilder TonForce => ForceUnit.TonForce.GetPrefixedUnit(_prefix);
+
         }
 
         partial interface IPrefixableDynamicViscosityUnits<out TCompositeUnit> :

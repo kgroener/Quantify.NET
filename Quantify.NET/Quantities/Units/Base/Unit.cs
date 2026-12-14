@@ -21,6 +21,34 @@ using static Quantify.NET.Quantities.Units.Base.Constants;
 namespace Quantify.NET.Quantities.Units.Base
 {
     /// <summary>
+    /// Utility class for working with units of measurement.
+    /// </summary>
+    public static class Unit
+    {
+        /// <summary>
+        /// Tries to parse a unit of any quantity from the given string representation.
+        /// </summary>
+        /// <param name="s">The string representation of the unit.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="unit">The parsed unit, if successful.</param>
+        /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
+        public static bool TryParse(string s, IFormatProvider? provider, out IUnit? unit)
+        {
+            foreach (var quantity in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))
+            {
+                if (quantity.TryParseUnit(s, provider, out unit))
+                {
+                    return true;
+                }
+            }
+
+            unit = null;
+            return false;
+        }
+    }
+
+
+    /// <summary>
     ///    Represents a unit of measurement.
     /// </summary>
     /// <typeparam name="TUnit"></typeparam>
@@ -1226,6 +1254,11 @@ namespace Quantify.NET.Quantities.Units.Base
             components = null;
 
             var matches = Regexes.UnitCompositionRegex.Matches(abbreviation);
+            if (!MatchesCoverEntireInput(matches, abbreviation.Length))
+            {
+                return false;
+            }
+
             if (composition.Components.Count(t => !t.IsNone) > matches.Count)
             {
                 return false;
@@ -1336,6 +1369,22 @@ namespace Quantify.NET.Quantities.Units.Base
             unit = HasSameConversion(interned, createdUnit) ? interned : createdUnit;
             components = createdComponents;
             return true;
+        }
+
+        private static bool MatchesCoverEntireInput(MatchCollection matches, int length)
+        {
+            var end = 0;
+            foreach (Match match in matches)
+            {
+                if (match.Index != end)
+                {
+                    return false;
+                }
+
+                end += match.Length;
+            }
+
+            return end == length;
         }
 
         /// <summary>
@@ -1681,26 +1730,30 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
             }
 
-            if (matchName)
+            TUnit? namedCustomUnit = null;
+            lock (CustomUnitsLock)
             {
-                TUnit? namedCustomUnit = null;
-                lock (CustomUnitsLock)
+                foreach (var candidate in CustomUnits)
                 {
-                    foreach (var candidate in CustomUnits)
+                    if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0)
                     {
-                        if (compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0 &&
-                            (namedCustomUnit is null || string.CompareOrdinal(candidate.Abbreviation, namedCustomUnit.Abbreviation) < 0))
-                        {
-                            namedCustomUnit = candidate;
-                        }
+                        unit = candidate;
+                        return true;
+                    }
+
+                    if (matchName &&
+                        compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0 &&
+                        (namedCustomUnit is null || string.CompareOrdinal(candidate.Abbreviation, namedCustomUnit.Abbreviation) < 0))
+                    {
+                        namedCustomUnit = candidate;
                     }
                 }
+            }
 
-                if (namedCustomUnit is not null)
-                {
-                    unit = namedCustomUnit;
-                    return true;
-                }
+            if (namedCustomUnit is not null)
+            {
+                unit = namedCustomUnit;
+                return true;
             }
 
             unit = null;

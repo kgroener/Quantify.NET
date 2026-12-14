@@ -155,5 +155,24 @@ namespace Quantify.NET.Quantities.Base.Contracts
         /// </summary>
         /// <returns></returns>
         public static abstract IEnumerable<IUnit> EnumerateUnits();
+
+        /// <summary>
+        /// Tries to parse a unit of the given quantity from the given string representation.
+        /// </summary>
+        /// <param name="s">The string representation of the unit.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="unit">The parsed unit, if successful.</param>
+        /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
+        public static abstract bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit);
+
+        /// <summary>
+        /// Tries to parse a quantity of the given type from the given string representation.
+        /// </summary>
+        /// <typeparam name="TValue">The floating-point type used to represent the quantity's value.</typeparam>
+        /// <param name="s">The string representation of the quantity.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="quantity">The parsed quantity, if successful.</param>
+        /// <returns>True if the quantity was successfully parsed; otherwise, false.</returns>
+        public static abstract bool TryParse<TValue>(string s, IFormatProvider? provider, out IQuantity<TValue>? quantity) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>;
     }
 }

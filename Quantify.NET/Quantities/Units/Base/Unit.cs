@@ -34,6 +34,8 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
         public static bool TryParse(string s, IFormatProvider? provider, out IUnit? unit)
         {
+            // Shares the failed sub-parses (e.g. of a length unit) between the quantities that are tried
+            using var scope = UnitParseScope.Enter();
             foreach (var quantity in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))
             {
                 if (quantity.TryParseUnit(s, provider, out unit))
@@ -1662,6 +1664,27 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             var unitText = s.ToString();
+            if (UnitParseScope.HasFailed(typeof(TUnit), unitText, formatProvider))
+            {
+                unit = null;
+                return false;
+            }
+
+            using var scope = UnitParseScope.Enter();
+            if (TryParseNotation(s, unitText, culture, out unit))
+            {
+                return true;
+            }
+
+            UnitParseScope.AddFailure(typeof(TUnit), unitText, formatProvider);
+            return false;
+        }
+
+        /// <summary>
+        /// Parses the composite and ASCII notations of a unit, which recursively parses the components.
+        /// </summary>
+        private static bool TryParseNotation(ReadOnlySpan<char> s, string unitText, CultureInfo culture, [MaybeNullWhen(false)] out TUnit unit)
+        {
             if (TryGetComponents(unitText, out _, out unit))
             {
                 return true;

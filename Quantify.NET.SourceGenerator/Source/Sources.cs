@@ -389,9 +389,9 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        public static bool TryParse<TOtherValue>(string s, IFormatProvider? provider, out IQuantity<TOtherValue>? quantity) where TOtherValue : struct, IFloatingPoint<TOtherValue>, IPowerFunctions<TOtherValue>
+        public static bool TryParse<TOther>(string s, IFormatProvider? provider, out IQuantity<TOther>? quantity) where TOther : struct, IFloatingPoint<TOther>, IPowerFunctions<TOther>
         {
-            if(#{QUANTITY_NAME}#<TOtherValue>.TryParse(s, provider, out var q))
+            if(#{QUANTITY_OTHER_TYPE}#.TryParse(s, provider, out var q))
             {
                 quantity = q;
                 return true;
@@ -1319,7 +1319,7 @@ namespace #{NAMESPACE}#
             {
                 source.AppendLine($"                new Quantity<{quantity.Name}, {quantity.TUnit}>(\"{quantity.Name}\", {quantity.ParsePriority}),");
             }
-            source.AppendLine("            };");
+            source.AppendLine("            }.AsReadOnly();");
             source.AppendLine("        }");
             source.AppendLine("""
                                        /// <summary>

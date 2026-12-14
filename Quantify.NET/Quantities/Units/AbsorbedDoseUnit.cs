@@ -51,6 +51,8 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder Calorie { get; } = EnergyUnit.Calorie;
         /// <inheritdoc />
+        public static CompositeAbsorbedDoseUnitBuilder WattHour { get; } = EnergyUnit.WattHour;
+        /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder ElectronVolt { get; } =  EnergyUnit.ElectronVolt;
         /// <inheritdoc />
         public static CompositeAbsorbedDoseUnitBuilder Erg { get; } = EnergyUnit.Erg;
@@ -206,6 +208,8 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder Calorie => EnergyUnit.Calorie.GetPrefixedUnit(_prefix);
+            /// <inheritdoc />
+            public CompositeAbsorbedDoseUnitBuilder WattHour => EnergyUnit.WattHour.GetPrefixedUnit(_prefix);
 
             /// <inheritdoc />
             public CompositeAbsorbedDoseUnitBuilder ElectronVolt => EnergyUnit.ElectronVolt.GetPrefixedUnit(_prefix);

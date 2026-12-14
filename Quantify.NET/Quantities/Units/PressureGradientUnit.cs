@@ -47,6 +47,11 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc/>
         public static CompositePressureGradientUnitBuilder InchMercury { get; } = PressureUnit.InchMercury;
 
+        /// <inheritdoc/>
+        public static CompositePressureGradientUnitBuilder FootWater { get; } = PressureUnit.FootWater;
+
+        /// <inheritdoc/>
+        public static CompositePressureGradientUnitBuilder FootMercury { get; } = PressureUnit.FootMercury;
         /// <inheritdoc />
         public static PressureGradientUnit SIBaseUnit { get; } = Pascal.Per.Meter;
 
@@ -55,6 +60,7 @@ namespace Quantify.NET.Quantities.Units
 
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(mass: 1, length: -2, time: -2);
+
 
         /// <summary>
         /// Creates a new pressure gradient unit from the given pressure and length units.
@@ -114,6 +120,12 @@ namespace Quantify.NET.Quantities.Units
 
             /// <inheritdoc/>
             public CompositePressureGradientUnitBuilder MeterMercury => PressureUnit.MeterMercury.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureGradientUnitBuilder FootWater => PressureUnit.FootWater.GetPrefixedUnit(_prefix);
+
+            /// <inheritdoc/>
+            public CompositePressureGradientUnitBuilder FootMercury => PressureUnit.FootMercury.GetPrefixedUnit(_prefix);
         }
 
         partial interface IPrefixablePressureGradientUnits<out TCompositeUnit> :

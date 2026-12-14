@@ -825,14 +825,16 @@ namespace #{NAMESPACE}#
 
         private sealed class QuantityBuilderNode
         {
-            public QuantityBuilderNode(string name, string className)
+            public QuantityBuilderNode(string name, string[] path)
             {
                 Name = name;
-                ClassName = className;
+                Path = path;
+                ClassName = string.Concat(path) + "Builder";
             }
 
             public string Name { get; }
-            public string ClassName { get; }
+            public string[] Path { get; }
+            public string ClassName { get; set; }
             public Dictionary<string, QuantityBuilderNode> Children { get; } = new(StringComparer.Ordinal);
             public List<(QuantityToGenerate Quantity, QuantityBuilderPath Path)> Terminals { get; } = [];
             public bool SupportsPrefix => Terminals.Any(static t => t.Path.PrefixedUnitExpressionFormat is not null) || Children.Values.Any(static c => c.SupportsPrefix);
@@ -846,14 +848,13 @@ namespace #{NAMESPACE}#
                 foreach (QuantityBuilderPath path in quantity.BuilderPaths)
                 {
                     QuantityBuilderNode? node = null;
-                    var className = new StringBuilder();
-                    foreach (string segment in path.Segments)
+                    for (int i = 0; i < path.Segments.Length; i++)
                     {
-                        className.Append(segment);
+                        string segment = path.Segments[i];
                         Dictionary<string, QuantityBuilderNode> nodes = node?.Children ?? roots;
                         if (!nodes.TryGetValue(segment, out QuantityBuilderNode? next))
                         {
-                            next = new QuantityBuilderNode(segment, className + "Builder");
+                            next = new QuantityBuilderNode(segment, path.Segments.Take(i + 1).ToArray());
                             nodes.Add(segment, next);
                         }
 
@@ -868,6 +869,8 @@ namespace #{NAMESPACE}#
             {
                 return null;
             }
+
+            AssignUniqueClassNames(roots.Values);
 
             var source = new StringBuilder();
             source.AppendLine("#nullable enable");
@@ -933,6 +936,45 @@ namespace #{NAMESPACE}#
             source.AppendLine("    }");
             source.AppendLine("}");
             return source.ToString();
+        }
+
+        /// <summary>
+        /// Concatenated segment names can collide, e.g. the declared unit WattHour and the composed path Watt.Hour.
+        /// Shorter paths keep the concatenated name, longer colliding paths get their segments separated by underscores.
+        /// </summary>
+        private static void AssignUniqueClassNames(IEnumerable<QuantityBuilderNode> roots)
+        {
+            var nodes = new List<QuantityBuilderNode>();
+            var pending = new Stack<QuantityBuilderNode>(roots);
+            while (pending.Count > 0)
+            {
+                QuantityBuilderNode node = pending.Pop();
+                nodes.Add(node);
+                foreach (QuantityBuilderNode child in node.Children.Values)
+                {
+                    pending.Push(child);
+                }
+            }
+
+            var usedNames = new HashSet<string>(StringComparer.Ordinal) { "PrefixBuilder" };
+            foreach (QuantityBuilderNode node in nodes
+                         .OrderBy(static n => n.Path.Length)
+                         .ThenBy(static n => string.Join(".", n.Path), StringComparer.Ordinal))
+            {
+                if (usedNames.Add(node.ClassName))
+                {
+                    continue;
+                }
+
+                string separatedName = string.Join("_", node.Path) + "Builder";
+                string className = separatedName;
+                for (int suffix = 2; !usedNames.Add(className); suffix++)
+                {
+                    className = separatedName + suffix;
+                }
+
+                node.ClassName = className;
+            }
         }
 
         private static void AppendQuantityBuilderNode(StringBuilder source, QuantityBuilderNode node)
@@ -1153,17 +1195,19 @@ namespace #{NAMESPACE}#
 
                 foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
                 {
-                    string aliasName = name != null ? $"\"{name}\"" : "null";
-                    AppendUnit($"{u}.GetAlias(\"{abbreviation}\", {aliasName})", abbreviation, name);
+                    var aliasAbbreviation = Escape(abbreviation);
+                    string aliasName = name != null ? Escape(name) : "null";
+                    AppendUnit($"{u}.GetAlias({aliasAbbreviation}, {aliasName})", abbreviation, name);
 
                     // Aliases without a name share the name of the aliased unit
                     if (name != null)
                     {
-                        AppendKey($"{u}.GetAlias(\"{abbreviation}\", {aliasName})", $"{unit.Name}.{u}@{abbreviation}");
+                        AppendKey($"{u}.GetAlias({aliasAbbreviation}, {aliasName})", $"{unit.Name}.{u}@{abbreviation}");
                     }
                 }
 
                 unitsStringBuilder.AppendLine().Append("                ");
+
             }
 
             var compositionGroups = unit.Compositions.Where(c => !c.Contains("None")).GroupBy(c => c.Length).ToArray();
@@ -1216,7 +1260,7 @@ namespace #{NAMESPACE}#
             void AppendKey(string expression, string key)
             {
                 // Units carrying their own name parts (e.g. binary prefixed units) never reach this lookup
-                declaredUnitKeys.AppendLine($"if (ReferenceEquals(unit, {expression})) return \"{key}\";").Append("            ");
+                declaredUnitKeys.AppendLine($"if (ReferenceEquals(unit, {expression})) return {Escape(key)};").Append("            ");
             }
 
             void AppendUnit(string expression, string? abbreviation, string? name)
@@ -1232,9 +1276,9 @@ namespace #{NAMESPACE}#
                 declaredUnitParser.AppendLine($"result = {expression};").Append("                ");
                 declaredUnitParser.AppendLine("return true;").Append("            ");
                 declaredUnitParser.AppendLine("}").Append("            ");
-
-                string? Escape(string? str) => SymbolDisplay.FormatLiteral(str ?? string.Empty, quote: true);
             }
+
+            string Escape(string? str) => SymbolDisplay.FormatLiteral(str ?? string.Empty, quote: true);
 
             var source = builder
                 .Replace("#{NAMESPACE}#", unit.Namespace!)

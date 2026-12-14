@@ -205,6 +205,10 @@
     <value>Farad</value>
     <comment>farad</comment>
   </data>
+  <data name="DynamicViscosityUnit.Poise" xml:space="preserve">
+    <value>Poise</value>
+    <comment>poise</comment>
+  </data>
   <data name="ElectricChargeUnit.Coulomb" xml:space="preserve">
     <value>Coulomb</value>
     <comment>coulomb</comment>
@@ -284,6 +288,10 @@
   <data name="EnergyUnit.Joule" xml:space="preserve">
     <value>Joule</value>
     <comment>joule</comment>
+  </data>
+  <data name="EnergyUnit.WattHour" xml:space="preserve">
+    <value>Wattstunde</value>
+    <comment>watt-hour</comment>
   </data>
   <data name="EquivalentDoseUnit.RöntgenEquivalentMan" xml:space="preserve">
     <value>Röntgen Equivalent Man</value>
@@ -641,6 +649,14 @@
     <value>Bar</value>
     <comment>bar</comment>
   </data>
+  <data name="PressureUnit.FootMercury" xml:space="preserve">
+    <value>Fuß Quecksilbersäule</value>
+    <comment>foot of mercury</comment>
+  </data>
+  <data name="PressureUnit.FootWater" xml:space="preserve">
+    <value>Fuß Wassersäule</value>
+    <comment>foot of water</comment>
+  </data>
   <data name="PressureUnit.InchMercury" xml:space="preserve">
     <value>Zoll Quecksilbersäule</value>
     <comment>inch of mercury</comment>
@@ -792,6 +808,10 @@
   <data name="TimeUnit.Year" xml:space="preserve">
     <value>Jahr</value>
     <comment>year</comment>
+  </data>
+  <data name="VelocityUnit.Knot" xml:space="preserve">
+    <value>Knoten</value>
+    <comment>knot</comment>
   </data>
   <data name="VelocityUnit.MilesPerHour" xml:space="preserve">
     <value>Meilen pro Stunde</value>

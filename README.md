@@ -272,12 +272,12 @@ The unit format (`{U:...}` or the part after `|`) accepts the following flags, w
 |Flag|Description|Example (kg·m⁻¹·s⁻²)
 |---|---|---
 |`u` (default)|Abbreviation, with a middle dot (`·`) as separator|`kg·m⁻¹·s⁻²`
-|`n`|Full unit name|`kilogram per meter per second squared`
+|`n`|Full unit name|`kilogram per meter second squared`
 |`a`|Plain ASCII: powers as `^n`, `µ` as `u`, `·` as `.`|`kg.m^-1.s^-2`
 |`f`|Fraction (non-reciprocal) notation|`kg/(m·s²)`
 |`*`|Asterisk (`*`) as separator|`kg*m⁻¹*s⁻²`
 
-The abbreviation formats can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`). Besides the middle dot (`·`), a period (`.`), asterisk (`*`) or multiplication sign (`×`) is accepted as separator when parsing (e.g. `kg.m⁻¹.s⁻²`). The `n` format is for display and is not guaranteed to parse back; see [Parsing](#parsing).
+The abbreviation formats can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`). Besides the middle dot (`·`), a period (`.`), asterisk (`*`) or multiplication sign (`×`) is accepted as separator when parsing (e.g. `kg.m⁻¹.s⁻²`). A parenthesized denominator such as `W/(m·K)` is accepted, as is the common engineering notation `W/m·K` (or `W/m.K`), where all terms after the solidus belong to the denominator; the latter is only applied when the strict left-to-right reading (`W·K/m`) is not a valid unit of the requested type. The `n` format is for display and is not guaranteed to parse back; see [Parsing](#parsing).
 
 #### Localized unit names
 

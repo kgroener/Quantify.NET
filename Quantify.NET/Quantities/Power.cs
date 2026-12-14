@@ -29,6 +29,11 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Energy operator *(Power left, Time right)
         {
+            if (ArithmeticHelper.TryGetEnergyUnit(left.Unit, right.Unit, out EnergyUnit? product))
+            {
+                return Energy.Of(left.Value * right.Value, product);
+            }
+
             if (left.Unit.TryGetComponents(out EnergyUnit? energy, out TimeUnit? time))
             {
                 right = right.ConvertTo(time);
@@ -127,6 +132,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy operator *(Time left, Power right)
         {
+            if (ArithmeticHelper.TryGetEnergyUnit(right.Unit, left.Unit, out EnergyUnit? product))
+            {
+                return Energy.Of(left.Value * right.Value, product);
+            }
+
             if (((ICompositeUnit<EnergyUnit, TimeUnit>)right.Unit).TryGetComponents(out EnergyUnit? resultUnit, out TimeUnit? leftUnit))
             {
                 return Energy.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());
@@ -180,6 +190,11 @@ namespace Quantify.NET.Quantities
         /// <returns></returns>
         public static Energy<TValue> operator *(Power<TValue> left, Time<TValue> right)
         {
+            if (ArithmeticHelper.TryGetEnergyUnit(left.Unit, right.Unit, out EnergyUnit? product))
+            {
+                return Energy<TValue>.Of(left.Value * right.Value, product);
+            }
+
             if (left.Unit.TryGetComponents(out EnergyUnit? energy, out TimeUnit? time))
             {
                 right = right.ConvertTo(time);
@@ -278,6 +293,11 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static Energy<TValue> operator *(Time<TValue> left, Power<TValue> right)
         {
+            if (ArithmeticHelper.TryGetEnergyUnit(right.Unit, left.Unit, out EnergyUnit? product))
+            {
+                return Energy<TValue>.Of(left.Value * right.Value, product);
+            }
+
             if (((ICompositeUnit<EnergyUnit, TimeUnit>)right.Unit).TryGetComponents(out EnergyUnit? resultUnit, out TimeUnit? leftUnit))
             {
                 return Energy<TValue>.Of(left.ConvertTo(leftUnit).Value * right.Value, resultUnit.Simplify());

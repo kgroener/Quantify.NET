@@ -10,7 +10,7 @@ namespace Quantify.NET.Quantities
     /// <summary>
     /// Force is the push or pull exerted on an object to change its motion.
     /// </summary>
-    [GeneratedQuantity]
+    [GeneratedQuantity(ParsePriority = 1)]
     public readonly partial struct Force : IQuantity<Force, double, ForceUnit>,
         IMultiplyOperators<Force, Length, Energy>,
         IMultiplyOperators<Force, Velocity, Power>,
@@ -144,7 +144,7 @@ namespace Quantify.NET.Quantities
     /// <summary>
     /// Force is the push or pull exerted on an object to change its motion.
     /// </summary>
-    [GeneratedQuantity]
+    [GeneratedQuantity(ParsePriority = 1)]
     public readonly partial struct Force<TValue> : IQuantity<Force<TValue>, TValue, ForceUnit>
         where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
     {

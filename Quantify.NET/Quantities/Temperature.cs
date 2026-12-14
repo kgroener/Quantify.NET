@@ -9,7 +9,7 @@ namespace Quantify.NET.Quantities
     /// <summary>
     ///     Represents the quantity of temperature, the degree of hotness or coldness of a body or environment. The SI unit is Kelvin (K).
     /// </summary>
-    [GeneratedQuantity]
+    [GeneratedQuantity(ParsePriority = 1)]
     public readonly partial struct Temperature : IQuantity<Temperature, double, TemperatureUnit, TemperatureDifference, TemperatureDifferenceUnit>
     {
     }
@@ -17,7 +17,7 @@ namespace Quantify.NET.Quantities
     /// <summary>
     ///     Represents the quantity of temperature, the degree of hotness or coldness of a body or environment. The SI unit is Kelvin (K).
     /// </summary>
-    [GeneratedQuantity]
+    [GeneratedQuantity(ParsePriority = 1)]
     public readonly partial struct Temperature<TValue> : IQuantity<Temperature<TValue>, TValue, TemperatureUnit, TemperatureDifference<TValue>, TemperatureDifferenceUnit>
         where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
     {

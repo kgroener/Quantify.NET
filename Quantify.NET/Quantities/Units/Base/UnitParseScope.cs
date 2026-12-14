@@ -16,7 +16,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static int _depth;
 
         [ThreadStatic]
-        private static HashSet<(Type UnitType, string Text, IFormatProvider? Provider)>? _failures;
+        private static Dictionary<(Type UnitType, IFormatProvider? Provider), HashSet<string>>? _failures;
 
         /// <summary>
         /// Enters a (possibly nested) parse scope; failures are remembered until the outermost scope is disposed.
@@ -27,17 +27,28 @@ namespace Quantify.NET.Quantities.Units.Base
             return default;
         }
 
-        public static bool HasFailed(Type unitType, string text, IFormatProvider? provider)
+        public static bool HasFailed(Type unitType, ReadOnlySpan<char> text, IFormatProvider? provider)
         {
-            return _failures is { } failures && failures.Contains((unitType, text, provider));
+            return _failures is { } failures
+                && failures.TryGetValue((unitType, provider), out HashSet<string>? texts)
+                && texts.GetAlternateLookup<ReadOnlySpan<char>>().Contains(text);
         }
 
         public static void AddFailure(Type unitType, string text, IFormatProvider? provider)
         {
-            if (_depth > 0)
+            if (_depth == 0)
             {
-                (_failures ??= new()).Add((unitType, text, provider));
+                return;
             }
+
+            _failures ??= new();
+            if (!_failures.TryGetValue((unitType, provider), out HashSet<string>? texts))
+            {
+                texts = new HashSet<string>(StringComparer.Ordinal);
+                _failures.Add((unitType, provider), texts);
+            }
+
+            texts.Add(text);
         }
 
         public void Dispose()

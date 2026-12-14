@@ -109,7 +109,11 @@ namespace Quantify.NET.Quantities.Units.Base
         private static readonly ConcurrentDictionary<ReferenceKey, TUnit> CompositesByComponents = new();
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly ConcurrentDictionary<string, ParsedAbbreviation> ParsedAbbreviations = new();
+        private static readonly ConcurrentDictionary<string, ParsedAbbreviation> ParsedAbbreviations = new(StringComparer.Ordinal);
+
+        // Looks up ParsedAbbreviations by span, so parsing an abbreviation that was parsed before does not allocate
+        // ReSharper disable once StaticMemberInGenericType
+        private static readonly ConcurrentDictionary<string, ParsedAbbreviation>.AlternateLookup<ReadOnlySpan<char>> ParsedAbbreviationsBySpan = ParsedAbbreviations.GetAlternateLookup<ReadOnlySpan<char>>();
 
         private static RegisteredUnitsSnapshot? _registeredUnits;
 
@@ -1223,23 +1227,37 @@ namespace Quantify.NET.Quantities.Units.Base
             ParsedAbbreviations.TryGetValue(abbreviation, out ParsedAbbreviation? cached);
             ParsedAbbreviation parsed = cached ?? new ParsedAbbreviation(abbreviation);
 
-            for (int i = 0; i < PreferredCompositions.Value.Length; i++)
+            if (TryGetComponents(parsed, expected, out components, out unit))
             {
-                if (parsed.TryGet(i, out components, out unit) && (expected is null || HasSameConversion(unit, expected)))
+                if (cached is null)
                 {
-                    if (cached is null)
-                    {
-                        ParsedAbbreviations.TryAdd(abbreviation, parsed);
-                    }
-
-                    return true;
+                    ParsedAbbreviations.TryAdd(abbreviation, parsed);
                 }
+
+                return true;
             }
 
             // Arbitrary text that is not a composite is not cached, abbreviations of existing units are
             if (cached is null && expected is not null)
             {
                 ParsedAbbreviations.TryAdd(abbreviation, parsed);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Gets the preferred interpretation of a parsed abbreviation.
+        /// When <paramref name="expected"/> is given, only an interpretation with the same conversion as that unit is accepted.
+        /// </summary>
+        private static bool TryGetComponents(ParsedAbbreviation parsed, TUnit? expected, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
+        {
+            for (int i = 0; i < PreferredCompositions.Value.Length; i++)
+            {
+                if (parsed.TryGet(i, out components, out unit) && (expected is null || HasSameConversion(unit, expected)))
+                {
+                    return true;
+                }
             }
 
             components = null;
@@ -1663,15 +1681,22 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
-            var unitText = s.ToString();
-            if (UnitParseScope.HasFailed(typeof(TUnit), unitText, formatProvider))
+            if (UnitParseScope.HasFailed(typeof(TUnit), s, formatProvider))
             {
                 unit = null;
                 return false;
             }
 
+            // A composite abbreviation that was parsed before is served from the cache without allocating
+            ParsedAbbreviationsBySpan.TryGetValue(s, out ParsedAbbreviation? cached);
+            if (cached is not null && TryGetComponents(cached, null, out _, out unit))
+            {
+                return true;
+            }
+
+            var unitText = s.ToString();
             using var scope = UnitParseScope.Enter();
-            if (TryParseNotation(s, unitText, culture, out unit))
+            if (TryParseNotation(s, unitText, culture, isCached: cached is not null, out unit))
             {
                 return true;
             }
@@ -1682,10 +1707,11 @@ namespace Quantify.NET.Quantities.Units.Base
 
         /// <summary>
         /// Parses the composite and ASCII notations of a unit, which recursively parses the components.
+        /// When <paramref name="isCached"/> is set, the composite interpretations of the text itself are known to have failed.
         /// </summary>
-        private static bool TryParseNotation(ReadOnlySpan<char> s, string unitText, CultureInfo culture, [MaybeNullWhen(false)] out TUnit unit)
+        private static bool TryParseNotation(ReadOnlySpan<char> s, string unitText, CultureInfo culture, bool isCached, [MaybeNullWhen(false)] out TUnit unit)
         {
-            if (TryGetComponents(unitText, out _, out unit))
+            if (!isCached && TryGetComponents(unitText, out _, out unit))
             {
                 return true;
             }

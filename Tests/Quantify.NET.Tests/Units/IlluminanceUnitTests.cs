@@ -2,6 +2,7 @@ using System.Globalization;
 using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Tests.Units
 {
@@ -126,6 +127,33 @@ namespace Quantify.NET.Tests.Units
             Assert.That(intensity, Is.EqualTo(LuminousIntensityUnit.Candela));
             Assert.That(solidAngle, Is.EqualTo(SolidAngleUnit.Steradian));
             Assert.That(length, Is.EqualTo(LengthUnit.Centi.Meter));
+        }
+
+        [Test]
+        public void IlluminanceUnit_CandelaSteradianFluxPerLength_DecomposesIntoEveryValidComposition()
+        {
+            var candelaSteradian = LuminousFluxUnit.CreateFrom(LuminousIntensityUnit.Candela, SolidAngleUnit.Steradian);
+            var unit = IlluminanceUnit.CreateFrom(candelaSteradian, LengthUnit.Centi.Meter);
+
+            Assert.That(unit.Abbreviation, Is.EqualTo("cd·sr·cm⁻²"));
+
+            // Resolve (and cache) the preferred, most granular interpretation first
+            Assert.That(unit.TryGetComponents(out LuminousIntensityUnit? intensity, out SolidAngleUnit? solidAngle, out LengthUnit? length), Is.True);
+            Assert.That(intensity, Is.EqualTo(LuminousIntensityUnit.Candela));
+            Assert.That(solidAngle, Is.EqualTo(SolidAngleUnit.Steradian));
+            Assert.That(length, Is.EqualTo(LengthUnit.Centi.Meter));
+
+            // The luminous flux composition the unit was created from must still be served
+            Assert.That(unit.TryGetComponents(out LuminousFluxUnit? luminousFlux, out LengthUnit? fluxLength), Is.True);
+            Assert.That(luminousFlux, Is.EqualTo(candelaSteradian));
+            Assert.That(fluxLength, Is.EqualTo(LengthUnit.Centi.Meter));
+
+            Assert.That(unit.TryGetComponents(out LuminousFluxUnit? areaFlux, out AreaUnit? area), Is.True);
+            Assert.That(areaFlux, Is.EqualTo(candelaSteradian));
+            Assert.That(area, Is.EqualTo(AreaUnit.CreateFrom(LengthUnit.Centi.Meter)));
+
+            // The default decomposition is unchanged
+            Assert.That(unit.Components, Is.EqualTo(new IUnit[] { LuminousIntensityUnit.Candela, SolidAngleUnit.Steradian, LengthUnit.Centi.Meter }));
         }
 
         [Test]

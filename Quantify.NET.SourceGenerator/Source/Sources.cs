@@ -1310,9 +1310,10 @@ namespace #{NAMESPACE}#
 
             source.AppendLine($"    partial record {unit.Name}");
             source.AppendLine("    {");
+            source.AppendLine($"        private static global::Quantify.NET.Quantities.Units.Base.Composition.UnitComposition<{unit.Name}>[]? _compositions;");
             source.AppendLine($"        static global::Quantify.NET.Quantities.Units.Base.Composition.UnitComposition<{unit.Name}>[] global::Quantify.NET.Quantities.Units.Base.Contracts.IUnitMetadata<{unit.Name}>.GetCompositions()");
             source.AppendLine("        {");
-            source.AppendLine("            return [");
+            source.AppendLine("            return _compositions ??= [");
             foreach (var composition in unit.Compositions)
             {
                 source.AppendLine($"                global::Quantify.NET.Quantities.Units.Base.Composition.UnitComposition.Of<{unit.Name}, {string.Join(", ", composition)}>(),");

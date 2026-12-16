@@ -102,9 +102,10 @@ namespace Quantify.NET.Tests.Formatting
         [Test]
         public void CustomUnit_InFrenchCulture_UsesItsOwnName()
         {
-            var unit = MassUnit.CreateCustomUnit($"fr-{Guid.NewGuid():N}", "custom mass unit", 3);
+            string name = $"custom mass unit FR";
+            var unit = MassUnit.CreateCustomUnit($"fr-{Guid.NewGuid():N}", name, 3);
 
-            Assert.That(unit.ToString("n", French), Is.EqualTo("custom mass unit"));
+            Assert.That(unit.ToString("n", French), Is.EqualTo(name));
         }
     }
 }

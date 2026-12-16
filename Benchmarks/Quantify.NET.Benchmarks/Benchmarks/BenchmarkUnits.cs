@@ -57,10 +57,10 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         {
             return kind switch
             {
-                UnitKind.Simple => TUnit.Units.Where(u => !IsComposite(u) && !IsPrefixed(u)),
-                UnitKind.Prefixed => TUnit.Units.Where(u => !IsComposite(u) && IsPrefixed(u)),
-                UnitKind.Composite => TUnit.Units.Where(IsComposite).Concat(CreateRandomCompositeUnits<TUnit>(random, count)),
-                _ => TUnit.Units.Concat(CreateRandomCompositeUnits<TUnit>(random, count)),
+                UnitKind.Simple => TUnit.RegisteredUnits.Where(u => !IsComposite(u) && !IsPrefixed(u)),
+                UnitKind.Prefixed => TUnit.RegisteredUnits.Where(u => !IsComposite(u) && IsPrefixed(u)),
+                UnitKind.Composite => TUnit.RegisteredUnits.Where(IsComposite).Concat(CreateRandomCompositeUnits<TUnit>(random, count)),
+                _ => TUnit.RegisteredUnits.Concat(CreateRandomCompositeUnits<TUnit>(random, count)),
             };
         }
 

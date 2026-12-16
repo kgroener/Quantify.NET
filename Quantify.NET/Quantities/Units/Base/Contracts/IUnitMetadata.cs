@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Quantify.NET.Quantities.Units.Base.Composition;
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Quantify.NET.Quantities.Units.Base.Composition;
 
 namespace Quantify.NET.Quantities.Units.Base.Contracts
 {
@@ -53,20 +54,21 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// </summary>
         public static abstract TUnit BaseUnit { get; }
 
-        /// <summary>
-        /// The base (non-composite) units of the quantity.
-        /// </summary>
+        [Obsolete("Use the immutable RegisteredUnits property instead.")]
         public static abstract TUnit[] Units { get; }
 
         /// <summary>
         /// Gets an immutable view of all currently registered units.
         /// </summary>
-        public static virtual IReadOnlyList<TUnit> RegisteredUnits => Array.AsReadOnly(TUnit.Units);
+        public static abstract IReadOnlyList<TUnit> RegisteredUnits { get; }
 
         /// <summary>
         /// The dimensions or powers, based on the SI base units, of the quantity.
         /// </summary>
         public static abstract Dimensions Dimensions { get; }
+
+        internal static ConcurrentDictionary<string, TUnit> UnitsByAbbreviation { get; } = new();
+
 
         /// <summary>
         /// Gets the units declared by the implementing type.

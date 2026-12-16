@@ -50,9 +50,9 @@ namespace Quantify.NET.Tests.Units
         {
             Assert.Multiple(() =>
             {
-                foreach (var force in ForceUnit.Units)
+                foreach (var force in ForceUnit.RegisteredUnits)
                 {
-                    foreach (var area in AreaUnit.Units)
+                    foreach (var area in AreaUnit.RegisteredUnits)
                     {
                         var unit = DynamicViscosityUnit.CreateFrom(force, TimeUnit.Second, area);
 

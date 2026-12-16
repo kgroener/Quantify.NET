@@ -25,10 +25,10 @@ namespace Quantify.NET.Benchmarks.Benchmarks
             var random = new Random(42);
             for (var i = 0; i < COUNT; i++)
             {
-                _masses[i] = MassUnit.Units[random.Next(MassUnit.Units.Length)];
-                _volumes[i] = VolumeUnit.Units[random.Next(VolumeUnit.Units.Length)];
-                _lengths[i] = LengthUnit.Units[random.Next(LengthUnit.Units.Length)];
-                _times[i] = TimeUnit.Units[random.Next(TimeUnit.Units.Length)];
+                _masses[i] = MassUnit.RegisteredUnits[random.Next(MassUnit.RegisteredUnits.Count)];
+                _volumes[i] = VolumeUnit.RegisteredUnits[random.Next(VolumeUnit.RegisteredUnits.Count)];
+                _lengths[i] = LengthUnit.RegisteredUnits[random.Next(LengthUnit.RegisteredUnits.Count)];
+                _times[i] = TimeUnit.RegisteredUnits[random.Next(TimeUnit.RegisteredUnits.Count)];
             }
 
             // Warm the caches so only the cached path is measured.

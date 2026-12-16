@@ -163,7 +163,7 @@ namespace Quantify.NET.Tests.Units
         {
             // dBm is logarithmic and cannot be part of a composite unit.
             // Aliases containing '.' (e.g. 'к.с.') are excluded: the composite parser treats '.' as a separator for any composite unit.
-            var powerUnits = PowerUnit.Units
+            var powerUnits = PowerUnit.RegisteredUnits
                 .Where(p => p != PowerUnit.DecibelMilliwatt && !p.Abbreviation.Contains('.'))
                 .ToArray();
 
@@ -172,7 +172,7 @@ namespace Quantify.NET.Tests.Units
             {
                 foreach (var power in powerUnits)
                 {
-                    foreach (var time in TimeUnit.Units)
+                    foreach (var time in TimeUnit.RegisteredUnits)
                     {
                         var unit = EnergyUnit.CreateFrom(power, time);
 

@@ -103,6 +103,8 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
 
         internal Rational128 FactorToBase { get; }
 
+        internal Rational128 OffsetToBase { get; }
+
         internal void InitializeNameParts(UnitNameParts nameParts);
     }
 }

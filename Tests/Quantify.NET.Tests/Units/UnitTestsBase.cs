@@ -11,7 +11,7 @@ namespace Quantify.NET.Tests.Units
     {
         protected static IEnumerable<TestCaseData> GetUnitTestCases<T>() where T : IUnitMetadata<T>
         {
-            foreach (var unit in T.Units)
+            foreach (var unit in T.RegisteredUnits)
             {
                 yield return new TestCaseData(unit).SetName(unit.Name);
             }
@@ -22,9 +22,9 @@ namespace Quantify.NET.Tests.Units
             where T1 : IUnitMetadata<T1>
             where T2 : IUnitMetadata<T2>
         {
-            foreach (var unit1 in T1.Units)
+            foreach (var unit1 in T1.RegisteredUnits)
             {
-                foreach(var unit2 in T2.Units)
+                foreach(var unit2 in T2.RegisteredUnits)
                 {
                     var unit = (T)T.CreateFrom(unit1, unit2);
                     yield return new TestCaseData(unit).SetName(unit.Name);
@@ -38,11 +38,11 @@ namespace Quantify.NET.Tests.Units
             where T2 : IUnitMetadata<T2>
             where T3 : IUnitMetadata<T3>
         {
-            foreach (var unit1 in T1.Units)
+            foreach (var unit1 in T1.RegisteredUnits)
             {
-                foreach (var unit2 in T2.Units)
+                foreach (var unit2 in T2.RegisteredUnits)
                 {
-                    foreach (var unit3 in T3.Units)
+                    foreach (var unit3 in T3.RegisteredUnits)
                     {
                         var unit = (T)T.CreateFrom(unit1, unit2, unit3);
                         yield return new TestCaseData(unit).SetName(unit.Name);

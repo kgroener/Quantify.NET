@@ -79,9 +79,9 @@ namespace Quantify.NET.Tests.Units
         {
             Assert.Multiple(() =>
             {
-                foreach (var luminousFlux in LuminousFluxUnit.Units)
+                foreach (var luminousFlux in LuminousFluxUnit.RegisteredUnits)
                 {
-                    foreach (var area in AreaUnit.Units)
+                    foreach (var area in AreaUnit.RegisteredUnits)
                     {
                         var unit = IlluminanceUnit.CreateFrom(luminousFlux, area);
 

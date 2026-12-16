@@ -107,15 +107,14 @@ namespace Quantify.NET.Quantities.Units.Base
         private TUnit? _nameSource;
 
         /// <summary>
-        ///     The registered units, exposed both as the (mutable) array returned by <see cref="Units"/> and as an
-        ///     immutable copy returned by <see cref="RegisteredUnits"/>. Published as one object so both views always agree.
+        ///     The registered units, as an immutable copy returned by <see cref="RegisteredUnits"/>.
         /// </summary>
         internal sealed class RegisteredUnitsSnapshot
         {
             public RegisteredUnitsSnapshot(TUnit[] units)
             {
                 Units = units;
-                ReadOnlyUnits = Array.AsReadOnly((TUnit[])units.Clone());
+                ReadOnlyUnits = Array.AsReadOnly(units);
             }
 
             public TUnit[] Units { get; }
@@ -313,8 +312,8 @@ namespace Quantify.NET.Quantities.Units.Base
             TryAddConversion((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
-        /// <inheritdoc />
-        public static TUnit[] Units => GetRegisteredUnits().Units;
+        [Obsolete("Use the immutable RegisteredUnits property instead.")]
+        public static TUnit[] Units => RegisteredUnits.ToArray();
 
         /// <summary>
         /// Gets an immutable view of all currently registered units.

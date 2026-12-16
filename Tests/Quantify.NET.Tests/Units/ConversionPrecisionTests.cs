@@ -59,7 +59,7 @@ namespace Quantify.NET.Tests.Units
 
         [Test]
         public void SameUnitIsIdentity()        {
-            foreach (var unit in LengthUnit.Units)
+            foreach (var unit in LengthUnit.RegisteredUnits)
             {
                 foreach (var value in Values)
                 {
@@ -92,9 +92,9 @@ namespace Quantify.NET.Tests.Units
             where TUnit : Unit<TUnit>, IUnitMetadata<TUnit>, ICompositeUnit<None, TUnit>
         {
             var failures = new List<string>();
-            foreach (var from in TUnit.Units)
+            foreach (var from in TUnit.RegisteredUnits)
             {
-                foreach (var to in TUnit.Units)
+                foreach (var to in TUnit.RegisteredUnits)
                 {
                     // Non-linear (e.g. logarithmic) conversions always use the exact path
                     if (!from.IsLinearConversion(to))

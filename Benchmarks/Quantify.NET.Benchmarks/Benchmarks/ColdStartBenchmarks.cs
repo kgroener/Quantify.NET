@@ -16,13 +16,13 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         [Benchmark]
         public int Units_Length()
         {
-            return LengthUnit.Units.Length;
+            return LengthUnit.RegisteredUnits.Count;
         }
 
         [Benchmark]
         public int Units_Power()
         {
-            return PowerUnit.Units.Length;
+            return PowerUnit.RegisteredUnits.Count;
         }
 
         [Benchmark]

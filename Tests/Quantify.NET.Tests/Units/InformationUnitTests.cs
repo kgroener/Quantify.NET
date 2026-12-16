@@ -133,7 +133,7 @@ namespace Quantify.NET.Tests.Quantities.Units
         [Test]
         public void TestUnits_ContainsAllDeclaredUnits()
         {
-            var abbreviations = InformationUnit.Units.Select(u => u.Abbreviation).ToArray();
+            var abbreviations = InformationUnit.RegisteredUnits.Select(u => u.Abbreviation).ToArray();
 
             Assert.That(abbreviations, Is.SupersetOf(new[] { "b", "B", "o", "nibble", "Sh", "nat", "Hart", "kb", "MB", "KiB", "MiB", "GiB", "Kio", "Qib" }));
             Assert.That(abbreviations, Is.Unique);
@@ -145,7 +145,7 @@ namespace Quantify.NET.Tests.Quantities.Units
             var abbreviations = InformationUnit.EnumerateUnits().Select(u => u.Abbreviation).ToArray();
 
             Assert.That(abbreviations, Is.SupersetOf(new[] { "b", "B", "o", "kb", "Mb", "kB", "MB", "GB", "ko", "KiB", "MiB", "Kio" }));
-            Assert.That(abbreviations, Is.EquivalentTo(InformationUnit.Units.Select(u => u.Abbreviation)));
+            Assert.That(abbreviations, Is.EquivalentTo(InformationUnit.RegisteredUnits.Select(u => u.Abbreviation)));
         }
 
         [TestCaseSource(nameof(AllInformationUnits))]

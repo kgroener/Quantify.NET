@@ -86,10 +86,12 @@ namespace Quantify.NET.Quantities.Units.Base
             return false;
         }
 
-         public static bool TryFindKnownUnit(ReadOnlySpan<char> s, CompareInfo compareInfo, bool matchName, [MaybeNullWhen(false)] out TUnit unit)
+        public static bool TryFindKnownUnit(ReadOnlySpan<char> s, CompareInfo compareInfo, bool matchName, [MaybeNullWhen(false)] out TUnit unit)
         {
-            foreach (var candidate in TUnit.Units)
+            var units = TUnit.RegisteredUnits;
+            for (int i = 0; i < units.Count; i++)
             {
+                var candidate = units[i];
                 if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0 ||
                     (matchName && compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0))
                 {
@@ -102,7 +104,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return false;
         }
 
-         /// <summary>
+        /// <summary>
         /// Gets the preferred interpretation of a parsed abbreviation.
         /// When <paramref name="expected"/> is given, only an interpretation with the same conversion as that unit is accepted.
         /// </summary>
@@ -129,7 +131,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// </summary>
         public static bool TryGetComponents(TUnit unit, ReadOnlySpan<Type> componentTypes, [NotNullWhen(true)] out IUnit[]? components)
         {
-            ParsedAbbreviation parsed =  ParsedAbbreviations.GetOrAdd(unit.Abbreviation, static abbreviation => new ParsedAbbreviation(abbreviation));
+            ParsedAbbreviation parsed = ParsedAbbreviations.GetOrAdd(unit.Abbreviation, static abbreviation => new ParsedAbbreviation(abbreviation));
             UnitComposition<TUnit>[] compositions = PreferredCompositions.Value;
 
             for (int i = 0; i < compositions.Length; i++)
@@ -374,7 +376,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return true;
         }
 
-        
+
         private static bool IsComposedOf(UnitComposition<TUnit> composition, ReadOnlySpan<Type> componentTypes)
         {
             if (composition.Components.Length != componentTypes.Length)

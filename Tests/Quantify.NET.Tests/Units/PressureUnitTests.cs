@@ -86,9 +86,9 @@ namespace Quantify.NET.Tests.Units
         {
             Assert.Multiple(() =>
             {
-                foreach (var force in ForceUnit.Units)
+                foreach (var force in ForceUnit.RegisteredUnits)
                 {
-                    foreach (var area in AreaUnit.Units)
+                    foreach (var area in AreaUnit.RegisteredUnits)
                     {
                         var unit = PressureUnit.CreateFrom(force, area);
 
@@ -148,7 +148,7 @@ namespace Quantify.NET.Tests.Units
         {
             Assert.Multiple(() =>
             {
-                foreach (var pressure in PressureUnit.Units)
+                foreach (var pressure in PressureUnit.RegisteredUnits)
                 {
                     var unit = CompressibilityUnit.CreateFrom(pressure);
 

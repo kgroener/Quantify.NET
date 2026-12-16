@@ -93,7 +93,7 @@ namespace Quantify.NET.Quantities.Base
             }
 
             TUnit? prefixedMatch = null;
-            foreach (TUnit candidate in TUnit.Units)
+            foreach (TUnit candidate in TUnit.RegisteredUnits)
             {
                 if (IsComposed(candidate.Abbreviation) || candidate.Convert(0d, TUnit.SIBaseUnit) != 0d)
                 {

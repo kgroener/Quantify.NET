@@ -1050,14 +1050,19 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <exception cref="AmbiguousUnitException"></exception>
         public static TUnit CreateCustomUnit(string abbreviation, string name, double factorToBase)
         {
-            var unit = TUnit.BaseUnit.Create(abbreviation, name, factorToBase, Rational128.Zero, false);
-
             lock (CustomUnitsLock)
             {
                 if (CustomUnits.Any(c => c.Name == name && c.Abbreviation != abbreviation))
                 {
                     throw new AmbiguousUnitException($"Custom unit with name {name} already exists with a different abbreviation.");
                 }
+
+                if (IUnitMetadata<TUnit>.UnitsByAbbreviation.ContainsKey(abbreviation))
+                {
+                    throw new AmbiguousUnitException($"Unit with abbreviation {abbreviation} already exists.");
+                }
+
+                var unit = TUnit.BaseUnit.Create(abbreviation, name, factorToBase, Rational128.Zero, false);
 
                 if (!IUnitMetadata<TUnit>.UnitsByAbbreviation.TryAdd(abbreviation, unit))
                 {
@@ -1070,11 +1075,11 @@ namespace Quantify.NET.Quantities.Units.Base
                 }
 
                 _registeredUnits = null;
-            }
 
-            UnitRegistryVersion.Increment();
-            ArithmeticHelper.ClearSimplificationCache<TUnit>();
-            return unit;
+                UnitRegistryVersion.Increment();
+                ArithmeticHelper.ClearSimplificationCache<TUnit>();
+                return unit;
+            }
         }
 
         /// <summary>

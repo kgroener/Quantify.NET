@@ -1052,16 +1052,17 @@ namespace Quantify.NET.Quantities.Units.Base
         public static TUnit CreateCustomUnit(string abbreviation, string name, double factorToBase)
         {
             var unit = TUnit.BaseUnit.Create(abbreviation, name, factorToBase, Rational128.Zero, false);
-            if (!IUnitMetadata<TUnit>.UnitsByAbbreviation.TryAdd(abbreviation, unit))
-            {
-                throw new AmbiguousUnitException($"Unit with abbreviation {abbreviation} already exists.");
-            }
 
             lock (CustomUnitsLock)
             {
                 if (CustomUnits.Any(c => c.Name == name && c.Abbreviation != abbreviation))
                 {
                     throw new AmbiguousUnitException($"Custom unit with name {name} already exists with a different abbreviation.");
+                }
+
+                if (!IUnitMetadata<TUnit>.UnitsByAbbreviation.TryAdd(abbreviation, unit))
+                {
+                    throw new AmbiguousUnitException($"Unit with abbreviation {abbreviation} already exists.");
                 }
 
                 if (!CustomUnits.Add(unit))

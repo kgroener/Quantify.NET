@@ -103,9 +103,9 @@ namespace Quantify.NET.Tests.Formatting
         [Test]
         public void CustomUnit_InGermanCulture_UsesItsOwnName()
         {
-            var unit = MassUnit.CreateCustomUnit($"de-{Guid.NewGuid():N}", "custom mass unit", 3);
+            var unit = MassUnit.CreateCustomUnit($"de-{Guid.NewGuid():N}", "custom mass unit DE", 3);
 
-            Assert.That(unit.ToString("n", German), Is.EqualTo("custom mass unit"));
+            Assert.That(unit.ToString("n", German), Is.EqualTo("custom mass unit DE"));
         }
     }
 }

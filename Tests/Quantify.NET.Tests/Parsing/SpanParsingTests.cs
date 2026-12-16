@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using NUnit.Framework;
+using Quantify.NET.Exceptions;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
@@ -280,16 +281,13 @@ namespace Quantify.NET.Tests.Parsing
         }
 
         [Test]
-        public void Unit_NameParsing_UsesOrdinalAbbreviationOrderForCustomNameCollisions()
+        public void Unit_NameParsing_ThrowsExceptionForCustomNameCollisions()
         {
             var id = Guid.NewGuid().ToString("N");
             var name = $"duplicate unit {id}";
             LengthUnit.CreateCustomUnit($"z{id}", name, 2);
-            var first = LengthUnit.CreateCustomUnit($"a{id}", name, 3);
 
-            var result = LengthUnit.Parse(name, CultureInfo.InvariantCulture);
-
-            Assert.That(result, Is.SameAs(first));
+            Assert.Throws<AmbiguousUnitException>(() => LengthUnit.CreateCustomUnit($"a{id}", name, 3));
         }
 
         [Test]

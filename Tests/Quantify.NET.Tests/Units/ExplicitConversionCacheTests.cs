@@ -7,7 +7,7 @@ namespace Quantify.NET.Tests.Units
     public class ExplicitConversionCacheTests
     {
         private static MassUnit CreateUnit(double factor) =>
-            MassUnit.CreateCustomUnit($"cache-{Guid.NewGuid():N}", "cache test unit", factor);
+            MassUnit.CreateCustomUnit($"cache-{Guid.NewGuid():N}", $"cache test unit {Guid.NewGuid():N}", factor);
 
         [TestCase(false)]
         [TestCase(true)]

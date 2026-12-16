@@ -1,0 +1,576 @@
+﻿using Quantify.NET.Extensions;
+using Quantify.NET.Numerics;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+
+namespace Quantify.NET.Quantities.Units.Base
+{
+    internal static class UnitParser<TUnit>
+            where TUnit : class, IUnit<TUnit>, IUnitMetadata<TUnit>
+    {
+        // Compositions in order of preference when an abbreviation matches several: the most granular first (e.g. cd·sr·m⁻² as
+        // luminous intensity, solid angle and length rather than luminous flux and length), followed by declaration order
+        // (e.g. hp·h as horsepower hour rather than hectopond hand), consistent with the generated composite parsing.
+        // ReSharper disable once StaticMemberInGenericType
+        private static readonly Lazy<UnitComposition<TUnit>[]> PreferredCompositions;
+
+        // per abbreviation, the result of parsing it as each composition (e.g. cd·sr·m⁻² as luminous
+        // intensity, solid angle and length, and as luminous flux and length), computed on first use.
+        // The preferred interpretation and typed component queries are both served from it.
+        // Failures are retried when a custom unit is registered (see UnitRegistryVersion).
+        private static readonly ConcurrentDictionary<string, ParsedAbbreviation> ParsedAbbreviations = new(StringComparer.Ordinal);
+        private static readonly ConcurrentDictionary<string, ParsedAbbreviation>.AlternateLookup<ReadOnlySpan<char>> ParsedAbbreviationsBySpan = ParsedAbbreviations.GetAlternateLookup<ReadOnlySpan<char>>();
+
+        static UnitParser()
+        {
+            // OrderByDescending is stable, so compositions with equal granularity keep their declaration order
+            PreferredCompositions = new Lazy<UnitComposition<TUnit>[]>(() => TUnit.GetCompositions().OrderByDescending(c => c.Components.Length).ToArray());
+        }
+
+        public static bool TryParseUnit(ReadOnlySpan<char> s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            s = s.Trim();
+            if (s.IsEmpty)
+            {
+                unit = null;
+                return false;
+            }
+
+            if (TUnit.TryParseDeclaredUnit(s, formatProvider, out unit))
+            {
+                return true;
+            }
+
+            if (TUnit.TryParseCompositeUnit(s, formatProvider, out unit))
+            {
+                return true;
+            }
+
+            var culture = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
+            if (TryFindKnownUnit(s, culture.CompareInfo, matchName: true, out unit))
+            {
+                return true;
+            }
+
+            if (UnitParseScope.HasFailed(typeof(TUnit), s, formatProvider))
+            {
+                unit = null;
+                return false;
+            }
+
+            // A composite abbreviation that was parsed before is served from the cache without allocating
+            ParsedAbbreviationsBySpan.TryGetValue(s, out ParsedAbbreviation? cached);
+            if (cached is not null && TryGetComponents(cached, null, out _, out unit))
+            {
+                return true;
+            }
+
+            var unitText = s.ToString();
+            using var scope = UnitParseScope.Enter();
+            if (TryParseNotation(s, unitText, culture, isCached: cached is not null, out unit))
+            {
+                return true;
+            }
+
+            UnitParseScope.AddFailure(typeof(TUnit), unitText, formatProvider);
+            return false;
+        }
+
+         public static bool TryFindKnownUnit(ReadOnlySpan<char> s, CompareInfo compareInfo, bool matchName, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            foreach (var candidate in TUnit.Units)
+            {
+                if (compareInfo.Compare(candidate.Abbreviation.AsSpan(), s, CompareOptions.None) == 0 ||
+                    (matchName && compareInfo.Compare(candidate.Name.AsSpan(), s, CompareOptions.None) == 0))
+                {
+                    unit = candidate;
+                    return true;
+                }
+            }
+
+            unit = null;
+            return false;
+        }
+
+         /// <summary>
+        /// Gets the preferred interpretation of a parsed abbreviation.
+        /// When <paramref name="expected"/> is given, only an interpretation with the same conversion as that unit is accepted.
+        /// </summary>
+        private static bool TryGetComponents(ParsedAbbreviation parsed, TUnit? expected, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
+        {
+            for (int i = 0; i < PreferredCompositions.Value.Length; i++)
+            {
+                if (parsed.TryGet(i, out components, out unit) && (expected is null || ArithmeticHelper.HasSameConversion(unit, expected)))
+                {
+                    return true;
+                }
+            }
+
+            components = null;
+            unit = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Gets the components of this unit as the given component types. A unit can be composed in several ways with the same
+        /// conversion, e.g. cd·sr·cm⁻² is both (luminous intensity, solid angle, length) and (luminous flux, length) because cd·sr
+        /// is a luminous flux unit. Only the compositions declared with the requested types are considered, in order of
+        /// preference, and the interpretation must still have the same conversion as this unit.
+        /// </summary>
+        public static bool TryGetComponents(TUnit unit, ReadOnlySpan<Type> componentTypes, [NotNullWhen(true)] out IUnit[]? components)
+        {
+            ParsedAbbreviation parsed =  ParsedAbbreviations.GetOrAdd(unit.Abbreviation, static abbreviation => new ParsedAbbreviation(abbreviation));
+            UnitComposition<TUnit>[] compositions = PreferredCompositions.Value;
+
+            for (int i = 0; i < compositions.Length; i++)
+            {
+                if (IsComposedOf(compositions[i], componentTypes)
+                    && parsed.TryGet(i, out components, out TUnit? u)
+                    && ArithmeticHelper.HasSameConversion(u, unit))
+                {
+                    return true;
+                }
+            }
+
+            components = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Tries to get the individual unit components from a composed unit.
+        /// </summary>
+        /// <param name="abbreviation"></param>
+        /// <param name="components"></param>
+        /// <param name="unit"></param>
+        /// <returns></returns>
+        public static bool TryGetComponents(string abbreviation, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
+        {
+            return TryGetComponents(abbreviation, null, out components, out unit);
+        }
+
+        /// <summary>
+        /// Tries to get the individual unit components from a composed unit, using the preferred interpretation of the abbreviation.
+        /// When <paramref name="expected"/> is given, only an interpretation with the same conversion as that unit is accepted.
+        /// </summary>
+        public static bool TryGetComponents(string abbreviation, TUnit? expected, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
+        {
+            ParsedAbbreviations.TryGetValue(abbreviation, out ParsedAbbreviation? cached);
+            ParsedAbbreviation parsed = cached ?? new ParsedAbbreviation(abbreviation);
+
+            if (TryGetComponents(parsed, expected, out components, out unit))
+            {
+                if (cached is null)
+                {
+                    ParsedAbbreviations.TryAdd(abbreviation, parsed);
+                }
+
+                return true;
+            }
+
+            // Arbitrary text that is not a composite is not cached, abbreviations of existing units are
+            if (cached is null && expected is not null)
+            {
+                ParsedAbbreviations.TryAdd(abbreviation, parsed);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Parses the composite and ASCII notations of a unit, which recursively parses the components.
+        /// When <paramref name="isCached"/> is set, the composite interpretations of the text itself are known to have failed.
+        /// </summary>
+        private static bool TryParseNotation(ReadOnlySpan<char> s, string unitText, CultureInfo culture, bool isCached, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            if (!isCached && TryGetComponents(unitText, out _, out unit))
+            {
+                return true;
+            }
+
+            // ASCII micro prefix: "um" -> "µm". Only applied when the remainder is a known unit, so canonical matches always take precedence.
+            if (s.Length > 1 && s[0] == 'u')
+            {
+                var micro = MetricUnitPrefix.Micro.SymbolPrefix + unitText[1..];
+                if (TryFindKnownUnit(micro.AsSpan(), culture.CompareInfo, matchName: false, out unit))
+                {
+                    return true;
+                }
+            }
+
+            var normalized = NormalizeAsciiNotation(unitText);
+            if (normalized is null)
+            {
+                unit = null;
+                return false;
+            }
+
+            if (TryFindKnownUnit(normalized.AsSpan(), culture.CompareInfo, matchName: false, out unit))
+            {
+                return true;
+            }
+
+            if (TryGetComponents(normalized, out _, out unit))
+            {
+                return true;
+            }
+
+            // Engineering notation where everything after the solidus is the denominator, e.g. "W/m·K" for W/(m·K).
+            // Only tried when the strict left-to-right reading (W·K/m) is not a valid unit of this type.
+            var grouped = NormalizeAsciiNotation(unitText, groupDenominator: true);
+            if (grouped is not null && grouped != normalized && TryGetComponents(grouped, out _, out unit))
+            {
+                return true;
+            }
+
+            var microNormalized = NormalizeAsciiNotation(unitText, replaceAsciiMicro: true);
+            if (microNormalized is not null && microNormalized != normalized && TryGetComponents(microNormalized, out _, out unit))
+            {
+                return true;
+            }
+
+            var microGrouped = NormalizeAsciiNotation(unitText, replaceAsciiMicro: true, groupDenominator: true);
+            if (microGrouped is not null && microGrouped != grouped && microGrouped != microNormalized && TryGetComponents(microGrouped, out _, out unit))
+            {
+                return true;
+            }
+
+            unit = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Parses a composite abbreviation as the given composition.
+        /// </summary>
+        private static bool TryParseComposite(string abbreviation, UnitComposition<TUnit> composition, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
+        {
+            unit = null;
+            components = null;
+
+            var matches = Regexes.UnitCompositionRegex.Matches(abbreviation);
+            if (!MatchesCoverEntireInput(matches, abbreviation.Length))
+            {
+                return false;
+            }
+
+            if (composition.Components.Count(t => !t.IsNone) > matches.Count)
+            {
+                return false;
+            }
+
+            var parsedComponents = new Dictionary<int, IUnit>();
+            if (composition.Components[0].IsNone)
+            {
+                parsedComponents.Add(0, None.SIBaseUnit);
+            }
+
+            StringBuilder unitBuilder = new();
+            var matchIndex = 0;
+
+            foreach (Match match in matches)
+            {
+                var operatorGroup = match.Groups["OPERATOR"];
+                var unitGroup = match.Groups["UNIT"];
+                var powerGroup = match.Groups["POWER"];
+
+                // If the composition is already 'full' but we haven't processed all matches yet, then it is not valid
+                if (parsedComponents.Count == composition.Components.Length)
+                {
+                    return false;
+                }
+
+                // For units that contain '·' or '/' in their abbreviation, e.g. ft·lbf (foot-pound)
+                // Try to match a combination of previous matches and the current one
+                var isFirst = true;
+                var intermediateUnit = new StringBuilder();
+                for (int i = parsedComponents.Keys.MaxOrDefault(); i < matchIndex; i++)
+                {
+                    if (isFirst)
+                    {
+                        intermediateUnit
+                            .Append(matches[i].Groups["UNIT"].Value)
+                            .Append(matches[i].Groups["POWER"].Value);
+                        isFirst = false;
+                    }
+                    else
+                    {
+                        intermediateUnit.Append(matches[i]);
+                    }
+                }
+
+                if (!isFirst)
+                {
+                    intermediateUnit.Append(operatorGroup.Value);
+                }
+
+                intermediateUnit.Append(unitGroup.Value);
+
+                // Try to parse the next component of the composition
+                var component = composition.Components[parsedComponents.Count];
+                if (component.TryParse(intermediateUnit.ToString(), CultureInfo.InvariantCulture, out IUnit? parsedComponent))
+                {
+                    parsedComponents.Add(matchIndex + 1, parsedComponent);
+                }
+                else if (composition.Components.Length - parsedComponents.Count > matches.Count - matchIndex - 1)
+                {
+                    return false;
+                }
+
+                var power = 1;
+                if (powerGroup.Success)
+                {
+                    string powerString = powerGroup.Value.TrimStart('^').ReplaceSuperscriptNumbers();
+                    if (!int.TryParse(powerString, out power))
+                    {
+                        return false;
+                    }
+                }
+
+                if (operatorGroup.Success)
+                {
+                    if (operatorGroup.Value == "/")
+                    {
+                        power *= -1;
+                    }
+
+                    unitBuilder.Append(UnitFormatter.Separator);
+                }
+
+                unitBuilder.Append(unitGroup.Value);
+
+                if (power != 1)
+                {
+                    unitBuilder.Append(power.ConvertToSuperscript());
+                }
+
+                matchIndex++;
+            }
+
+            if (parsedComponents.Count != composition.Components.Length)
+            {
+                return false;
+            }
+
+            var createdComponents = parsedComponents.Values.ToArray();
+            TUnit createdUnit = composition.Create(createdComponents);
+            if (createdUnit.Abbreviation != unitBuilder.ToString())
+            {
+                return false;
+            }
+
+            // The abbreviation may already be interned by another composition with a different conversion (e.g. hectopond hand for hp·h)
+            TUnit interned = IUnitMetadata<TUnit>.UnitsByAbbreviation.GetOrAdd(createdUnit.Abbreviation, createdUnit);
+            unit = ArithmeticHelper.HasSameConversion(interned, createdUnit) ? interned : createdUnit;
+            components = createdComponents;
+            return true;
+        }
+
+        
+        private static bool IsComposedOf(UnitComposition<TUnit> composition, ReadOnlySpan<Type> componentTypes)
+        {
+            if (composition.Components.Length != componentTypes.Length)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < componentTypes.Length; i++)
+            {
+                if (!componentTypes[i].IsAssignableFrom(composition.Components[i].UnitType))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+
+        private static bool MatchesCoverEntireInput(MatchCollection matches, int length)
+        {
+            var end = 0;
+            foreach (Match match in matches)
+            {
+                if (match.Index != end)
+                {
+                    return false;
+                }
+
+                end += match.Length;
+            }
+
+            return end == length;
+        }
+
+        /// <summary>
+        /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "m.s-2", "1/s", "m2", "kg/(m.s^2)") to the canonical notation (e.g. "m·s⁻²").
+        /// When <paramref name="groupDenominator"/> is set, all terms following a solidus are part of the denominator,
+        /// e.g. "W/m.K" becomes "W·m⁻¹·K⁻¹" instead of "W·m⁻¹·K".
+        /// Returns null if the input cannot be tokenized.
+        /// </summary>
+        private static string? NormalizeAsciiNotation(string s, bool replaceAsciiMicro = false, bool groupDenominator = false)
+        {
+            var input = ExpandParentheses(new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
+                .Replace('*', UnitFormatter.Separator)
+                .Replace('.', UnitFormatter.Separator)
+                .Replace('×', UnitFormatter.Separator));
+
+            if (input is null)
+            {
+                return null;
+            }
+
+            if (input.StartsWith("1/", StringComparison.Ordinal))
+            {
+                input = input[1..];
+            }
+
+            var builder = new StringBuilder();
+            var position = 0;
+            var inDenominator = false;
+            foreach (Match match in Regexes.AsciiUnitTokenRegex.Matches(input))
+            {
+                if (match.Length == 0)
+                {
+                    break;
+                }
+
+                var power = 1;
+                var powerGroup = match.Groups["POWER"];
+                if (powerGroup.Success && !int.TryParse(powerGroup.Value.TrimStart('^').ReplaceSuperscriptNumbers(), out power))
+                {
+                    return null;
+                }
+
+                if (match.Groups["OPERATOR"].Value == "/")
+                {
+                    power *= -1;
+                    inDenominator = true;
+                }
+                else if (groupDenominator && inDenominator)
+                {
+                    power *= -1;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.Append(UnitFormatter.Separator);
+                }
+
+                var unitText = match.Groups["UNIT"].Value;
+                if (replaceAsciiMicro && unitText.Length > 1 && unitText[0] == 'u')
+                {
+                    unitText = MetricUnitPrefix.Micro.SymbolPrefix + unitText[1..];
+                }
+
+                builder.Append(unitText);
+                if (power != 1)
+                {
+                    builder.Append(power.ConvertToSuperscript());
+                }
+
+                position += match.Length;
+            }
+
+            return position == input.Length && builder.Length > 0 ? builder.ToString() : null;
+        }
+
+        /// <summary>
+        /// Removes the parentheses of groups that start the unit or follow an operator, distributing a preceding solidus
+        /// over the group, e.g. "W/(m·K)" becomes "W/m/K" and "(kg·m)/s" becomes "kg·m/s".
+        /// Returns null for unbalanced, nested, empty or exponentiated groups; other parentheses are left untouched.
+        /// </summary>
+        private static string? ExpandParentheses(string input)
+        {
+            if (input.IndexOf('(') < 0)
+            {
+                return input;
+            }
+
+            var builder = new StringBuilder(input.Length);
+            var i = 0;
+            while (i < input.Length)
+            {
+                var c = input[i];
+                if (c == '(' && (i == 0 || input[i - 1] is '/' or UnitFormatter.Separator))
+                {
+                    var close = input.IndexOf(')', i + 1);
+                    if (close < 0)
+                    {
+                        return null;
+                    }
+
+                    var group = input[(i + 1)..close];
+                    var next = close + 1;
+                    if (group.Length == 0 || group.Contains('(') || (next < input.Length && input[next] is not ('/' or UnitFormatter.Separator)))
+                    {
+                        return null;
+                    }
+
+                    if (i > 0 && input[i - 1] == '/')
+                    {
+                        // a/(b·c/d) = a/b/c·d
+                        group = new string(group.Select(g => g switch
+                        {
+                            UnitFormatter.Separator => '/',
+                            '/' => UnitFormatter.Separator,
+                            _ => g
+                        }).ToArray());
+                    }
+
+                    builder.Append(group);
+                    i = next;
+                    continue;
+                }
+
+                builder.Append(c);
+                i++;
+            }
+
+            return builder.ToString();
+        }
+
+        /// <summary>
+        /// The parse results of one abbreviation, one per composition in the order of <see cref="PreferredCompositions"/>.
+        /// Each result is computed on first use. It only depends on the registered units, so a success is kept,
+        /// and a failure is retried once a custom unit has been registered.
+        /// </summary>
+        public sealed class ParsedAbbreviation(string abbreviation)
+        {
+            private readonly ParsedComposition?[] _results = new ParsedComposition?[PreferredCompositions.Value.Length];
+
+            public bool TryGet(int index, [NotNullWhen(true)] out IUnit[]? components, [NotNullWhen(true)] out TUnit? unit)
+            {
+                ParsedComposition? result = Volatile.Read(ref _results[index]);
+                if (result is null || (result.Unit is null && result.Version != UnitRegistryVersion.Current))
+                {
+                    int version = UnitRegistryVersion.Current;
+                    result = TryParseComposite(abbreviation, PreferredCompositions.Value[index], out IUnit[]? parsedComponents, out TUnit? parsedUnit)
+                        ? new ParsedComposition(parsedUnit, parsedComponents, version)
+                        : new ParsedComposition(null, null, version);
+                    Volatile.Write(ref _results[index], result);
+                }
+
+                components = result.Components;
+                unit = result.Unit;
+                return unit is not null && components is not null;
+            }
+        }
+
+        private sealed class ParsedComposition(TUnit? unit, IUnit[]? components, int version)
+        {
+            public TUnit? Unit { get; } = unit;
+            public IUnit[]? Components { get; } = components;
+            public int Version { get; } = version;
+        }
+
+    }
+}

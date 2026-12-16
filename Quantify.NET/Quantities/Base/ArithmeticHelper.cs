@@ -1,11 +1,12 @@
+using Quantify.NET.Numerics;
+using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
-using Quantify.NET.Quantities.Units.Base.Composition;
-using Quantify.NET.Quantities.Units;
-using Quantify.NET.Quantities.Units.Base;
-using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
-using Quantify.NET.Quantities.Units.Base.Contracts;
 using System.Numerics;
 
 namespace Quantify.NET.Quantities.Base
@@ -27,6 +28,34 @@ namespace Quantify.NET.Quantities.Base
         }
 
         /// <summary>
+        /// Determines whether two units convert to the base unit identically, tolerating rounding of the rational factors.
+        /// </summary>
+        internal static bool HasSameConversion<TUnit>(TUnit unit, TUnit other)
+            where TUnit : IUnit<TUnit>, IUnitMetadata<TUnit>
+        {
+            return ReferenceEquals(unit, other)
+                || (IsSameValue(unit.FactorToBase, other.FactorToBase) && IsSameValue(unit.OffsetToBase, other.OffsetToBase));
+        }
+
+        /// <summary>
+        /// Determines whether two rational values are equal within a small tolerance, to account for rounding of the rational factors.
+        /// </summary>
+        /// <param name="a"></param>
+        /// <param name="b"></param>
+        /// <returns></returns>
+        internal static bool IsSameValue(Rational128 a, Rational128 b)
+        {
+            if (a == b)
+            {
+                return true;
+            }
+
+            double x = (double)a;
+            double y = (double)b;
+            return Math.Abs(x - y) <= 1e-12 * Math.Max(Math.Abs(x), Math.Abs(y));
+        }
+
+        /// <summary>
         /// Replaces a composed unit (e.g. N·m or kJ·s⁻¹) by an equivalent named unit, with or without metric prefix (e.g. J or kW), if one exists.
         /// </summary>
         public static TUnit Simplify<TUnit>(this TUnit unit)
@@ -38,7 +67,7 @@ namespace Quantify.NET.Quantities.Base
             }
 
             var cache = SimplifiedUnitCache<TUnit>.Cache;
-            if (cache.TryGetValue(unit.Abbreviation, out var cached) && Unit<TUnit>.HasSameConversion(cached.Source, unit))
+            if (cache.TryGetValue(unit.Abbreviation, out var cached) && HasSameConversion(cached.Source, unit))
             {
                 return cached.Simplified;
             }

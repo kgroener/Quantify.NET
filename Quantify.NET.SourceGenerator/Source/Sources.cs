@@ -1196,13 +1196,11 @@ namespace #{NAMESPACE}#
 
                 AppendKey(u, $"{unit.Name}.{u}");
 
-                foreach ((string abbreviation, string? name, bool omitValueSeparator) in unit.AliasUnits[u])
+                foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
                 {
                     var aliasAbbreviation = Escape(abbreviation);
                     string aliasName = name != null ? Escape(name) : "null";
-                    string aliasExpression = omitValueSeparator
-                        ? $"{u}.GetAlias({aliasAbbreviation}, {aliasName}, omitValueSeparator: true)"
-                        : $"{u}.GetAlias({aliasAbbreviation}, {aliasName})";
+                    string aliasExpression = $"{u}.GetAlias({aliasAbbreviation}, {aliasName})";
                     AppendUnit(aliasExpression, abbreviation, name);
 
                     // Aliases without a name share the name of the aliased unit

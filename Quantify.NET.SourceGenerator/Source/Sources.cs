@@ -340,6 +340,8 @@ namespace #{NAMESPACE}#
             return new global::Quantify.NET.Quantities.Ratio<#{QUANTITY_VALUE}#>(left.Value / right.Value, global::Quantify.NET.Quantities.Units.RatioUnit.CreateFrom(left.Unit, right.Unit));
         }
 
+        #{RATIO_OPERATORS}#
+
         /// <inheritdoc />
         public static #{QUANTITY_TYPE}# operator +(#{QUANTITY_TYPE}# left, #{QUANTITY_DELTA}# right)
         {
@@ -1125,6 +1127,8 @@ namespace #{NAMESPACE}#
                 builder.Replace("#{GENERIC_QUANTITY_METHODS}#", string.Empty);
             }
 
+            builder.Replace("#{RATIO_OPERATORS}#", GetRatioOperatorsSource(quantity));
+
             var source = builder
                 .Replace("#{NAMESPACE}#", quantity.Namespace!)
                 .Replace("#{QUANTITY_DECLARATION}#", quantity.Declaration!)
@@ -1138,9 +1142,59 @@ namespace #{NAMESPACE}#
                     : $"left.Unit.AsDelta<{quantity.TDeltaUnit}>()")
                 .Replace("#{QUANTITY_DELTA}#", quantity.TDelta!)
                 .Replace("#{QUANTITY_DELTA_UNIT}#", quantity.TDeltaUnit!)
+                .Replace("#{RATIO_TYPE}#", quantity.TRatio!)
                 .ToString();
 
             return source;
+        }
+
+        /// <summary>
+        /// Generates the operators to scale a quantity by a ratio (e.g. 10 m * 25 % = 2.5 m). Quantities relative to a reference point
+        /// (e.g. temperature or gauge pressure) are excluded, because their scaled value depends on the reference point.
+        /// </summary>
+        private static string GetRatioOperatorsSource(QuantityToGenerate quantity)
+        {
+            if (!quantity.IsLinear)
+            {
+                return string.Empty;
+            }
+
+            var source = new StringBuilder("""
+                /// <summary>
+                        /// Scales the #{QUANTITY_NAME}# by a ratio, e.g. multiplying by 25 % results in a quarter of the value. The result keeps the unit of the left operand.
+                        /// </summary>
+                        public static #{QUANTITY_TYPE}# operator *(#{QUANTITY_TYPE}# left, #{RATIO_TYPE}# right)
+                        {
+                            return new #{QUANTITY_TYPE}#(left.Value * right.ConvertTo(global::Quantify.NET.Quantities.Units.RatioUnit.BaseUnit).Value, left.Unit);
+                        }
+                """);
+
+            // A ratio multiplied by a ratio is already covered by the operator above, and a ratio divided by a ratio is already
+            // covered by the division of two quantities of the same type
+            if (quantity.TSelf != quantity.TRatio)
+            {
+                source.Append("""
+
+
+                            /// <summary>
+                            /// Scales the #{QUANTITY_NAME}# by a ratio, e.g. multiplying by 25 % results in a quarter of the value. The result keeps the unit of the #{QUANTITY_NAME}#.
+                            /// </summary>
+                            public static #{QUANTITY_TYPE}# operator *(#{RATIO_TYPE}# left, #{QUANTITY_TYPE}# right)
+                            {
+                                return right * left;
+                            }
+
+                            /// <summary>
+                            /// Scales the #{QUANTITY_NAME}# by the inverse of a ratio, e.g. dividing by 25 % results in four times the value. The result keeps the unit of the left operand.
+                            /// </summary>
+                            public static #{QUANTITY_TYPE}# operator /(#{QUANTITY_TYPE}# left, #{RATIO_TYPE}# right)
+                            {
+                                return new #{QUANTITY_TYPE}#(left.Value / right.ConvertTo(global::Quantify.NET.Quantities.Units.RatioUnit.BaseUnit).Value, left.Unit);
+                            }
+                    """);
+            }
+
+            return source.ToString();
         }
 
         public static string GetUnitSource(UnitToGenerate unit)

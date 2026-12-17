@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using NUnit.Framework;
+using Quantify.NET.Extensions.Builders;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 

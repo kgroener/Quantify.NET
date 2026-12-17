@@ -14,6 +14,8 @@
         public string? TDelta { get; set; }
         public string? TDeltaUnit { get; set; }
         public bool IsDeltaUnitProvidedByUnit { get; set; }
+        public bool IsLinear { get; set; }
+        public string? TRatio { get; set; }
         public string? UnitNamespace { get; internal set; }
         public string? UnitName { get; internal set; }
         public string? TValueConstraints { get; set; }

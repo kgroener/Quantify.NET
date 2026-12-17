@@ -129,6 +129,16 @@ namespace Quantify.NET.SourceGenerator
             var typeConstraints = string.Join(" ", symbol.TypeParameters
                 .Select(t => $"where {t.Name} : {(t.HasValueTypeConstraint ? "struct, " : "")}{(t.HasReferenceTypeConstraint ? "class, " : "")}{string.Join(", ", t.ConstraintTypes)}"));
 
+            var valueDisplayString = valueSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+            // Only quantities that are their own delta (no reference point, unlike e.g. temperature or gauge pressure) scale linearly with a ratio
+            var isLinear = SymbolEqualityComparer.Default.Equals(typeArguments[3], selfSymbol);
+
+            // Double based quantities accept the non-generic Ratio, which Ratio<double> implicitly converts to
+            var ratioType = !isValueTypeParameter && valueSymbol.SpecialType == SpecialType.System_Double
+                ? "global::Quantify.NET.Quantities.Ratio"
+                : $"global::Quantify.NET.Quantities.Ratio<{valueDisplayString}>";
+
             var quantity = new QuantityToGenerate
             {
                 Name = name,
@@ -136,13 +146,15 @@ namespace Quantify.NET.SourceGenerator
                 HintName = symbol.IsGenericType ? $"{name}`{symbol.Arity}" : name,
                 Namespace = namespaceValue,
                 TSelf = selfDisplayString,
-                TValue = valueSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                TValue = valueDisplayString,
                 TOtherSelf = otherSelf,
                 IncludeGenericQuantityMethods = includeGenericQuantityMethods,
                 TUnit = unitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 TDelta = typeArguments[3].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 TDeltaUnit = deltaUnitSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 IsDeltaUnitProvidedByUnit = isDeltaUnitProvidedByUnit,
+                IsLinear = isLinear,
+                TRatio = ratioType,
                 TValueConstraints = typeConstraints,
                 UnitNamespace = unitNamespace,
                 UnitName = unitName,

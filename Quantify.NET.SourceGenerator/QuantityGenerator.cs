@@ -151,7 +151,8 @@ namespace Quantify.NET.SourceGenerator
 
             if (symbol.IsGenericType && symbol.Arity == 1)
             {
-                quantity.GenericQuantityType = symbol.ConstructedFrom.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                // The builder extensions use TValue as type parameter, independent of the name used by the quantity (e.g. Ratio<T>)
+                quantity.GenericQuantityType = GetDisplayStringWithReplacedTypeArgument(symbol, symbol.TypeParameters[0], "TValue");
                 quantity.NonGenericQuantityType = symbol.ContainingNamespace.GetTypeMembers(name, 0)
                     .FirstOrDefault()
                     ?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);

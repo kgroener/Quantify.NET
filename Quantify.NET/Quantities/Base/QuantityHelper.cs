@@ -168,13 +168,19 @@ namespace Quantify.NET.Quantities.Base
                 return false;
             }
 
-            destination[valueWritten] = ' ';
-            if (!unit.TryFormat(destination[(valueWritten + 1)..], out int unitWritten, unitFormat, provider))
+            // The full name (e.g. "2 to 1") is always separated, only the abbreviation can be attached to the value (e.g. "2:1")
+            int unitStart = valueWritten;
+            if (!unit.OmitValueSeparator || UnitFormatter.IsNameFormat(unitFormat))
+            {
+                destination[unitStart++] = ' ';
+            }
+
+            if (!unit.TryFormat(destination[unitStart..], out int unitWritten, unitFormat, provider))
             {
                 return false;
             }
 
-            charsWritten = valueWritten + 1 + unitWritten;
+            charsWritten = unitStart + unitWritten;
             return true;
         }
 

@@ -11,7 +11,7 @@ namespace Quantify.NET.SourceGenerator.Models
             NonPrefixableUnits = Array.Empty<string>();
             PrefixableUnits = Array.Empty<string>();
             NonCompositeUnits = Array.Empty<string>();
-            AliasUnits = new Dictionary<string, List<(string, string?)>>();
+            AliasUnits = new Dictionary<string, List<(string, string?, bool)>>();
         }
 
         public string? Name { get; internal set; }
@@ -19,7 +19,7 @@ namespace Quantify.NET.SourceGenerator.Models
 
         public string[] NonPrefixableUnits { get; internal set; }
         public string[] PrefixableUnits { get; internal set; }
-        public IReadOnlyDictionary<string, List<(string Abbreviation, string? Name)>> AliasUnits { get; internal set; }
+        public IReadOnlyDictionary<string, List<(string Abbreviation, string? Name, bool OmitValueSeparator)>> AliasUnits { get; internal set; }
         public string? ValueType { get; internal set; }
         public string[] NonCompositeUnits { get; internal set; }
         public string[][] Compositions { get; internal set; }

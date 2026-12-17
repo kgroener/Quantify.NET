@@ -671,6 +671,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// </summary>
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
+        /// <param name="omitValueSeparator">Whether a quantity in the alias is formatted without a space between the value and the abbreviation.</param>
         /// <returns></returns>
         public TUnit GetAlias(string abbreviation, string? name = null)
         {

@@ -17,6 +17,8 @@ namespace Quantify.NET.Quantities.Units
     /// </summary>
     public sealed partial record AbselerationUnit : KinematicUnit<AbselerationUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbselerationUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
+        bool IUnitMetadata<AbselerationUnit>.OmitValueSeparator { get; init; } = false;
+
         private AbselerationUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }

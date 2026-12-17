@@ -18,6 +18,8 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record AbsackleUnit : 
         KinematicUnit<AbsackleUnit, CompositeAbsackleUnitBuilder>, IUnitMetadata<AbsackleUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
+        bool IUnitMetadata<AbsackleUnit>.OmitValueSeparator { get; init; } = false;
+
         private AbsackleUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }

@@ -20,7 +20,6 @@ using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using Quantify.NET.Quantities.Base.Contracts;
-using Quantify.NET.Values;
 
 namespace #{NAMESPACE}#
 {
@@ -336,9 +335,9 @@ namespace #{NAMESPACE}#
         }
 
         /// <inheritdoc />
-        public static Ratio<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#> operator /(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
+        public static global::Quantify.NET.Quantities.Ratio<#{QUANTITY_VALUE}#> operator /(#{QUANTITY_TYPE}# left, #{QUANTITY_TYPE}# right)
         {
-            return new Ratio<#{QUANTITY_TYPE}#, #{QUANTITY_VALUE}#>(left.Value / right.ConvertTo(left.Unit).Value);
+            return new global::Quantify.NET.Quantities.Ratio<#{QUANTITY_VALUE}#>(left.Value / right.Value, global::Quantify.NET.Quantities.Units.RatioUnit.CreateFrom(left.Unit, right.Unit));
         }
 
         /// <inheritdoc />
@@ -429,6 +428,10 @@ namespace #{NAMESPACE}#
         IUnitMetadata<#{UNIT_NAME}#>,
         IStatic#{UNIT_NAME}#s<#{UNIT_NAME}#>
     {
+        internal bool OmitValueSeparator { get; init; }
+
+        bool IUnitMetadata<#{UNIT_NAME}#>.OmitValueSeparator { get => OmitValueSeparator; init => OmitValueSeparator = value; }
+
         private #{UNIT_NAME}#(string abbreviation, string name, #{VALUE_TYPE}# factorToBase, bool isPrefixAllowed, #{UNIT_NAME}#? source = default, int prefixPower = 0) : base(abbreviation, name, factorToBase, isPrefixAllowed, source, prefixPower)
         {
         }
@@ -1193,16 +1196,19 @@ namespace #{NAMESPACE}#
 
                 AppendKey(u, $"{unit.Name}.{u}");
 
-                foreach ((string abbreviation, string? name) in unit.AliasUnits[u])
+                foreach ((string abbreviation, string? name, bool omitValueSeparator) in unit.AliasUnits[u])
                 {
                     var aliasAbbreviation = Escape(abbreviation);
                     string aliasName = name != null ? Escape(name) : "null";
-                    AppendUnit($"{u}.GetAlias({aliasAbbreviation}, {aliasName})", abbreviation, name);
+                    string aliasExpression = omitValueSeparator
+                        ? $"{u}.GetAlias({aliasAbbreviation}, {aliasName}, omitValueSeparator: true)"
+                        : $"{u}.GetAlias({aliasAbbreviation}, {aliasName})";
+                    AppendUnit(aliasExpression, abbreviation, name);
 
                     // Aliases without a name share the name of the aliased unit
                     if (name != null)
                     {
-                        AppendKey($"{u}.GetAlias({aliasAbbreviation}, {aliasName})", $"{unit.Name}.{u}@{abbreviation}");
+                        AppendKey(aliasExpression, $"{unit.Name}.{u}@{abbreviation}");
                     }
                 }
 

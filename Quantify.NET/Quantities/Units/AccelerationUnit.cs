@@ -43,6 +43,8 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static Dimensions Dimensions { get; } = new(length: 1, time: -2);
 
+        bool IUnitMetadata<AccelerationUnit>.OmitValueSeparator { get; init; } = false;
+
         /// <inheritdoc />
         public static AccelerationUnit CreateFrom(LengthUnit length, TimeUnit time)
         {

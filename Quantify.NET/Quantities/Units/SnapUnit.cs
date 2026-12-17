@@ -22,6 +22,8 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<SnapUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
+        bool IUnitMetadata<SnapUnit>.OmitValueSeparator { get; init; } = false;
+
         private SnapUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }

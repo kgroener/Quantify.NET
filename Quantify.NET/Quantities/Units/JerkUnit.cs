@@ -19,6 +19,8 @@ namespace Quantify.NET.Quantities.Units
     /// </summary>
     public sealed partial record JerkUnit : KinematicUnit<JerkUnit, CompositeJerkUnitBuilder>, IUnitMetadata<JerkUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
+        bool IUnitMetadata<JerkUnit>.OmitValueSeparator { get; init; } = false;
+
         private JerkUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }

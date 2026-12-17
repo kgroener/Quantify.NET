@@ -119,7 +119,7 @@ namespace Quantify.NET.SourceGenerator
             List<string> nonPrefixableUnits = [];
             List<string> nonCompositeUnits = [];
             List<string[]> compositions = [];
-            var aliasUnits = new Dictionary<string, List<(string, string?)>>();
+            var aliasUnits = new Dictionary<string, List<(string, string?, bool)>>();
             var unitNames = new Dictionary<string, (string, string?)>();
 
             foreach (var interfaceSymbol in symbol.Interfaces)
@@ -185,7 +185,7 @@ namespace Quantify.NET.SourceGenerator
                                     }
                                 }
 
-                                List<(string, string?)> nestedAliases = [];
+                                List<(string, string?, bool)> nestedAliases = [];
                                 aliasUnits.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}", nestedAliases);
                                 foreach (var attribute in nestedPropertySymbol.GetAttributes())
                                 {
@@ -194,10 +194,7 @@ namespace Quantify.NET.SourceGenerator
                                         continue;
                                     }
 
-                                    var aliasAbbreviation = attribute.ConstructorArguments[0].Value as string ?? string.Empty;
-                                    var aliasName = attribute.ConstructorArguments[1].Value as string;
-
-                                    nestedAliases.Add((aliasAbbreviation, aliasName));
+                                    nestedAliases.Add(GetUnitAlias(attribute));
                                 }
                             }
                         }
@@ -230,7 +227,7 @@ namespace Quantify.NET.SourceGenerator
                     }
                 }
 
-                List<(string, string?)> aliases = [];
+                List<(string, string?, bool)> aliases = [];
                 aliasUnits.Add(propertySymbol.Name, aliases);
                 var attributes = propertySymbol.GetAttributes();
                 foreach (var attribute in attributes)
@@ -240,10 +237,7 @@ namespace Quantify.NET.SourceGenerator
                         continue;
                     }
 
-                    var aliasAbbreviation = attribute.ConstructorArguments[0].Value as string ?? string.Empty;
-                    var aliasName = attribute.ConstructorArguments[1].Value as string;
-
-                    aliases.Add((aliasAbbreviation, aliasName));
+                    aliases.Add(GetUnitAlias(attribute));
                 }
             }
 
@@ -263,6 +257,15 @@ namespace Quantify.NET.SourceGenerator
                 ValueType = attributeData.NamedArguments.SingleOrDefault(n => n.Key == "ValueType").Value.Value?.ToString() ?? "Rational128"
             };
 
+        }
+
+        private static (string Abbreviation, string? Name, bool OmitValueSeparator) GetUnitAlias(AttributeData attribute)
+        {
+            var abbreviation = attribute.ConstructorArguments[0].Value as string ?? string.Empty;
+            var name = attribute.ConstructorArguments[1].Value as string;
+            var omitValueSeparator = attribute.NamedArguments.FirstOrDefault(n => n.Key == "OmitValueSeparator").Value.Value is true;
+
+            return (abbreviation, name, omitValueSeparator);
         }
 
         private static (string? Abbreviation, string? Name) GetUnitConstructorArguments(IPropertySymbol propertySymbol, SemanticModel semanticModel, CancellationToken ct = default)

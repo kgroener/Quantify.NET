@@ -22,6 +22,8 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<PopUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
+        bool IUnitMetadata<PopUnit>.OmitValueSeparator { get; init; } = false;
+
         private PopUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }

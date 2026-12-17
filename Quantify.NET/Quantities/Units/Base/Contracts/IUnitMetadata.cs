@@ -35,6 +35,8 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// Gets the physical dimensions of the quantity.
         /// </summary>
         Dimensions Dimensions { get; }
+
+
     }
 
     /// <summary>
@@ -66,6 +68,11 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// The dimensions or powers, based on the SI base units, of the quantity.
         /// </summary>
         public static abstract Dimensions Dimensions { get; }
+
+        /// <summary>
+        /// Whether a quantity in this unit is formatted without a space between the value and the abbreviation (e.g. <c>2:1</c>).
+        /// </summary>
+        internal bool OmitValueSeparator { get; init; }
 
         internal static ConcurrentDictionary<string, TUnit> UnitsByAbbreviation { get; } = new();
 

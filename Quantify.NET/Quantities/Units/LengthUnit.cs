@@ -69,6 +69,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The foot is a unit of length equal to 0.3048 meters.
         /// </summary>
+        [UnitAlias("'")]
         public static LengthUnit Foot { get; } = new LengthUnit("ft", "foot", new Rational128(381, 1250), false);
 
         /// <summary>
@@ -79,6 +80,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The inch is a unit of length equal to 0.0254 meters.
         /// </summary>
+        [UnitAlias("\"")]
         public static LengthUnit Inch { get; } = new LengthUnit("in", "inch", new Rational128(127, 5000), false);
 
         /// <summary>

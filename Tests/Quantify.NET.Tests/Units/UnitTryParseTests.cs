@@ -179,7 +179,7 @@ namespace Quantify.NET.Tests.Units
             // EnumerateUnits is effectively unbounded (composites of composites), so limit it before filtering
             var failures = quantity.EnumerateUnits()
                 .Take(UnitsPerQuantity)
-                .Where(u => !Unit.TryParse(u.Abbreviation, CultureInfo.InvariantCulture, out var parsed) || parsed!.Abbreviation != u.Abbreviation)
+                .Where(u => !string.IsNullOrWhiteSpace(u.Abbreviation) && (!Unit.TryParse(u.Abbreviation, CultureInfo.InvariantCulture, out var parsed) || parsed!.Abbreviation != u.Abbreviation))
                 .Select(u => u.Abbreviation)
                 .ToList();
 

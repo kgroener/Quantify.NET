@@ -2,8 +2,8 @@
 using NUnit.Framework;
 using Quantify.NET.Extensions;
 using Quantify.NET.Quantities.Base.Contracts;
+using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
-using Quantify.NET.Values;
 using Length = Quantify.NET.Quantities.Length;
 
 namespace Quantify.NET.Tests.Quantities
@@ -144,16 +144,28 @@ namespace Quantify.NET.Tests.Quantities
             Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
         }
 
-        [TestCase(1d, "cm", 2d, "cm", 0.5d)]
-        [TestCase(1d, "cm", 2d, "m", 0.005d)]
-        [TestCase(1d, "m", 20d, "dam", 0.005d)]
-        public void Division_CreatesCorrectRatio(double a, string unitA, double b, string unitB, double result)
+        [TestCase(1d, "cm", 2d, "cm", "cm/cm", 0.5d)]
+        [TestCase(1d, "cm", 2d, "m", "cm/m", 0.005d)]
+        [TestCase(1d, "m", 20d, "dam", "m/dam", 0.005d)]
+        public void Division_CreatesCorrectRatio(double a, string unitA, double b, string unitB, string expectedUnit, double result)
         {
             var lengthA = new Length(a, LengthUnit.Parse(unitA));
             var lengthB = new Length(b, LengthUnit.Parse(unitB));
 
-            Ratio<Length, double> ratio = lengthA / lengthB;
-            Assert.That(ratio.Value, Is.EqualTo(result));
+            Ratio<double> ratio = lengthA / lengthB;
+            Assert.That(ratio.Value, Is.EqualTo(a / b));
+            Assert.That(ratio.Unit.Abbreviation, Is.EqualTo(expectedUnit));
+            Assert.That(ratio.ConvertTo(RatioUnit.PerUnit).Value, Is.EqualTo(result).Within(1).Ulps);
+        }
+
+        [Test]
+        public void Division_ResultConvertsToNonGenericRatio()
+        {
+            var lengthA = new Length(1, LengthUnit.Centi.Meter);
+            var lengthB = new Length(2, LengthUnit.Meter);
+
+            Ratio ratio = lengthA / lengthB;
+            Assert.That(ratio.ConvertTo(RatioUnit.Percent).Value, Is.EqualTo(0.5d).Within(1).Ulps);
         }
     }
 }

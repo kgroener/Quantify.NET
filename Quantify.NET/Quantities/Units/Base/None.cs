@@ -13,6 +13,9 @@ namespace Quantify.NET.Quantities.Units.Base
         {
         }
 
+        bool IUnitMetadata<None>.OmitValueSeparator { get; init; } = false;
+
+
         /// <summary>
         /// The unit of None.
         /// </summary>

@@ -21,6 +21,8 @@ namespace Quantify.NET.Quantities.Units
         IUnitMetadata<VelocityUnit>,
         ICompositeUnit<LengthUnit, TimeUnit>
     {
+        bool IUnitMetadata<VelocityUnit>.OmitValueSeparator { get; init; } = false;
+
         private VelocityUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }

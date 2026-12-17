@@ -83,7 +83,7 @@ namespace PhysicsSimulationExample.Simulations
             //   Energy wrong3 = weight * timeStep;    // Force × Time is an Impulse, not an Energy
         }
 
-        private static void PrintComparison<TQuantity>(string label, TQuantity simulated, TQuantity analytic, double ratio)
+        private static void PrintComparison<TQuantity>(string label, TQuantity simulated, TQuantity analytic, Ratio ratio)
             where TQuantity : IFormattable
         {
             Console.WriteLine($"{label,-18}{simulated.ToString("F3", null),18}{analytic.ToString("F3", null),18}{ratio - 1,12:P3}");

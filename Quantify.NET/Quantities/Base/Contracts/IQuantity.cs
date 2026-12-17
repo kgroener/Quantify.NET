@@ -1,6 +1,5 @@
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using Quantify.NET.Values;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -21,7 +20,7 @@ namespace Quantify.NET.Quantities.Base.Contracts
         IComparisonOperators<TSelf, TSelf, bool>,
         IMultiplyOperators<TSelf, TValue, TSelf>,
         IDivisionOperators<TSelf, TValue, TSelf>,
-        IDivisionOperators<TSelf, TSelf, Ratio<TSelf, TValue>>,
+        IDivisionOperators<TSelf, TSelf, Ratio<TValue>>,
         IAdditionOperators<TSelf, TDelta, TSelf>,
         ISubtractionOperators<TSelf, TDelta, TSelf>,
         IEquatable<TSelf>,

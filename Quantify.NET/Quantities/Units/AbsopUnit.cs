@@ -18,6 +18,8 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record AbsopUnit : 
         KinematicUnit<AbsopUnit, CompositeAccelerationUnitBuilder>, IUnitMetadata<AbsopUnit>, ICompositeUnit<LengthUnit, TimeUnit>
     {
+        bool IUnitMetadata<AbsopUnit>.OmitValueSeparator { get; init; } = false;
+
         private AbsopUnit(string abbreviation, string name, Rational128 factorToBase) : base(abbreviation, name, factorToBase)
         {
         }

@@ -254,7 +254,7 @@ namespace Quantify.NET.SourceGenerator
                 }
                 else
                 {
-                    AddBuilderPropertyPaths(unitSymbol, property.Type, [property.Name], [with(SymbolEqualityComparer.Default)], paths);
+                    AddBuilderPropertyPaths(unitSymbol, property.Type, [property.Name], new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default), paths);
                 }
             }
 
@@ -608,7 +608,7 @@ namespace Quantify.NET.SourceGenerator
         /// </summary>
         private sealed class PrefixableRootResolver(Compilation compilation, string rootName)
         {
-            private readonly HashSet<ITypeSymbol> _visited = [with(SymbolEqualityComparer.Default)];
+            private readonly HashSet<ITypeSymbol> _visited = new(SymbolEqualityComparer.Default);
 
             public bool IsExposedBy(ITypeSymbol prefixableUnitsType, ITypeSymbol? referencedFrom)
             {

@@ -839,7 +839,7 @@ namespace #{NAMESPACE}#
             public string Name { get; }
             public string[] Path { get; }
             public string ClassName { get; set; }
-            public Dictionary<string, QuantityBuilderNode> Children { get; } = [with(StringComparer.Ordinal)];
+            public Dictionary<string, QuantityBuilderNode> Children { get; } = new(StringComparer.Ordinal);
             public List<(QuantityToGenerate Quantity, QuantityBuilderPath Path)> Terminals { get; } = [];
             public bool SupportsPrefix => Terminals.Any(static t => t.Path.PrefixedUnitExpressionFormat is not null) || Children.Values.Any(static c => c.SupportsPrefix);
         }

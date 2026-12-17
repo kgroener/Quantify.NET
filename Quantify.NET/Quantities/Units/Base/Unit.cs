@@ -318,6 +318,9 @@ namespace Quantify.NET.Quantities.Units.Base
             TryAddConversion((TUnit.BaseUnit.Abbreviation, abbreviation), conversionFromSI);
         }
 
+        /// <summary>
+        /// Gets a view of all currently registered units.
+        /// </summary>
         [Obsolete("Use the immutable RegisteredUnits property instead.")]
         public static TUnit[] Units => RegisteredUnits.ToArray();
 
@@ -677,7 +680,6 @@ namespace Quantify.NET.Quantities.Units.Base
         /// </summary>
         /// <param name="abbreviation"></param>
         /// <param name="name"></param>
-        /// <param name="omitValueSeparator">Whether a quantity in the alias is formatted without a space between the value and the abbreviation.</param>
         /// <returns></returns>
         public TUnit GetAlias(string abbreviation, string? name = null)
         {

@@ -161,9 +161,9 @@ namespace Quantify.NET.SourceGenerator
                                 }
 
                                 var nestedUnitConstructorArguments = GetUnitConstructorArguments(nestedPropertySymbol, semanticModel);
-                                if (nestedUnitConstructorArguments.Abbreviation is not null && nestedUnitConstructorArguments.Name is not null)
+                                if (nestedUnitConstructorArguments is { Abbreviation: { } na, Name: { } nn })
                                 {
-                                    unitNames.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}", nestedUnitConstructorArguments);
+                                    unitNames.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}", (na, nn));
                                 }
 
                                 // Process nested properties
@@ -204,11 +204,11 @@ namespace Quantify.NET.SourceGenerator
                 }
 
                 var unitConstructorArguments = GetUnitConstructorArguments(propertySymbol, semanticModel);
-                if (unitConstructorArguments.Abbreviation is not null && unitConstructorArguments.Name is not null)
+                if (unitConstructorArguments is { Abbreviation: { } a, Name: { } n })
                 {
-                    unitNames.Add(propertySymbol.Name, unitConstructorArguments);
+                    unitNames.Add(propertySymbol.Name, (a, n));
                 }
-                
+
                 bool isNonCompositeUnit = propertySymbol.HasAttributeWithFullyQualifiedMetadataName("Quantify.NET.Attributes.NonCompositeUnitAttribute");
                 if (isNonCompositeUnit)
                 {

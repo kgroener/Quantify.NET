@@ -85,7 +85,7 @@ namespace #{NAMESPACE}#
         }
 
         /// <summary>
-        /// Casts this <see cref=""#{QUANTITY_NAME}#{#{QUANTITY_VALUE}#}""/> to a <see cref=""#{QUANTITY_NAME}#{TOther}""/>
+        /// Casts this #{QUANTITY_NAME}# to a <see cref=""#{QUANTITY_NAME}#{TOther}""/>
         /// </summary>
         /// <typeparam name=""TOther""></typeparam>
         /// <returns></returns>

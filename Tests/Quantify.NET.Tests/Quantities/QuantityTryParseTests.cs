@@ -27,7 +27,7 @@ namespace Quantify.NET.Tests.Quantities
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf(expectedType));
+                Assert.That((object)quantity, Is.TypeOf(expectedType));
                 Assert.That(quantity?.Value, Is.EqualTo(expectedValue));
                 Assert.That(quantity?.Unit, Is.EqualTo(expectedUnit));
             });
@@ -41,7 +41,7 @@ namespace Quantify.NET.Tests.Quantities
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf<Mass<float>>());
+                Assert.That((object)quantity, Is.TypeOf<Mass<float>>());
                 Assert.That(quantity?.Value, Is.EqualTo(2.5f));
                 Assert.That(quantity?.Unit, Is.EqualTo("kg"));
             });
@@ -55,7 +55,7 @@ namespace Quantify.NET.Tests.Quantities
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf<Frequency<Half>>());
+                Assert.That((object)quantity, Is.TypeOf<Frequency<Half>>());
                 Assert.That(quantity?.Value, Is.EqualTo((Half)4));
             });
         }
@@ -70,8 +70,8 @@ namespace Quantify.NET.Tests.Quantities
             {
                 Assert.That(nonGenericParsed, Is.True);
                 Assert.That(genericParsed, Is.True);
-                Assert.That((object?)nonGeneric, Is.TypeOf<Mass<double>>());
-                Assert.That((object?)nonGeneric, Is.EqualTo((object?)generic));
+                Assert.That((object)nonGeneric, Is.TypeOf<Mass<double>>());
+                Assert.That((object)nonGeneric, Is.EqualTo(generic));
             });
         }
 
@@ -85,7 +85,7 @@ namespace Quantify.NET.Tests.Quantities
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf<Mass<double>>());
+                Assert.That((object)quantity, Is.TypeOf<Mass<double>>());
                 Assert.That(quantity?.Value, Is.EqualTo(1.5d));
             });
         }
@@ -100,7 +100,7 @@ namespace Quantify.NET.Tests.Quantities
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf<Mass<double>>());
+                Assert.That((object)quantity, Is.TypeOf<Mass<double>>());
                 Assert.That(quantity?.Value, Is.EqualTo(2d));
             });
         }
@@ -120,9 +120,9 @@ namespace Quantify.NET.Tests.Quantities
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.False);
-                Assert.That((object?)quantity, Is.Null);
+                Assert.That((object)quantity, Is.Null);
                 Assert.That(parsedFloat, Is.False);
-                Assert.That((object?)floatQuantity, Is.Null);
+                Assert.That((object)floatQuantity, Is.Null);
             });
         }
 
@@ -147,7 +147,7 @@ namespace Quantify.NET.Tests.Quantities
             {
                 Assert.That(matches, Has.Count.GreaterThan(1), "Test input is expected to be ambiguous between quantities.");
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf(expectedType));
+                Assert.That((object)quantity, Is.TypeOf(expectedType));
             });
         }
 
@@ -187,8 +187,8 @@ namespace Quantify.NET.Tests.Quantities
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf(expected.GetType()));
-                Assert.That((object?)quantity, Is.EqualTo((object?)expected));
+                Assert.That((object)quantity, Is.TypeOf(expected.GetType()));
+                Assert.That((object)quantity, Is.EqualTo(expected));
             });
         }
 

@@ -159,9 +159,9 @@ namespace Quantify.NET.Tests.Quantities
                 ? typeof(Ratio)
                 : typeof(Ratio<>).MakeGenericType(valueType);
 
-            MethodInfo? multiply = GetOperator("op_Multiply", quantityType, quantityType, ratioType);
-            MethodInfo? commutedMultiply = GetOperator("op_Multiply", quantityType, ratioType, quantityType);
-            MethodInfo? divide = GetOperator("op_Division", quantityType, quantityType, ratioType);
+            MethodInfo multiply = GetOperator("op_Multiply", quantityType, quantityType, ratioType);
+            MethodInfo commutedMultiply = GetOperator("op_Multiply", quantityType, ratioType, quantityType);
+            MethodInfo divide = GetOperator("op_Division", quantityType, quantityType, ratioType);
 
             Assert.That(multiply is not null, Is.EqualTo(isLinear), $"{quantityType} * {ratioType}");
             Assert.That(commutedMultiply is not null, Is.EqualTo(isLinear), $"{ratioType} * {quantityType}");
@@ -174,7 +174,7 @@ namespace Quantify.NET.Tests.Quantities
             }
         }
 
-        private static MethodInfo? GetOperator(string name, Type declaringType, Type left, Type right)
+        private static MethodInfo GetOperator(string name, Type declaringType, Type left, Type right)
         {
             return declaringType.GetMethod(name, BindingFlags.Public | BindingFlags.Static, [left, right]);
         }

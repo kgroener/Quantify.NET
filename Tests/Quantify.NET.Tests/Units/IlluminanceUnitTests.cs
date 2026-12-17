@@ -100,7 +100,7 @@ namespace Quantify.NET.Tests.Units
         {
             var parsed = IlluminanceUnit.Parse(unit, CultureInfo.InvariantCulture);
 
-            Assert.That(parsed.TryGetComponents(out LuminousFluxUnit? luminousFlux, out AreaUnit? area), Is.True);
+            Assert.That(parsed.TryGetComponents(out LuminousFluxUnit luminousFlux, out AreaUnit area), Is.True);
             Assert.That(luminousFlux, Is.EqualTo(LuminousFluxUnit.Lumen));
             Assert.That(area!.Abbreviation, Is.EqualTo(expectedArea));
         }
@@ -123,7 +123,7 @@ namespace Quantify.NET.Tests.Units
             var parsed = IlluminanceUnit.Parse("cd·sr/cm²", CultureInfo.InvariantCulture);
 
             Assert.That(parsed, Is.EqualTo(IlluminanceUnit.CreateFrom(LuminousIntensityUnit.Candela, SolidAngleUnit.Steradian, LengthUnit.Centi.Meter)));
-            Assert.That(parsed.TryGetComponents(out LuminousIntensityUnit? intensity, out SolidAngleUnit? solidAngle, out LengthUnit? length), Is.True);
+            Assert.That(parsed.TryGetComponents(out LuminousIntensityUnit intensity, out SolidAngleUnit solidAngle, out LengthUnit length), Is.True);
             Assert.That(intensity, Is.EqualTo(LuminousIntensityUnit.Candela));
             Assert.That(solidAngle, Is.EqualTo(SolidAngleUnit.Steradian));
             Assert.That(length, Is.EqualTo(LengthUnit.Centi.Meter));
@@ -138,17 +138,17 @@ namespace Quantify.NET.Tests.Units
             Assert.That(unit.Abbreviation, Is.EqualTo("cd·sr·cm⁻²"));
 
             // Resolve (and cache) the preferred, most granular interpretation first
-            Assert.That(unit.TryGetComponents(out LuminousIntensityUnit? intensity, out SolidAngleUnit? solidAngle, out LengthUnit? length), Is.True);
+            Assert.That(unit.TryGetComponents(out LuminousIntensityUnit intensity, out SolidAngleUnit solidAngle, out LengthUnit length), Is.True);
             Assert.That(intensity, Is.EqualTo(LuminousIntensityUnit.Candela));
             Assert.That(solidAngle, Is.EqualTo(SolidAngleUnit.Steradian));
             Assert.That(length, Is.EqualTo(LengthUnit.Centi.Meter));
 
             // The luminous flux composition the unit was created from must still be served
-            Assert.That(unit.TryGetComponents(out LuminousFluxUnit? luminousFlux, out LengthUnit? fluxLength), Is.True);
+            Assert.That(unit.TryGetComponents(out LuminousFluxUnit luminousFlux, out LengthUnit fluxLength), Is.True);
             Assert.That(luminousFlux, Is.EqualTo(candelaSteradian));
             Assert.That(fluxLength, Is.EqualTo(LengthUnit.Centi.Meter));
 
-            Assert.That(unit.TryGetComponents(out LuminousFluxUnit? areaFlux, out AreaUnit? area), Is.True);
+            Assert.That(unit.TryGetComponents(out LuminousFluxUnit areaFlux, out AreaUnit area), Is.True);
             Assert.That(areaFlux, Is.EqualTo(candelaSteradian));
             Assert.That(area, Is.EqualTo(AreaUnit.CreateFrom(LengthUnit.Centi.Meter)));
 

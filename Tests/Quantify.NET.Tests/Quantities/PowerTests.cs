@@ -106,7 +106,7 @@ namespace Quantify.NET.Tests.Quantities
             var energy = new Power(2, PowerUnit.Horsepower) * new Time(3, TimeUnit.Hour);
 
             Assert.That(energy.Unit, Is.EqualTo(EnergyUnit.CreateFrom(PowerUnit.Horsepower, TimeUnit.Hour)));
-            Assert.That(energy.Unit.TryGetComponents(out PowerUnit? powerUnit, out TimeUnit? timeUnit), Is.True);
+            Assert.That(energy.Unit.TryGetComponents(out PowerUnit powerUnit, out TimeUnit timeUnit), Is.True);
             Assert.That(powerUnit, Is.EqualTo(PowerUnit.Horsepower));
             Assert.That(timeUnit, Is.EqualTo(TimeUnit.Hour));
             Assert.That(energy.ConvertTo(EnergyUnit.Joule).Value, Is.EqualTo(6 * 2684519.5392).Within(1).Ulps);

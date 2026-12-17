@@ -26,6 +26,8 @@ namespace UnitConversionExample.Wpf
         public MainWindowViewModel()
         {
             Quantities = new ObservableCollection<QuantityList.Quantity>(QuantityList.GetQuantities());
+            SelectedQuantity = Quantities[0];
+            InputValue = "1";
         }
 
         public ObservableCollection<QuantityList.Quantity> Quantities { get; }

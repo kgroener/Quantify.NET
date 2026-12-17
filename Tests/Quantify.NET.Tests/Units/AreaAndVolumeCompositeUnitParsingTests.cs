@@ -53,12 +53,12 @@ namespace Quantify.NET.Tests.Units
         private static TestCaseData Case<TUnit>(string input, Func<TUnit> expected)
             where TUnit : class, IUnit, IParsable<TUnit>
         {
-            Func<string, IUnit?> tryParse = s => TUnit.TryParse(s, CultureInfo.InvariantCulture, out var unit) ? unit : null;
-            return new TestCaseData(input, (Func<IUnit>)expected, tryParse).SetName($"{typeof(TUnit).Name}({input})");
+            Func<string, IUnit> tryParse = s => TUnit.TryParse(s, CultureInfo.InvariantCulture, out var unit) ? unit : null;
+            return new TestCaseData(input, expected, tryParse).SetName($"{typeof(TUnit).Name}({input})");
         }
 
         [TestCaseSource(nameof(Cases))]
-        public void Parse_MatchesUnitCreatedFromComponents(string input, Func<IUnit> expected, Func<string, IUnit?> tryParse)
+        public void Parse_MatchesUnitCreatedFromComponents(string input, Func<IUnit> expected, Func<string, IUnit> tryParse)
         {
             var parsed = tryParse(input);
 
@@ -67,7 +67,7 @@ namespace Quantify.NET.Tests.Units
         }
 
         [TestCaseSource(nameof(Cases))]
-        public void UnitCreatedFromComponents_RoundTripsThroughParse(string input, Func<IUnit> expected, Func<string, IUnit?> tryParse)
+        public void UnitCreatedFromComponents_RoundTripsThroughParse(string input, Func<IUnit> expected, Func<string, IUnit> tryParse)
         {
             var unit = expected();
 

@@ -37,7 +37,7 @@ namespace Quantify.NET.Tests.Formatting
                 ["InformationUnit.Byte"] = "byte",
             };
 
-            protected override bool TryGetDeclaredName(string key, [NotNullWhen(true)] out string? name)
+            protected override bool TryGetDeclaredName(string key, [NotNullWhen(true)] out string name)
             {
                 return Names.TryGetValue(key, out name);
             }
@@ -54,7 +54,7 @@ namespace Quantify.NET.Tests.Formatting
                 return power == 2 ? "kwadraat" : $"tot de macht {power}";
             }
 
-            protected override string? GetPowerPrefix(uint power)
+            protected override string GetPowerPrefix(uint power)
             {
                 return power == 3 ? "kubieke" : null;
             }

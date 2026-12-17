@@ -9,3 +9,8 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "monthly"
+    ignore:
+      # The Roslyn version referenced by the source generator is the minimum compiler version
+      # required to load it; it must not exceed the compiler shipped with the CI .NET SDK.
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp"
+      - dependency-name: "Microsoft.CodeAnalysis.Common"

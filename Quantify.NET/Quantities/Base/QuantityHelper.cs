@@ -283,7 +283,8 @@ namespace Quantify.NET.Quantities.Base
                 return false;
             }
 
-            if (!TUnit.TryParse(span[i..], provider, out var unit))
+            ReadOnlySpan<char> unitPart = span[i..];
+            if (unitPart.Trim().IsEmpty || !TUnit.TryParse(unitPart, provider, out var unit))
             {
                 result = default;
                 return false;

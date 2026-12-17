@@ -32,6 +32,12 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
         public static bool TryParse(string s, IFormatProvider? provider, out IUnit? unit)
         {
+            if (string.IsNullOrWhiteSpace(s))
+            {
+                unit = null;
+                return false;
+            }
+
             // Shares the failed sub-parses (e.g. of a length unit) between the quantities that are tried
             using var scope = UnitParseScope.Enter();
             foreach (var quantity in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))

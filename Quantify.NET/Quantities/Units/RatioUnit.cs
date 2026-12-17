@@ -8,6 +8,8 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Quantify.NET.Quantities.Units
 {
+
+
     /// <summary>
     /// Represents a unit of ratio, which is a dimensionless quantity that expresses the relative size of two quantities.
     /// </summary>
@@ -15,14 +17,14 @@ namespace Quantify.NET.Quantities.Units
     public sealed partial record RatioUnit
     {
         /// <summary>
+        /// To one is a unit of ratio that represents a ratio of (x:1).
+        /// </summary>
+        public static RatioUnit ToOne { get; } = new RatioUnit(":1", "to 1", new Rational128(1, 1), omitValueSeparator: true);
+        /// <summary>
         /// Per unit is the standard unit of ratio, representing a ratio per one (x:1).
         /// </summary>
         [UnitAlias("pu", "per unit")]
         public static RatioUnit PerUnit { get; } = new RatioUnit("", "per unit", new Rational128(1, 1));
-        /// <summary>
-        /// To one is a unit of ratio that represents a ratio of (x:1).
-        /// </summary>
-        public static RatioUnit ToOne { get; } = new RatioUnit(":1", "to 1", new Rational128(1, 1), omitValueSeparator: true);
         /// <summary>
         /// Percent is a unit of ratio that represents a ratio per one hundred (x:100).
         /// </summary>
@@ -69,7 +71,7 @@ namespace Quantify.NET.Quantities.Units
         /// <param name="name"></param>
         /// <param name="factorToBase"></param>
         /// <param name="omitValueSeparator"></param>
-        public RatioUnit(string abbreviation, string name, Rational128 factorToBase, bool omitValueSeparator = false) : base(abbreviation, name, factorToBase, false)
+        private RatioUnit(string abbreviation, string name, Rational128 factorToBase, bool omitValueSeparator = false) : base(abbreviation, name, factorToBase, false)
         {
             OmitValueSeparator = omitValueSeparator;
         }
@@ -114,7 +116,7 @@ namespace Quantify.NET.Quantities.Units
         {
             if (s == string.Empty)
             {
-                return BaseUnit;
+                return PerUnit;
             }
 
             return Unit<RatioUnit>.Parse(s, provider);
@@ -125,7 +127,7 @@ namespace Quantify.NET.Quantities.Units
         {
             if (s.IsEmpty)
             {
-                return BaseUnit;
+                return PerUnit;
             }
             return Unit<RatioUnit>.Parse(s, provider);
         }
@@ -135,7 +137,7 @@ namespace Quantify.NET.Quantities.Units
         {
             if (s == string.Empty)
             {
-                unit = BaseUnit;
+                unit = PerUnit;
                 return true;
             }
 
@@ -147,7 +149,7 @@ namespace Quantify.NET.Quantities.Units
         {
             if (s.IsEmpty)
             {
-                unit = BaseUnit;
+                unit = PerUnit;
                 return true;
             }
             return Unit<RatioUnit>.TryParse(s, provider, out unit);

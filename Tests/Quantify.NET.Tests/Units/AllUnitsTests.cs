@@ -60,9 +60,15 @@ namespace Quantify.NET.Tests.Units
                         {
                             Assert.That(method.IsStatic, Is.True, method.ToString);
 
+                            MethodInfo actualMethod = method;
+                            if (method.IsGenericMethod)
+                            {
+                                actualMethod = method.MakeGenericMethod(method.GetGenericArguments().Select(ga => typeof(MassUnit)).ToArray());
+                            }
+
                             object[] arguments =
                             [
-                                .. method
+                                .. actualMethod
                                     .GetParameters()
                                     .Select(p => p.ParameterType.GetRuntimeProperty(nameof(MassUnit.SIBaseUnit)))
                                     .Select(p => p?.GetValue(null)),
@@ -70,8 +76,8 @@ namespace Quantify.NET.Tests.Units
 
                             Assert.That(arguments, Has.All.Not.Null, method.ToString);
 
-                            var unit1 = (IUnit)method.Invoke(null, arguments);
-                            var unit2 = (IUnit)method.Invoke(null, arguments);
+                            var unit1 = (IUnit)actualMethod.Invoke(null, arguments);
+                            var unit2 = (IUnit)actualMethod.Invoke(null, arguments);
 
                             Assert.That(unit1, Is.Not.Null, method.ToString);
                             Assert.That(unit1, Is.SameAs(unit2), method.ToString);
@@ -106,7 +112,7 @@ namespace Quantify.NET.Tests.Units
 
                 var parseMethod = unitType.GetMethodFromBase("Parse", Static, typeof(string), typeof(IFormatProvider));
                 var convertMethod = unitType.GetMethodFromBase("Convert", PublicInstance, typeof(double), unitType);
-                object baseUnit = unitType.GetProperty(nameof(IUnitMetadata<>.SIBaseUnit), Static)?.GetValue(null) ?? throw new InvalidOperationException($"Failed to retrieve SIBaseUnit of {unitType}"); 
+                object baseUnit = unitType.GetProperty(nameof(IUnitMetadata<>.SIBaseUnit), Static)?.GetValue(null) ?? throw new InvalidOperationException($"Failed to retrieve SIBaseUnit of {unitType}");
 
                 var units = (IEnumerable)unitType.GetPropertyFromBase(nameof(IUnitMetadata<>.RegisteredUnits), Static).GetValue(null);
                 foreach (var unit in units.Cast<IUnit>())

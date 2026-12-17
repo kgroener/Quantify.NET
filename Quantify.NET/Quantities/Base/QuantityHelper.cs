@@ -66,7 +66,7 @@ namespace Quantify.NET.Quantities.Base
         {
             if (format is null or "" or "{V} {U}")
             {
-                return FormatValueAndUnitToString<TValue, TUnit>(quantity.Value, quantity.Unit, default, default, formatProvider);
+                return FormatValueAndUnitToString(quantity.Value, quantity.Unit, default, default, formatProvider);
             }
 
             if (!format.Contains('{'))
@@ -75,7 +75,7 @@ namespace Quantify.NET.Quantities.Base
                 var separatorIndex = format.IndexOf('|');
                 var shortValueFormat = separatorIndex < 0 ? format : format[..separatorIndex];
                 var shortUnitFormat = separatorIndex < 0 ? string.Empty : format[(separatorIndex + 1)..];
-                return FormatValueAndUnitToString<TValue, TUnit>(quantity.Value, quantity.Unit, shortValueFormat, shortUnitFormat, formatProvider);
+                return FormatValueAndUnitToString(quantity.Value, quantity.Unit, shortValueFormat, shortUnitFormat, formatProvider);
             }
 
             string valueFormat = string.Empty;
@@ -105,15 +105,15 @@ namespace Quantify.NET.Quantities.Base
         {
             if (format.IsEmpty || format.SequenceEqual("{V} {U}"))
             {
-                return TryFormatValueAndUnit<TValue, TUnit>(quantity.Value, quantity.Unit, destination, out charsWritten, default, default, provider);
+                return TryFormatValueAndUnit(quantity.Value, quantity.Unit, destination, out charsWritten, default, default, provider);
             }
 
             if (format.IndexOf('{') < 0)
             {
                 var separatorIndex = format.IndexOf('|');
                 var shortValueFormat = separatorIndex < 0 ? format : format[..separatorIndex];
-                var shortUnitFormat = separatorIndex < 0 ? ReadOnlySpan<char>.Empty : format[(separatorIndex + 1)..];
-                return TryFormatValueAndUnit<TValue, TUnit>(quantity.Value, quantity.Unit, destination, out charsWritten, shortValueFormat, shortUnitFormat, provider);
+                var shortUnitFormat = separatorIndex < 0 ? [] : format[(separatorIndex + 1)..];
+                return TryFormatValueAndUnit(quantity.Value, quantity.Unit, destination, out charsWritten, shortValueFormat, shortUnitFormat, provider);
             }
 
             var formatted = quantity.ToString<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(format.ToString(), provider);
@@ -204,7 +204,7 @@ namespace Quantify.NET.Quantities.Base
         {
             if (!TryParse<TQuantity, TValue, TUnit, TDelta, TDeltaUnit>(s, provider, out var result))
             {
-                throw new ArgumentException($"'{s.ToString()}' is not recognized as a valid quantity of {typeof(TQuantity)}");
+                throw new ArgumentException($"'{s}' is not recognized as a valid quantity of {typeof(TQuantity)}");
             }
 
             return result;

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Linq;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
@@ -191,10 +190,10 @@ namespace Quantify.NET.Tests.Units
         {
             var parsed = EnergyUnit.Parse(unit, CultureInfo.InvariantCulture);
 
-            Assert.That(parsed.TryGetComponents(out PowerUnit? power, out TimeUnit? time), Is.True);
-            Assert.That(power!.Abbreviation, Is.EqualTo(expectedPower));
-            Assert.That(time!.Abbreviation, Is.EqualTo(expectedTime));
-            Assert.That(parsed.TryGetComponents(out ForceUnit? _, out LengthUnit? _), Is.False);
+            Assert.That(parsed.TryGetComponents(out PowerUnit power, out TimeUnit time), Is.True);
+            Assert.That(power.Abbreviation, Is.EqualTo(expectedPower));
+            Assert.That(time.Abbreviation, Is.EqualTo(expectedTime));
+            Assert.That(parsed.TryGetComponents(out ForceUnit _, out LengthUnit _), Is.False);
         }
 
         [Test]
@@ -205,7 +204,7 @@ namespace Quantify.NET.Tests.Units
             var wattMinute = EnergyUnit.Parse("W·m", CultureInfo.InvariantCulture);
 
             Assert.That(newtonMeter, Is.EqualTo(EnergyUnit.CreateFrom(ForceUnit.Newton, LengthUnit.Meter)));
-            Assert.That(newtonMeter.TryGetComponents(out PowerUnit? _, out TimeUnit? _), Is.False);
+            Assert.That(newtonMeter.TryGetComponents(out PowerUnit _, out TimeUnit _), Is.False);
             Assert.That(wattMinute, Is.EqualTo(EnergyUnit.CreateFrom(PowerUnit.Watt, TimeUnit.Minute)));
             Assert.That(wattMinute.FactorToBase, Is.EqualTo(new Rational128(60)));
         }
@@ -226,9 +225,9 @@ namespace Quantify.NET.Tests.Units
             // 'hp' is also the hectopond (force) and 'h'/'m' are also the hand/meter (length) abbreviations
             var parsed = EnergyUnit.Parse(unit, CultureInfo.InvariantCulture);
 
-            Assert.That(parsed.TryGetComponents(out PowerUnit? power, out TimeUnit? time), Is.True);
+            Assert.That(parsed.TryGetComponents(out PowerUnit power, out TimeUnit time), Is.True);
             Assert.That(power, Is.EqualTo(PowerUnit.Horsepower));
-            Assert.That(time!.Abbreviation, Is.EqualTo(expectedTime));
+            Assert.That(time.Abbreviation, Is.EqualTo(expectedTime));
             Assert.That(parsed, Is.EqualTo(EnergyUnit.CreateFrom(PowerUnit.Horsepower, time)));
         }
 
@@ -238,8 +237,8 @@ namespace Quantify.NET.Tests.Units
             var parsed = EnergyUnit.Parse("kg·m²·s⁻²", CultureInfo.InvariantCulture);
 
             Assert.That(parsed, Is.EqualTo(EnergyUnit.SIBaseUnit));
-            Assert.That(parsed.TryGetComponents(out MassUnit? _, out LengthUnit? _, out TimeUnit? _), Is.True);
-            Assert.That(parsed.TryGetComponents(out PowerUnit? _, out TimeUnit? _), Is.False);
+            Assert.That(parsed.TryGetComponents(out MassUnit _, out LengthUnit _, out TimeUnit _), Is.True);
+            Assert.That(parsed.TryGetComponents(out PowerUnit _, out TimeUnit _), Is.False);
         }
 
         [Test]

@@ -63,7 +63,7 @@ namespace Quantify.NET.Tests.Units
                             MethodInfo actualMethod = method;
                             if (method.IsGenericMethod)
                             {
-                                actualMethod = method.MakeGenericMethod(method.GetGenericArguments().Select(ga => typeof(MassUnit)).ToArray());
+                                actualMethod = method.MakeGenericMethod([.. method.GetGenericArguments().Select(ga => typeof(MassUnit))]);
                             }
 
                             object[] arguments =

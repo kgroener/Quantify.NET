@@ -1,4 +1,3 @@
-using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Collections.Generic;

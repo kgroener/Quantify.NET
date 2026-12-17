@@ -1,17 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units.Base.Contracts;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
-using System.Numerics;
 using System.Reflection;
-using System.Text;
 
 namespace UnitConversionExample.Wpf
 {
@@ -20,97 +15,102 @@ namespace UnitConversionExample.Wpf
         private static readonly MethodInfo ParseUnitMethod =
             typeof(MainWindowViewModel).GetMethod(nameof(ParseUnit), BindingFlags.NonPublic | BindingFlags.Static)!;
 
-        private readonly Dictionary<string, string> _errors = new();
+        private readonly Dictionary<string, string> _errors = [];
         private Func<string, IUnit?>? _parseUnit;
 
         public MainWindowViewModel()
         {
             Quantities = new ObservableCollection<QuantityList.Quantity>(QuantityList.GetQuantities());
+            SelectedQuantity = Quantities[0];
+            InputValue = "1";
         }
 
         public ObservableCollection<QuantityList.Quantity> Quantities { get; }
 
         [ObservableProperty]
-        private QuantityList.Quantity _selectedQuantity;
-
+        public partial QuantityList.Quantity SelectedQuantity { get; set; }
         [ObservableProperty]
-        private LazyCollectionView<IUnit>? _inputUnits;
-
+        public partial LazyCollectionView<IUnit>? InputUnits { get; set; }
         [ObservableProperty]
-        private LazyCollectionView<IUnit>? _outputUnits;
-
+        public partial LazyCollectionView<IUnit>? OutputUnits { get; set; }
         [ObservableProperty]
-        private IUnit? _selectedInputUnit;
-
+        public partial IUnit? SelectedInputUnit { get; set; }
         [ObservableProperty]
-        private IUnit? _selectedOutputUnit;
+        public partial IUnit? SelectedOutputUnit { get; set; }
 
         /// <summary>
         /// Free-text unit entered (or selected) in the input unit box, e.g. "km/h" or "meter per second".
         /// </summary>
         [ObservableProperty]
-        private string? _inputUnitText;
+        public partial string? InputUnitText { get; set; }
 
         /// <summary>
         /// Free-text unit entered (or selected) in the output unit box.
         /// </summary>
         [ObservableProperty]
-        private string? _outputUnitText;
+        public partial string? OutputUnitText { get; set; }
 
         /// <summary>
         /// The unit actually used for the input, either selected from the list or parsed from <see cref="InputUnitText"/>.
         /// </summary>
         [ObservableProperty]
-        private IUnit? _inputUnit;
+        public partial IUnit? InputUnit { get; set; }
 
         /// <summary>
         /// The unit actually used for the output, either selected from the list or parsed from <see cref="OutputUnitText"/>.
         /// </summary>
         [ObservableProperty]
-        private IUnit? _outputUnit;
+        public partial IUnit? OutputUnit { get; set; }
+        [ObservableProperty]
+        public partial string InputValue { get; set; }
+        [ObservableProperty]
+        public partial float InputFloat { get; set; }
+        [ObservableProperty]
+        public partial double InputDouble { get; set; }
 
         [ObservableProperty]
-        private string _inputValue;
+        public partial Rational32 InputRational32 { get; set; }
 
         [ObservableProperty]
-        private float _inputFloat;
+        public partial Rational64 InputRational64 { get; set; }
+
         [ObservableProperty]
-        private double _inputDouble;
+        public partial Rational128 InputRational128 { get; set; }
+
         [ObservableProperty]
-        private Rational32 _inputRational32;
-        [ObservableProperty]
-        private Rational64 _inputRational64;
-        [ObservableProperty]
-        private Rational128 _inputRational128;
-        [ObservableProperty]
-        private Rational256 _inputRational256;
+        public partial Rational256 InputRational256 { get; set; }
 
         /// <summary>
         /// The input value text the displayed input values were calculated from; the exact value the input datatypes are compared against.
         /// </summary>
         [ObservableProperty]
-        private string? _inputReference;
+        public partial string? InputReference { get; set; }
 
         /// <summary>
         /// The most precise (Rational256) conversion result; the value the output datatypes are compared against.
         /// </summary>
         [ObservableProperty]
-        private Rational256? _outputReference;
+        public partial Rational256? OutputReference { get; set; }
 
         [ObservableProperty]
-        private float _outputFloat;
-        [ObservableProperty]
-        private double _outputDouble;
-        [ObservableProperty]
-        private Rational32 _outputRational32;
-        [ObservableProperty]
-        private Rational64 _outputRational64;
-        [ObservableProperty]
-        private Rational128 _outputRational128;
-        [ObservableProperty]
-        private Rational256 _outputRational256;
+        public partial float OutputFloat { get; set; }
 
-        partial void OnSelectedQuantityChanged(QuantityList.Quantity? oldValue, QuantityList.Quantity newValue)
+        [ObservableProperty]
+        public partial double OutputDouble { get; set; }
+
+        [ObservableProperty]
+        public partial Rational32 OutputRational32 { get; set; }
+
+        [ObservableProperty]
+        public partial Rational64 OutputRational64 { get; set; }
+
+        [ObservableProperty]
+        public partial Rational128 OutputRational128 { get; set; }
+
+        [ObservableProperty]
+        public partial Rational256 OutputRational256 { get; set; }
+
+        partial void OnSelectedQuantityChanged(QuantityList.Quantity oldValue, QuantityList.Quantity newValue)
         {
             var unitType = newValue.EnumerateUnits().First().Metadata.UnitType;
             _parseUnit = ParseUnitMethod.MakeGenericMethod(unitType).CreateDelegate<Func<string, IUnit?>>();
@@ -182,7 +182,7 @@ namespace UnitConversionExample.Wpf
             CalculateConversion();
         }
 
-        partial void OnInputValueChanged(string? oldValue, string newValue)
+        partial void OnInputValueChanged(string oldValue, string newValue)
         {
             CalculateConversion();
         }
@@ -211,7 +211,7 @@ namespace UnitConversionExample.Wpf
 
         public IEnumerable GetErrors(string? propertyName)
         {
-            return propertyName is not null && _errors.TryGetValue(propertyName, out var error) ? new[] { error } : Array.Empty<string>();
+            return propertyName is not null && _errors.TryGetValue(propertyName, out var error) ? [error] : Array.Empty<string>();
         }
 
         private void SetError(string propertyName, string? error)

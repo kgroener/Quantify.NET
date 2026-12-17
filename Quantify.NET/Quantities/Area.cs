@@ -11,9 +11,9 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Area : IQuantity<Area, double, AreaUnit>,
-        System.Numerics.IMultiplyOperators<Area, Length, Volume>,
-        System.Numerics.IDivisionOperators<Area, Length, Length>,
-        System.Numerics.IMultiplyOperators<Area, Pressure, Force>
+        IMultiplyOperators<Area, Length, Volume>,
+        IDivisionOperators<Area, Length, Length>,
+        IMultiplyOperators<Area, Pressure, Force>
     {
         /// <summary>
         /// Multiplies an area by a length to get a volume (V = A·l).

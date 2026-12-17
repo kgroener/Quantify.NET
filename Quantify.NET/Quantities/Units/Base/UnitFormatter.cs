@@ -15,7 +15,7 @@ namespace Quantify.NET.Quantities.Units.Base
     /// Supported flags (can be combined, e.g. "af"):
     /// <list type="bullet">
     /// <item><c>u</c> - abbreviation (default), using a middle dot (·) as separator, e.g. <c>m·s⁻²</c></item>
-    /// <item><c>n</c> - full unit name, e.g. <c>meter per second squared</c> (localized, see <see cref="Quantify.NET.Globalization.UnitFormatInfo"/>)</item>
+    /// <item><c>n</c> - full unit name, e.g. <c>meter per second squared</c> (localized, see <see cref="UnitFormatInfo"/>)</item>
     /// <item><c>a</c> - plain ASCII, e.g. <c>m.s^-2</c> (µ is written as u and the middle dot as .)</item>
     /// <item><c>f</c> - fraction (non-reciprocal) notation, e.g. <c>m/s²</c> or <c>kg/(m·s²)</c></item>
     /// <item><c>*</c> - use an asterisk (*) as separator, e.g. <c>kg*m^2</c></item>

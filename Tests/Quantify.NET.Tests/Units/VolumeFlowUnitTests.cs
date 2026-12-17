@@ -1,7 +1,4 @@
-﻿using System.Collections;
-using NUnit.Framework;
-
-namespace Quantify.NET.Tests.Units
+﻿namespace Quantify.NET.Tests.Units
 {
     //public class VolumeFlowUnitTests : UnitTestsBase
     //{

@@ -1,5 +1,4 @@
 ﻿using Quantify.NET.Extensions;
-using Quantify.NET.Numerics;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Contracts;

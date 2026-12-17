@@ -37,7 +37,7 @@ namespace Quantify.NET.Tests.Formatting
                 ["InformationUnit.Byte"] = "byte",
             };
 
-            protected override bool TryGetDeclaredName(string key, [NotNullWhen(true)] out string? name)
+            protected override bool TryGetDeclaredName(string key, [NotNullWhen(true)] out string name)
             {
                 return Names.TryGetValue(key, out name);
             }
@@ -54,7 +54,7 @@ namespace Quantify.NET.Tests.Formatting
                 return power == 2 ? "kwadraat" : $"tot de macht {power}";
             }
 
-            protected override string? GetPowerPrefix(uint power)
+            protected override string GetPowerPrefix(uint power)
             {
                 return power == 3 ? "kubieke" : null;
             }
@@ -190,13 +190,13 @@ namespace Quantify.NET.Tests.Formatting
 
             Assert.Multiple(() =>
             {
-                Assert.That(acceleration.Terms.Select(t => (t.Unit, t.Power, t.StartsDenominatorGroup, t.PowerStyle)), Is.EqualTo(new[]
-                {
+                Assert.That(acceleration.Terms.Select(t => (t.Unit, t.Power, t.StartsDenominatorGroup, t.PowerStyle)), Is.EqualTo(
+                [
                     ((IUnit)LengthUnit.Meter, 1, false, UnitNamePowerStyle.Suffix),
                     (TimeUnit.Second, -2, true, UnitNamePowerStyle.Suffix),
-                }));
-                Assert.That(frequency.Terms.Select(t => (t.Unit, t.Power, t.StartsDenominatorGroup)), Is.EqualTo(new[] { ((IUnit)TimeUnit.Second, -1, true) }));
-                Assert.That(volume.Terms.Select(t => (t.Unit, t.Power, t.PowerStyle)), Is.EqualTo(new[] { ((IUnit)LengthUnit.Meter, 3, UnitNamePowerStyle.Prefix) }));
+                ]));
+                Assert.That(frequency.Terms.Select(t => (t.Unit, t.Power, t.StartsDenominatorGroup)), Is.EqualTo([((IUnit)TimeUnit.Second, -1, true)]));
+                Assert.That(volume.Terms.Select(t => (t.Unit, t.Power, t.PowerStyle)), Is.EqualTo([((IUnit)LengthUnit.Meter, 3, UnitNamePowerStyle.Prefix)]));
             });
         }
 

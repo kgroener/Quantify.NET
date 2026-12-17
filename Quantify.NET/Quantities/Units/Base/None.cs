@@ -37,18 +37,6 @@ namespace Quantify.NET.Quantities.Units.Base
         public static Dimensions Dimensions { get; } = default;
 
         /// <inheritdoc />
-        public None ConvertTo(None unit)
-        {
-            return this;
-        }
-
-        /// <inheritdoc />
-        public bool IsSameAs(None other)
-        {
-            return true;
-        }
-
-        /// <inheritdoc />
         protected override None Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
             return this;

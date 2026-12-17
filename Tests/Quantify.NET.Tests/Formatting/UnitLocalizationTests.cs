@@ -173,7 +173,7 @@ namespace Quantify.NET.Tests.Formatting
 
         private sealed class CustomProvider(UnitFormatInfo unitFormatInfo) : IFormatProvider
         {
-            public object? GetFormat(Type? formatType)
+            public object GetFormat(Type formatType)
             {
                 return formatType == typeof(UnitFormatInfo) ? unitFormatInfo : null;
             }

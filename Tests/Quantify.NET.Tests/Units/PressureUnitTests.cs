@@ -14,7 +14,7 @@ namespace Quantify.NET.Tests.Units
         [TestCase("inH2O")]
         public void PressureUnit_TryParse_Succeeds(string unit)
         {
-            Assert.That(PressureUnit.TryParse(unit, out PressureUnit? pressureUnit), Is.True);
+            Assert.That(PressureUnit.TryParse(unit, out PressureUnit _), Is.True);
         }
 
         // Regression: force per area units were created as "F·L²⁻¹" which never matched the parsed "F·L⁻²" form.
@@ -107,9 +107,9 @@ namespace Quantify.NET.Tests.Units
         {
             var parsed = PressureUnit.Parse(unit, CultureInfo.InvariantCulture);
 
-            Assert.That(parsed.TryGetComponents(out ForceUnit? force, out AreaUnit? area), Is.True);
-            Assert.That(force!.Abbreviation, Is.EqualTo(expectedForce));
-            Assert.That(area!.Abbreviation, Is.EqualTo(expectedArea));
+            Assert.That(parsed.TryGetComponents(out ForceUnit force, out AreaUnit area), Is.True);
+            Assert.That(force.Abbreviation, Is.EqualTo(expectedForce));
+            Assert.That(area.Abbreviation, Is.EqualTo(expectedArea));
         }
 
         [Test]

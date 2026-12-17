@@ -2,8 +2,6 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Quantify.NET.Numerics;
-using Quantify.NET.Quantities;
-using Quantify.NET.Quantities.Units;
 
 namespace Quantify.NET.Extensions
 {

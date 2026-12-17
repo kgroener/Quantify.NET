@@ -120,26 +120,13 @@ namespace Quantify.NET.Tests.Quantities
         {
             var a = new Length(valueA, (LengthUnit)unitA);
             var b = new Length(valueB, (LengthUnit)unitB);
-
-            IQuantity<double> result;
-            switch (@operator)
+            IQuantity<double> result = @operator switch
             {
-                case "+":
-                    result = a + b;
-                    break;
-
-                case "-":
-                    result = a - b;
-                    break;
-
-                case "*":
-                    result = a * b;
-                    break;
-
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(@operator));
-            }
-
+                "+" => a + b,
+                "-" => a - b,
+                "*" => a * b,
+                _ => throw new ArgumentOutOfRangeException(nameof(@operator)),
+            };
             Assert.That(result.Value, Is.EqualTo(expectedResult).Within(1).Ulps);
             Assert.That(result.Unit, Is.EqualTo(expectedResultUnit));
         }

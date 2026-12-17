@@ -56,6 +56,9 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// </summary>
         public static abstract TUnit BaseUnit { get; }
 
+        /// <summary>
+        /// Gets an immutable view of all currently registered units for the quantity.
+        /// </summary>
         [Obsolete("Use the immutable RegisteredUnits property instead.")]
         public static abstract TUnit[] Units { get; }
 

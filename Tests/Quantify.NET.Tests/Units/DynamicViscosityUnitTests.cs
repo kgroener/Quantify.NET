@@ -11,7 +11,7 @@ namespace Quantify.NET.Tests.Units
         [TestCase("cP")]
         public void DynamicViscosityUnit_TryParse_Succeeds(string unit)
         {
-            Assert.That(DynamicViscosityUnit.TryParse(unit, out DynamicViscosityUnit? dynamicViscosityUnit), Is.True);
+            Assert.That(DynamicViscosityUnit.TryParse(unit, out DynamicViscosityUnit _), Is.True);
         }
 
         // Regression: force·time per area units were created as "F·T·L²⁻¹" which never matched the parsed "F·T·L⁻²" form.
@@ -68,7 +68,7 @@ namespace Quantify.NET.Tests.Units
         {
             var parsed = DynamicViscosityUnit.Parse("gf·s/cm²", CultureInfo.InvariantCulture);
 
-            Assert.That(parsed.TryGetComponents(out ForceUnit? force, out TimeUnit? time, out AreaUnit? area), Is.True);
+            Assert.That(parsed.TryGetComponents(out ForceUnit force, out TimeUnit time, out AreaUnit area), Is.True);
             Assert.That(force, Is.EqualTo(ForceUnit.GramForce));
             Assert.That(time, Is.EqualTo(TimeUnit.Second));
             Assert.That(area!.Abbreviation, Is.EqualTo("cm²"));

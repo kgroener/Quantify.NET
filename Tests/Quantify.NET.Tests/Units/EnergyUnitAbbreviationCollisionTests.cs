@@ -88,7 +88,7 @@ namespace Quantify.NET.Tests.Units
         /// </summary>
         private sealed class IsolatedLoadContext() : AssemblyLoadContext(isCollectible: true)
         {
-            protected override Assembly? Load(AssemblyName assemblyName)
+            protected override Assembly Load(AssemblyName assemblyName)
             {
                 var library = typeof(EnergyUnit).Assembly;
                 return assemblyName.Name == library.GetName().Name ? LoadFromAssemblyPath(library.Location) : null;
@@ -131,10 +131,10 @@ namespace Quantify.NET.Tests.Units
             result["ForceLengthProductInJoule"] = product.ConvertTo(EnergyUnit.Joule).Value;
             result["ForceLengthInJoule"] = new Energy(1, unit).ConvertTo(EnergyUnit.Joule).Value;
             result["ForceLengthName"] = unit.Name;
-            result["ForceLengthComponents"] = unit.TryGetComponents(out ForceUnit? force, out LengthUnit? length)
+            result["ForceLengthComponents"] = unit.TryGetComponents(out ForceUnit force, out LengthUnit length)
                 ? $"{force.Abbreviation} ({force.GetType().Name}), {length.Abbreviation} ({length.GetType().Name})"
                 : "none";
-            result["ForceLengthHasPowerTimeComponents"] = unit.TryGetComponents(out PowerUnit? _, out TimeUnit? _);
+            result["ForceLengthHasPowerTimeComponents"] = unit.TryGetComponents(out PowerUnit _, out TimeUnit _);
             CompareUnits(result);
         }
 
@@ -146,10 +146,10 @@ namespace Quantify.NET.Tests.Units
             result["PowerTimeProductInJoule"] = product.ConvertTo(EnergyUnit.Joule).Value;
             result["PowerTimeInJoule"] = new Energy(1, unit).ConvertTo(EnergyUnit.Joule).Value;
             result["PowerTimeName"] = unit.Name;
-            result["PowerTimeComponents"] = unit.TryGetComponents(out PowerUnit? power, out TimeUnit? time)
+            result["PowerTimeComponents"] = unit.TryGetComponents(out PowerUnit power, out TimeUnit time)
                 ? $"{power.Abbreviation} ({power.GetType().Name}), {time.Abbreviation} ({time.GetType().Name})"
                 : "none";
-            result["PowerTimeHasForceLengthComponents"] = unit.TryGetComponents(out ForceUnit? _, out LengthUnit? _);
+            result["PowerTimeHasForceLengthComponents"] = unit.TryGetComponents(out ForceUnit _, out LengthUnit _);
             CompareUnits(result);
         }
 

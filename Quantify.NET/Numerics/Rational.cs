@@ -1324,7 +1324,7 @@ namespace Quantify.NET.Numerics
             {
                 null => 1,
                 Rational<TInt> other => CompareTo(other),
-                _ => throw new ArgumentException($"Object must be of type {nameof(Rational<TInt>)}", nameof(obj)),
+                _ => throw new ArgumentException($"Object must be of type {nameof(Rational<>)}", nameof(obj)),
             };
         }
 

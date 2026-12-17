@@ -1,5 +1,4 @@
-﻿using System.Data;
-using System.Text;
+﻿using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Quantify.NET.SourceGenerator.Models;
 
@@ -85,7 +84,7 @@ namespace #{NAMESPACE}#
         }
 
         /// <summary>
-        /// Casts this <see cref=""#{QUANTITY_NAME}#{#{QUANTITY_VALUE}#}""/> to a <see cref=""#{QUANTITY_NAME}#{TOther}""/>
+        /// Casts this #{QUANTITY_NAME}# to a <see cref=""#{QUANTITY_NAME}#{TOther}""/>
         /// </summary>
         /// <typeparam name=""TOther""></typeparam>
         /// <returns></returns>
@@ -859,7 +858,7 @@ namespace #{NAMESPACE}#
                         Dictionary<string, QuantityBuilderNode> nodes = node?.Children ?? roots;
                         if (!nodes.TryGetValue(segment, out QuantityBuilderNode? next))
                         {
-                            next = new QuantityBuilderNode(segment, path.Segments.Take(i + 1).ToArray());
+                            next = new QuantityBuilderNode(segment, [.. path.Segments.Take(i + 1)]);
                             nodes.Add(segment, next);
                         }
 

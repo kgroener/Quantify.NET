@@ -259,8 +259,8 @@ namespace Quantify.NET.Tests.Numerics
         [Test]
         public void Test_GenericMath_UsableAsFloatingPoint()
         {
-            Assert.That(Sum<Rational32>([new Rational32(1, 2), new Rational32(1, 3), new Rational32(1, 6)]), Is.EqualTo(Rational32.One));
-            Assert.That(Sum<Rational128>([(Rational128)0.1m, (Rational128)0.2m]), Is.EqualTo((Rational128)0.3m));
+            Assert.That(Sum([new Rational32(1, 2), new Rational32(1, 3), new Rational32(1, 6)]), Is.EqualTo(Rational32.One));
+            Assert.That(Sum([(Rational128)0.1m, (Rational128)0.2m]), Is.EqualTo((Rational128)0.3m));
         }
 
         private static T CreateChecked<T, TFrom>(TFrom value)

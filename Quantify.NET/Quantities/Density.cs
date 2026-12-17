@@ -2,13 +2,7 @@ using Quantify.NET.Quantities.Base;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
-using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Quantities
 {

@@ -11,7 +11,7 @@ namespace Quantify.NET.Tests.Quantities
         [TestCase(1, "kJ.h", 30, "min", 2, "kJ")]
         public void Action_DividedByTime_IsEnergy(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
         {
-            var result = new Action(a, (ActionUnit)unitA) / new Quantify.NET.Quantities.Time(b, (TimeUnit)unitB);
+            var result = new Action(a, (ActionUnit)unitA) / new NET.Quantities.Time(b, (TimeUnit)unitB);
             OperatorAssert.IsExpected(result, expected, expectedUnit);
         }
 
@@ -19,7 +19,7 @@ namespace Quantify.NET.Tests.Quantities
         [TestCase(1, "kJ.h", 500, "J", 2, "h")]
         public void Action_DividedByEnergy_IsTime(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
         {
-            var result = new Action(a, (ActionUnit)unitA) / new Quantify.NET.Quantities.Energy(b, (EnergyUnit)unitB);
+            var result = new Action(a, (ActionUnit)unitA) / new NET.Quantities.Energy(b, (EnergyUnit)unitB);
             OperatorAssert.IsExpected(result, expected, expectedUnit);
         }
 
@@ -29,7 +29,7 @@ namespace Quantify.NET.Tests.Quantities
         public void Action_MultipliedByFrequency_IsEnergy(double a, string unitA, double b, string unitB, double expected, string expectedUnit)
         {
             var action = new Action(a, (ActionUnit)unitA);
-            var frequency = new Quantify.NET.Quantities.Frequency(b, (FrequencyUnit)unitB);
+            var frequency = new NET.Quantities.Frequency(b, (FrequencyUnit)unitB);
 
             OperatorAssert.IsExpected(action * frequency, expected, expectedUnit);
             OperatorAssert.IsExpected(frequency * action, expected, expectedUnit);

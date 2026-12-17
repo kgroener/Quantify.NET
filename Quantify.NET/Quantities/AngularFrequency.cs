@@ -12,7 +12,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct AngularFrequency : IQuantity<AngularFrequency, double, AngularFrequencyUnit>,
-        System.Numerics.IMultiplyOperators<AngularFrequency, Time, Angle>
+        IMultiplyOperators<AngularFrequency, Time, Angle>
     {
         /// <summary>
         /// Multiplies an angular frequency by a time to get the angle (θ = ω·t).

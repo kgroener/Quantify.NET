@@ -1,7 +1,6 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
-using System.Linq;
 using Quantify.NET.Numerics;
 
 namespace Quantify.NET.Tests.Units

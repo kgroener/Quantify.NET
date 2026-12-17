@@ -16,7 +16,7 @@ namespace Quantify.NET.Quantities
     /// and conversions.</remarks>
     [GeneratedQuantity]
 
-    public readonly partial struct LuminousFlux : IQuantity<LuminousFlux, double, Units.LuminousFluxUnit>
+    public readonly partial struct LuminousFlux : IQuantity<LuminousFlux, double, LuminousFluxUnit>
     {
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace Quantify.NET.Quantities
     /// and conversions.</remarks>
     [GeneratedQuantity]
 
-    public readonly partial struct LuminousFlux<TValue> : IQuantity<LuminousFlux<TValue>, TValue, Units.LuminousFluxUnit>
+    public readonly partial struct LuminousFlux<TValue> : IQuantity<LuminousFlux<TValue>, TValue, LuminousFluxUnit>
         where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
     {
 

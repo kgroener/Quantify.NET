@@ -3,9 +3,6 @@ using System.Numerics;
 using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
-using Quantify.NET.Quantities.Units.Base.Contracts;
-using System.Linq;
-using System.Collections.Generic;
 
 namespace Quantify.NET.Quantities
 {

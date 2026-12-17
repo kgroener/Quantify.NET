@@ -189,9 +189,7 @@ namespace Quantify.NET.Tests.Quantities
 
         private static Type CloseGenericQuantity(Type genericQuantity)
         {
-            Type[] arguments = genericQuantity.GetGenericArguments()
-                .Select((_, index) => index == 0 ? typeof(double) : typeof(Gauge))
-                .ToArray();
+            Type[] arguments = [.. genericQuantity.GetGenericArguments().Select((_, index) => index == 0 ? typeof(double) : typeof(Gauge))];
 
             return genericQuantity.MakeGenericType(arguments);
         }

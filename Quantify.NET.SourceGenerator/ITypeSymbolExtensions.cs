@@ -1,10 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
-using System;
 using System.Buffers;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace Quantify.NET.SourceGenerator

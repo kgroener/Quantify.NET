@@ -10,7 +10,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Compressibility : IQuantity<Compressibility, double, CompressibilityUnit>,
-        System.Numerics.IMultiplyOperators<Compressibility, Pressure, double>
+        IMultiplyOperators<Compressibility, Pressure, double>
     {
         /// <summary>
         /// Multiplies a compressibility by a pressure change to get the dimensionless compression magnitude (|dV|/V = beta * dp).

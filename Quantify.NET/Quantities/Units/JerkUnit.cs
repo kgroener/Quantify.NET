@@ -56,7 +56,7 @@ namespace Quantify.NET.Quantities.Units
         public static JerkUnit BaseUnit => SIBaseUnit;
 
         /// <inheritdoc />
-        public static Dimensions Dimensions => new Dimensions(length: 1, time: -3);
+        public static Dimensions Dimensions => new(length: 1, time: -3);
 
         /// <inheritdoc />
         protected override JerkUnit Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)

@@ -1,5 +1,4 @@
-﻿using System.Data;
-using System.Text;
+﻿using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Quantify.NET.SourceGenerator.Models;
 
@@ -840,7 +839,7 @@ namespace #{NAMESPACE}#
             public string Name { get; }
             public string[] Path { get; }
             public string ClassName { get; set; }
-            public Dictionary<string, QuantityBuilderNode> Children { get; } = new(StringComparer.Ordinal);
+            public Dictionary<string, QuantityBuilderNode> Children { get; } = [with(StringComparer.Ordinal)];
             public List<(QuantityToGenerate Quantity, QuantityBuilderPath Path)> Terminals { get; } = [];
             public bool SupportsPrefix => Terminals.Any(static t => t.Path.PrefixedUnitExpressionFormat is not null) || Children.Values.Any(static c => c.SupportsPrefix);
         }
@@ -859,7 +858,7 @@ namespace #{NAMESPACE}#
                         Dictionary<string, QuantityBuilderNode> nodes = node?.Children ?? roots;
                         if (!nodes.TryGetValue(segment, out QuantityBuilderNode? next))
                         {
-                            next = new QuantityBuilderNode(segment, path.Segments.Take(i + 1).ToArray());
+                            next = new QuantityBuilderNode(segment, [.. path.Segments.Take(i + 1)]);
                             nodes.Add(segment, next);
                         }
 

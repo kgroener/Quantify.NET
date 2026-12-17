@@ -84,8 +84,8 @@ namespace Quantify.NET.Tests.Quantities
             var acceleration = new Acceleration(a, (AccelerationUnit)unitA);
             var time = new Time(b, (TimeUnit)unitB);
 
-            Quantities.OperatorAssert.IsExpected(acceleration * time, expected, expectedUnit);
-            Quantities.OperatorAssert.IsExpected(time * acceleration, expected, expectedUnit);
+            OperatorAssert.IsExpected(acceleration * time, expected, expectedUnit);
+            OperatorAssert.IsExpected(time * acceleration, expected, expectedUnit);
         }
 
         // F = m·a, 1 N = 1 kg·m/s² (BIPM SI Brochure 9th ed., Table 4).

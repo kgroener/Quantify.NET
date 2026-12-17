@@ -1,5 +1,4 @@
-﻿using System;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Linq;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
@@ -238,8 +237,8 @@ namespace Quantify.NET.Tests.Units
             var parsed = EnergyUnit.Parse("kg·m²·s⁻²", CultureInfo.InvariantCulture);
 
             Assert.That(parsed, Is.EqualTo(EnergyUnit.SIBaseUnit));
-            Assert.That(parsed.TryGetComponents(out MassUnit mass, out LengthUnit length, out TimeUnit time), Is.True);
-            Assert.That(parsed.TryGetComponents(out PowerUnit power, out TimeUnit time2), Is.False);
+            Assert.That(parsed.TryGetComponents(out MassUnit _, out LengthUnit _, out TimeUnit _), Is.True);
+            Assert.That(parsed.TryGetComponents(out PowerUnit _, out TimeUnit _), Is.False);
         }
 
         [Test]

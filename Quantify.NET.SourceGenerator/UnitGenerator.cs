@@ -4,8 +4,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Quantify.NET.SourceGenerator.Models;
 using Quantify.NET.SourceGenerator.Source;
-using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace Quantify.NET.SourceGenerator
@@ -77,7 +75,7 @@ namespace Quantify.NET.SourceGenerator
             {
                 if (IsUnitComposition(symbol, interfaceSymbol))
                 {
-                    compositions.Add(interfaceSymbol.TypeArguments.Select(t => t.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).ToArray());
+                    compositions.Add([.. interfaceSymbol.TypeArguments.Select(t => t.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))]);
                 }
             }
 
@@ -126,7 +124,7 @@ namespace Quantify.NET.SourceGenerator
             {
                 if (interfaceSymbol.Name == "ICompositeUnit")
                 {
-                    compositions.Add(interfaceSymbol.TypeArguments.Select(t => t.Name).ToArray());
+                    compositions.Add([.. interfaceSymbol.TypeArguments.Select(t => t.Name)]);
                 }
             }
 
@@ -185,7 +183,7 @@ namespace Quantify.NET.SourceGenerator
                                     }
                                 }
 
-                                List<(string, string?)> nestedAliases = new();
+                                List<(string, string?)> nestedAliases = [];
                                 aliasUnits.Add($"{propertySymbol.Name}.{nestedPropertySymbol.Name}", nestedAliases);
                                 foreach (var attribute in nestedPropertySymbol.GetAttributes())
                                 {
@@ -227,7 +225,7 @@ namespace Quantify.NET.SourceGenerator
                     }
                 }
 
-                List<(string, string?)> aliases = new();
+                List<(string, string?)> aliases = [];
                 aliasUnits.Add(propertySymbol.Name, aliases);
                 var attributes = propertySymbol.GetAttributes();
                 foreach (var attribute in attributes)

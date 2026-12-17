@@ -353,7 +353,7 @@ namespace Quantify.NET.Quantities.Units
 
         // One wrapper per base unit instance, so the identity-keyed caches of Unit<TUnit> (e.g. LinearConversions) stay bounded.
         // Must be declared before SIBaseUnit and BaseUnit, which are initialized through it.
-        private static readonly ConditionalWeakTable<PressureUnit, PressureUnit<TReference>> WrappersByBaseForm = new();
+        private static readonly ConditionalWeakTable<PressureUnit, PressureUnit<TReference>> WrappersByBaseForm = [];
 
         /// <summary>
         /// Creates a new instance of <see cref="PressureUnit"/>
@@ -406,7 +406,7 @@ namespace Quantify.NET.Quantities.Units
 
         private static PressureUnit<TReference>[] GetDeclaredUnits<T>() where T : IUnitMetadata<PressureUnit>
         {
-            return T.GetDeclaredUnits().Select(GetOrCreate).ToArray();
+            return [.. T.GetDeclaredUnits().Select(GetOrCreate)];
         }
 
         /// <inheritdoc/>

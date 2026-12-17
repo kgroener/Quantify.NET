@@ -1,11 +1,6 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Quantify.NET.Tests.Quantities
 {

@@ -1,19 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Quantify.NET.SourceGenerator.Models
+﻿namespace Quantify.NET.SourceGenerator.Models
 {
     internal class UnitToGenerate
     {
         public UnitToGenerate()
         {
-            NonPrefixableUnits = Array.Empty<string>();
-            PrefixableUnits = Array.Empty<string>();
-            NonCompositeUnits = Array.Empty<string>();
+            NonPrefixableUnits = [];
+            PrefixableUnits = [];
+            NonCompositeUnits = [];
             AliasUnits = new Dictionary<string, List<(string, string?)>>();
-            Compositions = Array.Empty<string[]>();
-            UnitNames = new Dictionary<string, (string Abbreviation, string? Name)>();
+            Compositions = [];
+            UnitNames = [];
         }
 
         public string? Name { get; internal set; }

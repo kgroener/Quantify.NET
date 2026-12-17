@@ -1,7 +1,6 @@
 using NUnit.Framework;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Base;
-using Quantify.NET.Quantities.Base.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

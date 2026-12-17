@@ -86,10 +86,10 @@ namespace Quantify.NET.Quantities.Units.Base
 
         private static readonly Lazy<TUnit[]> DeclaredAndPrefixedUnits;
 
-        private static readonly HashSet<TUnit> CustomUnits = new();
+        private static readonly HashSet<TUnit> CustomUnits = [];
 
         // ReSharper disable once StaticMemberInGenericType
-        private static readonly object CustomUnitsLock = new();
+        private static readonly Lock CustomUnitsLock = new();
 
          // ReSharper disable once StaticMemberInGenericType
         private static readonly ConcurrentDictionary<(string From, string To), Func<Rational128, Rational128>> ExplicitConversions;
@@ -322,7 +322,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// Gets a view of all currently registered units.
         /// </summary>
         [Obsolete("Use the immutable RegisteredUnits property instead.")]
-        public static TUnit[] Units => RegisteredUnits.ToArray();
+        public static TUnit[] Units => [.. RegisteredUnits];
 
         /// <summary>
         /// Gets an immutable view of all currently registered units.
@@ -337,7 +337,7 @@ namespace Quantify.NET.Quantities.Units.Base
             TUnit[] baseUnits;
             lock (CustomUnitsLock)
             {
-                baseUnits = TUnit.GetDeclaredUnits().Concat(CustomUnits).DistinctBy(u => u.Name).ToArray();
+                baseUnits = [.. TUnit.GetDeclaredUnits().Concat(CustomUnits).DistinctBy(u => u.Name)];
             }
 
             foreach (var unit in baseUnits)
@@ -578,7 +578,7 @@ namespace Quantify.NET.Quantities.Units.Base
         ///     <c>f</c> fraction notation (e.g. m/s²), <c>*</c> asterisk separator.
         /// </param>
         /// <param name="formatProvider">
-        ///     Determines the language of the full name (<c>n</c>), see <see cref="Quantify.NET.Globalization.UnitFormatInfo"/>.
+        ///     Determines the language of the full name (<c>n</c>), see <see cref="UnitFormatInfo"/>.
         ///     Abbreviations are culture-independent.
         /// </param>
         public string ToString(string? format, IFormatProvider? formatProvider)
@@ -1356,7 +1356,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return UnitParser<TUnit>.TryFindKnownUnit(s, culture.CompareInfo, matchName: true, out unit);
         }
 
-        private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit, TUnit[] baseUnits)
+        private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
         {
             yield return quantityUnit;
 
@@ -1367,7 +1367,6 @@ namespace Quantify.NET.Quantities.Units.Base
 
             foreach (var prefix in MetricUnitPrefix.Prefixes)
             {
-                string abbreviation = $"{prefix.SymbolPrefix}{quantityUnit.Abbreviation}";
                 yield return quantityUnit.GetPrefixedUnit(prefix);
             }
         }
@@ -1381,7 +1380,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 IUnitMetadata<TUnit>.UnitsByAbbreviation.TryAdd(unit.Abbreviation, unit);
             }
 
-            return units.SelectMany(u => GetPrefixedUnits(u, units)).ToArray();
+            return [.. units.SelectMany(GetPrefixedUnits)];
         }
 
         private static TUnit ParseInternal(string s, IFormatProvider? formatProvider)
@@ -1398,7 +1397,7 @@ namespace Quantify.NET.Quantities.Units.Base
         {
             if (!UnitParser<TUnit>.TryParseUnit(s, formatProvider, out var unit))
             {
-                throw new ArgumentException($"Unit {s.ToString()} is not recognized as a valid unit for {typeof(TUnit)}");
+                throw new ArgumentException($"Unit {s} is not recognized as a valid unit for {typeof(TUnit)}");
             }
 
             return unit;

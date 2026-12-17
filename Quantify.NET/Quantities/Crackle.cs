@@ -11,8 +11,8 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Crackle : IQuantity<Crackle, double, CrackleUnit>,
-        System.Numerics.IMultiplyOperators<Crackle, Time, Snap>,
-        System.Numerics.IDivisionOperators<Crackle, Time, Pop>
+        IMultiplyOperators<Crackle, Time, Snap>,
+        IDivisionOperators<Crackle, Time, Pop>
     {
         /// <summary>
         /// Multiplies crackle by time resulting in snap.

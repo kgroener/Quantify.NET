@@ -1,10 +1,7 @@
-﻿using System;
-using BenchmarkDotNet.Configs;
+﻿using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Exporters;
 using BenchmarkDotNet.Exporters.Json;
-using Quantify.NET.Quantities;
 using BenchmarkDotNet.Running;
-using Quantify.NET.Benchmarks.Benchmarks;
 
 namespace Quantify.NET.Benchmarks
 {

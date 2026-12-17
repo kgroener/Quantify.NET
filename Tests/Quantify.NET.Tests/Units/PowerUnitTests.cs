@@ -1,11 +1,6 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Quantities.Units;
-using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 using Quantify.NET.Tests.Units;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Quantify.NET.Tests.Quantities.Units
 {

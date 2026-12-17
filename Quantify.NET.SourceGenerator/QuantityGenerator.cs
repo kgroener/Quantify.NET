@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -255,7 +254,7 @@ namespace Quantify.NET.SourceGenerator
                 }
                 else
                 {
-                    AddBuilderPropertyPaths(unitSymbol, property.Type, [property.Name], new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default), paths);
+                    AddBuilderPropertyPaths(unitSymbol, property.Type, [property.Name], [with(SymbolEqualityComparer.Default)], paths);
                 }
             }
 
@@ -609,7 +608,7 @@ namespace Quantify.NET.SourceGenerator
         /// </summary>
         private sealed class PrefixableRootResolver(Compilation compilation, string rootName)
         {
-            private readonly HashSet<ITypeSymbol> _visited = new(SymbolEqualityComparer.Default);
+            private readonly HashSet<ITypeSymbol> _visited = [with(SymbolEqualityComparer.Default)];
 
             public bool IsExposedBy(ITypeSymbol prefixableUnitsType, ITypeSymbol? referencedFrom)
             {

@@ -10,7 +10,7 @@ namespace Quantify.NET.Quantities
     /// </summary>
     [GeneratedQuantity]
     public readonly partial struct Curvature : IQuantity<Curvature, double, CurvatureUnit>,
-        System.Numerics.IMultiplyOperators<Curvature, Length, Angle>
+        IMultiplyOperators<Curvature, Length, Angle>
     {
         /// <summary>
         /// Multiplies a curvature by an arc length resulting in the turning angle in radians (theta = kappa * s).

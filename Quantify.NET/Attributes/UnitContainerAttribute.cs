@@ -2,7 +2,7 @@
 
 namespace Quantify.NET.Attributes
 {
-    [System.AttributeUsage(System.AttributeTargets.Property)]
+    [AttributeUsage(AttributeTargets.Property)]
     internal class UnitContainerAttribute : Attribute
     {
     }

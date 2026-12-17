@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using Quantify.NET.Globalization;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -7,9 +6,6 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using System.Reflection;
-using System.Text.RegularExpressions;
 
 namespace Quantify.NET.Tests.Formatting
 {

@@ -67,7 +67,7 @@ namespace Quantify.NET.Tests.Units
         }
 
         [TestCaseSource(nameof(Cases))]
-        public void UnitCreatedFromComponents_RoundTripsThroughParse(string input, Func<IUnit> expected, Func<string, IUnit> tryParse)
+        public void UnitCreatedFromComponents_RoundTripsThroughParse(string _, Func<IUnit> expected, Func<string, IUnit> tryParse)
         {
             var unit = expected();
 

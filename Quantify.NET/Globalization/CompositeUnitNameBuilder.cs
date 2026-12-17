@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Globalization
@@ -84,7 +83,7 @@ namespace Quantify.NET.Globalization
         public TUnit Build<TUnit>(Func<string, TUnit> create)
             where TUnit : IUnit
         {
-            var parts = new CompositeUnitName(_terms.ToArray());
+            var parts = new CompositeUnitName([.. _terms]);
             var unit = create(DefaultUnitNameLocalizer.Invariant.ComposeName(parts));
             unit.InitializeNameParts(parts);
             return unit;

@@ -245,8 +245,86 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
+            // The terms of a product commute, but compositions only match in their declared order, e.g. "J/(kg·K)" for J·K⁻¹·kg⁻¹.
+            // Canonical abbreviations list the numerator before the denominator, so try the remaining orders of the denominator terms.
+            ReadOnlySpan<string?> attempted = [normalized, grouped, microNormalized, microGrouped];
+            HashSet<string> tried = new(StringComparer.Ordinal);
+            foreach (var candidate in attempted)
+            {
+                if (candidate is not null)
+                {
+                    tried.Add(candidate);
+                }
+            }
+
+            foreach (var candidate in attempted)
+            {
+                if (candidate is not null && TryParseReordered(candidate, tried, out unit))
+                {
+                    return true;
+                }
+            }
+
             unit = null;
             return false;
+        }
+
+        /// <summary>
+        /// The maximum number of denominator terms to reorder, which bounds the number of attempts to its factorial.
+        /// </summary>
+        private const int MaxReorderedTerms = 4;
+
+        /// <summary>
+        /// Tries to parse a canonical notation (e.g. "J·kg⁻¹·K⁻¹") with its numerator terms first, followed by every order of its
+        /// denominator terms (e.g. "J·K⁻¹·kg⁻¹"). Orders in <paramref name="tried"/> are skipped, attempted orders are added to it.
+        /// </summary>
+        private static bool TryParseReordered(string canonical, HashSet<string> tried, [MaybeNullWhen(false)] out TUnit unit)
+        {
+            unit = null;
+            var terms = canonical.Split(UnitFormatter.Separator);
+            if (terms.Length < 2)
+            {
+                return false;
+            }
+
+            var numerator = terms.Where(t => !t.Contains('⁻')).ToArray();
+            var denominator = terms.Where(t => t.Contains('⁻')).ToArray();
+            if (denominator.Length > MaxReorderedTerms)
+            {
+                return false;
+            }
+
+            foreach (var order in Permute(denominator, 0))
+            {
+                var candidate = string.Join(UnitFormatter.Separator, numerator.Concat(order));
+                if (tried.Add(candidate) && TryGetComponents(candidate, out _, out unit))
+                {
+                    return true;
+                }
+            }
+
+            unit = null;
+            return false;
+        }
+
+        private static IEnumerable<string[]> Permute(string[] terms, int start)
+        {
+            if (start >= terms.Length - 1)
+            {
+                yield return terms;
+                yield break;
+            }
+
+            for (var i = start; i < terms.Length; i++)
+            {
+                (terms[start], terms[i]) = (terms[i], terms[start]);
+                foreach (var order in Permute(terms, start + 1))
+                {
+                    yield return order;
+                }
+
+                (terms[start], terms[i]) = (terms[i], terms[start]);
+            }
         }
 
         /// <summary>

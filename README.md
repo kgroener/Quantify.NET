@@ -21,6 +21,7 @@ A library to make usages of quantities easier and safer.
   - [Comparison](#comparison)
 - [Supported Quantities](#supported-quantities)
   - [Pressure References (Absolute, Gauge and Differential)](#pressure-references-absolute-gauge-and-differential)
+  - [Ratios](#ratios)
 - [Examples](#examples)
 - [License](#license)
 - [Benchmarks](#benchmarks)
@@ -207,12 +208,13 @@ Plurals, spelling variants, localized names, and general composite-name expressi
 ### Arithmetic operations
 ```csharp
 
+using Quantify.NET.Extensions.Builders;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
 // Create a new quantity
-Length length1 = Length.Of(500, LengthUnit.Mile);
-Length length2 = Length.Of(10, LengthUnit.Meter);
+Length length1 = 500d.Mile;
+Length length2 = 10d.Meter;
 
 // Add two quantities
 Length length3 = length1 + length2;
@@ -228,6 +230,10 @@ Length length5 = length1 * 5;
 
 // Divide a quantity by a scalar
 Length length6 = length1 / 5;
+
+// Scale a quantity by a ratio (see Ratios)
+Length length7 = length1 * 25d.Percent;
+Length length8 = length1 / 25d.Percent;
 
 // Arithmetics between two quantities can result in a new quantity type
 Area area = length1 * length2;
@@ -475,6 +481,7 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Radiance|W.sr^-1.m^-2|Radiance is the radiant flux emitted per unit solid angle per unit projected area.|[link](https://en.wikipedia.org/wiki/Radiance)
 |RadiantIntensity|W.sr^-1|Radiant intensity is the radiant flux emitted per unit solid angle.|[link](https://en.wikipedia.org/wiki/Radiant_intensity)
 |Radioactivity|Bq|Radioactivity is the number of nuclear decays per unit of time.|[link](https://en.wikipedia.org/wiki/Becquerel)
+|Ratio|:1|A ratio is a dimensionless quantity that expresses the relative size of two quantities, e.g. as a percentage or in parts per million. Dividing two quantities of the same type results in a `Ratio`, see [ratios](#ratios).|[link](https://en.wikipedia.org/wiki/Ratio)
 |ReactionRate|mol.m^-3.s^-1|Reaction rate is the amount of substance converted per unit volume per unit time.|[link](https://en.wikipedia.org/wiki/Reaction_rate)
 |Snap|m.s^-4|Snap is the fourth time derivative of position.|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position#Sixth_derivative)
 |SolidAngle|sr|In geometry, a solid angle is a measure of the amount of the field of view from some particular point that a given object covers. That is, it is a measure of how large the object appears to an observer looking from that point.|[link](https://en.wikipedia.org/wiki/Solid_angle)
@@ -538,6 +545,66 @@ var gaugeTyre = absoluteTyre.ConvertTo<Gauge>(); // 2.2 bar (g)
 ```
 
 A differential pressure has no known reference, so converting it to or from `Absolute` or `Gauge` throws an `InvalidOperationException`.
+
+### Ratios
+
+`Ratio` is a dimensionless quantity with its own `RatioUnit`, so it can be converted, compared, parsed and formatted like any other quantity:
+
+|Unit|Abbreviation|Factor|
+|---|---|---|
+|`RatioUnit.ToOne` (base unit)|`:1`|1|
+|`RatioUnit.PerUnit`|`pu`|1|
+|`RatioUnit.Percent`|`%`|10^-2|
+|`RatioUnit.PerMille`|`‰`|10^-3|
+|`RatioUnit.Permyriad`|`‱`|10^-4|
+|`RatioUnit.PartsPerMillion`|`ppm`|10^-6|
+|`RatioUnit.PartsPerBillion`|`ppb`|10^-9|
+|`RatioUnit.PartsPerTrillion`|`ppt`|10^-12|
+
+```csharp
+using Quantify.NET.Extensions.Builders;
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
+
+Ratio share = Ratio.Of(25, RatioUnit.Percent);       // "25 %"
+Ratio<double> impurity = 150d.PartsPerMillion;        // "150 ppm"
+Ratio odds = Ratio.Of(2, RatioUnit.ToOne);           // "2:1", or "2 to 1" with the "|n" format
+
+Ratio parsed = Ratio.Parse("25 %");
+Ratio oddsInPercent = odds.ConvertTo(RatioUnit.Percent); // "200 %"
+bool equal = share == Ratio.Of(0.25, RatioUnit.ToOne); // true
+```
+
+Dividing two quantities of the same type results in a `Ratio<TValue>` (implicitly convertible to `Ratio`). The units of both operands are kept in the composite ratio unit, so no precision is lost until the ratio is converted:
+
+```csharp
+Ratio<double> ratio = Length.Of(1, LengthUnit.Centi.Meter) / Length.Of(2, LengthUnit.Meter); // "0.5 cm/m"
+
+Ratio percentage = ratio.ConvertTo(RatioUnit.Percent);     // "0.5 %"
+Ratio toOne = ratio.ConvertTo(RatioUnit.ToOne);            // "0.005:1"
+
+Ratio content = Mass.Of(250, MassUnit.Gram) / Mass.Of(1, MassUnit.Kilo.Gram); // "250 g/kg" (25 %)
+```
+
+Quantities can be scaled by multiplying or dividing them by a ratio. The ratio is converted to `RatioUnit.ToOne` and the result keeps the unit of the quantity:
+
+```csharp
+Length scaled = Length.Of(10, LengthUnit.Meter) * share;          // "2.5 m"
+Length whole = scaled / share;                                    // "10 m"
+Mass trace = impurity * Mass.Of(200, MassUnit.Gram);             // "0.03 g"
+Length<float> doubledLength = Length<float>.Of(10, LengthUnit.Meter) * Ratio<float>.Of(2, RatioUnit.ToOne); // "20 m"
+Ratio compound = share * Ratio.Of(20, RatioUnit.Percent);        // "5 %"
+```
+
+Double based quantities accept both `Ratio` and `Ratio<double>`, generic quantities accept `Ratio<TValue>`. Dividing a ratio by a ratio is the division of two quantities of the same type, so it results in a composite ratio (e.g. `%/%`) just like `a / b` above. Quantities relative to a reference point (`Temperature`, `ElectricPotential` and referenced pressures `Pressure<TValue, TReference>`) can't be multiplied or divided by a ratio, because the result would depend on that reference point; scale their difference types (e.g. `TemperatureDifference`) instead.
+
+`ratio.Value` and the explicit `(double)ratio` cast return the value in the ratio's *current* unit (`0.5` for `0.5 cm/m`). Convert to `RatioUnit.ToOne` first when the ratio is needed as a plain number:
+
+```csharp
+double factor = (double)share.ConvertTo(RatioUnit.ToOne);   // 0.25
+```
+
+> **Migrating from `Quantify.NET.Values.Ratio`**: the former `Ratio<T>` and `Ratio<TQuantity, T>` value types in the `Quantify.NET.Values` namespace are obsolete. They are implicitly convertible from the `Ratio<T>` quantity (converted to `RatioUnit.ToOne`), so existing code like `Ratio<Length, double> r = a / b;` keeps compiling and returns the same value. Note that code using `var r = a / b;` now gets the `Ratio<T>` quantity, whose `Value` is expressed in the composite unit (e.g. `cm/m`).
 
 ## Examples
 

@@ -488,10 +488,12 @@ namespace Quantify.NET.Quantities.Units
         // Must be declared before SIBaseUnit and BaseUnit, which are initialized through it.
         private static readonly ConditionalWeakTable<VolumeUnit, VolumeUnit<TConditions>> WrappersByBaseForm = new ConditionalWeakTable<VolumeUnit, VolumeUnit<TConditions>>();
 
-        private VolumeUnit(string abbreviation, string name, Rational128 factorToBase, Rational128 offset, VolumeUnit<TConditions> source, int prefixPower, VolumeUnit baseForm)
-            : base(abbreviation, name, factorToBase, offset, source.IsMetricPrefixAllowed, source, prefixPower)
+        // The name of a prefixed unit is based on the prefixed base form, e.g. normal milliliter instead of millinormal liter
+        private VolumeUnit(string abbreviation, Rational128 factorToBase, Rational128 offset, VolumeUnit<TConditions> source, int prefixPower, VolumeUnit baseForm)
+            : base(abbreviation, $"{TConditions.NamePrefix} {baseForm.Name}", factorToBase, offset, source.IsMetricPrefixAllowed, source, prefixPower)
         {
             BaseForm = baseForm;
+            ((IUnit)this).InitializeNameParts(new ConditionsUnitName(TConditions.NamePrefix, baseForm));
         }
 
         /// <summary>
@@ -501,6 +503,7 @@ namespace Quantify.NET.Quantities.Units
             : base($"{baseForm.Abbreviation}{TConditions.PostFix}", $"{TConditions.NamePrefix} {baseForm.Name}", baseForm.FactorToBase, baseForm.IsMetricPrefixAllowed)
         {
             BaseForm = baseForm;
+            ((IUnit)this).InitializeNameParts(new ConditionsUnitName(TConditions.NamePrefix, baseForm));
         }
 
         /// <inheritdoc/>
@@ -593,7 +596,7 @@ namespace Quantify.NET.Quantities.Units
         protected override VolumeUnit<TConditions> Create(string abbreviation, string name, Rational128 factorToBase, Rational128 offset, VolumeUnit<TConditions> source, int prefixPower)
         {
             var baseForm = source.BaseForm.GetPrefixedUnit(MetricUnitPrefix.Get(prefixPower));
-            return new VolumeUnit<TConditions>(abbreviation, name, factorToBase, offset, source, prefixPower, baseForm);
+            return new VolumeUnit<TConditions>(abbreviation, factorToBase, offset, source, prefixPower, baseForm);
         }
 
         /// <inheritdoc/>

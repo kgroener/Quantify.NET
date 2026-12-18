@@ -789,7 +789,8 @@ namespace Quantify.NET.Quantities.Units.Base
             return IUnitMetadata<TUnit>.UnitsByAbbreviation.GetOrAdd(abbreviation, abr =>
             {
                 var prefixedUnit = Create(abr, $"{prefix.NamePrefix}{Name}", FactorToBase * Rational128.Pow(10, prefix.Power), OffsetToBase, (TUnit)this, prefix.Power);
-                prefixedUnit._nameParts = new PrefixedUnitName(prefix.NamePrefix, this);
+                // A unit can describe its own name structure, e.g. a volume at conditions (normal + milliliter)
+                prefixedUnit._nameParts ??= new PrefixedUnitName(prefix.NamePrefix, this);
                 return prefixedUnit;
             });
         }

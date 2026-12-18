@@ -1209,4 +1209,20 @@
     <value />
     <comment>The default character in between compounds</comment>
   </data>
+  <data name="Conditions.normal" xml:space="preserve">
+    <value>normaal {0}</value>
+    <comment>Unit at normal conditions (0 °C, 1 atm), e.g. normal cubic meter; {0} is the unit name</comment>
+  </data>
+  <data name="Conditions.standard" xml:space="preserve">
+    <value>standaard {0}</value>
+    <comment>Unit at standard conditions (20 °C, 1 atm), e.g. standard cubic meter; {0} is the unit name</comment>
+  </data>
+  <data name="NormalVolumeFlowUnits.SCCM" xml:space="preserve">
+    <value>standaard kubieke centimeter per minuut</value>
+    <comment>standard cubic centimeter per minute</comment>
+  </data>
+  <data name="NormalVolumeFlowUnits.SLPM" xml:space="preserve">
+    <value>standaard liter per minuut</value>
+    <comment>standard liter per minute</comment>
+  </data>
 </root>

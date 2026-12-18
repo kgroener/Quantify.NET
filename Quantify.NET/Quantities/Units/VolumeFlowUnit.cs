@@ -308,10 +308,20 @@ namespace Quantify.NET.Quantities.Units
         /// Creates (or gets) a volume flow unit at <typeparamref name="TConditions"/> with its own abbreviation and name,
         /// e.g. sccm, which converts like (and is decomposed into) the given volume and time unit.
         /// </summary>
-        internal static VolumeFlowUnit<TConditions> CreateNamed(string abbreviation, string name, VolumeUnit volumeUnit, TimeUnit timeUnit)
+        /// <param name="abbreviation">The abbreviation of the unit, e.g. <c>sccm</c>.</param>
+        /// <param name="name">The (English) name of the unit.</param>
+        /// <param name="key">The stable key used to localize the name, see <see cref="SimpleUnitName.Key"/>.</param>
+        /// <param name="volumeUnit">The volume unit of which the unit is composed.</param>
+        /// <param name="timeUnit">The time unit of which the unit is composed.</param>
+        internal static VolumeFlowUnit<TConditions> CreateNamed(string abbreviation, string name, string key, VolumeUnit volumeUnit, TimeUnit timeUnit)
         {
             var composite = CreateFrom(volumeUnit, timeUnit);
-            return GetOrAdd(abbreviation, abr => new VolumeFlowUnit<TConditions>(abr, name, composite.FactorToBase, composite.BaseForm));
+            return GetOrAdd(abbreviation, abr =>
+            {
+                var unit = new VolumeFlowUnit<TConditions>(abr, name, composite.FactorToBase, composite.BaseForm);
+                ((IUnit)unit).InitializeNameParts(new SimpleUnitName(key, name));
+                return unit;
+            });
         }
 
         private static readonly SearchValues<char> Separators = SearchValues.Create(['/', '·', '.', '*', '×']);
@@ -380,13 +390,8 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         public static VolumeFlowUnit<TConditions> CreateFrom(VolumeUnit volumeUnit, TimeUnit timeUnit)
         {
-            return GetOrAddComposite(volumeUnit, timeUnit, static (u1, u2) =>
-            {
-                var baseForm = VolumeFlowUnit.CreateFrom(u1, u2);
-                var abbreviation = $"{u1.AtConditions<TConditions>().Abbreviation}·{u2.Abbreviation}⁻¹";
-                return GetOrAdd(abbreviation, abr => UnitName.Of(u1).Per(u2).Build(unitName =>
-                new VolumeFlowUnit<TConditions>(abr, unitName, u1.FactorToBase / u2.FactorToBase, baseForm)));
-            });
+            // Composed of the volume at conditions, so the name (and its localization) includes the conditions, e.g. normal liter per minute
+            return CreateFrom(volumeUnit.AtConditions<TConditions>(), timeUnit);
         }
 
         /// <summary>
@@ -506,12 +511,12 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// Standard cubic centimeter per minute (sccm) is the flow of one cubic centimeter of gas per minute at normal conditions (0 °C and 1 atm), equal to ccₙ·m⁻¹.
         /// </summary>
-        public static VolumeFlowUnit<NormalConditions> SCCM { get; } = VolumeFlowUnit<NormalConditions>.CreateNamed("sccm", "standard cubic centimeter per minute", VolumeUnit.CubicCentimeter, TimeUnit.Minute);
+        public static VolumeFlowUnit<NormalConditions> SCCM { get; } = VolumeFlowUnit<NormalConditions>.CreateNamed("sccm", "standard cubic centimeter per minute", "NormalVolumeFlowUnits.SCCM", VolumeUnit.CubicCentimeter, TimeUnit.Minute);
 
         /// <summary>
         /// Standard liter per minute (slpm) is the flow of one liter of gas per minute at normal conditions (0 °C and 1 atm), equal to lₙ·m⁻¹.
         /// </summary>
-        public static VolumeFlowUnit<NormalConditions> SLPM { get; } = VolumeFlowUnit<NormalConditions>.CreateNamed("slpm", "standard liter per minute", VolumeUnit.Liter, TimeUnit.Minute);
+        public static VolumeFlowUnit<NormalConditions> SLPM { get; } = VolumeFlowUnit<NormalConditions>.CreateNamed("slpm", "standard liter per minute", "NormalVolumeFlowUnits.SLPM", VolumeUnit.Liter, TimeUnit.Minute);
 
         /// <summary>
         /// Standard liter per minute (slm), an alias of <see cref="SLPM"/>.

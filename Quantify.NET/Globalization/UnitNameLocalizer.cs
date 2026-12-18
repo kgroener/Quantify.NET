@@ -12,7 +12,8 @@ namespace Quantify.NET.Globalization
     /// </summary>
     /// <remarks>
     /// Without overrides this produces the default English names. Override <see cref="TryGetDeclaredName"/> to translate
-    /// declared units, <see cref="GetPrefixName"/> to translate prefixes, and the composite hooks
+    /// declared units, <see cref="GetPrefixName"/> to translate prefixes, <see cref="GetConditionsName"/> to translate units at
+    /// reference conditions, and the composite hooks
     /// (<see cref="PerWord"/>, <see cref="GetPowerSuffix"/>, <see cref="GetPowerPrefix"/>, <see cref="GetTermName"/> or
     /// <see cref="GetCompositeName"/>) to change the grammar of composed units. See <see cref="DefaultUnitNameLocalizer"/> for an example.
     /// </remarks>
@@ -28,6 +29,7 @@ namespace Quantify.NET.Globalization
                 SimpleUnitName simple => GetSimpleName(simple),
                 PrefixedUnitName prefixed => GetPrefixedName(prefixed),
                 CompositeUnitName composite => GetCompositeName(composite),
+                ConditionsUnitName conditions => GetConditionsName(conditions),
                 _ => unit.Name
             };
         }
@@ -68,6 +70,14 @@ namespace Quantify.NET.Globalization
         protected virtual string GetPrefixName(string prefix)
         {
             return prefix;
+        }
+
+        /// <summary>
+        /// Gets the name of a unit at reference conditions, by default the conditions followed by the unit name, e.g. <c>normal cubic meter</c>.
+        /// </summary>
+        protected virtual string GetConditionsName(ConditionsUnitName name)
+        {
+            return string.Concat(name.Conditions, " ", GetName(name.Unit));
         }
 
         /// <summary>

@@ -46,6 +46,17 @@ namespace Quantify.NET.Tests.Formatting
             yield return Case(VolumeUnit.CreateFrom(LengthUnit.Foot), "kubieke voet");
             yield return Case(VolumeFlowUnit.CreateFrom(LengthUnit.Meter, TimeUnit.Second), "kubieke meter per seconde");
 
+            // Units at reference conditions
+            yield return Case(VolumeUnit.Liter.Normal(), "normaal liter");
+            yield return Case(VolumeUnit.Liter.Standard(), "standaard liter");
+            yield return Case(VolumeUnit.Liter.Normal().GetPrefixedUnit(MetricUnitPrefix.Milli), "normaal milliliter");
+            yield return Case(VolumeUnit<NormalConditions>.SIBaseUnit, "normaal kubieke meter");
+            yield return Case(VolumeFlowUnit<NormalConditions>.CreateFrom(VolumeUnit.Liter, TimeUnit.Minute), "normaal liter per minuut");
+            yield return Case(VolumeFlowUnit.CreateFrom(LengthUnit.Meter, TimeUnit.Hour).Standard(), "standaard kubieke meter per uur");
+            yield return Case(NormalVolumeFlowUnits.SCCM, "standaard kubieke centimeter per minuut");
+            yield return Case(NormalVolumeFlowUnits.SLPM, "standaard liter per minuut");
+            yield return Case(NormalVolumeFlowUnits.SLM, "standaard liter per minuut");
+
             // Multiplied units are written as one word
             yield return Case(TorqueUnit.CreateFrom(ForceUnit.Newton, LengthUnit.Meter), "newtonmeter");
             yield return Case(TorqueUnit.CreateFrom(ForceUnit.Newton.GetPrefixedUnit(MetricUnitPrefix.Kilo), LengthUnit.Meter), "kilonewtonmeter");

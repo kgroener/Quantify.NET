@@ -9,8 +9,9 @@ namespace Quantify.NET.Globalization
     /// </summary>
     /// <remarks>
     /// A unit name is either a <see cref="SimpleUnitName"/> (a declared or custom unit), a <see cref="PrefixedUnitName"/>
-    /// (a prefix applied to another unit, e.g. <c>kilo</c> + <c>meter</c>) or a <see cref="CompositeUnitName"/>
-    /// (a combination of other units raised to a power, e.g. <c>meter per second squared</c>).
+    /// (a prefix applied to another unit, e.g. <c>kilo</c> + <c>meter</c>), a <see cref="CompositeUnitName"/>
+    /// (a combination of other units raised to a power, e.g. <c>meter per second squared</c>) or a <see cref="ConditionsUnitName"/>
+    /// (another unit at reference conditions, e.g. <c>normal</c> + <c>cubic meter</c>).
     /// </remarks>
     public abstract class UnitNameParts
     {
@@ -61,6 +62,28 @@ namespace Quantify.NET.Globalization
 
         /// <summary>
         /// The unit the prefix is applied to.
+        /// </summary>
+        public IUnit Unit { get; }
+    }
+
+    /// <summary>
+    /// The name of a unit at reference conditions, e.g. <c>normal</c> + <c>cubic meter</c>.
+    /// </summary>
+    public sealed class ConditionsUnitName : UnitNameParts
+    {
+        internal ConditionsUnitName(string conditions, IUnit unit)
+        {
+            Conditions = conditions;
+            Unit = unit;
+        }
+
+        /// <summary>
+        /// The (English) name of the conditions, e.g. <c>normal</c> or <c>standard</c>.
+        /// </summary>
+        public string Conditions { get; }
+
+        /// <summary>
+        /// The unit without conditions, e.g. <c>cubic meter</c>.
         /// </summary>
         public IUnit Unit { get; }
     }

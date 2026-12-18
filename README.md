@@ -355,7 +355,9 @@ UnitFormatInfo.Register(new CultureInfo("es"), new SpanishUnitNames());
 acceleration.ToString("|n", new CultureInfo("es-ES")); // "9,81 meter por segundo al cuadrado"
 ```
 
-Override `GetPrefixName` to translate metric and binary prefixes (`kilo`, `kibi`, ...), `GetPrefixedName` or `GetTermName` to change how prefixes and powers are combined with a unit, or `GetCompositeName` for a completely different word order. For full control, implement `IUnitNameLocalizer` directly. `IUnit.NameParts` describes each name as a `SimpleUnitName` (declared or custom unit, with its key), a `PrefixedUnitName` (prefix + unit) or a `CompositeUnitName` (units with their powers, negative in the denominator).
+Override `GetPrefixName` to translate metric and binary prefixes (`kilo`, `kibi`, ...), `GetPrefixedName` or `GetTermName` to change how prefixes and powers are combined with a unit, `GetConditionsName` to translate units at reference conditions (e.g. `normal cubic meter`), or `GetCompositeName` for a completely different word order. For full control, implement `IUnitNameLocalizer` directly. `IUnit.NameParts` describes each name as a `SimpleUnitName` (declared or custom unit, with its key), a `PrefixedUnitName` (prefix + unit), a `CompositeUnitName` (units with their powers, negative in the denominator) or a `ConditionsUnitName` (conditions + unit, e.g. `normal` + `cubic meter`).
+
+In a resource file, units at reference conditions are translated with the `Conditions.normal` and `Conditions.standard` entries, in which `{0}` is replaced by the unit name, e.g. `{0} normal` (`mètre cube normal`) or `Norm{0}` (compounded to `Normkubikmeter`).
 
 ### JSON serialization
 

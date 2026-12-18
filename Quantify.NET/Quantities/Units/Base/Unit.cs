@@ -74,8 +74,8 @@ namespace Quantify.NET.Quantities.Units.Base
             if (candidates.Count == 1)
             {
                 unit = candidates.First();
-                    return true;
-                }
+                return true;
+            }
 
             if (candidates.Count > 1)
             {
@@ -624,7 +624,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
             return UnitFormatter.IsNameFormat(format)
                 ? UnitFormatter.FormatName(this, formatProvider)
-                : UnitFormatter.Format(Abbreviation, format);
+                : UnitFormatter.FormatAbbreviation(this, format);
         }
 
         /// <summary>
@@ -874,7 +874,7 @@ namespace Quantify.NET.Quantities.Units.Base
             }
             else
             {
-                formatted = UnitFormatter.Format(Abbreviation, format);
+                formatted = UnitFormatter.FormatAbbreviation(this, format);
             }
 
             if (formatted.AsSpan().TryCopyTo(destination))

@@ -1,8 +1,15 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using Quantify.NET.Attributes;
 using Quantify.NET.Globalization;
+using Quantify.NET.Numerics;
+using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using CompositeVolumeFlowUnitBuilder = Quantify.NET.Quantities.Units.Base.Composition.PerCompositeBuilder<
     Quantify.NET.Quantities.Units.VolumeUnit,
     Quantify.NET.Quantities.Units.TimeUnit, Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
@@ -17,6 +24,8 @@ using CompositeVolumeFlowUnitFromBaseUnitsBuilder = Quantify.NET.Quantities.Unit
         Quantify.NET.Quantities.Units.TimeUnit.CompositeUnitBuilder<
             Quantify.NET.Quantities.Units.LengthUnit,
                         Quantify.NET.Quantities.Units.VolumeFlowUnit>>>;
+using System.Collections.Generic;
+using System.Buffers;
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
@@ -39,7 +48,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc />
         public static CompositeVolumeFlowUnitBuilder Teaspoon { get; } = VolumeUnit.Teaspoon;
 
-        
+
         /// <inheritdoc />
         public static CompositeVolumeFlowUnitFromBaseUnitsBuilder Meter { get; } = LengthUnit.Meter;
 
@@ -215,15 +224,267 @@ namespace Quantify.NET.Quantities.Units
             public CompositeVolumeFlowUnitFromBaseUnitsBuilder AstronomicalUnit => LengthUnit.AstronomicalUnit.GetPrefixedUnit(_prefix);
         }
 
-        public partial interface IPrefixableVolumeFlowUnits<out TCompositeUnit> : 
+        public partial interface IPrefixableVolumeFlowUnits<out TCompositeUnit> :
             VolumeUnit.IPrefixableBaseVolumeUnits<CompositeVolumeFlowUnitBuilder>,
             LengthUnit.IPrefixableBaseLengthUnits<CompositeVolumeFlowUnitFromBaseUnitsBuilder>
         {
 
         }
+    }
+
+    /// <summary>
+    /// Represents a volume flow unit at specific conditions, e.g. the normal cubic meter per hour (m³ₙ·h⁻¹).
+    /// </summary>
+    /// <typeparam name="TConditions">The conditions at which the volume is specified.</typeparam>
+    public record VolumeFlowUnit<TConditions> :
+        Unit<VolumeFlowUnit<TConditions>>, IUnitMetadata<VolumeFlowUnit<TConditions>>, IUnitAtConditions
+        where TConditions : IUnitConditions<TConditions>
+    {
+        // One wrapper per base unit instance, so the identity-keyed caches of Unit<TUnit> (e.g. LinearConversions) stay bounded.
+        // Must be declared before SIBaseUnit and BaseUnit, which are initialized through it.
+        private static readonly ConditionalWeakTable<VolumeFlowUnit, VolumeFlowUnit<TConditions>> WrappersByBaseForm = new ConditionalWeakTable<VolumeFlowUnit, VolumeFlowUnit<TConditions>>();
+
+        private VolumeFlowUnit(string abbreviation, string name, Rational128 factorToBase, VolumeFlowUnit<TConditions> source, int prefixPower, VolumeFlowUnit baseForm)
+            : base(abbreviation, name, factorToBase, Rational128.Zero, source.IsMetricPrefixAllowed, source, prefixPower)
+        {
+            BaseForm = baseForm;
+        }
+
+        private VolumeFlowUnit(string abbreviation, string name, Rational128 factorToBase, VolumeFlowUnit baseForm)
+            : base(abbreviation, name, factorToBase, Rational128.Zero, baseForm.IsMetricPrefixAllowed)
+        {
+            BaseForm = baseForm;
+        }
+
+        /// <inheritdoc/>
+        public static VolumeFlowUnit<TConditions> SIBaseUnit { get; } = GetOrCreate(VolumeFlowUnit.SIBaseUnit);
+
+        /// <inheritdoc/>
+        public static VolumeFlowUnit<TConditions> BaseUnit { get; } = GetOrCreate(VolumeFlowUnit.BaseUnit);
+
+        /// <inheritdoc/>
+        public static Dimensions Dimensions => VolumeFlowUnit.Dimensions;
+
+        /// <summary>
+        /// Gets the base form of the volume flow unit, which is the unit without any specific conditions applied.
+        /// </summary>
+        public VolumeFlowUnit BaseForm { get; }
+
+        bool IUnitMetadata<VolumeFlowUnit<TConditions>>.OmitValueSeparator { get; init; } = false;
+
+        string IUnitAtConditions.PostFix => TConditions.PostFix;
+
+        string IUnitAtConditions.AsciiPostFix => TConditions.AsciiPostFix;
+
+        static bool IUnitMetadata<VolumeFlowUnit<TConditions>>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
+        {
+            return TryParseWithPostFix(s, provider, out result);
+        }
+
+        private static readonly SearchValues<char> Separators = SearchValues.Create(['/', '·', '.', '*', '×']);
+
+        /// <summary>
+        /// Parses a volume flow with the given postfix after its volume component, e.g. m³ₙ/h or m^3n.h^-1.
+        /// </summary>
+        internal static bool TryParseWithPostFix(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
+        {
+            var index = s.IndexOfAny(Separators);
+            if (index < 0 || index == 0 || index == s.Length - 1)
+            {
+                result = null;
+                return false;
+            }
+
+            if (VolumeUnit<TConditions>.TryParse(s[..index], provider, out var volumeUnit) )
+            {
+                var baseForm = volumeUnit.BaseForm.Abbreviation;
+                var abbreviation = $"{baseForm}{s[index..]}";
+
+                if (TryParseFromBaseForm(abbreviation, provider, out result))
+                {
+                    return true;
+                }
+
+                return false;
+            }
+
+            result = null;
+            return false;
+        }
+
+        private static bool TryParseFromBaseForm(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
+        {
+            if (VolumeFlowUnit.TryParse(s, provider, out var baseForm) && UnitConditions.IsAbbreviation(s, baseForm))
+            {
+                var source = !ReferenceEquals(baseForm.PrefixSource, baseForm) && baseForm.PrefixPower != 0 ? baseForm.PrefixSource : baseForm;
+                if (TryGetVolumeAndTimeComponents(source, out _, out _))
+                {
+                    result = GetOrCreate(baseForm);
+                    return true;
+                }
+            }
+
+            result = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Creates the volume flow unit at <typeparamref name="TConditions"/> composed of a volume and a time unit, e.g. m³ₙ·h⁻¹.
+        /// </summary>
+        public static VolumeFlowUnit<TConditions> CreateFrom(VolumeUnit<TConditions> volumeUnit, TimeUnit timeUnit)
+        {
+            return GetOrAddComposite(volumeUnit, timeUnit, static (u1, u2) =>
+            {
+                var baseForm = VolumeFlowUnit.CreateFrom(u1.BaseForm, u2);
+                var abbreviation = $"{u1.Abbreviation}·{u2.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => UnitName.Of(u1).Per(u2).Build(unitName =>
+                new VolumeFlowUnit<TConditions>(abr, unitName, u1.FactorToBase / u2.FactorToBase, baseForm)));
+            });
+        }
+
+        /// <summary>
+        /// Creates the volume flow unit at <typeparamref name="TConditions"/> composed of a volume and a time unit, e.g. m³ₙ·h⁻¹.
+        /// </summary>
+        public static VolumeFlowUnit<TConditions> CreateFrom(VolumeUnit volumeUnit, TimeUnit timeUnit)
+        {
+            return GetOrAddComposite(volumeUnit, timeUnit, static (u1, u2) =>
+            {
+                var baseForm = VolumeFlowUnit.CreateFrom(u1, u2);
+                var abbreviation = $"{u1.AtConditions<TConditions>().Abbreviation}·{u2.Abbreviation}⁻¹";
+                return GetOrAdd(abbreviation, abr => UnitName.Of(u1).Per(u2).Build(unitName =>
+                new VolumeFlowUnit<TConditions>(abr, unitName, u1.FactorToBase / u2.FactorToBase, baseForm)));
+            });
+        }
+
+        /// <summary>
+        /// Tries to get the volume and time units of which this volume flow unit is composed.
+        /// </summary>
+        public bool TryGetComponents([NotNullWhen(true)] out VolumeUnit<TConditions>? volumeUnit, [NotNullWhen(true)] out TimeUnit? timeUnit)
+        {
+            if (TryGetVolumeAndTimeComponents(BaseForm, out VolumeUnit? volume, out timeUnit))
+            {
+                volumeUnit = VolumeUnit<TConditions>.GetOrCreate(volume.Simplify());
+                return true;
+            }
+
+            volumeUnit = null;
+            return false;
+        }
+
+        // A volume flow composed of a cubed length (e.g. m³·s⁻¹) cannot be decomposed into a volume and time unit directly,
+        // as the volume component is itself a composite unit, so it is decomposed into its length and time units instead.
+        private static bool TryGetVolumeAndTimeComponents(VolumeFlowUnit baseForm, [NotNullWhen(true)] out VolumeUnit? volumeUnit, [NotNullWhen(true)] out TimeUnit? timeUnit)
+        {
+            if (baseForm.TryGetComponents(out volumeUnit, out timeUnit))
+            {
+                return true;
+            }
+
+            if (baseForm.TryGetComponents(out LengthUnit? lengthUnit, out timeUnit))
+            {
+                volumeUnit = VolumeUnit.CreateFrom(lengthUnit);
+                return true;
+            }
+
+            volumeUnit = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Gets the cached <see cref="VolumeFlowUnit{TConditions}"/> for the given base form, creating it on first use.
+        /// </summary>
+        internal static VolumeFlowUnit<TConditions> GetOrCreate(VolumeFlowUnit baseForm)
+        {
+            ArgumentNullException.ThrowIfNull(baseForm);
+
+            if (!ReferenceEquals(baseForm.PrefixSource, baseForm) && baseForm.PrefixPower != 0)
+            {
+                return GetOrCreate(baseForm.PrefixSource).GetPrefixedUnit(MetricUnitPrefix.Get(baseForm.PrefixPower));
+            }
+
+            return WrappersByBaseForm.GetValue(baseForm, static u => CreateFrom(u));
+        }
+
+        private static VolumeFlowUnit<TConditions> CreateFrom(VolumeFlowUnit baseForm)
+        {
+            if (TryGetVolumeAndTimeComponents(baseForm, out VolumeUnit? volume, out TimeUnit? time))
+            {
+                var volumeAtConditions = VolumeUnit<TConditions>.GetOrCreate(volume);
+                return CreateFrom(volumeAtConditions, time);
+            }
+
+            throw new InvalidOperationException($"Cannot create a {nameof(VolumeFlowUnit<>)} from the base form {baseForm} because it is not composed of a volume and time unit.");
+        }
 
 
-       
+        static VolumeFlowUnit<TConditions>[] IUnitMetadata<VolumeFlowUnit<TConditions>>.GetDeclaredUnits()
+        {
+            return GetDeclaredUnits<VolumeFlowUnit>();
+        }
 
+        private static VolumeFlowUnit<TConditions>[] GetDeclaredUnits<T>() where T : IUnitMetadata<VolumeFlowUnit>
+        {
+            HashSet<VolumeFlowUnit> units = new HashSet<VolumeFlowUnit>();
+
+            foreach (var lengthUnit in QuantityHelper.GetDeclaredUnits<LengthUnit>())
+            {
+                foreach (var timeUnit in QuantityHelper.GetDeclaredUnits<TimeUnit>())
+                {
+                    var unit = VolumeFlowUnit.CreateFrom(lengthUnit, timeUnit);
+                    units.Add(unit);
+                }
+            }
+
+            return [.. T.GetDeclaredUnits().Concat(units).Select(GetOrCreate).Distinct()];
+        }
+
+        /// <inheritdoc/>
+        protected override VolumeFlowUnit<TConditions> Create(string abbreviation, string name, Rational128 factorToBase, Rational128 offset, VolumeFlowUnit<TConditions> source, int prefixPower)
+        {
+            var baseForm = source.BaseForm.GetPrefixedUnit(MetricUnitPrefix.Get(prefixPower));
+            return new VolumeFlowUnit<TConditions>(abbreviation, name, factorToBase, source, prefixPower, baseForm);
+        }
+
+        /// <inheritdoc/>
+        protected override VolumeFlowUnit<TConditions> Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
+        {
+            throw new NotSupportedException("Creating a new VolumeFlowUnit<TConditions> is not supported. Use the VolumeFlowUnit.AtConditions<TConditions>() method to create a new instance.");
+        }
+
+        /// <inheritdoc/>
+        protected override VolumeFlowUnit<TConditions> Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
+        {
+            throw new NotSupportedException("Creating a new VolumeFlowUnit<TConditions> is not supported. Use the VolumeFlowUnit.AtConditions<TConditions>() method to create a new instance.");
+        }
+    }
+
+    /// <summary>
+    /// Extension methods for <see cref="VolumeFlowUnit"/>
+    /// </summary>
+    public static class VolumeFlowUnitExtensions
+    {
+        /// <summary>
+        /// Gets the <see cref="VolumeFlowUnit{TConditions}"/> of the <see cref="VolumeFlowUnit"/> at the specified <typeparamref name="TConditions"/>.
+        /// </summary>
+        public static VolumeFlowUnit<TConditions> AtConditions<TConditions>(this VolumeFlowUnit unit) where TConditions : IUnitConditions<TConditions>
+        {
+            return VolumeFlowUnit<TConditions>.GetOrCreate(unit);
+        }
+
+        /// <summary>
+        /// Interprets the <see cref="VolumeFlowUnit"/> as a volume flow unit at normal conditions (0 °C and 1 atm), e.g. the normal cubic meter per hour.
+        /// </summary>
+        public static VolumeFlowUnit<NormalConditions> Normal(this VolumeFlowUnit unit)
+        {
+            return VolumeFlowUnit<NormalConditions>.GetOrCreate(unit);
+        }
+
+        /// <summary>
+        /// Interprets the <see cref="VolumeFlowUnit"/> as a volume flow unit at standard conditions (20 °C and 1 atm), e.g. the standard cubic meter per hour.
+        /// </summary>
+        public static VolumeFlowUnit<StandardConditions> Standard(this VolumeFlowUnit unit)
+        {
+            return VolumeFlowUnit<StandardConditions>.GetOrCreate(unit);
+        }
     }
 }

@@ -26,6 +26,7 @@ using CompositeVolumeFlowUnitFromBaseUnitsBuilder = Quantify.NET.Quantities.Unit
                         Quantify.NET.Quantities.Units.VolumeFlowUnit>>>;
 using System.Collections.Generic;
 using System.Buffers;
+using System.Globalization;
 namespace Quantify.NET.Quantities.Units
 {
     /// <summary>
@@ -278,7 +279,39 @@ namespace Quantify.NET.Quantities.Units
 
         static bool IUnitMetadata<VolumeFlowUnit<TConditions>>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
         {
+            var compareInfo = (provider as CultureInfo ?? CultureInfo.CurrentCulture).CompareInfo;
+            foreach (var namedUnit in GetNamedUnits())
+            {
+                if (compareInfo.Compare(s, namedUnit.Abbreviation.AsSpan(), CompareOptions.None) == 0 ||
+                    compareInfo.Compare(s, namedUnit.Name.AsSpan(), CompareOptions.None) == 0)
+                {
+                    result = namedUnit;
+                    return true;
+                }
+            }
+
             return TryParseWithPostFix(s, provider, out result);
+        }
+
+        // Units with their own abbreviation that only exist at specific conditions, e.g. sccm at normal conditions
+        private static VolumeFlowUnit<TConditions>[] GetNamedUnits()
+        {
+            if (typeof(TConditions) == typeof(NormalConditions))
+            {
+                return (VolumeFlowUnit<TConditions>[])(object)NormalVolumeFlowUnits.Units;
+            }
+
+            return [];
+        }
+
+        /// <summary>
+        /// Creates (or gets) a volume flow unit at <typeparamref name="TConditions"/> with its own abbreviation and name,
+        /// e.g. sccm, which converts like (and is decomposed into) the given volume and time unit.
+        /// </summary>
+        internal static VolumeFlowUnit<TConditions> CreateNamed(string abbreviation, string name, VolumeUnit volumeUnit, TimeUnit timeUnit)
+        {
+            var composite = CreateFrom(volumeUnit, timeUnit);
+            return GetOrAdd(abbreviation, abr => new VolumeFlowUnit<TConditions>(abr, name, composite.FactorToBase, composite.BaseForm));
         }
 
         private static readonly SearchValues<char> Separators = SearchValues.Create(['/', '·', '.', '*', '×']);
@@ -435,7 +468,7 @@ namespace Quantify.NET.Quantities.Units
                 }
             }
 
-            return [.. T.GetDeclaredUnits().Concat(units).Select(GetOrCreate).Distinct()];
+            return [.. T.GetDeclaredUnits().Concat(units).Select(GetOrCreate).Concat(GetNamedUnits()).Distinct()];
         }
 
         /// <inheritdoc/>
@@ -448,7 +481,13 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc/>
         protected override VolumeFlowUnit<TConditions> Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
         {
-            throw new NotSupportedException("Creating a new VolumeFlowUnit<TConditions> is not supported. Use the VolumeFlowUnit.AtConditions<TConditions>() method to create a new instance.");
+            // Only an alias, which converts like this unit, can be created as it shares the base form of this unit
+            if (!factor.Equals(FactorToBase) || !Rational128.IsZero(offset))
+            {
+                throw new NotSupportedException("Creating a new VolumeFlowUnit<TConditions> is not supported. Use the VolumeFlowUnit.AtConditions<TConditions>() method to create a new instance.");
+            }
+
+            return new VolumeFlowUnit<TConditions>(abbreviation, name, factor, BaseForm);
         }
 
         /// <inheritdoc/>
@@ -456,6 +495,30 @@ namespace Quantify.NET.Quantities.Units
         {
             throw new NotSupportedException("Creating a new VolumeFlowUnit<TConditions> is not supported. Use the VolumeFlowUnit.AtConditions<TConditions>() method to create a new instance.");
         }
+    }
+
+    /// <summary>
+    /// Named volume flow units at normal conditions (0 °C and 1 atm), as commonly used for mass flow controllers (SEMI E12).
+    /// Although their names say "standard", their reference conditions are the <see cref="NormalConditions"/>.
+    /// </summary>
+    public static class NormalVolumeFlowUnits
+    {
+        /// <summary>
+        /// Standard cubic centimeter per minute (sccm) is the flow of one cubic centimeter of gas per minute at normal conditions (0 °C and 1 atm), equal to ccₙ·m⁻¹.
+        /// </summary>
+        public static VolumeFlowUnit<NormalConditions> SCCM { get; } = VolumeFlowUnit<NormalConditions>.CreateNamed("sccm", "standard cubic centimeter per minute", VolumeUnit.CubicCentimeter, TimeUnit.Minute);
+
+        /// <summary>
+        /// Standard liter per minute (slpm) is the flow of one liter of gas per minute at normal conditions (0 °C and 1 atm), equal to lₙ·m⁻¹.
+        /// </summary>
+        public static VolumeFlowUnit<NormalConditions> SLPM { get; } = VolumeFlowUnit<NormalConditions>.CreateNamed("slpm", "standard liter per minute", VolumeUnit.Liter, TimeUnit.Minute);
+
+        /// <summary>
+        /// Standard liter per minute (slm), an alias of <see cref="SLPM"/>.
+        /// </summary>
+        public static VolumeFlowUnit<NormalConditions> SLM { get; } = SLPM.GetAlias("slm");
+
+        internal static VolumeFlowUnit<NormalConditions>[] Units { get; } = [SCCM, SLPM, SLM];
     }
 
     /// <summary>

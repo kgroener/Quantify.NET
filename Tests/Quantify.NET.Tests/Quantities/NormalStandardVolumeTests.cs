@@ -440,5 +440,112 @@ namespace Quantify.NET.Tests.Quantities
                 Assert.That(normal.Unit.Abbreviation, Is.EqualTo("lₙ"));
             });
         }
+
+        [TestCase("sccm")]
+        [TestCase("slpm")]
+        [TestCase("slm")]
+        [TestCase("standard cubic centimeter per minute")]
+        public void NormalVolumeFlowUnit_ParseNamedUnit_ReturnsDeclaredInstance(string s)
+        {
+            var expected = s switch
+            {
+                "slpm" => NormalVolumeFlowUnits.SLPM,
+                "slm" => NormalVolumeFlowUnits.SLM,
+                _ => NormalVolumeFlowUnits.SCCM,
+            };
+
+            Assert.That(VolumeFlowUnit<NormalConditions>.Parse(s, CultureInfo.InvariantCulture), Is.SameAs(expected));
+        }
+
+        [TestCase("sccm")]
+        [TestCase("slpm")]
+        [TestCase("slm")]
+        public void Unit_TryParseNamedNormalVolumeFlowUnit_IsUnambiguous(string s)
+        {
+            var parsed = Unit.TryParse(s, CultureInfo.InvariantCulture, true, out var unit);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(parsed, Is.True);
+                Assert.That(unit, Is.InstanceOf<VolumeFlowUnit<NormalConditions>>());
+                Assert.That(unit?.Abbreviation, Is.EqualTo(s));
+            });
+        }
+
+        [TestCase("sccm")]
+        [TestCase("slpm")]
+        [TestCase("slm")]
+        public void StandardVolumeFlowUnit_TryParseNamedNormalUnit_Fails(string s)
+        {
+            Assert.That(VolumeFlowUnit<StandardConditions>.TryParse(s, CultureInfo.InvariantCulture, out _), Is.False);
+        }
+
+        [Test]
+        public void NormalVolumeFlowUnit_RegisteredUnits_ContainNamedUnits()
+        {
+            Assert.That(VolumeFlowUnit<NormalConditions>.RegisteredUnits, Does.Contain(NormalVolumeFlowUnits.SCCM).And.Contain(NormalVolumeFlowUnits.SLPM));
+        }
+
+        [Test]
+        public void NormalVolumeFlowUnit_SLM_IsAliasOfSLPM()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(NormalVolumeFlowUnits.SLM.Abbreviation, Is.EqualTo("slm"));
+                Assert.That(NormalVolumeFlowUnits.SLM.Name, Is.EqualTo(NormalVolumeFlowUnits.SLPM.Name));
+                Assert.That(NormalVolumeFlowUnits.SLM.BaseForm, Is.SameAs(NormalVolumeFlowUnits.SLPM.BaseForm));
+                Assert.That(new NormalVolumeFlow(1, NormalVolumeFlowUnits.SLM) == new NormalVolumeFlow(1, NormalVolumeFlowUnits.SLPM), Is.True);
+            });
+        }
+
+        [Test]
+        public void NormalVolumeFlow_ParseNamedUnit_RoundTrips()
+        {
+            var flow = NormalVolumeFlow.Parse("10 sccm", CultureInfo.InvariantCulture);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(flow.Value, Is.EqualTo(10));
+                Assert.That(flow.Unit, Is.SameAs(NormalVolumeFlowUnits.SCCM));
+                Assert.That(flow.ToString(null, CultureInfo.InvariantCulture), Is.EqualTo("10 sccm"));
+            });
+        }
+
+        [Test]
+        public void NormalVolumeFlow_ConvertNamedUnits_ConvertsLikeComposedUnit()
+        {
+            var flow = new NormalVolumeFlow(60, NormalVolumeFlowUnits.SLPM);
+
+            Assert.Multiple(() =>
+            {
+                OperatorAssert.IsExpected(flow.ConvertTo(NormalVolumeFlowUnits.SCCM), 60000, "sccm");
+                OperatorAssert.IsExpected(flow.ConvertTo(VolumeFlowUnit.CreateFrom(LengthUnit.Meter, TimeUnit.Hour).Normal()), 3.6, "m³ₙ·h⁻¹");
+            });
+        }
+
+        [Test]
+        public void NamedNormalVolumeFlow_MultipliedByTime_IsNormalVolume()
+        {
+            var left = new NormalVolumeFlow(10, NormalVolumeFlowUnits.SCCM);
+            var right = new Time(2, TimeUnit.Hour);
+
+            NormalVolume result = left * right;
+
+            OperatorAssert.IsExpected(result, 1200, "ccₙ");
+        }
+
+        [Test]
+        public void NamedNormalVolumeFlow_CastToStandardVolumeFlow_AppliesIdealGasLaw()
+        {
+            var volumeFlow = new NormalVolumeFlow(1, NormalVolumeFlowUnits.SLPM);
+
+            var result = (StandardVolumeFlow)volumeFlow;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Value, Is.EqualTo(StandardPerNormal).Within(1e-9).Percent);
+                Assert.That(result.Unit.BaseForm, Is.SameAs(NormalVolumeFlowUnits.SLPM.BaseForm));
+            });
+        }
     }
 }

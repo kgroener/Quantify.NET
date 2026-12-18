@@ -1396,6 +1396,7 @@ namespace #{NAMESPACE}#
             source.AppendLine("using System;");
             source.AppendLine("using System.Numerics;");
             source.AppendLine("using System.Collections.Generic;");
+            source.AppendLine("using System.Diagnostics.CodeAnalysis;");
             source.AppendLine("using Quantify.NET.Quantities;");
             source.AppendLine("using Quantify.NET.Quantities.Base.Contracts;");
             source.AppendLine("using Quantify.NET.Quantities.Units.Base;");
@@ -1471,7 +1472,7 @@ namespace #{NAMESPACE}#
                                            /// <param name="provider">An optional format provider.</param>
                                            /// <param name="unit">The parsed unit, if successful.</param>
                                            /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
-                                           public abstract bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit);
+                                           public abstract bool TryParseUnit(string s, IFormatProvider? provider, [NotNullWhen(true)] out IUnit? unit);
 
                                            /// <summary>
                                            /// Tries to parse a unit of the given quantity from the given string representation.
@@ -1480,7 +1481,7 @@ namespace #{NAMESPACE}#
                                            /// <param name="provider">An optional format provider.</param>
                                            /// <param name="unit">The parsed unit, if successful.</param>
                                            /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
-                                           public abstract bool TryParse<TValue>(string s, IFormatProvider? provider, out IQuantity<TValue>? quantity) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>;
+                                           public abstract bool TryParse<TValue>(string s, IFormatProvider? provider, [NotNullWhen(true)] out IQuantity<TValue>? quantity) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>;
 
                                            /// <summary>
                                            /// Gets the dimensions of the quantity.
@@ -1517,13 +1518,13 @@ namespace #{NAMESPACE}#
                                            }
 
                                            /// <inheritdoc/>
-                                           public override bool TryParseUnit(string s, IFormatProvider? provider, out IUnit? unit)
+                                           public override bool TryParseUnit(string s, IFormatProvider? provider, [NotNullWhen(true)] out IUnit? unit)
                                            {
                                                return TQuantity.TryParseUnit(s, provider, out unit);
                                            }
 
                                            /// <inheritdoc/>
-                                           public override bool TryParse<TValue>(string s, IFormatProvider? provider, out IQuantity<TValue>? quantity)
+                                           public override bool TryParse<TValue>(string s, IFormatProvider? provider, [NotNullWhen(true)] out IQuantity<TValue>? quantity)
                                            {
                                                return TQuantity.TryParse(s, provider, out quantity);
                                            }

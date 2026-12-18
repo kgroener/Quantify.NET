@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Quantify.NET.Exceptions;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
@@ -179,11 +180,24 @@ namespace Quantify.NET.Tests.Units
             // EnumerateUnits is effectively unbounded (composites of composites), so limit it before filtering
             var failures = quantity.EnumerateUnits()
                 .Take(UnitsPerQuantity)
-                .Where(u => !string.IsNullOrWhiteSpace(u.Abbreviation) && (!Unit.TryParse(u.Abbreviation, CultureInfo.InvariantCulture, out var parsed) || parsed!.Abbreviation != u.Abbreviation))
+                .Where(u => !string.IsNullOrWhiteSpace(u.Abbreviation) && !RoundTrips(quantity, u))
                 .Select(u => u.Abbreviation)
                 .ToList();
 
             Assert.That(failures, Is.Empty);
+        }
+
+        private static bool RoundTrips(QuantityList.Quantity quantity, IUnit unit)
+        {
+            try
+            {
+                return Unit.TryParse(unit.Abbreviation, CultureInfo.InvariantCulture, out var parsed) && parsed!.Abbreviation == unit.Abbreviation;
+            }
+            catch (AmbiguousUnitException)
+            {
+                // E.g. cs, which is both the centisecond and the standard cup (cₛ written with an ASCII postfix), still parses as a unit of its own quantity
+                return quantity.TryParseUnit(unit.Abbreviation, CultureInfo.InvariantCulture, out var parsed) && parsed!.Abbreviation == unit.Abbreviation;
+            }
         }
 
         [TestCaseSource(nameof(GetQuantities))]

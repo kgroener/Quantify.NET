@@ -30,7 +30,23 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <param name="provider">An optional format provider.</param>
         /// <param name="unit">The parsed unit, if successful.</param>
         /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
-        public static bool TryParse(string s, IFormatProvider? provider, out IUnit? unit)
+        /// <remarks>The first unit, based on complexity and parse priority, that was successfully parsed will be returned when multiple units match the input.</remarks>
+        public static bool TryParse(string s, IFormatProvider? provider, [NotNullWhen(true)] out IUnit? unit)
+        {
+            return TryParse(s, provider, false, out unit);
+        }
+
+        /// <summary>
+        /// Tries to parse a unit of any quantity from the given string representation.
+        /// </summary>
+        /// <param name="s">The string representation of the unit.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="throwWhenAmbiguous">Whether to throw an exception when the unit is ambiguous.</param>
+        /// <param name="unit">The parsed unit, if successful.</param>
+        /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
+        /// <remarks>When <paramref name="throwWhenAmbiguous"/> is <see langword="false"/>, the method will return the first unit, based on complexity and parse priority, that was successfully parsed.</remarks>
+        /// <exception cref="AmbiguousUnitException">The unit is ambiguous.</exception>
+        public static bool TryParse(string s, IFormatProvider? provider, bool throwWhenAmbiguous, [NotNullWhen(true)] out IUnit? unit)
         {
             if (string.IsNullOrWhiteSpace(s))
             {
@@ -38,14 +54,32 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
+            HashSet<IUnit> candidates = new();
+
             // Shares the failed sub-parses (e.g. of a length unit) between the quantities that are tried
             using var scope = UnitParseScope.Enter();
             foreach (var quantity in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))
             {
                 if (quantity.TryParseUnit(s, provider, out unit))
                 {
+                    if (!throwWhenAmbiguous)
+                    {
+                        return true;
+                    }
+
+                    candidates.Add(unit);
+                }
+            }
+
+            if (candidates.Count == 1)
+            {
+                unit = candidates.First();
                     return true;
                 }
+
+            if (candidates.Count > 1)
+            {
+                throw new AmbiguousUnitException($"The unit is ambiguous, it can be any of the following: {string.Join(", ", candidates.Select(c => c.GetType().Name))}");
             }
 
             unit = null;

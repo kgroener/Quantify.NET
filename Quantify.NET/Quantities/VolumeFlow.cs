@@ -328,4 +328,29 @@ namespace Quantify.NET.Quantities
             return NormalVolumeFlow<TValue>.Of(volumeFlow.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<StandardConditions, NormalConditions>()), volumeFlow.Unit.BaseForm.Normal());
         }
     }
+
+    /// <summary>
+    /// Standard volume flow is the movement of a standard volume (a volume specified at standard conditions, 20 °C and 1 atm) per unit of time.
+    /// </summary>
+    [GeneratedQuantity]
+    public readonly partial struct VolumeFlow<TValue, TConditions> : IQuantity<VolumeFlow<TValue, TConditions>, TValue, VolumeFlowUnit<TConditions>>
+        where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+        where TConditions : IUnitConditions<TConditions>
+    {
+        /// <summary>
+        /// Converts this volume flow to the normal volume flow of the same (ideal) gas flow (Qₙ = Q · (p / pₙ) · (Tₙ / T)).
+        /// </summary>
+        public static explicit operator NormalVolumeFlow<TValue>(VolumeFlow<TValue, TConditions> volumeFlow)
+        {
+            return NormalVolumeFlow<TValue>.Of(volumeFlow.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<TConditions, NormalConditions>()), volumeFlow.Unit.BaseForm.Normal());
+        }
+
+        /// <summary>
+        /// Converts this volume flow to the standard volume flow of the same (ideal) gas flow (Qₛ = Q · (p / pₛ) · (Tₛ / T)).
+        /// </summary>
+        public static explicit operator StandardVolumeFlow<TValue>(VolumeFlow<TValue, TConditions> volumeFlow)
+        {
+            return StandardVolumeFlow<TValue>.Of(volumeFlow.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<TConditions, StandardConditions>()), volumeFlow.Unit.BaseForm.Standard());
+        }
+    }
 }

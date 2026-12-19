@@ -239,7 +239,7 @@ namespace Quantify.NET.Tests.Quantities
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.True);
-                Assert.That((object?)quantity, Is.TypeOf<NormalVolumeFlow<double>>());
+                Assert.That((object)quantity, Is.TypeOf<NormalVolumeFlow<double>>());
                 Assert.That(quantity?.Value, Is.EqualTo(2.5));
                 Assert.That(quantity?.Unit, Is.EqualTo("m³ₙ·h⁻¹"));
             });

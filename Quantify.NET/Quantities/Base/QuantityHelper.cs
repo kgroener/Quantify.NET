@@ -227,10 +227,28 @@ namespace Quantify.NET.Quantities.Base
             where TDelta : struct, IQuantity<TDelta, TValue, TDeltaUnit, TDelta, TDeltaUnit>
             where TDeltaUnit : class, IUnit<TDeltaUnit>, IUnitMetadata<TDeltaUnit>
         {
-            var span = s.Trim();
-            if (span.IsEmpty)
+            if (!TrySplit(s, provider, out var valuePart, out var unitPart) ||
+                !TValue.TryParse(valuePart, NumberStyles.Float | NumberStyles.AllowThousands, provider, out TValue value) ||
+                !TUnit.TryParse(unitPart, provider, out var unit))
             {
                 result = default;
+                return false;
+            }
+
+            result = TQuantity.Of(value, unit);
+            return true;
+        }
+
+        /// <summary>
+        /// Splits the string representation of a quantity (e.g. <c>12.5 m³</c>) into its value and its (non-empty) unit part.
+        /// </summary>
+        public static bool TrySplit(ReadOnlySpan<char> s, IFormatProvider? provider, out ReadOnlySpan<char> valuePart, out ReadOnlySpan<char> unitPart)
+        {
+            var span = s.Trim();
+            valuePart = default;
+            unitPart = default;
+            if (span.IsEmpty)
+            {
                 return false;
             }
 
@@ -249,7 +267,6 @@ namespace Quantify.NET.Quantities.Base
 
             if (i >= span.Length || !char.IsDigit(span[i]))
             {
-                result = default;
                 return false;
             }
 
@@ -277,20 +294,13 @@ namespace Quantify.NET.Quantities.Base
                 }
             }
 
-            if (!TValue.TryParse(span[..i], NumberStyles.Float | NumberStyles.AllowThousands, provider, out TValue value))
+            if (span[i..].Trim().IsEmpty)
             {
-                result = default;
                 return false;
             }
 
-            ReadOnlySpan<char> unitPart = span[i..];
-            if (unitPart.Trim().IsEmpty || !TUnit.TryParse(unitPart, provider, out var unit))
-            {
-                result = default;
-                return false;
-            }
-
-            result = TQuantity.Of(value, unit);
+            valuePart = span[..i];
+            unitPart = span[i..];
             return true;
         }
 
@@ -313,6 +323,12 @@ namespace Quantify.NET.Quantities.Base
             }
 
             return true;
+        }
+
+
+        public static T[] GetDeclaredUnits<T>() where T : IUnitMetadata<T>
+        {
+            return T.GetDeclaredUnits();
         }
 
     }

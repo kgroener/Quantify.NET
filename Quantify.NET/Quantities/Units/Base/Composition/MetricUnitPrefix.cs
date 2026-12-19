@@ -1,4 +1,6 @@
-﻿namespace Quantify.NET.Quantities.Units.Base.Composition
+﻿using System;
+
+namespace Quantify.NET.Quantities.Units.Base.Composition
 {
     /// <summary>
     /// Metric unit prefix
@@ -140,5 +142,38 @@
             Ronto,
             Quecto
         ];
+
+        internal static MetricUnitPrefix Get(int prefixPower)
+        {
+            return prefixPower switch
+            {
+                30 => Quetta,
+                27 => Ronna,
+                24 => Yotta,
+                21 => Zetta,
+                18 => Exa,
+                15 => Peta,
+                12 => Tera,
+                9 => Giga,
+                6 => Mega,
+                3 => Kilo,
+                2 => Hecto,
+                1 => Deca,
+                0 => None,
+                -1 => Deci,
+                -2 => Centi,
+                -3 => Milli,
+                -6 => Micro,
+                -9 => Nano,
+                -12 => Pico,
+                -15 => Femto,
+                -18 => Atto,
+                -21 => Zepto,
+                -24 => Yocto,
+                -27 => Ronto,
+                -30 => Quecto,
+                _ => throw new ArgumentOutOfRangeException(nameof(prefixPower), $"Unsupported metric prefix power: {prefixPower}.")
+            };
+        }
     }
 }

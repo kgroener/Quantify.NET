@@ -189,9 +189,29 @@ namespace Quantify.NET.Tests.Quantities
 
         private static Type CloseGenericQuantity(Type genericQuantity)
         {
-            Type[] arguments = [.. genericQuantity.GetGenericArguments().Select((_, index) => index == 0 ? typeof(double) : typeof(Gauge))];
+            Type[] arguments = [.. genericQuantity.GetGenericArguments().Select((_, index) => SelectGenericType(index))];
 
             return genericQuantity.MakeGenericType(arguments);
+
+            Type SelectGenericType(int index)
+            {
+                if (index == 0)
+                {
+                    return typeof(double);
+                }
+
+                if (genericQuantity.Name == "Pressure`2" && index == 1)
+                {
+                    return typeof(Gauge);
+                }
+
+                if (genericQuantity.Name == "VolumeFlow`2" && index == 1)
+                {
+                    return typeof(StandardConditions);
+                }
+                
+                throw new InvalidOperationException($"Unknown generic type for {genericQuantity} at index {index}");
+            }
         }
     }
 }

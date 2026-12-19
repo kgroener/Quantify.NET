@@ -48,6 +48,22 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
+        /// Formats the abbreviation of the unit according to the abbreviation format flags.
+        /// </summary>
+        public static string FormatAbbreviation(IUnit unit, ReadOnlySpan<char> format)
+        {
+            var formatted = Format(unit.Abbreviation, format);
+
+            // The subscript postfix of a unit at conditions (e.g. m³ₙ) is written as its ASCII alternative (e.g. m^3n)
+            if (unit is IUnitAtConditions conditions && (format.Contains('a') || format.Contains('A')))
+            {
+                formatted = formatted.Replace(conditions.PostFix, conditions.AsciiPostFix, StringComparison.Ordinal);
+            }
+
+            return formatted;
+        }
+
+        /// <summary>
         /// Formats the abbreviation according to the abbreviation format flags.
         /// </summary>
         public static string Format(string abbreviation, ReadOnlySpan<char> format)

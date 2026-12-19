@@ -1,10 +1,15 @@
-﻿using Quantify.NET.Globalization;
+﻿using Quantify.NET.Attributes;
+using Quantify.NET.Extensions.Builders;
+using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
-using System.Diagnostics.CodeAnalysis;
-using Quantify.NET.Attributes;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using static Quantify.NET.Quantities.Units.LengthUnit;
 
 namespace Quantify.NET.Quantities.Units
@@ -26,7 +31,7 @@ namespace Quantify.NET.Quantities.Units
         /// The cubic centimeter unit
         /// </summary>
         public static VolumeUnit CubicCentimeter { get; } = new VolumeUnit("cc", "cubic centimeter", new Rational128(1, 1000000), true);
-        
+
         /// <summary>
         /// The metric cup
         /// </summary>
@@ -116,7 +121,7 @@ namespace Quantify.NET.Quantities.Units
                     false)));
         }
 
-        
+
 
         static ICompositeUnit<None, LengthUnit> ICompositeUnit<None, LengthUnit>.CreateFrom(None _, LengthUnit unit2)
         {
@@ -469,5 +474,294 @@ namespace Quantify.NET.Quantities.Units
             /// </summary>
             public VolumeUnit Hogshead { get; } = new VolumeUnit("hogshead", "hogshead", new Rational128(29810117799, 125000000000), false);
         }
+    }
+
+    /// <summary>
+    /// Represents a volume unit at specific conditions.
+    /// </summary>
+    /// <typeparam name="TConditions"></typeparam>
+    public record VolumeUnit<TConditions> :
+        Unit<VolumeUnit<TConditions>>, IUnitMetadata<VolumeUnit<TConditions>>, IUnitAtConditions
+        where TConditions : IUnitConditions<TConditions>
+    {
+        // One wrapper per base unit instance, so the identity-keyed caches of Unit<TUnit> (e.g. LinearConversions) stay bounded.
+        // Must be declared before SIBaseUnit and BaseUnit, which are initialized through it.
+        private static readonly ConditionalWeakTable<VolumeUnit, VolumeUnit<TConditions>> WrappersByBaseForm = new ConditionalWeakTable<VolumeUnit, VolumeUnit<TConditions>>();
+
+        // The name of a prefixed unit is based on the prefixed base form, e.g. normal milliliter instead of millinormal liter
+        private VolumeUnit(string abbreviation, Rational128 factorToBase, Rational128 offset, VolumeUnit<TConditions> source, int prefixPower, VolumeUnit baseForm)
+            : base(abbreviation, $"{TConditions.NamePrefix} {baseForm.Name}", factorToBase, offset, source.IsMetricPrefixAllowed, source, prefixPower)
+        {
+            BaseForm = baseForm;
+            ((IUnit)this).InitializeNameParts(new ConditionsUnitName(TConditions.NamePrefix, baseForm));
+        }
+
+        /// <summary>
+        /// Creates a new volume unit
+        /// </summary>
+        private VolumeUnit(VolumeUnit baseForm)
+            : base($"{baseForm.Abbreviation}{TConditions.PostFix}", $"{TConditions.NamePrefix} {baseForm.Name}", baseForm.FactorToBase, baseForm.IsMetricPrefixAllowed)
+        {
+            BaseForm = baseForm;
+            ((IUnit)this).InitializeNameParts(new ConditionsUnitName(TConditions.NamePrefix, baseForm));
+        }
+
+        /// <inheritdoc/>
+        public static VolumeUnit<TConditions> SIBaseUnit { get; } = GetOrCreate(VolumeUnit.SIBaseUnit);
+
+        /// <inheritdoc/>
+        public static VolumeUnit<TConditions> BaseUnit { get; } = GetOrCreate(VolumeUnit.BaseUnit);
+
+        /// <inheritdoc/>
+        public static Dimensions Dimensions => VolumeUnit.Dimensions;
+
+        /// <summary>
+        /// Gets the base form of the volume unit, which is the unit without any specific conditions applied.
+        /// </summary>
+        public VolumeUnit BaseForm { get; }
+
+        bool IUnitMetadata<VolumeUnit<TConditions>>.OmitValueSeparator { get; init; } = false;
+
+        string IUnitAtConditions.PostFix => TConditions.PostFix;
+
+        string IUnitAtConditions.AsciiPostFix => TConditions.AsciiPostFix;
+
+        static bool IUnitMetadata<VolumeUnit<TConditions>>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeUnit<TConditions> result)
+        {
+            return TryParseWithPostFix(s, provider, out result);
+        }
+
+        /// <summary>
+        /// Parses a volume abbreviation followed by the given postfix, e.g. m^3ₙ, ln or µls.
+        /// </summary>
+        private static bool TryParseWithPostFix(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeUnit<TConditions> result)
+        {
+            result = null;
+
+            if (s.IsEmpty || char.IsWhiteSpace(s[^1]))
+            {
+                return false;
+            }
+
+            string postfix = TConditions.PostFix;
+            if (!s.EndsWith(postfix, StringComparison.Ordinal))
+            {
+                postfix = TConditions.AsciiPostFix;
+                if (!s.EndsWith(postfix, StringComparison.Ordinal))
+                {
+                    return false;
+                }
+            }
+
+            var baseText = s[..^postfix.Length];
+            if (baseText.IsEmpty || char.IsWhiteSpace(baseText[^1]) ||
+                !VolumeUnit.TryParse(baseText, provider, out var baseForm) ||
+                !UnitConditions.IsAbbreviation(baseText, baseForm))
+            {
+                return false;
+            }
+
+            result = GetOrCreate(baseForm);
+            return true;
+        }
+
+        /// <summary>
+        /// Gets the cached <see cref="VolumeUnit{TConditions}"/> for the given base form, creating it on first use.
+        /// </summary>
+        internal static VolumeUnit<TConditions> GetOrCreate(VolumeUnit baseForm)
+        {
+            ArgumentNullException.ThrowIfNull(baseForm);
+
+            // A prefixed unit (e.g. ml) is created through its prefix source, so it is the same instance as the prefixed wrapper (e.g. mln)
+            if (!ReferenceEquals(baseForm.PrefixSource, baseForm) && baseForm.PrefixPower != 0)
+            {
+                return GetOrCreate(baseForm.PrefixSource).GetPrefixedUnit(MetricUnitPrefix.Get(baseForm.PrefixPower));
+            }
+
+            return WrappersByBaseForm.GetValue(baseForm, static u => new VolumeUnit<TConditions>(u));
+        }
+
+        static VolumeUnit<TConditions>[] IUnitMetadata<VolumeUnit<TConditions>>.GetDeclaredUnits()
+        {
+            return GetDeclaredUnits<VolumeUnit>();
+        }
+
+        private static VolumeUnit<TConditions>[] GetDeclaredUnits<T>() where T : IUnitMetadata<VolumeUnit>
+        {
+            // The (SI) base unit, the cubic meter, is a composite unit and therefore not declared by VolumeUnit itself
+            return [.. new[] { SIBaseUnit, BaseUnit }.Concat(T.GetDeclaredUnits().Select(GetOrCreate)).Distinct()];
+        }
+
+        /// <inheritdoc/>
+        protected override VolumeUnit<TConditions> Create(string abbreviation, string name, Rational128 factorToBase, Rational128 offset, VolumeUnit<TConditions> source, int prefixPower)
+        {
+            var baseForm = source.BaseForm.GetPrefixedUnit(MetricUnitPrefix.Get(prefixPower));
+            return new VolumeUnit<TConditions>(abbreviation, factorToBase, offset, source, prefixPower, baseForm);
+        }
+
+        /// <inheritdoc/>
+        protected override VolumeUnit<TConditions> Create(string abbreviation, string name, Rational128 factor, Rational128 offset, bool isPrefixAllowed)
+        {
+            throw new NotSupportedException("Creating a new VolumeUnit<TConditions> with a factor and offset is not supported. Use the Create method with a source unit instead.");
+        }
+
+        /// <inheritdoc/>
+        protected override VolumeUnit<TConditions> Create(string abbreviation, string name, Func<Rational128, Rational128> conversionToSI, Func<Rational128, Rational128> conversionFromSI)
+        {
+            throw new NotSupportedException("Creating a new VolumeUnit<TConditions> with conversion functions is not supported. Use the Create method with a source unit instead.");
+        }
+    }
+
+    /// <summary>
+    /// Extension methods for <see cref="VolumeUnit"/>
+    /// </summary>
+    public static class VolumeUnitExtensions
+    {
+        /// <summary>
+        /// Gets the <see cref="VolumeUnit{TConditions}"/> of the <see cref="VolumeUnit"/> at the specified <typeparamref name="TConditions"/>.
+        /// </summary>
+        public static VolumeUnit<TConditions> AtConditions<TConditions>(this VolumeUnit unit) where TConditions : IUnitConditions<TConditions>
+        {
+            return VolumeUnit<TConditions>.GetOrCreate(unit);
+        }
+
+        /// <summary>
+        /// Interprets the <see cref="VolumeUnit"/> as a volume unit at normal conditions (0 °C and 1 atm), e.g. the normal cubic meter (m³ₙ).
+        /// </summary>
+        public static VolumeUnit<NormalConditions> Normal(this VolumeUnit unit)
+        {
+            return VolumeUnit<NormalConditions>.GetOrCreate(unit);
+        }
+
+        /// <summary>
+        /// Interprets the <see cref="VolumeUnit"/> as a volume unit at standard conditions (20 °C and 1 atm), e.g. the standard cubic meter (m³ₛ).
+        /// </summary>
+        public static VolumeUnit<StandardConditions> Standard(this VolumeUnit unit)
+        {
+            return VolumeUnit<StandardConditions>.GetOrCreate(unit);
+        }
+    }
+
+    /// <summary>
+    /// Normal conditions are defined as a temperature of 0°C (273.15 K) and a pressure of 1 atm (101.325 kPa).
+    /// </summary>
+    public readonly struct NormalConditions : IUnitConditions<NormalConditions>
+    {
+        /// <inheritdoc/>
+        public static Temperature Temperature { get; } = 0d.DegreesCelsius;
+        /// <inheritdoc/>
+        public static Pressure Pressure { get; } = 1d.Atmosphere;
+        /// <inheritdoc/>
+        public static string PostFix { get; } = "ₙ";
+        /// <inheritdoc/>
+        public static string AsciiPostFix { get; } = "n";
+        /// <inheritdoc/>
+        public static string NamePrefix { get; } = "normal";
+    }
+
+    /// <summary>
+    /// Standard conditions are defined as a temperature of 20°C (293.15 K) and a pressure of 1 atm (101.325 kPa).
+    /// </summary>
+    public readonly struct StandardConditions : IUnitConditions<StandardConditions>
+    {
+        /// <inheritdoc/>
+        public static Temperature Temperature { get; } = 20d.DegreesCelsius;
+        /// <inheritdoc/>
+        public static Pressure Pressure { get; } = 1d.Atmosphere;
+        /// <inheritdoc/>
+        public static string PostFix { get; } = "ₛ";
+        /// <inheritdoc/>
+        public static string AsciiPostFix { get; } = "s";
+        /// <inheritdoc/>
+        public static string NamePrefix { get; } = "standard";
+    }
+
+    /// <summary>
+    /// A unit at reference conditions, of which the abbreviation contains the postfix of the conditions, e.g. m³ₙ.
+    /// </summary>
+    internal interface IUnitAtConditions : IUnit
+    {
+        /// <inheritdoc cref="IUnitConditions{TSelf}.PostFix"/>
+        string PostFix { get; }
+
+        /// <inheritdoc cref="IUnitConditions{TSelf}.AsciiPostFix"/>
+        string AsciiPostFix { get; }
+    }
+
+    internal static class UnitConditions
+    {
+        /// <summary>
+        /// Determines whether the text from which the unit was parsed is an abbreviation (e.g. l, ul or m^3) rather than a name (e.g. liter),
+        /// as a postfix is only accepted after an abbreviation: liters is not a standard liter.
+        /// </summary>
+        public static bool IsAbbreviation(ReadOnlySpan<char> text, IUnit unit)
+        {
+            if (text.IsEmpty || char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1]) || text.Equals(unit.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            foreach (var c in text)
+            {
+                if (!char.IsLetter(c))
+                {
+                    // A composite or ASCII notation, e.g. m^3 or m³/h
+                    return true;
+                }
+            }
+
+            var abbreviation = unit.Abbreviation.AsSpan();
+            return text.SequenceEqual(abbreviation)
+                || (text[0] == 'u' && abbreviation.StartsWith(MetricUnitPrefix.Micro.SymbolPrefix, StringComparison.Ordinal) && text[1..].SequenceEqual(abbreviation[MetricUnitPrefix.Micro.SymbolPrefix.Length..]));
+        }
+
+        /// <summary>
+        /// Gets the ratio of the volume of an (ideal) gas at <typeparamref name="TTo"/> to its volume at <typeparamref name="TFrom"/>,
+        /// following from the ideal gas law: V₂ = V₁ · (p₁ / p₂) · (T₂ / T₁).
+        /// </summary>
+        public static double GetVolumeRatio<TFrom, TTo>()
+            where TFrom : IUnitConditions<TFrom>
+            where TTo : IUnitConditions<TTo>
+        {
+            return TFrom.Pressure.ConvertToBaseUnit().Value / TTo.Pressure.ConvertToBaseUnit().Value
+                * TTo.Temperature.ConvertTo(TemperatureUnit.Kelvin).Value / TFrom.Temperature.ConvertTo(TemperatureUnit.Kelvin).Value;
+        }
+    }
+
+    /// <summary>
+    /// Represents a unit condition for volume units, allowing for the specification of temperature and pressure conditions.
+    /// </summary>
+    /// <typeparam name="TSelf"></typeparam>
+    public interface IUnitConditions<TSelf> where TSelf : IUnitConditions<TSelf>
+    {
+        /// <summary>
+        /// The temperature condition associated with the unit condition.
+        /// </summary>
+        static abstract Temperature Temperature { get; }
+
+        /// <summary>
+        /// The pressure condition associated with the unit condition.
+        /// </summary>
+        static abstract Pressure Pressure { get; }
+
+        /// <summary>
+        /// The abbreviation postfix associated with the unit condition, used for distinguishing units under different conditions, e.g. ₙ.
+        /// </summary>
+        static abstract string PostFix { get; }
+
+        /// <summary>
+        /// The plain ASCII alternative of the <see cref="PostFix"/>, e.g. n, used by the ASCII (<c>a</c>) format and accepted when parsing.
+        /// </summary>
+        /// <remarks>
+        /// A unit written with the ASCII postfix can clash with a unit of another quantity (e.g. cs is both the standard cup and the centisecond).
+        /// Parsing it as a unit of the specific type (e.g. <see cref="VolumeUnit{TConditions}"/>) is unambiguous,
+        /// whereas parsing it as a unit of any quantity (e.g. <see cref="Base.Unit.TryParse(string, IFormatProvider?, out IUnit?)"/>) throws an <see cref="Exceptions.AmbiguousUnitException"/>.
+        /// </remarks>
+        static abstract string AsciiPostFix { get; }
+
+        /// <summary>
+        /// The prefix for the unit name associated with the unit condition, used for distinguishing units under different conditions, e.g. "normal" or "standard".
+        /// </summary>
+        static abstract string NamePrefix { get; }
     }
 }

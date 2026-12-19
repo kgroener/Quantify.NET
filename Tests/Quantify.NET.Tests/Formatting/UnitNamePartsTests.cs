@@ -201,6 +201,42 @@ namespace Quantify.NET.Tests.Formatting
         }
 
         [Test]
+        public void NameParts_OfUnitsAtConditions_ReferToUnitWithoutConditions()
+        {
+            var normalLiter = VolumeUnit.Liter.Normal();
+            var normalMilliliter = normalLiter.GetPrefixedUnit(MetricUnitPrefix.Milli);
+            var standardCubicMeter = VolumeUnit<StandardConditions>.SIBaseUnit;
+
+            Assert.That(normalLiter.NameParts, Is.TypeOf<ConditionsUnitName>());
+            Assert.That(normalMilliliter.NameParts, Is.TypeOf<ConditionsUnitName>());
+            Assert.That(standardCubicMeter.NameParts, Is.TypeOf<ConditionsUnitName>());
+            Assert.Multiple(() =>
+            {
+                Assert.That(((ConditionsUnitName)normalLiter.NameParts).Conditions, Is.EqualTo("normal"));
+                Assert.That(((ConditionsUnitName)normalLiter.NameParts).Unit, Is.SameAs(VolumeUnit.Liter));
+                Assert.That(((ConditionsUnitName)normalMilliliter.NameParts).Unit, Is.SameAs(VolumeUnit.Liter.GetPrefixedUnit(MetricUnitPrefix.Milli)));
+                Assert.That(normalMilliliter.Name, Is.EqualTo("normal milliliter"));
+                Assert.That(((ConditionsUnitName)standardCubicMeter.NameParts).Conditions, Is.EqualTo("standard"));
+                Assert.That(((ConditionsUnitName)standardCubicMeter.NameParts).Unit, Is.SameAs(VolumeUnit.SIBaseUnit));
+
+                // The volume flow is named after the volume at conditions, regardless of how it was created
+                Assert.That(VolumeFlowUnit<NormalConditions>.CreateFrom(VolumeUnit.Liter, TimeUnit.Minute).Name, Is.EqualTo("normal liter per minute"));
+
+                AssertKey(NormalVolumeFlowUnits.SCCM, "NormalVolumeFlowUnits.SCCM", "standard cubic centimeter per minute");
+                AssertKey(NormalVolumeFlowUnits.SLPM, "NormalVolumeFlowUnits.SLPM", "standard liter per minute");
+                Assert.That(NormalVolumeFlowUnits.SLM.NameParts, Is.SameAs(NormalVolumeFlowUnits.SLPM.NameParts));
+            });
+
+            static void AssertKey(IUnit unit, string key, string name)
+            {
+                Assert.That(unit.NameParts, Is.TypeOf<SimpleUnitName>(), unit.Abbreviation);
+                var parts = (SimpleUnitName)unit.NameParts;
+                Assert.That(parts.Key, Is.EqualTo(key));
+                Assert.That(parts.Name, Is.EqualTo(name));
+            }
+        }
+
+        [Test]
         public void UnitNameLocalizer_LocalizesDeclaredPrefixedAndCompositeUnits()
         {
             var localizer = new DutchLocalizer();

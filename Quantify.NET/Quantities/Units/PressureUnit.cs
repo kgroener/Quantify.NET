@@ -359,7 +359,7 @@ namespace Quantify.NET.Quantities.Units
         /// Creates a new instance of <see cref="PressureUnit"/>
         /// </summary>
         /// <param name="baseForm"></param>
-        public PressureUnit(PressureUnit baseForm) : base($"{baseForm.Abbreviation} {TReference.PostFix}", baseForm.Name, baseForm.FactorToBase, baseForm.IsMetricPrefixAllowed)
+        private PressureUnit(PressureUnit baseForm) : base($"{baseForm.Abbreviation} {TReference.PostFix}", baseForm.Name, baseForm.FactorToBase, baseForm.IsMetricPrefixAllowed)
         {
             BaseForm = baseForm;
         }
@@ -418,7 +418,7 @@ namespace Quantify.NET.Quantities.Units
         /// <inheritdoc/>
         protected override PressureUnit<TReference> Create(string abbreviation, string name, Rational128 factor, Rational128 offset, PressureUnit<TReference> source, int prefixPower)
         {
-             var baseForm = source.BaseForm.GetPrefixedUnit(MetricUnitPrefix.Prefixes.Single(prefix => prefix.Power == prefixPower));
+             var baseForm = source.BaseForm.GetPrefixedUnit(MetricUnitPrefix.Get(prefixPower));
              return new PressureUnit<TReference>(abbreviation, name, factor, offset, source, prefixPower, baseForm);
         }
 

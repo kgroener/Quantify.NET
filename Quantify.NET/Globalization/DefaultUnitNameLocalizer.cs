@@ -156,6 +156,34 @@ namespace Quantify.NET.Globalization
         }
 
         /// <inheritdoc />
+        /// <remarks>
+        /// Uses the <c>Conditions.{conditions}</c> resource (e.g. <c>Conditions.normal</c>), in which <c>{0}</c> is replaced by the unit name,
+        /// e.g. <c>{0} normal</c>. When <c>{0}</c> directly follows a word, the word and unit name are compounded, e.g. <c>Norm{0}</c> for <c>Normkubikmeter</c>.
+        /// </remarks>
+        protected override string GetConditionsName(ConditionsUnitName name)
+        {
+            if (!Resources.TryGetValue($"Conditions.{name.Conditions}", out var format))
+            {
+                return base.GetConditionsName(name);
+            }
+
+            var unitName = GetName(name.Unit);
+            var index = format.IndexOf("{0}", StringComparison.Ordinal);
+            if (index < 0)
+            {
+                return string.Concat(format, " ", unitName);
+            }
+
+            var before = format[..index];
+            var after = format[(index + 3)..];
+            var head = before.Length > 0 && !char.IsWhiteSpace(before[^1])
+                ? Compound(before, unitName)
+                : string.Concat(before, unitName);
+
+            return string.Concat(head, after);
+        }
+
+        /// <inheritdoc />
         protected override string GetPowerSuffix(uint power)
         {
             if (Resources.Count == 0)

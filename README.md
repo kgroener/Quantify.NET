@@ -21,6 +21,7 @@ A library to make usages of quantities easier and safer.
   - [Comparison](#comparison)
 - [Supported Quantities](#supported-quantities)
   - [Pressure References (Absolute, Gauge and Differential)](#pressure-references-absolute-gauge-and-differential)
+  - [Normal and Standard Volumes](#normal-and-standard-volumes)
   - [Ratios](#ratios)
 - [Examples](#examples)
 - [License](#license)
@@ -354,7 +355,9 @@ UnitFormatInfo.Register(new CultureInfo("es"), new SpanishUnitNames());
 acceleration.ToString("|n", new CultureInfo("es-ES")); // "9,81 meter por segundo al cuadrado"
 ```
 
-Override `GetPrefixName` to translate metric and binary prefixes (`kilo`, `kibi`, ...), `GetPrefixedName` or `GetTermName` to change how prefixes and powers are combined with a unit, or `GetCompositeName` for a completely different word order. For full control, implement `IUnitNameLocalizer` directly. `IUnit.NameParts` describes each name as a `SimpleUnitName` (declared or custom unit, with its key), a `PrefixedUnitName` (prefix + unit) or a `CompositeUnitName` (units with their powers, negative in the denominator).
+Override `GetPrefixName` to translate metric and binary prefixes (`kilo`, `kibi`, ...), `GetPrefixedName` or `GetTermName` to change how prefixes and powers are combined with a unit, `GetConditionsName` to translate units at reference conditions (e.g. `normal cubic meter`), or `GetCompositeName` for a completely different word order. For full control, implement `IUnitNameLocalizer` directly. `IUnit.NameParts` describes each name as a `SimpleUnitName` (declared or custom unit, with its key), a `PrefixedUnitName` (prefix + unit), a `CompositeUnitName` (units with their powers, negative in the denominator) or a `ConditionsUnitName` (conditions + unit, e.g. `normal` + `cubic meter`).
+
+In a resource file, units at reference conditions are translated with the `Conditions.normal` and `Conditions.standard` entries, in which `{0}` is replaced by the unit name, e.g. `{0} normal` (`mètre cube normal`) or `Norm{0}` (compounded to `Normkubikmeter`).
 
 ### JSON serialization
 
@@ -471,6 +474,8 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |MolarEnergy|J.mol^-1|Molar energy is the amount of energy per amount of substance.|[link](https://en.wikipedia.org/wiki/Molar_quantity)
 |MomentOfInertia|kg.m^2|Moment of inertia is a physical quantity that describes how much torque is required for a desired angular acceleration about a rotational axis. It depends on the mass distribution of the object relative to the axis of rotation.|[link](https://en.wikipedia.org/wiki/Moment_of_inertia)
 |Momentum|kg.m.s^-1|Momentum is the product of the mass and velocity of an object.|[link](https://en.wikipedia.org/wiki/Momentum)
+|NormalVolume|m^3ₙ|Normal volume is the volume of a gas at normal conditions (0 °C and 1 atm), see [normal and standard volumes](#normal-and-standard-volumes).|[link](https://en.wikipedia.org/wiki/Standard_cubic_meter)
+|NormalVolumeFlow|m^3ₙ.s^-1|Normal volume flow is the movement of a normal volume per unit of time, see [normal and standard volumes](#normal-and-standard-volumes).|[link](https://en.wikipedia.org/wiki/Volumetric_flow_rate)
 |OpticalPower|dpt|Optical power is the degree to which a lens, mirror, or other optical system converges or diverges light.|[link](https://en.wikipedia.org/wiki/Optical_power)
 |Permeability|H.m^-1|Permeability is a measure of how easily a material allows magnetic field lines to pass through it.|[link](https://en.wikipedia.org/wiki/Permeability_(electromagnetism))
 |Permittivity|F.m^-1|Permittivity is a measure of how much electric field is 'permitted' to pass through a material.|[link](https://en.wikipedia.org/wiki/Permittivity)
@@ -486,6 +491,8 @@ var isLength1EqualToLength2 = length1 == length2; // false
 |Snap|m.s^-4|Snap is the fourth time derivative of position.|[link](https://en.wikipedia.org/wiki/Fourth,_fifth,_and_sixth_derivatives_of_position#Sixth_derivative)
 |SolidAngle|sr|In geometry, a solid angle is a measure of the amount of the field of view from some particular point that a given object covers. That is, it is a measure of how large the object appears to an observer looking from that point.|[link](https://en.wikipedia.org/wiki/Solid_angle)
 |SpecificHeatCapacity|J.K^-1.kg^-1|Specific heat capacity is the heat required to raise the temperature of a unit mass by one unit of temperature.|[link](https://en.wikipedia.org/wiki/Specific_heat_capacity)
+|StandardVolume|m^3ₛ|Standard volume is the volume of a gas at standard conditions (20 °C and 1 atm), see [normal and standard volumes](#normal-and-standard-volumes).|[link](https://en.wikipedia.org/wiki/Standard_cubic_foot)
+|StandardVolumeFlow|m^3ₛ.s^-1|Standard volume flow is the movement of a standard volume per unit of time, see [normal and standard volumes](#normal-and-standard-volumes).|[link](https://en.wikipedia.org/wiki/Volumetric_flow_rate)
 |Temperature|K| Temperature is a physical quantity that quantitatively expresses the attribute of hotness or coldness. It reflects the average kinetic energy of the vibrating and colliding atoms making up a substance.|[link](https://en.wikipedia.org/wiki/Temperature)
 |TemperatureGradient|K.m^-1|Temperature gradient is the change of temperature per unit of length.|[link](https://en.wikipedia.org/wiki/Temperature_gradient)
 |ThermalConductivity|W.m^-1.K^-1|Thermal conductivity is the ability of a material to conduct heat.|[link](https://en.wikipedia.org/wiki/Thermal_conductivity_and_resistivity)
@@ -545,6 +552,53 @@ var gaugeTyre = absoluteTyre.ConvertTo<Gauge>(); // 2.2 bar (g)
 ```
 
 A differential pressure has no known reference, so converting it to or from `Absolute` or `Gauge` throws an `InvalidOperationException`.
+
+### Normal and standard volumes
+
+The volume of a gas depends on its temperature and pressure, so gas volumes and flows are often specified at reference conditions. `NormalVolume` and `StandardVolume` (and the corresponding `NormalVolumeFlow` and `StandardVolumeFlow`) store these conditions in their unit type, `VolumeUnit<TConditions>` and `VolumeFlowUnit<TConditions>`, so they can't be mixed with each other or with an actual `Volume` by accident:
+
+|Conditions|Postfix|ASCII postfix|Temperature|Pressure|
+|---|---|---|---|---|
+|`NormalConditions`|`ₙ` (subscript n)|`n`|0 °C|1 atm (101325 Pa)|
+|`StandardConditions`|`ₛ` (subscript s)|`s`|20 °C|1 atm (101325 Pa)|
+
+Units at conditions are created from any `VolumeUnit` or `VolumeFlowUnit` with the `Normal()`, `Standard()` or `AtConditions<TConditions>()` extension methods:
+
+```csharp
+using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Units;
+
+VolumeUnit<NormalConditions> normalCubicMeter = VolumeUnit.SIBaseUnit.Normal();      // "m³ₙ"
+VolumeUnit<StandardConditions> standardLiter = VolumeUnit.Liter.Standard();          // "lₛ"
+VolumeFlowUnit<NormalConditions> normalCubicMeterPerHour = VolumeFlowUnit.CreateFrom(LengthUnit.Meter, TimeUnit.Hour).Normal(); // "m³ₙ·h⁻¹"
+VolumeUnit actual = standardLiter.BaseForm;                                          // VolumeUnit.Liter
+
+var gas = NormalVolume.Parse("1200 m³ₙ");
+
+NormalVolumeFlow flow = gas / Time.Of(4, TimeUnit.Hour);                            // 300 m³ₙ·h⁻¹
+NormalVolume perDay = flow * Time.Of(1, TimeUnit.Day);                              // 7200 m³ₙ
+Time duration = gas / flow;                                                         // 14400 s
+
+// Converting between normal and standard conditions applies the ideal gas law: V₂ = V₁ · (p₁ / p₂) · (T₂ / T₁)
+StandardVolume standard = (StandardVolume)gas;                                      // ≈ 1287.86 m³ₛ
+StandardVolumeFlow standardFlow = (StandardVolumeFlow)flow;                         // ≈ 321.97 m³ₛ·h⁻¹
+```
+
+The gas flow units of mass flow controllers are available in `NormalVolumeFlowUnits`. Although their names say "standard", they are specified at normal conditions (0 °C and 1 atm), so they are units of `NormalVolumeFlow`:
+
+|Unit|Abbreviation|Equal to|
+|---|---|---|
+|`NormalVolumeFlowUnits.SCCM`|`sccm`|ccₙ·m⁻¹|
+|`NormalVolumeFlowUnits.SLPM`|`slpm`|lₙ·m⁻¹|
+|`NormalVolumeFlowUnits.SLM`|`slm`|lₙ·m⁻¹ (alias of `slpm`)|
+
+```csharp
+NormalVolumeFlow flow = NormalVolumeFlow.Parse("500 sccm");                         // 500 sccm
+NormalVolumeFlow slpm = flow.ConvertTo(NormalVolumeFlowUnits.SLPM);                  // 0.5 slpm
+NormalVolume volume = flow * Time.Of(1, TimeUnit.Hour);                             // 30000 ccₙ
+```
+
+The plain ASCII postfix can be used instead of the subscript: the units parse from e.g. `m^3n`, `m^3n/h` or `m³s/h`, and the ASCII format (`a`) writes it, e.g. `m^3n.h^-1` (or `m^3n/h` with `af`).
 
 ### Ratios
 

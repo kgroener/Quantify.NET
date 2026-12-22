@@ -2,6 +2,7 @@ using Quantify.NET.Exceptions;
 using Quantify.NET.Extensions;
 using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
+using Quantify.NET.Parsing;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -33,7 +34,7 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <remarks>The first unit, based on complexity and parse priority, that was successfully parsed will be returned when multiple units match the input.</remarks>
         public static bool TryParse(string s, IFormatProvider? provider, [NotNullWhen(true)] out IUnit? unit)
         {
-            return TryParse(s, provider, false, out unit);
+            return TryParse(s, provider, ParsingOptions.Default, out unit);
         }
 
         /// <summary>
@@ -46,44 +47,110 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
         /// <remarks>When <paramref name="throwWhenAmbiguous"/> is <see langword="false"/>, the method will return the first unit, based on complexity and parse priority, that was successfully parsed.</remarks>
         /// <exception cref="AmbiguousUnitException">The unit is ambiguous.</exception>
+        [Obsolete("Use the overload with ParsingOptions instead, e.g. ParsingOptions.Strict to throw when the unit is ambiguous.")]
         public static bool TryParse(string s, IFormatProvider? provider, bool throwWhenAmbiguous, [NotNullWhen(true)] out IUnit? unit)
         {
+            return TryParse(s, provider, throwWhenAmbiguous ? ParsingOptions.Strict : ParsingOptions.Default, out unit);
+        }
+
+        /// <summary>
+        /// Tries to parse a unit of any quantity from the given string representation.
+        /// </summary>
+        /// <param name="s">The string representation of the unit.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="options">
+        /// The parsing options, <see cref="ParsingOptions.Default"/> when <see langword="null"/>. When several quantities have a unit matching
+        /// the input, the <see cref="ParsingOptions.AmbiguousUnitResolver"/> selects the unit.
+        /// </param>
+        /// <param name="unit">The parsed unit, if successful.</param>
+        /// <returns>True if the unit was successfully parsed and, when ambiguous, resolved; otherwise, false.</returns>
+        /// <exception cref="AmbiguousUnitException">The unit is ambiguous and the resolver does not accept that, e.g. <see cref="AmbiguousUnitResolver.Strict"/>.</exception>
+        public static bool TryParse(string s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out IUnit? unit)
+        {
+            if (TryParseAny(s, provider, options, out unit, out var unresolved))
+            {
+                return true;
+            }
+
+            if (unresolved is not null)
+            {
+                throw AmbiguousUnitResolver.CreateException(s.Trim(), unresolved);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Parses a unit of any quantity from the given string representation.
+        /// </summary>
+        /// <param name="s">The string representation of the unit.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="options">
+        /// The parsing options, <see cref="ParsingOptions.Default"/> when <see langword="null"/>. When several quantities have a unit matching
+        /// the input, the <see cref="ParsingOptions.AmbiguousUnitResolver"/> selects the unit.
+        /// </param>
+        /// <returns>The parsed unit.</returns>
+        /// <exception cref="AmbiguousUnitException">The unit is ambiguous and the resolver does not resolve it.</exception>
+        /// <exception cref="ArgumentException">The input is not a unit of any known quantity.</exception>
+        public static IUnit Parse(string s, IFormatProvider? provider = null, ParsingOptions? options = null)
+        {
+            ArgumentNullException.ThrowIfNull(s);
+            if (TryParseAny(s, provider, options, out var unit, out var unresolved))
+            {
+                return unit;
+            }
+
+            if (unresolved is not null)
+            {
+                throw AmbiguousUnitResolver.CreateException(s.Trim(), unresolved);
+            }
+
+            throw new ArgumentException($"Unit {s} is not recognized as a valid unit of any quantity", nameof(s));
+        }
+
+        /// <summary>
+        /// Tries to parse a unit of any quantity. When the resolver leaves an ambiguity unresolved, <paramref name="unresolved"/> holds the candidates.
+        /// </summary>
+        private static bool TryParseAny(string s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out IUnit? unit, out IReadOnlyList<IUnit>? unresolved)
+        {
+            unresolved = null;
             if (string.IsNullOrWhiteSpace(s))
             {
                 unit = null;
                 return false;
             }
 
-            HashSet<IUnit> candidates = new();
+            options ??= ParsingOptions.Default;
+            var resolver = options.AmbiguousUnitResolver;
+
+            AmbiguousUnitResolver.Preference? preference = null;
 
             // Shares the failed sub-parses (e.g. of a length unit) between the quantities that are tried
             using var scope = UnitParseScope.Enter();
             foreach (var quantity in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))
             {
-                if (quantity.TryParseUnit(s, provider, out unit))
+                if (quantity.TryParseUnit(s, provider, options, out var match))
                 {
-                    if (!throwWhenAmbiguous)
-                    {
-                        return true;
-                    }
+                    IUnit? previous = preference?.Unit;
+                    preference = resolver.GetPreferredUnit(s.Trim(), previous, match);
 
-                    candidates.Add(unit);
+                    if (preference is { Continue: false })
+                    {
+                        if (preference.Value.Unit is null)
+                        {
+                            unresolved = previous is not null ? [previous, match] : [];
+                            unit = null;
+                            return false;
+                        }
+
+                        unit = preference.Value.Unit;
+                        return unit is not null;
+                    }
                 }
             }
 
-            if (candidates.Count == 1)
-            {
-                unit = candidates.First();
-                return true;
-            }
-
-            if (candidates.Count > 1)
-            {
-                throw new AmbiguousUnitException($"The unit is ambiguous, it can be any of the following: {string.Join(", ", candidates.Select(c => c.GetType().Name))}");
-            }
-
-            unit = null;
-            return false;
+            unit = preference?.Unit;
+            return unit is not null;
         }
     }
 
@@ -110,7 +177,7 @@ namespace Quantify.NET.Quantities.Units.Base
         //                              composite and custom units are created once and can be compared by reference.
         //   CompositesByComponents   - fast path in front of UnitsByAbbreviation for CreateFrom(...), keyed by the component
         //                              instances so no abbreviation string has to be built on repeated arithmetic.
-        
+
         //   _registeredUnits         - snapshot of DeclaredAndPrefixedUnits + CustomUnits behind Units/RegisteredUnits;
         //                              reset when a custom unit is added.
         //   LinearConversions        - precomputed (from, to) double-double factor/offset used by Convert(double, TUnit);
@@ -125,7 +192,7 @@ namespace Quantify.NET.Quantities.Units.Base
         // ReSharper disable once StaticMemberInGenericType
         private static readonly Lock CustomUnitsLock = new();
 
-         // ReSharper disable once StaticMemberInGenericType
+        // ReSharper disable once StaticMemberInGenericType
         private static readonly ConcurrentDictionary<(string From, string To), Func<Rational128, Rational128>> ExplicitConversions;
 
         // ReSharper disable once StaticMemberInGenericType
@@ -525,6 +592,8 @@ namespace Quantify.NET.Quantities.Units.Base
 
         Rational128 IUnit.OffsetToBase => OffsetToBase;
 
+        bool IUnit.IsMetric => PrefixSource.IsMetricPrefixAllowed;
+
         /// <inheritdoc />
         public IUnitMetadata Metadata => UnitMetadata<TUnit>.Instance;
 
@@ -635,13 +704,25 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         public static TUnit Parse(string s, IFormatProvider? provider = null)
         {
-            return ParseInternal(s, provider);
+            return ParseInternal(s, provider, ParsingOptions.Default);
         }
 
         /// <inheritdoc />
         public static TUnit Parse(ReadOnlySpan<char> s, IFormatProvider? provider = null)
         {
-            return ParseInternal(s, provider);
+            return ParseInternal(s, provider, ParsingOptions.Default);
+        }
+
+        /// <inheritdoc />
+        public static TUnit Parse(string s, IFormatProvider? provider, ParsingOptions? options = null)
+        {
+            return ParseInternal(s, provider, options ?? ParsingOptions.Default);
+        }
+
+        /// <inheritdoc />
+        public static TUnit Parse(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions? options)
+        {
+            return ParseInternal(s, provider, options ?? ParsingOptions.Default);
         }
 
         /// <summary>
@@ -653,13 +734,13 @@ namespace Quantify.NET.Quantities.Units.Base
         /// <returns></returns>
         public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
         {
-            return TryParseInternal(s, provider, out result);
+            return TryParseInternal(s, provider, ParsingOptions.Default, out result);
         }
 
         /// <inheritdoc />
         public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
         {
-            return UnitParser<TUnit>.TryParseUnit(s, provider, out result);
+            return UnitParser<TUnit>.TryParseUnit(s, provider, ParsingOptions.Default, out result);
         }
 
         /// <summary>
@@ -667,7 +748,19 @@ namespace Quantify.NET.Quantities.Units.Base
         /// </summary>
         public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out TUnit result)
         {
-            return UnitParser<TUnit>.TryParseUnit(s, null, out result);
+            return UnitParser<TUnit>.TryParseUnit(s, null, ParsingOptions.Default, out result);
+        }
+
+        /// <inheritdoc />
+        public static bool TryParse(string? s, IFormatProvider? provider, ParsingOptions? options, [MaybeNullWhen(false)] out TUnit result)
+        {
+            return TryParseInternal(s, provider, options ?? ParsingOptions.Default, out result);
+        }
+
+        /// <inheritdoc />
+        public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions? options, [MaybeNullWhen(false)] out TUnit result)
+        {
+            return UnitParser<TUnit>.TryParseUnit(s, provider, options ?? ParsingOptions.Default, out result);
         }
 
         /// <summary>
@@ -1227,7 +1320,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private bool TryGetOwnComponents([NotNullWhen(true)] out IUnit[]? components)
         {
             return UnitParser<TUnit>.TryGetComponents(Abbreviation, (TUnit)this, out components, out _);
-        }        
+        }
 
         /// <summary>
         /// Creates a new unit.
@@ -1367,9 +1460,9 @@ namespace Quantify.NET.Quantities.Units.Base
             return CompositesByComponents.GetOrAdd(key, creation(component1, component2, component3, component4));
         }
 
-        private static bool TryParseInternal([NotNullWhen(true)] string? s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
+        private static bool TryParseInternal([NotNullWhen(true)] string? s, IFormatProvider? formatProvider, ParsingOptions? options, [MaybeNullWhen(false)] out TUnit unit)
         {
-            return UnitParser<TUnit>.TryParseUnit(s.AsSpan(), formatProvider, out unit);
+            return UnitParser<TUnit>.TryParseUnit(s.AsSpan(), formatProvider, options ?? ParsingOptions.Default, out unit);
         }
 
         internal static bool TryParseCompositeComponent(ReadOnlySpan<char> s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
@@ -1381,14 +1474,14 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            if (TUnit.TryParseDeclaredUnit(s, formatProvider, out unit) ||
+            if (TUnit.TryParseDeclaredUnit(s, formatProvider, ParsingOptions.Default, out unit) ||
                 TUnit.TryParseCompositeUnit(s, formatProvider, out unit))
             {
                 return true;
             }
 
             var culture = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
-            return UnitParser<TUnit>.TryFindKnownUnit(s, culture.CompareInfo, matchName: true, out unit);
+            return UnitParser<TUnit>.TryFindKnownUnit(s, culture.CompareInfo, ParsingOptions.Default.Mode, out unit);
         }
 
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)
@@ -1418,9 +1511,9 @@ namespace Quantify.NET.Quantities.Units.Base
             return [.. units.SelectMany(GetPrefixedUnits)];
         }
 
-        private static TUnit ParseInternal(string s, IFormatProvider? formatProvider)
+        private static TUnit ParseInternal(string s, IFormatProvider? formatProvider, ParsingOptions? options)
         {
-            if (!TryParseInternal(s, formatProvider, out var unit))
+            if (!TryParseInternal(s, formatProvider, options, out var unit))
             {
                 throw new ArgumentException($"Unit {s} is not recognized as a valid unit for {typeof(TUnit)}");
             }
@@ -1428,9 +1521,9 @@ namespace Quantify.NET.Quantities.Units.Base
             return unit;
         }
 
-        private static TUnit ParseInternal(ReadOnlySpan<char> s, IFormatProvider? formatProvider)
+        private static TUnit ParseInternal(ReadOnlySpan<char> s, IFormatProvider? formatProvider, ParsingOptions? options)
         {
-            if (!UnitParser<TUnit>.TryParseUnit(s, formatProvider, out var unit))
+            if (!UnitParser<TUnit>.TryParseUnit(s, formatProvider, options ?? ParsingOptions.Default, out var unit))
             {
                 throw new ArgumentException($"Unit {s} is not recognized as a valid unit for {typeof(TUnit)}");
             }

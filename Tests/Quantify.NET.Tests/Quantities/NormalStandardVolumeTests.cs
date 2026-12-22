@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Exceptions;
+using Quantify.NET.Parsing;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units;
@@ -14,6 +15,9 @@ namespace Quantify.NET.Tests.Quantities
     public class NormalStandardVolumeTests
     {
         private const double StandardPerNormal = 293.15 / 273.15;
+
+        // ParsingOptions.Strict does not accept the ASCII postfix, so cs would not be the standard cup
+        private static readonly ParsingOptions StrictWithAsciiSubstitution = ParsingOptions.Default with { AmbiguousUnitResolver = AmbiguousUnitResolver.Strict };
 
         [Test]
         public void VolumeUnit_AtConditions_HasConditionPostFix()
@@ -147,7 +151,7 @@ namespace Quantify.NET.Tests.Quantities
         public void Unit_TryParseAsciiPostFixClashingWithOtherUnit_ThrowsAmbiguousUnitException()
         {
             // cs: standard cup or centisecond
-            Assert.Throws<AmbiguousUnitException>(() => Unit.TryParse("cs", CultureInfo.InvariantCulture, true, out _));
+            Assert.Throws<AmbiguousUnitException>(() => Unit.TryParse("cs", CultureInfo.InvariantCulture, StrictWithAsciiSubstitution, out _));
         }
 
         // The postfix is only accepted after the volume part of a volume flow
@@ -176,7 +180,23 @@ namespace Quantify.NET.Tests.Quantities
         [Test]
         public void Quantity_TryParseAsciiPostFixClashingWithOtherUnit_ThrowsAmbiguousUnitException()
         {
-            Assert.Throws<AmbiguousUnitException>(() => Quantity.TryParse("1 cs", CultureInfo.InvariantCulture, true, out _));
+            Assert.Throws<AmbiguousUnitException>(() => Quantity.TryParse("1 cs", CultureInfo.InvariantCulture, StrictWithAsciiSubstitution, out _));
+        }
+
+        [Test]
+        public void SpecificTypes_ParseAsciiPostFixWithoutAsciiSubstitution_Fails()
+        {
+            var options = ParsingOptions.Default with { AllowAsciiSubstitution = false };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(VolumeUnit<StandardConditions>.TryParse("cs", CultureInfo.InvariantCulture, options, out _), Is.False);
+                Assert.That(VolumeUnit<NormalConditions>.TryParse("m^3n", CultureInfo.InvariantCulture, options, out _), Is.False);
+                Assert.That(VolumeUnit<StandardConditions>.TryParse("cₛ", CultureInfo.InvariantCulture, options, out var cup), Is.True);
+                Assert.That(cup, Is.SameAs(VolumeUnit.Cup.Standard()));
+                Assert.That(VolumeFlowUnit<NormalConditions>.TryParse("m3n/h", CultureInfo.InvariantCulture, options, out _), Is.False);
+                Assert.That(VolumeFlowUnit<NormalConditions>.TryParse("m³ₙ/h", CultureInfo.InvariantCulture, options, out _), Is.True);
+            });
         }
 
         [Test]
@@ -462,7 +482,7 @@ namespace Quantify.NET.Tests.Quantities
         [TestCase("slm")]
         public void Unit_TryParseNamedNormalVolumeFlowUnit_IsUnambiguous(string s)
         {
-            var parsed = Unit.TryParse(s, CultureInfo.InvariantCulture, true, out var unit);
+            var parsed = Unit.TryParse(s, CultureInfo.InvariantCulture, ParsingOptions.Strict, out var unit);
 
             Assert.Multiple(() =>
             {

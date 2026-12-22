@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using Quantify.NET.Attributes;
 using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
+using Quantify.NET.Parsing;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
@@ -277,20 +278,29 @@ namespace Quantify.NET.Quantities.Units
 
         string IUnitAtConditions.AsciiPostFix => TConditions.AsciiPostFix;
 
-        static bool IUnitMetadata<VolumeFlowUnit<TConditions>>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
+        static bool IUnitMetadata<VolumeFlowUnit<TConditions>>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
         {
             var compareInfo = (provider as CultureInfo ?? CultureInfo.CurrentCulture).CompareInfo;
+            var matchAbbreviation = options.Mode != ParsingOptions.ParseMode.ByName;
+            var matchName = options.Mode != ParsingOptions.ParseMode.ByAbbreviation;
             foreach (var namedUnit in GetNamedUnits())
             {
-                if (compareInfo.Compare(s, namedUnit.Abbreviation.AsSpan(), CompareOptions.None) == 0 ||
-                    compareInfo.Compare(s, namedUnit.Name.AsSpan(), CompareOptions.None) == 0)
+                if ((matchAbbreviation && compareInfo.Compare(s, namedUnit.Abbreviation.AsSpan(), CompareOptions.None) == 0) ||
+                    (matchName && compareInfo.Compare(s, namedUnit.Name.AsSpan(), CompareOptions.None) == 0))
                 {
                     result = namedUnit;
                     return true;
                 }
             }
 
-            return TryParseWithPostFix(s, provider, out result);
+            // The composed units at conditions are abbreviations with a postfix; they have no name of their own to parse.
+            if (!matchAbbreviation)
+            {
+                result = null;
+                return false;
+            }
+
+            return TryParseWithPostFix(s, provider, options, out result);
         }
 
         // Units with their own abbreviation that only exist at specific conditions, e.g. sccm at normal conditions
@@ -329,7 +339,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// Parses a volume flow with the given postfix after its volume component, e.g. m³ₙ/h or m^3n.h^-1.
         /// </summary>
-        internal static bool TryParseWithPostFix(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
+        internal static bool TryParseWithPostFix(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
         {
             var index = s.IndexOfAny(Separators);
             if (index < 0 || index == 0 || index == s.Length - 1)
@@ -338,12 +348,12 @@ namespace Quantify.NET.Quantities.Units
                 return false;
             }
 
-            if (VolumeUnit<TConditions>.TryParse(s[..index], provider, out var volumeUnit) )
+            if (VolumeUnit<TConditions>.TryParse(s[..index], provider, options, out var volumeUnit))
             {
                 var baseForm = volumeUnit.BaseForm.Abbreviation;
                 var abbreviation = $"{baseForm}{s[index..]}";
 
-                if (TryParseFromBaseForm(abbreviation, provider, out result))
+                if (TryParseFromBaseForm(abbreviation, provider, options, out result))
                 {
                     return true;
                 }
@@ -355,9 +365,9 @@ namespace Quantify.NET.Quantities.Units
             return false;
         }
 
-        private static bool TryParseFromBaseForm(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
+        private static bool TryParseFromBaseForm(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
         {
-            if (VolumeFlowUnit.TryParse(s, provider, out var baseForm) && UnitConditions.IsAbbreviation(s, baseForm))
+            if (VolumeFlowUnit.TryParse(s, provider, options, out var baseForm) && UnitConditions.IsAbbreviation(s, baseForm))
             {
                 var source = !ReferenceEquals(baseForm.PrefixSource, baseForm) && baseForm.PrefixPower != 0 ? baseForm.PrefixSource : baseForm;
                 if (TryGetVolumeAndTimeComponents(source, out _, out _))

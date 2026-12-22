@@ -1,4 +1,5 @@
-﻿using Quantify.NET.Quantities.Units.Base.Composition;
+﻿using Quantify.NET.Parsing;
+using Quantify.NET.Quantities.Units.Base.Composition;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -90,8 +91,9 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
 
         /// <summary>
         /// Tries to parse a declared unit without enumerating the complete unit collection.
+        /// The <see cref="ParsingOptions.Mode"/> determines whether the abbreviation and/or the name of the unit is matched.
         /// </summary>
-        internal static virtual bool TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
+        internal static virtual bool TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out TUnit result)
         {
             result = default;
             return false;

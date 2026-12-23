@@ -25,14 +25,24 @@ namespace Quantify.NET.Parsing
         public static ParsingOptions FirstMatch { get; } = new() { AmbiguousUnitResolver = AmbiguousUnitResolver.FirstMatch };
 
         /// <summary>
-        /// Options that does not allow ASCII substitution and throws an <see cref="Exceptions.AmbiguousUnitException"/> when a unit is ambiguous (see <see cref="AmbiguousUnitResolver.Strict"/>).
+        /// Options that only parses abbreviations, does not allow ASCII substitution and throws an <see cref="Exceptions.AmbiguousUnitException"/> when a unit is ambiguous (see <see cref="AmbiguousUnitResolver.Strict"/>).
         /// </summary>
-        public static ParsingOptions Strict { get; } = new() { AmbiguousUnitResolver = AmbiguousUnitResolver.Strict, AllowAsciiSubstitution = false };
+        public static ParsingOptions Strict { get; } = new() { AmbiguousUnitResolver = AmbiguousUnitResolver.Strict, AllowAsciiSubstitution = false, Mode = ParseMode.ByAbbreviation };
 
         /// <summary>
         /// Options that prefer metric units when a unit is ambiguous (see <see cref="AmbiguousUnitResolver.PreferMetric"/>).
         /// </summary>
         public static ParsingOptions PreferMetric { get; } = new() { AmbiguousUnitResolver = AmbiguousUnitResolver.PreferMetric };
+
+        /// <summary>
+        /// Options that parse units by abbreviation only, e.g. <c>m</c> for meter.
+        /// </summary>
+        public static ParsingOptions ByAbbreviation { get; } = new() { Mode = ParseMode.ByAbbreviation };
+
+        /// <summary>
+        /// Options that parse units by name only, e.g. <c>meter</c> for meter.
+        /// </summary>
+        public static ParsingOptions ByName { get; } = new() { Mode = ParseMode.ByName };
 
         /// <summary>
         /// Resolves a unit that matches units of several quantities, e.g. <c>cs</c> is both the centisecond and the standard cup, and a composite
@@ -64,41 +74,47 @@ namespace Quantify.NET.Parsing
 
         /// <summary>
         /// Determines which notations the parser should accept for the denominator of a composite unit, e.g. <c>J·kg⁻¹·K⁻¹</c> (canonical),
-        /// <c>J/(kg·K)</c> (grouped denominator), <c>J/kg/K</c> (solidus) or <c>J/kg·K</c> (ungrouped denominator). Defaults to <see cref="AcceptedNotations.All"/>.
+        /// <c>J/(kg·K)</c> (grouped denominator), <c>J/kg/K</c> (solidus) or <c>J/kg·K</c> (ungrouped denominator). Defaults to <see cref="DenominatorNotations.All"/>.
         /// </summary>
         /// <remarks>
         /// Units without a denominator (e.g. <c>m</c> or <c>kW·h</c>) are accepted in any notation, and a denominator of a single term
-        /// (e.g. <c>m/s</c> or <c>kg/m³</c>) is accepted by each of the solidus notations (<see cref="AcceptedNotations.GroupedDenominator"/>,
-        /// <see cref="AcceptedNotations.Solidus"/> and <see cref="AcceptedNotations.UngroupedDenominator"/>).
+        /// (e.g. <c>m/s</c> or <c>kg/m³</c>) is accepted by each of the solidus notations (<see cref="DenominatorNotations.GroupedDenominator"/>,
+        /// <see cref="DenominatorNotations.Solidus"/> and <see cref="DenominatorNotations.UngroupedDenominator"/>).
         /// </remarks>
-        public AcceptedNotations Notations { get; init; } = AcceptedNotations.All;
+        public DenominatorNotations AcceptedDenominators { get; init; } = DenominatorNotations.All;
+
+
+        internal bool Accepts(DenominatorNotations notations) => (AcceptedDenominators & notations) == notations;
+        internal bool Accepts(ParseMode mode) => (Mode & mode) == mode;
+
 
         /// <summary>
         /// Indicates how the parser should attempt to parse units, by abbreviation, by name, or both.
         /// </summary>
+        [Flags]
         public enum ParseMode
         {
             /// <summary>
             /// Parses units by abbreviation only, e.g. <c>m</c> for meter.
             /// </summary>
-            ByAbbreviation,
+            ByAbbreviation = 1,
 
             /// <summary>
             /// Parses units by name only, e.g. <c>meter</c> for meter.
             /// </summary>
-            ByName,
+            ByName = 2,
 
             /// <summary>
             /// Parses units by abbreviation first, then by name if no abbreviation matches. This is the default.
             /// </summary>
-            ByAbbreviationOrName
+            ByAbbreviationOrName = ByAbbreviation | ByName
         }
 
         /// <summary>
         /// Represents the accepted notations for the denominator of a composite unit when parsing units.
         /// </summary>
         [Flags]
-        public enum AcceptedNotations
+        public enum DenominatorNotations
         {
             /// <summary>
             /// Canonical notation with reciprocal exponents, e.g. "J·kg⁻¹·K⁻¹".
@@ -106,15 +122,15 @@ namespace Quantify.NET.Parsing
             Canonical = 1,
 
             /// <summary>
-            /// Grouped denominator notation, where the terms of the denominator are enclosed in parentheses, e.g. "kcal/(m·h·°C)".
+            /// Solidus notation read from left to right, where each solidus only divides by the term following it, e.g. "m/s/s" or "kcal/m/h/°C".
             /// </summary>
-            GroupedDenominator = 2,
+            Solidus = 2,
 
             /// <summary>
-            /// Solidus notation read from left to right, where each solidus only divides by the term following it, e.g. "m/s/s" or "kcal/m/h/°C".
-            /// A term following the denominator multiplies, e.g. "K/W·m" for K·m/W.
+            /// Grouped denominator notation, where the terms of the denominator are enclosed in parentheses, e.g. "kcal/(m·h·°C)".
             /// </summary>
-            Solidus = 4,
+            GroupedDenominator = 4,
+
 
             /// <summary>
             /// Ungrouped denominator notation (common in engineering), where all terms following the solidus form the denominator,

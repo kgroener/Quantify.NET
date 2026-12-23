@@ -16,8 +16,7 @@ namespace Quantify.NET.Parsing
     /// per hand per degree Celsius. The readings of a composite unit are offered in order of preference, the one with the fewest non-metric units first.
     /// </summary>
     /// <remarks>
-    /// Use one of the predefined resolvers (<see cref="FirstMatch"/>, <see cref="Strict"/>, <see cref="PreferMetric"/>,
-    /// <see cref="Prefer{TUnit}(AmbiguousUnitResolver?)"/>), create one from a delegate with <see cref="Create"/>, or derive from this class.
+    /// Use one of the predefined resolvers (<see cref="FirstMatch"/>, <see cref="Strict"/>, <see cref="PreferMetric"/> or create a custom resolver.
     /// </remarks>
     public abstract class AmbiguousUnitResolver
     {

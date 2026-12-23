@@ -420,6 +420,7 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Numerics;
+using Quantify.NET.Parsing;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -477,8 +478,8 @@ namespace #{NAMESPACE}#
         static bool IUnitMetadata<#{UNIT_NAME}#>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, global::Quantify.NET.Parsing.ParsingOptions options, [MaybeNullWhen(false)] out #{UNIT_NAME}# result)
         {
             var compareInfo = (provider as CultureInfo ?? CultureInfo.CurrentCulture).CompareInfo;
-            var matchAbbreviation = options.Mode != global::Quantify.NET.Parsing.ParsingOptions.ParseMode.ByName;
-            var matchName = options.Mode != global::Quantify.NET.Parsing.ParsingOptions.ParseMode.ByAbbreviation;
+            var matchAbbreviation = options.Accepts(global::Quantify.NET.Parsing.ParsingOptions.ParseMode.ByAbbreviation);
+            var matchName = options.Accepts(global::Quantify.NET.Parsing.ParsingOptions.ParseMode.ByName);
             #{DECLARED_UNIT_PARSER}#
             result = null;
             return false;
@@ -1275,12 +1276,19 @@ namespace #{NAMESPACE}#
 
             var compositionGroups = unit.Compositions.Where(c => !c.Contains("None")).GroupBy(c => c.Length).ToArray();
 
-            compositeUnitParser.AppendLine($"static bool IUnitMetadata<{unit.Name}>.TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out {unit.Name} result)").Append("        ");
+            compositeUnitParser.AppendLine($"static bool IUnitMetadata<{unit.Name}>.TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out {unit.Name} result)").Append("        ");
             compositeUnitParser.AppendLine("{").Append("            ");
             if (compositionGroups.Length > 0)
             {
+                compositeUnitParser.AppendLine("if (!options.Accepts(ParsingOptions.DenominatorNotations.Canonical))").Append("            ");
+                compositeUnitParser.AppendLine("{").Append("            ");
+                compositeUnitParser.AppendLine("    result = null;").Append("            ");
+                compositeUnitParser.AppendLine("    return false;").Append("            ");
+                compositeUnitParser.AppendLine("}").Append("            ");
+                compositeUnitParser.AppendLine().Append("            ");
                 compositeUnitParser.AppendLine($"Span<Range> parts = stackalloc Range[{compositionGroups.Max(g => g.Key) + 1}];").Append("            ");
-                compositeUnitParser.AppendLine("var partCount = s.SplitAny(parts, Constants.CompositionCharacters.AsSpan());").Append("            ");
+                compositeUnitParser.AppendLine("var partCount = s.SplitAny(parts, Constants.GetCompositionCharacters(options.AllowAsciiSubstitution));").Append("            ");
+                compositeUnitParser.AppendLine("var acceptedPowerCharacters = Constants.GetPowerCharacters(options.AllowAsciiSubstitution);").Append("            ");
                 compositeUnitParser.AppendLine().Append("            ");
                 foreach (var g in compositionGroups)
                 {
@@ -1300,7 +1308,7 @@ namespace #{NAMESPACE}#
                                 compositeUnitParser.AppendLine(" && ").Append("                ");
                                 resultLine.Append(", ");
                             }
-                            compositeUnitParser.Append($"({u}.TryParseCompositeComponent(s[parts[{index}]].TrimEnd(Constants.PowerCharacters.AsSpan()), provider, out var unit{unitCount}) || {u}.TryParseCompositeComponent(s[parts[{index}]], provider, out unit{unitCount}))");
+                            compositeUnitParser.Append($"({u}.TryParseCompositeComponent(s[parts[{index}]].TrimEnd(acceptedPowerCharacters), provider, options, out var unit{unitCount}) || {u}.TryParseCompositeComponent(s[parts[{index}]], provider, options, out unit{unitCount}))");
                             resultLine.Append($"unit{unitCount}");
                             index++;
                             unitCount++;

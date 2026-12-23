@@ -99,7 +99,7 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
             return false;
         }
 
-        internal static virtual bool TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out TUnit result)
+        internal static virtual bool TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out TUnit result)
         {
             result = default;
             return false;

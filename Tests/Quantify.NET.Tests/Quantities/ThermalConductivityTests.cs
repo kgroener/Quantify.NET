@@ -64,6 +64,8 @@ namespace Quantify.NET.Tests.Quantities
             Assert.That(ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture), Is.SameAs(expected));
         }
 
+        [TestCase("K/W·m")]
+        [TestCase("K·m/W")]
         [TestCase("W.K/m")]
         [TestCase("W/(m.K")]
         [TestCase("W/m.K)")]
@@ -160,11 +162,16 @@ namespace Quantify.NET.Tests.Quantities
         [TestCase("W/m/K")]
         [TestCase("W·m⁻¹·K⁻¹")]
         [TestCase("BTU/(h·ft·°F)")]
-        [TestCase("kcal·h⁻¹·m⁻¹·°C⁻¹")]
         public void ThermalConductivity_UnitParse_Unambiguous_StrictResolverParses(string input)
         {
             Assert.That(ThermalConductivityUnit.TryParse(input, CultureInfo.InvariantCulture, ParsingOptions.Strict, out var unit), Is.True);
             Assert.That(unit, Is.SameAs(ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture)));
+        }
+
+        [TestCase("kcal·h⁻¹·m⁻¹·°C⁻¹")]
+        public void ThermalConductivity_UnitParse_Ambiguous_StrictResolverThrows(string input)
+        {
+            Assert.That(() => ThermalConductivityUnit.TryParse(input, CultureInfo.InvariantCulture, ParsingOptions.Strict, out var unit), Throws.Exception.TypeOf<AmbiguousUnitException>());
         }
 
         [Test]

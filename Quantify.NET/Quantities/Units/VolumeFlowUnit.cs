@@ -281,8 +281,8 @@ namespace Quantify.NET.Quantities.Units
         static bool IUnitMetadata<VolumeFlowUnit<TConditions>>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out VolumeFlowUnit<TConditions> result)
         {
             var compareInfo = (provider as CultureInfo ?? CultureInfo.CurrentCulture).CompareInfo;
-            var matchAbbreviation = options.Mode != ParsingOptions.ParseMode.ByName;
-            var matchName = options.Mode != ParsingOptions.ParseMode.ByAbbreviation;
+            var matchAbbreviation = options.Accepts(ParsingOptions.ParseMode.ByAbbreviation);
+            var matchName = options.Accepts(ParsingOptions.ParseMode.ByName);
             foreach (var namedUnit in GetNamedUnits())
             {
                 if ((matchAbbreviation && compareInfo.Compare(s, namedUnit.Abbreviation.AsSpan(), CompareOptions.None) == 0) ||

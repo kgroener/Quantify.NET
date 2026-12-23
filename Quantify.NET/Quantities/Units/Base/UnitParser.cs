@@ -31,7 +31,14 @@ namespace Quantify.NET.Quantities.Units.Base
         // The preferred interpretation and typed component queries are both served from it.
         // Failures are retried when a custom unit is registered (see UnitRegistryVersion).
         private static readonly ConcurrentDictionary<string, ParsedAbbreviation> ParsedAbbreviations = new(StringComparer.Ordinal);
-        private static readonly ConcurrentDictionary<string, ParsedAbbreviation>.AlternateLookup<ReadOnlySpan<char>> ParsedAbbreviationsBySpan = ParsedAbbreviations.GetAlternateLookup<ReadOnlySpan<char>>();
+
+        // Unit texts whose direct (left-to-right) reading is their only reading, so they can be served without consulting the
+        // AmbiguousUnitResolver. This does not depend on the parsing options, which are checked before serving a text from it.
+        private static readonly ConcurrentDictionary<string, ParsedAbbreviation> UnambiguousTexts = new(StringComparer.Ordinal);
+        private static readonly ConcurrentDictionary<string, ParsedAbbreviation>.AlternateLookup<ReadOnlySpan<char>> UnambiguousTextsBySpan = UnambiguousTexts.GetAlternateLookup<ReadOnlySpan<char>>();
+
+        private static readonly SearchValues<char> AsciiNotationCharacters = SearchValues.Create(".*^");
+        private static readonly SearchValues<char> DenominatorSeparators = SearchValues.Create("/·.*×");
 
         static UnitParser()
         {
@@ -41,7 +48,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
         /// <summary>
         /// Tries to parse a unit, by abbreviation and/or name as set by the <see cref="ParsingOptions.Mode"/>. A composite unit is only
-        /// read in the notations accepted by <see cref="ParsingOptions.Notations"/>, and ASCII substitutes (e.g. <c>m/s^2</c> or <c>um</c>)
+        /// read in the notations accepted by <see cref="ParsingOptions.AcceptedDenominators"/>, and ASCII substitutes (e.g. <c>m/s^2</c> or <c>um</c>)
         /// are only accepted when <see cref="ParsingOptions.AllowAsciiSubstitution"/> is set.
         /// </summary>
         public static bool TryParseUnit(ReadOnlySpan<char> s, IFormatProvider? formatProvider, ParsingOptions options, [MaybeNullWhen(false)] out TUnit unit)
@@ -58,34 +65,37 @@ namespace Quantify.NET.Quantities.Units.Base
                 return true;
             }
 
-            var notation = UnitNotation.Analyze(s, options);
-            if (notation.AllowsTextReading && TUnit.TryParseCompositeUnit(s, formatProvider, out unit))
-            {
-                return true;
-            }
-
             var culture = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
-            if (TryFindKnownUnit(s, culture.CompareInfo, options.Mode, out unit))
+            bool parseByAbbreviation = options.Accepts(ParsingOptions.ParseMode.ByAbbreviation);
+            if (parseByAbbreviation)
+            {
+                if (TUnit.TryParseCompositeUnit(s, formatProvider, options, out unit))
+                {
+                    return true;
+                }
+            }
+
+            if (TryFindKnownUnit(s, culture.CompareInfo, options, out unit))
             {
                 return true;
             }
 
-            if (!notation.AllowsAnyReading || UnitParseScope.HasFailed(typeof(TUnit), s, formatProvider, options))
+            if (!parseByAbbreviation || UnitParseScope.HasFailed(typeof(TUnit), s, formatProvider, options))
             {
                 unit = null;
                 return false;
             }
 
             // A composite abbreviation that was parsed before is served from the cache without allocating
-            ParsedAbbreviationsBySpan.TryGetValue(s, out ParsedAbbreviation? cached);
-            if (notation.AllowsTextReading && cached is not null && TryGetComponents(cached, null, out _, out unit))
+            UnambiguousTextsBySpan.TryGetValue(s, out ParsedAbbreviation? cached);
+            if (cached is not null && AcceptsDirectReading(s, options) && TryGetComponents(cached, null, out _, out unit))
             {
                 return true;
             }
 
             var unitText = s.ToString();
             using var scope = UnitParseScope.Enter();
-            if (TryParseNotation(s, unitText, culture, isCached: cached is not null, notation, options.AmbiguousUnitResolver, out unit))
+            if (TryParseNotation(s, unitText, culture, isCached: cached is not null, options, out unit))
             {
                 return true;
             }
@@ -95,12 +105,12 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Finds a registered unit by its abbreviation and/or name, as set by the <paramref name="mode"/>.
+        /// Finds a registered unit by its abbreviation and/or name, as set by the <see cref="ParsingOptions.Mode"/> of the <paramref name="options"/>.
         /// </summary>
-        public static bool TryFindKnownUnit(ReadOnlySpan<char> s, CompareInfo compareInfo, ParsingOptions.ParseMode mode, [MaybeNullWhen(false)] out TUnit unit)
+        public static bool TryFindKnownUnit(ReadOnlySpan<char> s, CompareInfo compareInfo, ParsingOptions options, [MaybeNullWhen(false)] out TUnit unit)
         {
-            var matchAbbreviation = mode != ParsingOptions.ParseMode.ByName;
-            var matchName = mode != ParsingOptions.ParseMode.ByAbbreviation;
+            var matchAbbreviation = options.Accepts(ParsingOptions.ParseMode.ByAbbreviation);
+            var matchName = options.Accepts(ParsingOptions.ParseMode.ByName);
             var units = TUnit.RegisteredUnits;
             for (int i = 0; i < units.Count; i++)
             {
@@ -203,76 +213,79 @@ namespace Quantify.NET.Quantities.Units.Base
 
         /// <summary>
         /// Parses the composite and ASCII notations of a unit, which recursively parses the components.
-        /// When <paramref name="isCached"/> is set, the composite interpretations of the text itself are known to have failed.
-        /// Only the readings allowed by the <paramref name="notation"/> are attempted. When the text has several readings (e.g. m as meter or minute
-        /// in "kcal/(m·h·°C)"), the <paramref name="resolver"/> selects one of them.
+        /// When <paramref name="isCached"/> is set, the text itself is known to be unambiguous and was either served from the cache or is not accepted by the options.
+        /// Only the readings allowed by the <paramref name="options"/> are attempted. When the text has several readings (e.g. m as meter or minute
+        /// in "kcal/(m·h·°C)"), the <paramref name="options.AmbiguousUnitResolver"/> selects one of them.
         /// </summary>
         /// <exception cref="AmbiguousUnitException">The resolver does not resolve the readings.</exception>
-        private static bool TryParseNotation(ReadOnlySpan<char> s, string unitText, CultureInfo culture, bool isCached, UnitNotation notation, AmbiguousUnitResolver resolver, [MaybeNullWhen(false)] out TUnit unit)
+        private static bool TryParseNotation(ReadOnlySpan<char> s, string unitText, CultureInfo culture, bool isCached, ParsingOptions options, [MaybeNullWhen(false)] out TUnit unit)
         {
-            var allowAscii = notation.AllowsAsciiSubstitution;
-            if (!isCached && notation.AllowsTextReading && TryParseText(unitText, allowAscii, resolver, out unit))
+            var allowAscii = options.AllowAsciiSubstitution;
+            if (!isCached && TryParseText(unitText, options, out unit))
             {
                 return true;
             }
 
             // ASCII micro prefix: "um" -> "µm". Only applied when the remainder is a known unit, so canonical matches always take precedence.
-            if (allowAscii && notation.AllowsStrictReading && s.Length > 1 && s[0] == 'u')
+            if (allowAscii && s.Length > 1 && s[0] == 'u')
             {
                 var micro = MetricUnitPrefix.Micro.SymbolPrefix + unitText[1..];
-                if (TryFindKnownUnit(micro.AsSpan(), culture.CompareInfo, ParsingOptions.ParseMode.ByAbbreviation, out unit))
+                if (TryFindKnownUnit(micro.AsSpan(), culture.CompareInfo, options, out unit))
                 {
                     return true;
                 }
             }
 
-            var normalized = notation.AllowsStrictReading ? NormalizeAsciiNotation(unitText, allowAscii) : null;
-            if (normalized is not null && TryFindKnownUnit(normalized.AsSpan(), culture.CompareInfo, ParsingOptions.ParseMode.ByAbbreviation, out unit))
+            var normalized = NormalizeAsciiNotation(unitText, options);
+            if (normalized is not null && TryFindKnownUnit(normalized.AsSpan(), culture.CompareInfo, options, out unit))
             {
                 return true;
             }
 
-            // In order of preference: the strict left-to-right reading (e.g. "W/m·K" as W·K/m), followed by the engineering notation
+            // In order of preference: the left-to-right reading (e.g. "W/m·K" as W·K/m), followed by the engineering notation
             // where everything after the solidus is the denominator (e.g. "W/m·K" for W/(m·K)), followed by the ASCII micro prefix variants.
+            bool allowGroupedDenominator = options.Accepts(ParsingOptions.DenominatorNotations.GroupedDenominator);
             ReadOnlySpan<string?> attempted =
             [
                 normalized,
-                notation.AllowsGroupedReading ? NormalizeAsciiNotation(unitText, allowAscii, groupDenominator: true) : null,
-                allowAscii && notation.AllowsStrictReading ? NormalizeAsciiNotation(unitText, allowAscii, replaceAsciiMicro: true) : null,
-                allowAscii && notation.AllowsGroupedReading ? NormalizeAsciiNotation(unitText, allowAscii, replaceAsciiMicro: true, groupDenominator: true) : null
+                allowGroupedDenominator ? NormalizeAsciiNotation(unitText, options, groupDenominator: true) : null,
+                allowAscii ? NormalizeAsciiNotation(unitText, options, replaceAsciiMicro: true) : null,
+                allowAscii && allowGroupedDenominator ? NormalizeAsciiNotation(unitText, options, replaceAsciiMicro: true, groupDenominator: true) : null
             ];
 
             HashSet<string> tried = new(StringComparer.Ordinal);
-            foreach (var candidate in attempted)
-            {
-                if (candidate is not null)
-                {
-                    tried.Add(candidate);
-                }
-            }
-
             HashSet<TUnit> readings = new();
             string? parsedNotation = null;
             for (var i = 0; i < attempted.Length; i++)
             {
                 var candidate = attempted[i];
-                if (candidate is not null && !attempted[..i].Contains(candidate) && TryGetComponents(candidate, out IUnit[]? components, out TUnit? reading))
+                if (candidate is not null)
                 {
-                    readings.Add(reading);
-                    parsedNotation = candidate;
-                    break;
+                    if (tried.Add(candidate) && TryGetComponents(candidate, out IUnit[]? components, out TUnit? reading))
+                    {
+                        readings.Add(reading);
+                        parsedNotation = candidate;
+                        break;
+                    }
                 }
+            }
+
+            if (tried.Count == 0)
+            {
+                unit = null;
+                return false;
             }
 
             // The terms of a product commute, but compositions only match in their declared order, e.g. "J/(kg·K)" for J·K⁻¹·kg⁻¹.
             // Canonical abbreviations list the numerator before the denominator, so try the remaining orders of the denominator terms.
             // When a notation was parsed, only its own orders are weighed against it.
-            foreach (var candidate in attempted)
+            for (var i = 0; i < attempted.Length; i++)
             {
+                var candidate = attempted[i];
                 if (candidate is not null && (parsedNotation is null || candidate == parsedNotation) &&
                     TryParseReordered(candidate, tried, readings))
                 {
-                    return resolver.TryResolve(unitText, readings, out unit);
+                    return options.AmbiguousUnitResolver.TryResolve(unitText, readings, out unit);
                 }
             }
 
@@ -281,40 +294,78 @@ namespace Quantify.NET.Quantities.Units.Base
         }
 
         /// <summary>
-        /// Parses the text itself as a composite. A canonical notation is conclusive, but a solidus notation is read left to right,
-        /// which can be ambiguous when the denominator has several terms, e.g. "kcal/m/h/°C" reads as kilocalorie per minute per hand
-        /// per degree Celsius. Such a reading is weighed against the other orders of the denominator terms, and the
-        /// <paramref name="resolver"/> selects one of the readings.
+        /// Parses the text itself as a composite, read from left to right, when that reading is accepted by the <paramref name="options"/>
+        /// (see <see cref="AcceptsDirectReading"/>). The reading can be ambiguous when the denominator has several terms, e.g.
+        /// "kcal/m/h/°C" and "kcal·m⁻¹·h⁻¹·°C⁻¹" read as kilocalorie per minute per hand per degree Celsius. Such a reading is weighed
+        /// against the other orders of the denominator terms, and the <see cref="ParsingOptions.AmbiguousUnitResolver"/> selects one of the readings.
         /// </summary>
         /// <exception cref="AmbiguousUnitException">The resolver does not resolve the readings.</exception>
-        private static bool TryParseText(string unitText, bool allowAscii, AmbiguousUnitResolver resolver, [MaybeNullWhen(false)] out TUnit unit)
+        private static bool TryParseText(string unitText, ParsingOptions options, [MaybeNullWhen(false)] out TUnit unit)
         {
-            if (!unitText.Contains('/'))
-            {
-                return TryGetComponents(unitText, out _, out unit);
-            }
-
-            var parsed = new ParsedAbbreviation(unitText);
-            if (!TryGetComponents(parsed, null, out IUnit[]? components, out TUnit? direct))
+            if (!AcceptsDirectReading(unitText, options))
             {
                 unit = null;
                 return false;
             }
 
-            HashSet<TUnit> readings = new() { direct };
-            var normalized = NormalizeAsciiNotation(unitText, allowAscii);
-            if (normalized is not null)
+            ParsedAbbreviations.TryGetValue(unitText, out ParsedAbbreviation? parsed);
+            parsed ??= new ParsedAbbreviation(unitText);
+            if (!TryGetComponents(parsed, null, out _, out TUnit? direct))
             {
-                TryParseReordered(normalized, new HashSet<string>(StringComparer.Ordinal) { normalized }, readings);
+                unit = null;
+                return false;
             }
+
+            ParsedAbbreviations.TryAdd(unitText, parsed);
+
+            // The abbreviation of the direct reading is its canonical notation, e.g. "kcal·m⁻¹·h⁻¹·°C⁻¹" for "kcal/m/h/°C"
+            HashSet<TUnit> readings = new() { direct };
+            TryParseReordered(direct.Abbreviation, new HashSet<string>(StringComparer.Ordinal) { direct.Abbreviation }, readings);
 
             // The cache is served without resolving the readings, so the text is only cached when it has a single reading
             if (readings.Count == 1)
             {
-                ParsedAbbreviations.TryAdd(unitText, parsed);
+                UnambiguousTexts.TryAdd(unitText, parsed);
             }
 
-            return resolver.TryResolve(unitText, readings, out unit);
+            return options.AmbiguousUnitResolver.TryResolve(unitText, readings, out unit);
+        }
+
+        /// <summary>
+        /// Determines whether the text itself, read from left to right as by <see cref="TryParseComposite"/>, is in a notation accepted by the
+        /// <paramref name="options"/>. Such a reading treats each solidus as dividing by the term following it, which is the
+        /// <see cref="ParsingOptions.DenominatorNotations.Solidus"/> notation, unless the denominator is a single term (e.g. "m/s²"), which is
+        /// accepted by each of the solidus notations. Reciprocal exponents (e.g. "s⁻¹") require the
+        /// <see cref="ParsingOptions.DenominatorNotations.Canonical"/> notation, and ASCII separators and exponents (e.g. "m.s^2") require
+        /// <see cref="ParsingOptions.AllowAsciiSubstitution"/>.
+        /// </summary>
+        private static bool AcceptsDirectReading(ReadOnlySpan<char> s, ParsingOptions options)
+        {
+            if (!options.AllowAsciiSubstitution && s.IndexOfAny(AsciiNotationCharacters) >= 0)
+            {
+                return false;
+            }
+
+            if ((s.Contains('⁻') || s.IndexOf("^-".AsSpan(), StringComparison.Ordinal) >= 0) && !options.Accepts(ParsingOptions.DenominatorNotations.Canonical))
+            {
+                return false;
+            }
+
+            var solidus = s.IndexOf('/');
+            if (solidus < 0)
+            {
+                return true;
+            }
+
+            if (s[(solidus + 1)..].IndexOfAny(DenominatorSeparators) < 0)
+            {
+                const ParsingOptions.DenominatorNotations solidusNotations = ParsingOptions.DenominatorNotations.Solidus |
+                    ParsingOptions.DenominatorNotations.GroupedDenominator |
+                    ParsingOptions.DenominatorNotations.UngroupedDenominator;
+                return (options.AcceptedDenominators & solidusNotations) != 0;
+            }
+
+            return options.Accepts(ParsingOptions.DenominatorNotations.Solidus);
         }
 
         /// <summary>
@@ -554,24 +605,41 @@ namespace Quantify.NET.Quantities.Units.Base
         /// Converts plain ASCII unit notation (e.g. "m/s^2", "m*s-2", "m.s-2", "1/s", "m2", "kg/(m.s^2)") to the canonical notation (e.g. "m·s⁻²").
         /// When <paramref name="groupDenominator"/> is set, all terms following a solidus are part of the denominator,
         /// e.g. "W/m.K" becomes "W·m⁻¹·K⁻¹" instead of "W·m⁻¹·K".
-        /// When <paramref name="allowAscii"/> is not set, the ASCII separators ('.' and '*') and exponents (e.g. "^2", "2" or "-1") are not accepted.
         /// Returns null if the input cannot be tokenized.
         /// </summary>
-        private static string? NormalizeAsciiNotation(string s, bool allowAscii, bool replaceAsciiMicro = false, bool groupDenominator = false)
+        private static string? NormalizeAsciiNotation(string s, ParsingOptions options, bool replaceAsciiMicro = false, bool groupDenominator = false)
         {
-            if (!allowAscii && s.AsSpan().IndexOfAny('.', '*') >= 0)
+            if (!options.AllowAsciiSubstitution && s.AsSpan().IndexOfAny('.', '*', '^') >= 0)
             {
                 return null;
             }
 
-            var input = ExpandParentheses(new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
+            bool allowGroupedDenominator = options.Accepts(ParsingOptions.DenominatorNotations.GroupedDenominator);
+            bool allowUngroupedDenominator = options.Accepts(ParsingOptions.DenominatorNotations.UngroupedDenominator);
+            bool allowCanonicalNotation = options.Accepts(ParsingOptions.DenominatorNotations.Canonical);
+            bool allowSolidus = options.Accepts(ParsingOptions.DenominatorNotations.Solidus);
+
+            var input = new string(s.Where(c => !char.IsWhiteSpace(c)).ToArray())
                 .Replace('*', UnitFormatter.Separator)
                 .Replace('.', UnitFormatter.Separator)
-                .Replace('×', UnitFormatter.Separator));
+                .Replace('×', UnitFormatter.Separator);
 
-            if (input is null)
+            if (allowGroupedDenominator)
             {
-                return null;
+                var (expandedInput, wasExpanded) = ExpandParentheses(input);
+                if (expandedInput is null)
+                {
+                    return null;
+                }
+
+                if (groupDenominator && !wasExpanded)
+                {
+                    // No parentheses were expanded, so the input does not have a grouped denominator, and the reading is not allowed
+                    return null;
+                }
+
+                input = expandedInput;
+                allowSolidus = allowSolidus || wasExpanded;
             }
 
             if (input.StartsWith("1/", StringComparison.Ordinal))
@@ -591,7 +659,7 @@ namespace Quantify.NET.Quantities.Units.Base
 
                 var power = 1;
                 var powerGroup = match.Groups["POWER"];
-                if (powerGroup.Success && !allowAscii && !IsSuperscript(powerGroup.ValueSpan))
+                if (powerGroup.Success && !options.AllowAsciiSubstitution && !IsSuperscript(powerGroup.ValueSpan))
                 {
                     return null;
                 }
@@ -601,13 +669,39 @@ namespace Quantify.NET.Quantities.Units.Base
                     return null;
                 }
 
+                if (power < 0 && !allowCanonicalNotation)
+                {
+                    return null;
+                }
+
                 if (match.Groups["OPERATOR"].Value == "/")
                 {
+                    bool allowGrouped = !inDenominator && allowGroupedDenominator;
+                    bool allowUngrouped = !inDenominator && allowUngroupedDenominator;
+
+                    if (!allowSolidus && !allowUngrouped && !allowGrouped)
+                    {
+                        return null;
+                    }
+
                     power *= -1;
                     inDenominator = true;
                 }
                 else if (groupDenominator && inDenominator)
                 {
+                    if (!allowGroupedDenominator)
+                    {
+                        return null;
+                    }
+
+                    power *= -1;
+                } else if (inDenominator)
+                {
+                    if (!allowUngroupedDenominator)
+                    {
+                        return null;
+                    }
+
                     power *= -1;
                 }
 
@@ -619,6 +713,11 @@ namespace Quantify.NET.Quantities.Units.Base
                 var unitText = match.Groups["UNIT"].Value;
                 if (replaceAsciiMicro && unitText.Length > 1 && unitText[0] == 'u')
                 {
+                    if (!options.AllowAsciiSubstitution)
+                    {
+                        return null;
+                    }
+
                     unitText = MetricUnitPrefix.Micro.SymbolPrefix + unitText[1..];
                 }
 
@@ -646,14 +745,15 @@ namespace Quantify.NET.Quantities.Units.Base
         /// over the group, e.g. "W/(m·K)" becomes "W/m/K" and "(kg·m)/s" becomes "kg·m/s".
         /// Returns null for unbalanced, nested, empty or exponentiated groups; other parentheses are left untouched.
         /// </summary>
-        private static string? ExpandParentheses(string input)
+        private static (string? Result, bool Expanded) ExpandParentheses(string input)
         {
             if (input.IndexOf('(') < 0)
             {
-                return input;
+                return (input, false);
             }
 
             var builder = new StringBuilder(input.Length);
+            var expanded = false;
             var i = 0;
             while (i < input.Length)
             {
@@ -663,14 +763,14 @@ namespace Quantify.NET.Quantities.Units.Base
                     var close = input.IndexOf(')', i + 1);
                     if (close < 0)
                     {
-                        return null;
+                        return (null, false);
                     }
 
                     var group = input[(i + 1)..close];
                     var next = close + 1;
                     if (group.Length == 0 || group.Contains('(') || (next < input.Length && input[next] is not ('/' or UnitFormatter.Separator)))
                     {
-                        return null;
+                        return (null, false);
                     }
 
                     if (i > 0 && input[i - 1] == '/')
@@ -685,6 +785,7 @@ namespace Quantify.NET.Quantities.Units.Base
                     }
 
                     builder.Append(group);
+                    expanded = true;
                     i = next;
                     continue;
                 }
@@ -693,7 +794,7 @@ namespace Quantify.NET.Quantities.Units.Base
                 i++;
             }
 
-            return builder.ToString();
+            return (builder.ToString(), expanded);
         }
 
         /// <summary>

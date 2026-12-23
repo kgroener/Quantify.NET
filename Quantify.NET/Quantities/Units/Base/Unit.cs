@@ -1465,7 +1465,7 @@ namespace Quantify.NET.Quantities.Units.Base
             return UnitParser<TUnit>.TryParseUnit(s.AsSpan(), formatProvider, options ?? ParsingOptions.Default, out unit);
         }
 
-        internal static bool TryParseCompositeComponent(ReadOnlySpan<char> s, IFormatProvider? formatProvider, [MaybeNullWhen(false)] out TUnit unit)
+        internal static bool TryParseCompositeComponent(ReadOnlySpan<char> s, IFormatProvider? formatProvider, ParsingOptions options, [MaybeNullWhen(false)] out TUnit unit)
         {
             s = s.Trim();
             if (s.IsEmpty)
@@ -1474,14 +1474,14 @@ namespace Quantify.NET.Quantities.Units.Base
                 return false;
             }
 
-            if (TUnit.TryParseDeclaredUnit(s, formatProvider, ParsingOptions.Default, out unit) ||
-                TUnit.TryParseCompositeUnit(s, formatProvider, out unit))
+            if (TUnit.TryParseDeclaredUnit(s, formatProvider, options, out unit) ||
+                TUnit.TryParseCompositeUnit(s, formatProvider, options, out unit))
             {
                 return true;
             }
 
             var culture = formatProvider as CultureInfo ?? CultureInfo.CurrentCulture;
-            return UnitParser<TUnit>.TryFindKnownUnit(s, culture.CompareInfo, ParsingOptions.Default.Mode, out unit);
+            return UnitParser<TUnit>.TryFindKnownUnit(s, culture.CompareInfo, options, out unit);
         }
 
         private static IEnumerable<TUnit> GetPrefixedUnits(TUnit quantityUnit)

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using NUnit.Framework;
+using Quantify.NET.Exceptions;
 using Quantify.NET.Parsing;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Base;
@@ -8,13 +9,14 @@ using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 using static Quantify.NET.Parsing.ParsingOptions;
 
 namespace Quantify.NET.Tests.Parsing
 {
     /// <summary>
     /// Tests for the <see cref="ParsingOptions.Mode"/>, <see cref="ParsingOptions.AllowAsciiSubstitution"/> and
-    /// <see cref="ParsingOptions.Notations"/> used when parsing units.
+    /// <see cref="ParsingOptions.AcceptedDenominators"/> used when parsing units.
     /// </summary>
     public class ParsingOptionsTests
     {
@@ -22,7 +24,7 @@ namespace Quantify.NET.Tests.Parsing
 
         private static readonly ParsingOptions NoAscii = Default with { AllowAsciiSubstitution = false };
 
-        private static ParsingOptions Notations(AcceptedNotations notations) => Default with { Notations = notations };
+        private static ParsingOptions Notations(DenominatorNotations notations) => Default with { AcceptedDenominators = notations };
 
         private static ThermalConductivityUnit WattPerMeterKelvin => ThermalConductivityUnit.SIBaseUnit;
 
@@ -118,42 +120,42 @@ namespace Quantify.NET.Tests.Parsing
             });
         }
 
-        [TestCase(AcceptedNotations.Canonical, true)]
-        [TestCase(AcceptedNotations.GroupedDenominator, false)]
-        [TestCase(AcceptedNotations.Solidus, false)]
-        [TestCase(AcceptedNotations.UngroupedDenominator, false)]
-        [TestCase(AcceptedNotations.All, true)]
-        public void Notations_Canonical(AcceptedNotations notations, bool expected)
+        [TestCase(DenominatorNotations.Canonical, true)]
+        [TestCase(DenominatorNotations.GroupedDenominator, false)]
+        [TestCase(DenominatorNotations.Solidus, false)]
+        [TestCase(DenominatorNotations.UngroupedDenominator, false)]
+        [TestCase(DenominatorNotations.All, true)]
+        public void Notations_Canonical(DenominatorNotations notations, bool expected)
         {
             AssertParses("W·m⁻¹·K⁻¹", notations, expected);
         }
 
-        [TestCase(AcceptedNotations.Canonical, false)]
-        [TestCase(AcceptedNotations.GroupedDenominator, true)]
-        [TestCase(AcceptedNotations.Solidus, false)]
-        [TestCase(AcceptedNotations.UngroupedDenominator, false)]
-        [TestCase(AcceptedNotations.All, true)]
-        public void Notations_GroupedDenominator(AcceptedNotations notations, bool expected)
+        [TestCase(DenominatorNotations.Canonical, false)]
+        [TestCase(DenominatorNotations.GroupedDenominator, true)]
+        [TestCase(DenominatorNotations.Solidus, false)]
+        [TestCase(DenominatorNotations.UngroupedDenominator, false)]
+        [TestCase(DenominatorNotations.All, true)]
+        public void Notations_GroupedDenominator(DenominatorNotations notations, bool expected)
         {
             AssertParses("W/(m·K)", notations, expected);
         }
 
-        [TestCase(AcceptedNotations.Canonical, false)]
-        [TestCase(AcceptedNotations.GroupedDenominator, false)]
-        [TestCase(AcceptedNotations.Solidus, true)]
-        [TestCase(AcceptedNotations.UngroupedDenominator, false)]
-        [TestCase(AcceptedNotations.All, true)]
-        public void Notations_Solidus(AcceptedNotations notations, bool expected)
+        [TestCase(DenominatorNotations.Canonical, false)]
+        [TestCase(DenominatorNotations.GroupedDenominator, false)]
+        [TestCase(DenominatorNotations.Solidus, true)]
+        [TestCase(DenominatorNotations.UngroupedDenominator, false)]
+        [TestCase(DenominatorNotations.All, true)]
+        public void Notations_Solidus(DenominatorNotations notations, bool expected)
         {
             AssertParses("W/m/K", notations, expected);
         }
 
-        [TestCase(AcceptedNotations.Canonical, false)]
-        [TestCase(AcceptedNotations.GroupedDenominator, false)]
-        [TestCase(AcceptedNotations.Solidus, false)]
-        [TestCase(AcceptedNotations.UngroupedDenominator, true)]
-        [TestCase(AcceptedNotations.All, true)]
-        public void Notations_UngroupedDenominator(AcceptedNotations notations, bool expected)
+        [TestCase(DenominatorNotations.Canonical, false)]
+        [TestCase(DenominatorNotations.GroupedDenominator, false)]
+        [TestCase(DenominatorNotations.Solidus, false)]
+        [TestCase(DenominatorNotations.UngroupedDenominator, true)]
+        [TestCase(DenominatorNotations.All, true)]
+        public void Notations_UngroupedDenominator(DenominatorNotations notations, bool expected)
         {
             AssertParses("W/m·K", notations, expected);
         }
@@ -164,30 +166,30 @@ namespace Quantify.NET.Tests.Parsing
             // W/K·m is W·m/K in the solidus notation, but W/(K·m) in the ungrouped denominator notation
             Assert.Multiple(() =>
             {
-                Assert.That(ThermalConductivityUnit.TryParse("W/K·m", Culture, Notations(AcceptedNotations.Solidus), out _), Is.False);
-                Assert.That(ThermalConductivityUnit.TryParse("W/K·m", Culture, Notations(AcceptedNotations.UngroupedDenominator), out var conductivity), Is.True);
+                Assert.That(ThermalConductivityUnit.TryParse("W/K·m", Culture, Notations(DenominatorNotations.Solidus), out _), Is.False);
+                Assert.That(ThermalConductivityUnit.TryParse("W/K·m", Culture, Notations(DenominatorNotations.UngroupedDenominator), out var conductivity), Is.True);
                 Assert.That(conductivity, Is.EqualTo(WattPerMeterKelvin));
             });
         }
 
-        [TestCase(AcceptedNotations.GroupedDenominator)]
-        [TestCase(AcceptedNotations.Solidus)]
-        [TestCase(AcceptedNotations.UngroupedDenominator)]
-        public void Notations_SingleTermDenominator_AcceptedBySolidusNotations(AcceptedNotations notations)
+        [TestCase(DenominatorNotations.GroupedDenominator)]
+        [TestCase(DenominatorNotations.Solidus)]
+        [TestCase(DenominatorNotations.UngroupedDenominator)]
+        public void Notations_SingleTermDenominator_AcceptedBySolidusNotations(DenominatorNotations notations)
         {
             Assert.Multiple(() =>
             {
                 Assert.That(AccelerationUnit.TryParse("m/s²", Culture, Notations(notations), out var unit), Is.True);
                 Assert.That(unit, Is.EqualTo(AccelerationUnit.SIBaseUnit));
-                Assert.That(AccelerationUnit.TryParse("m/s²", Culture, Notations(AcceptedNotations.Canonical), out _), Is.False);
+                Assert.That(AccelerationUnit.TryParse("m/s²", Culture, Notations(DenominatorNotations.Canonical), out _), Is.False);
             });
         }
 
-        [TestCase(AcceptedNotations.Canonical)]
-        [TestCase(AcceptedNotations.GroupedDenominator)]
-        [TestCase(AcceptedNotations.Solidus)]
-        [TestCase(AcceptedNotations.UngroupedDenominator)]
-        public void Notations_NoDenominator_AlwaysAccepted(AcceptedNotations notations)
+        [TestCase(DenominatorNotations.Canonical)]
+        [TestCase(DenominatorNotations.GroupedDenominator)]
+        [TestCase(DenominatorNotations.Solidus)]
+        [TestCase(DenominatorNotations.UngroupedDenominator)]
+        public void Notations_NoDenominator_AlwaysAccepted(DenominatorNotations notations)
         {
             var kilowattHour = EnergyUnit.CreateFrom(PowerUnit.Watt.GetPrefixedUnit(MetricUnitPrefix.Kilo), TimeUnit.Hour);
 
@@ -202,7 +204,7 @@ namespace Quantify.NET.Tests.Parsing
         [Test]
         public void Notations_AnyQuantity_IsApplied()
         {
-            var canonical = Notations(AcceptedNotations.Canonical);
+            var canonical = Notations(DenominatorNotations.Canonical);
 
             Assert.Multiple(() =>
             {
@@ -214,16 +216,71 @@ namespace Quantify.NET.Tests.Parsing
             });
         }
 
-        private static void AssertParses(string s, AcceptedNotations notations, bool expected)
+        // Each case uses a unit text that is not parsed elsewhere, so the first parse is not served from a cache
+        [TestCase("kW/cm/K", DenominatorNotations.GroupedDenominator)]
+        [TestCase("kW/dm/K", DenominatorNotations.UngroupedDenominator)]
+        [TestCase("kW/km/K", DenominatorNotations.Canonical | DenominatorNotations.GroupedDenominator)]
+        [TestCase("kW·dm⁻¹·K⁻¹", DenominatorNotations.Solidus | DenominatorNotations.GroupedDenominator | DenominatorNotations.UngroupedDenominator)]
+        [TestCase("kW/(cm·K)", DenominatorNotations.Solidus | DenominatorNotations.UngroupedDenominator)]
+        [TestCase("kW/cm·K", DenominatorNotations.Solidus | DenominatorNotations.GroupedDenominator)]
+        public void Notations_NotAccepted_IsRejectedBeforeAndAfterAcceptedParse(string s, DenominatorNotations notations)
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(ThermalConductivityUnit.TryParse(s, Culture, Notations(notations), out _), Is.False, "before");
+                Assert.That(ThermalConductivityUnit.TryParse(s, Culture, Default, out _), Is.True, "accepted");
+                Assert.That(ThermalConductivityUnit.TryParse(s, Culture, Notations(notations), out _), Is.False, "after");
+            });
+        }
+
+        [TestCase("dm/ms^2")]
+        [TestCase("dm.ms^-2")]
+        [TestCase("cm/us²")]
+        public void AllowAsciiSubstitution_Disabled_IsRejectedBeforeAndAfterAcceptedParse(string s)
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(AccelerationUnit.TryParse(s, Culture, NoAscii, out _), Is.False, "before");
+                Assert.That(AccelerationUnit.TryParse(s, Culture, Default, out _), Is.True, "accepted");
+                Assert.That(AccelerationUnit.TryParse(s, Culture, NoAscii, out _), Is.False, "after");
+            });
+        }
+
+        [Test]
+        public void AmbiguousCanonicalUnit_IsResolvedBeforeAndAfterDefaultParse()
+        {
+            // Mcal·h⁻¹·m⁻¹·°C⁻¹ reads as megacalorie per hour per meter per degree Celsius and as megacalorie per minute per hand per degree Celsius
+            const string s = "Mcal·h⁻¹·m⁻¹·°C⁻¹";
+            var preferMinute = Default with { AmbiguousUnitResolver = new PreferNameResolver("minute") };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(() => ThermalConductivityUnit.Parse(s, Culture, ParsingOptions.Strict), Throws.TypeOf<AmbiguousUnitException>(), "before");
+                Assert.That(ThermalConductivityUnit.Parse(s, Culture, Default).Name, Does.Contain("hour").And.Contain("meter"));
+                Assert.That(() => ThermalConductivityUnit.Parse(s, Culture, ParsingOptions.Strict), Throws.TypeOf<AmbiguousUnitException>(), "after");
+                Assert.That(ThermalConductivityUnit.Parse(s, Culture, preferMinute).Name, Does.Contain("minute").And.Contain("hand"));
+            });
+        }
+
+        private sealed class PreferNameResolver(string name) : AmbiguousUnitResolver
+        {
+            public override Preference GetPreferredUnit(string s, IUnit a, IUnit b) =>
+                b.Name.Contains(name, StringComparison.Ordinal) ? Preference.StopWith(b) : Preference.For(a ?? b);
+        }
+
+        private static void AssertParses(string s, DenominatorNotations notations, bool expected)
         {
             var parsed = ThermalConductivityUnit.TryParse(s, Culture, Notations(notations), out var unit);
+            var cachedParse = ThermalConductivityUnit.TryParse(s, Culture, Notations(notations), out var unit2);
 
             Assert.Multiple(() =>
             {
                 Assert.That(parsed, Is.EqualTo(expected), s);
+                Assert.That(cachedParse, Is.EqualTo(expected), s);
                 if (expected)
                 {
                     Assert.That(unit, Is.EqualTo(WattPerMeterKelvin), s);
+                    Assert.That(unit2, Is.EqualTo(WattPerMeterKelvin), s);
                 }
             });
         }

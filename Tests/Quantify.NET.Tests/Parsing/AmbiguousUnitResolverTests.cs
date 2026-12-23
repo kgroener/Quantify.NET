@@ -162,7 +162,7 @@ namespace Quantify.NET.Tests.Parsing
         [Test]
         public void ParsingOptions_With_DerivesOptions()
         {
-            var options = ParsingOptions.Default with { AmbiguousUnitResolver = AmbiguousUnitResolver.Strict, AllowAsciiSubstitution = false };
+            var options = ParsingOptions.Default with { AmbiguousUnitResolver = AmbiguousUnitResolver.Strict, AllowAsciiSubstitution = false, Mode = ParsingOptions.ParseMode.ByAbbreviation };
 
             Assert.Multiple(() =>
             {

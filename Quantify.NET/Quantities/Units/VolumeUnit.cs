@@ -9,6 +9,7 @@ using Quantify.NET.Quantities.Units.Base.Contracts;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using static Quantify.NET.Quantities.Units.LengthUnit;
 
@@ -648,9 +649,9 @@ namespace Quantify.NET.Quantities.Units
     public readonly struct NormalConditions : IUnitConditions<NormalConditions>
     {
         /// <inheritdoc/>
-        public static Temperature Temperature { get; } = 0d.DegreesCelsius;
+        public static Temperature<Rational128> Temperature { get; } = ((Rational128)0d).DegreesCelsius;
         /// <inheritdoc/>
-        public static Pressure Pressure { get; } = 1d.Atmosphere;
+        public static Pressure<Rational128> Pressure { get; } = ((Rational128)1d).Atmosphere;
         /// <inheritdoc/>
         public static string PostFix { get; } = "ₙ";
         /// <inheritdoc/>
@@ -665,9 +666,9 @@ namespace Quantify.NET.Quantities.Units
     public readonly struct StandardConditions : IUnitConditions<StandardConditions>
     {
         /// <inheritdoc/>
-        public static Temperature Temperature { get; } = 20d.DegreesCelsius;
+        public static Temperature<Rational128> Temperature { get; } =((Rational128)20d).DegreesCelsius;
         /// <inheritdoc/>
-        public static Pressure Pressure { get; } = 1d.Atmosphere;
+        public static Pressure<Rational128> Pressure { get; } = ((Rational128)1d).Atmosphere;
         /// <inheritdoc/>
         public static string PostFix { get; } = "ₛ";
         /// <inheritdoc/>
@@ -719,12 +720,24 @@ namespace Quantify.NET.Quantities.Units
         /// Gets the ratio of the volume of an (ideal) gas at <typeparamref name="TTo"/> to its volume at <typeparamref name="TFrom"/>,
         /// following from the ideal gas law: V₂ = V₁ · (p₁ / p₂) · (T₂ / T₁).
         /// </summary>
-        public static double GetVolumeRatio<TFrom, TTo>()
+        public static Rational128 GetVolumeRatio<TFrom, TTo>()
             where TFrom : IUnitConditions<TFrom>
             where TTo : IUnitConditions<TTo>
         {
             return TFrom.Pressure.ConvertToBaseUnit().Value / TTo.Pressure.ConvertToBaseUnit().Value
                 * TTo.Temperature.ConvertTo(TemperatureUnit.Kelvin).Value / TFrom.Temperature.ConvertTo(TemperatureUnit.Kelvin).Value;
+        }
+
+        /// <summary>
+        /// Gets the volume ratio using the requested numeric type. Rational types use a high-precision intermediate;
+        /// other types use the existing double-precision calculation.
+        /// </summary>
+        public static TValue GetVolumeRatio<TValue, TFrom, TTo>()
+            where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+            where TFrom : IUnitConditions<TFrom>
+            where TTo : IUnitConditions<TTo>
+        {
+            return TValue.CreateChecked(GetVolumeRatio<TFrom, TTo>());
         }
     }
 
@@ -737,12 +750,12 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The temperature condition associated with the unit condition.
         /// </summary>
-        static abstract Temperature Temperature { get; }
+        static abstract Temperature<Rational128> Temperature { get; }
 
         /// <summary>
         /// The pressure condition associated with the unit condition.
         /// </summary>
-        static abstract Pressure Pressure { get; }
+        static abstract Pressure<Rational128> Pressure { get; }
 
         /// <summary>
         /// The abbreviation postfix associated with the unit condition, used for distinguishing units under different conditions, e.g. ₙ.

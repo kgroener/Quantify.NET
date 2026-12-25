@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Exceptions;
+using Quantify.NET.Numerics;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Units;
@@ -545,6 +546,71 @@ namespace Quantify.NET.Tests.Quantities
             {
                 Assert.That(result.Value, Is.EqualTo(StandardPerNormal).Within(1e-9).Percent);
                 Assert.That(result.Unit.BaseForm, Is.SameAs(NormalVolumeFlowUnits.SLPM.BaseForm));
+            });
+        }
+
+        [Test]
+        public void VolumeFlowUnit_AtConditions_SupportsEveryRegisteredVolumeUnit()
+        {
+            foreach (var volumeUnit in VolumeUnit.RegisteredUnits)
+            {
+                var baseFlow = VolumeFlowUnit.CreateFrom(volumeUnit, TimeUnit.Second);
+                VolumeFlowUnit<NormalConditions> normal = null!;
+                VolumeFlowUnit<StandardConditions> standard = null!;
+
+                Assert.DoesNotThrow(() =>
+                {
+                    normal = baseFlow.Normal();
+                    standard = baseFlow.Standard();
+                }, volumeUnit.Abbreviation);
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(normal.BaseForm, Is.EqualTo(baseFlow), volumeUnit.Abbreviation);
+                    Assert.That(standard.BaseForm, Is.EqualTo(baseFlow), volumeUnit.Abbreviation);
+                    Assert.That(normal.TryGetComponents(out _, out _), Is.True, volumeUnit.Abbreviation);
+                    Assert.That(standard.TryGetComponents(out _, out _), Is.True, volumeUnit.Abbreviation);
+                });
+            }
+        }
+
+        [Test]
+        public void ConditionConversions_SupportVolumeUnitsWithSpaces()
+        {
+            var volume = new NormalVolume(2, VolumeUnit.USCustomary.LiquidGallon.Normal());
+            var flow = volume / new Time(2, TimeUnit.Hour);
+            var expectedFlowUnit = VolumeFlowUnit.CreateFrom(VolumeUnit.USCustomary.LiquidGallon, TimeUnit.Hour).Normal();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(flow.Value, Is.EqualTo(1));
+                Assert.That(flow.Unit.BaseForm, Is.EqualTo(expectedFlowUnit.BaseForm));
+            });
+
+            var standard = (StandardVolumeFlow)flow;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(standard.Value, Is.EqualTo(StandardPerNormal).Within(1e-9).Percent);
+                Assert.That(standard.Unit.BaseForm, Is.EqualTo(expectedFlowUnit.BaseForm));
+            });
+        }
+
+        [Test]
+        public void GenericConditionConversions_PreserveRationalPrecision()
+        {
+            var expected = new Rational128(5863, 5463);
+            var volume = NormalVolume<Rational128>.Of(Rational128.One, VolumeUnit<NormalConditions>.SIBaseUnit);
+            var standardVolume = (StandardVolume<Rational128>)volume;
+            var flow = VolumeFlow<Rational128, NormalConditions>.Of(Rational128.One, VolumeFlowUnit<NormalConditions>.SIBaseUnit);
+            var standardFlow = (StandardVolumeFlow<Rational128>)flow;
+            var roundTrip = (NormalVolume<Rational128>)standardVolume;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(standardVolume.Value, Is.EqualTo(expected));
+                Assert.That(standardFlow.Value, Is.EqualTo(expected));
+                Assert.That(roundTrip.Value, Is.EqualTo(Rational128.One));
             });
         }
     }

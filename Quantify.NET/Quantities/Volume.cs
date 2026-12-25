@@ -137,7 +137,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator StandardVolume(NormalVolume volume)
         {
-            return StandardVolume.Of(volume.Value * UnitConditions.GetVolumeRatio<NormalConditions, StandardConditions>(), volume.Unit.BaseForm.Standard());
+            return StandardVolume.Of(volume.Value * UnitConditions.GetVolumeRatio<double, NormalConditions, StandardConditions>(), volume.Unit.BaseForm.Standard());
         }
     }
 
@@ -174,7 +174,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator StandardVolume<TValue>(NormalVolume<TValue> volume)
         {
-            return StandardVolume<TValue>.Of(volume.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<NormalConditions, StandardConditions>()), volume.Unit.BaseForm.Standard());
+            return StandardVolume<TValue>.Of(volume.Value * UnitConditions.GetVolumeRatio<TValue, NormalConditions, StandardConditions>(), volume.Unit.BaseForm.Standard());
         }
     }
 
@@ -212,7 +212,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator NormalVolume(StandardVolume volume)
         {
-            return NormalVolume.Of(volume.Value * UnitConditions.GetVolumeRatio<StandardConditions, NormalConditions>(), volume.Unit.BaseForm.Normal());
+            return NormalVolume.Of(volume.Value * UnitConditions.GetVolumeRatio<double, StandardConditions, NormalConditions>(), volume.Unit.BaseForm.Normal());
         }
     }
 
@@ -250,7 +250,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator NormalVolume<TValue>(StandardVolume<TValue> volume)
         {
-            return NormalVolume<TValue>.Of(volume.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<StandardConditions, NormalConditions>()), volume.Unit.BaseForm.Normal());
+            return NormalVolume<TValue>.Of(volume.Value * UnitConditions.GetVolumeRatio<TValue, StandardConditions, NormalConditions>(), volume.Unit.BaseForm.Normal());
         }
     }
 }

@@ -199,7 +199,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator StandardVolumeFlow(NormalVolumeFlow volumeFlow)
         {
-            return StandardVolumeFlow.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<NormalConditions, StandardConditions>(), volumeFlow.Unit.BaseForm.Standard());
+            return StandardVolumeFlow.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<double, NormalConditions, StandardConditions>(), volumeFlow.Unit.BaseForm.Standard());
         }
     }
 
@@ -241,7 +241,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator StandardVolumeFlow<TValue>(NormalVolumeFlow<TValue> volumeFlow)
         {
-            return StandardVolumeFlow<TValue>.Of(volumeFlow.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<NormalConditions, StandardConditions>()), volumeFlow.Unit.BaseForm.Standard());
+            return StandardVolumeFlow<TValue>.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<TValue, NormalConditions, StandardConditions>(), volumeFlow.Unit.BaseForm.Standard());
         }
     }
 
@@ -283,7 +283,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator NormalVolumeFlow(StandardVolumeFlow volumeFlow)
         {
-            return NormalVolumeFlow.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<StandardConditions, NormalConditions>(), volumeFlow.Unit.BaseForm.Normal());
+            return NormalVolumeFlow.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<double, StandardConditions, NormalConditions>(), volumeFlow.Unit.BaseForm.Normal());
         }
     }
 
@@ -325,7 +325,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator NormalVolumeFlow<TValue>(StandardVolumeFlow<TValue> volumeFlow)
         {
-            return NormalVolumeFlow<TValue>.Of(volumeFlow.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<StandardConditions, NormalConditions>()), volumeFlow.Unit.BaseForm.Normal());
+            return NormalVolumeFlow<TValue>.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<TValue, StandardConditions, NormalConditions>(), volumeFlow.Unit.BaseForm.Normal());
         }
     }
 
@@ -342,7 +342,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator NormalVolumeFlow<TValue>(VolumeFlow<TValue, TConditions> volumeFlow)
         {
-            return NormalVolumeFlow<TValue>.Of(volumeFlow.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<TConditions, NormalConditions>()), volumeFlow.Unit.BaseForm.Normal());
+            return NormalVolumeFlow<TValue>.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<TValue, TConditions, NormalConditions>(), volumeFlow.Unit.BaseForm.Normal());
         }
 
         /// <summary>
@@ -350,7 +350,7 @@ namespace Quantify.NET.Quantities
         /// </summary>
         public static explicit operator StandardVolumeFlow<TValue>(VolumeFlow<TValue, TConditions> volumeFlow)
         {
-            return StandardVolumeFlow<TValue>.Of(volumeFlow.Value * TValue.CreateChecked(UnitConditions.GetVolumeRatio<TConditions, StandardConditions>()), volumeFlow.Unit.BaseForm.Standard());
+            return StandardVolumeFlow<TValue>.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<TValue, TConditions, StandardConditions>(), volumeFlow.Unit.BaseForm.Standard());
         }
     }
 }

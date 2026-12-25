@@ -434,7 +434,50 @@ namespace Quantify.NET.Quantities.Units
                 return true;
             }
 
+            return TryGetComponentsFromAbbreviation(baseForm, out volumeUnit, out timeUnit);
+        }
+
+        // The component regex does not support every declared abbreviation (for example, US gal (liquid)).
+        // Use the same component parsers as the generated composite parser as a fallback, and verify the conversion
+        // before accepting the components so an ambiguous interpretation cannot change the unit's value.
+        private static bool TryGetComponentsFromAbbreviation(VolumeFlowUnit baseForm, [NotNullWhen(true)] out VolumeUnit? volumeUnit, [NotNullWhen(true)] out TimeUnit? timeUnit)
+        {
             volumeUnit = null;
+            timeUnit = null;
+
+            var parts = baseForm.Abbreviation.Split(Constants.CompositionCharacters, StringSplitOptions.None);
+            if (parts.Length != 2)
+            {
+                return false;
+            }
+
+            var volumeText = parts[0].AsSpan();
+            var timeText = parts[1].AsSpan();
+
+            if ((VolumeUnit.TryParseCompositeComponent(volumeText.TrimEnd(Constants.PowerCharacters.AsSpan()), CultureInfo.InvariantCulture, out volumeUnit) ||
+                 VolumeUnit.TryParseCompositeComponent(volumeText, CultureInfo.InvariantCulture, out volumeUnit)) &&
+                (TimeUnit.TryParseCompositeComponent(timeText.TrimEnd(Constants.PowerCharacters.AsSpan()), CultureInfo.InvariantCulture, out timeUnit) ||
+                 TimeUnit.TryParseCompositeComponent(timeText, CultureInfo.InvariantCulture, out timeUnit)) &&
+                ArithmeticHelper.HasSameConversion(baseForm, VolumeFlowUnit.CreateFrom(volumeUnit, timeUnit)))
+            {
+                return true;
+            }
+
+            volumeUnit = null;
+            timeUnit = null;
+
+            if ((LengthUnit.TryParseCompositeComponent(volumeText.TrimEnd(Constants.PowerCharacters.AsSpan()), CultureInfo.InvariantCulture, out var lengthUnit) ||
+                 LengthUnit.TryParseCompositeComponent(volumeText, CultureInfo.InvariantCulture, out lengthUnit)) &&
+                (TimeUnit.TryParseCompositeComponent(timeText.TrimEnd(Constants.PowerCharacters.AsSpan()), CultureInfo.InvariantCulture, out timeUnit) ||
+                 TimeUnit.TryParseCompositeComponent(timeText, CultureInfo.InvariantCulture, out timeUnit)) &&
+                ArithmeticHelper.HasSameConversion(baseForm, VolumeFlowUnit.CreateFrom(lengthUnit, timeUnit)))
+            {
+                volumeUnit = VolumeUnit.CreateFrom(lengthUnit);
+                return true;
+            }
+
+            volumeUnit = null;
+            timeUnit = null;
             return false;
         }
 

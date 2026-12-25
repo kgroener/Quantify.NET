@@ -94,14 +94,14 @@ namespace Quantify.NET.Parsing
         internal static AmbiguousUnitException CreateException(string s, IReadOnlyList<IUnit> candidates)
         {
             var descriptions = candidates.Select(c => $"{c.Name} ({c.GetType().Name})");
-            return new AmbiguousUnitException($"The unit '{s}' is ambiguous, it can be any of the following: {string.Join(", ", descriptions)}", candidates);
+            return new AmbiguousUnitException($"The unit '{s}' is ambiguous, it can be any of the following: {string.Join(", ", descriptions)}", candidates, s);
         }
 
         internal static AmbiguousUnitException CreateException(string s, IUnit a, IUnit b)
         {
             var descriptionA = $"{a.Name} ({a.GetType().Name})";
             var descriptionB = $"{b.Name} ({b.GetType().Name})";
-            return new AmbiguousUnitException($"The unit '{s}' is ambiguous between {descriptionA} and {descriptionB}", new[] { a, b });
+            return new AmbiguousUnitException($"The unit '{s}' is ambiguous between {descriptionA} and {descriptionB}", new[] { a, b }, s);
         }
 
         /// <summary>
@@ -112,24 +112,34 @@ namespace Quantify.NET.Parsing
             where TUnit : class, IUnit
         {
             Preference? preference = null;
+            List<IUnit> evaluated = new();
+            List<IUnit>? unresolved = null;
             foreach (var candidate in candidates)
             {
+                if (unresolved is not null)
+                {
+                    unresolved.Add(candidate);
+                    continue;
+                }
+
+                evaluated.Add(candidate);
                 IUnit? previous = preference?.Unit;
                 preference = GetPreferredUnit(s, previous, candidate);
                 if (preference is { Continue: false })
                 {
                     if (preference.Value.Unit is null)
                     {
-                        if (previous is null)
-                        {
-                            throw new AmbiguousUnitException($"The unit '{s}' is ambiguous. {candidate.Name} ({candidate.GetType().Name}) was not accepted.");
-                        }
-
-                        throw CreateException(s, previous, candidate);
+                        unresolved = evaluated;
+                        continue;
                     }
 
                     break;
                 }
+            }
+
+            if (unresolved is not null)
+            {
+                throw CreateException(s, unresolved);
             }
 
             unit = preference?.Unit as TUnit;

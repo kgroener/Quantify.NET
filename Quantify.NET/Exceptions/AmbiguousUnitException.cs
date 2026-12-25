@@ -22,14 +22,21 @@ namespace Quantify.NET.Exceptions
         /// </summary>
         /// <param name="message">The error message.</param>
         /// <param name="candidates">The units that match the ambiguous unit text.</param>
-        public AmbiguousUnitException(string message, IReadOnlyList<IUnit> candidates) : base(message)
+        public AmbiguousUnitException(string message, IReadOnlyList<IUnit> candidates) : this(message, candidates, null)
+        {
+        }
+
+        internal AmbiguousUnitException(string message, IReadOnlyList<IUnit> candidates, string? unitText) : base(message)
         {
             Candidates = candidates;
+            UnitText = unitText;
         }
 
         /// <summary>
         /// The units that match the ambiguous unit text, in order of preference. Empty when not known.
         /// </summary>
         public IReadOnlyList<IUnit> Candidates { get; } = [];
+
+        internal string? UnitText { get; }
     }
 }

@@ -1,15 +1,15 @@
-using System;
-using System.Globalization;
 using NUnit.Framework;
 using Quantify.NET.Exceptions;
 using Quantify.NET.Parsing;
-using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Contracts;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 using static Quantify.NET.Parsing.ParsingOptions;
 
 namespace Quantify.NET.Tests.Parsing
@@ -283,6 +283,164 @@ namespace Quantify.NET.Tests.Parsing
                     Assert.That(unit2, Is.EqualTo(WattPerMeterKelvin), s);
                 }
             });
+        }
+
+        private static ParsingOptions SolidusOnly => ParsingOptions.Default with
+        {
+            AcceptedDenominators = ParsingOptions.DenominatorNotations.Solidus
+        };
+
+        private static ParsingOptions GroupedOnly => ParsingOptions.Default with
+        {
+            AcceptedDenominators = ParsingOptions.DenominatorNotations.GroupedDenominator
+        };
+
+        [TestCase("1/s·m")]
+        [TestCase("1/s.m")]
+        public void LeadingOneSolidusProduct_PreservesVelocityReading(string text)
+        {
+            Assert.That(VelocityUnit.TryParse(text, Culture, SolidusOnly, out var unit), Is.True);
+            Assert.That(unit, Is.EqualTo(VelocityUnit.SIBaseUnit));
+        }
+
+        [Test]
+        public void LeadingOneSolidusProduct_PreservesMassFlowReading()
+        {
+            var expected = MassFlowUnit.CreateFrom(MassUnit.SIBaseUnit, TimeUnit.Second);
+
+            Assert.That(MassFlowUnit.TryParse("1/s·kg", Culture, SolidusOnly, out var unit), Is.True);
+            Assert.That(unit, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void GeneratedCompositeCollision_StrictResolverThrows()
+        {
+            Assert.Throws<AmbiguousUnitException>(() => EnergyUnit.Parse("hp·h", Culture, ParsingOptions.Strict));
+        }
+
+        [Test]
+        public void GeneratedCompositeCollision_CustomResolverIsInvoked()
+        {
+            var resolver = new RecordingResolver();
+            var options = ParsingOptions.Default with { AmbiguousUnitResolver = resolver };
+
+            _ = EnergyUnit.Parse("hp·h", Culture, options);
+
+            Assert.That(resolver.Inputs, Is.Not.Empty);
+        }
+
+        [Test]
+        public void LegacyTryParseFalse_UsesFirstMatch()
+        {
+            _ = Unit.TryParse("ft", Culture, false, out var legacyUnit);
+            _ = Unit.TryParse("ft", Culture, ParsingOptions.FirstMatch, out var firstUnit);
+            _ = Quantity.TryParse("1 ft", Culture, false, out var legacyQuantity);
+            _ = Quantity.TryParse("1 ft", Culture, ParsingOptions.FirstMatch, out var firstQuantity);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(firstUnit, Is.SameAs(LengthUnit.Foot));
+                Assert.That(legacyUnit, Is.SameAs(firstUnit));
+                Assert.That(((IQuantityWithUnit<double>)firstQuantity).Unit, Is.SameAs(LengthUnit.Foot));
+                Assert.That(((IQuantityWithUnit<double>)legacyQuantity).Unit,
+                    Is.SameAs(((IQuantityWithUnit<double>)firstQuantity).Unit));
+            });
+        }
+
+        [Test]
+        public void GroupedDenominator_DoesNotEnableUngroupedSolidusNotation()
+        {
+            Assert.That(ThermalConductivityUnit.TryParse("(W)/m/K", Culture, GroupedOnly, out _), Is.False);
+        }
+
+        [Test]
+        public void UnambiguousTextCache_DoesNotBypassResolverOnSubsequentCalls()
+        {
+            var id = Guid.NewGuid().ToString("N");
+            var custom = LengthUnit.CreateCustomUnit($"reg{id}", $"regression {id}", 2);
+            var text = $"{custom.Abbreviation}·h⁻¹";
+            var options = ParsingOptions.Default with { AmbiguousUnitResolver = new RejectingResolver() };
+
+            Assert.Throws<AmbiguousUnitException>(() => VelocityUnit.TryParse(text, Culture, options, out _));
+            Assert.Throws<AmbiguousUnitException>(() => VelocityUnit.TryParse(text, Culture, options, out _));
+        }
+
+        [Test]
+        public void StrictResolver_ExceptionIncludesAllCandidates()
+        {
+            var options = ParsingOptions.Default with { AmbiguousUnitResolver = AmbiguousUnitResolver.Strict };
+            var exception = Assert.Throws<AmbiguousUnitException>(() => Unit.TryParse("cs", Culture, options, out _));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(exception!.Candidates, Does.Contain(TimeUnit.Centi.Second));
+                Assert.That(exception.Candidates, Does.Contain(HalfLifeUnit.Centi.Second));
+                Assert.That(exception.Candidates, Does.Contain(VolumeUnit.Cup.Standard()));
+            });
+        }
+
+        [Test]
+        public void RejectingFirstCandidate_UnitExceptionIncludesCandidate()
+        {
+            var options = ParsingOptions.Default with { AmbiguousUnitResolver = new RejectingResolver() };
+
+            var exception = Assert.Throws<AmbiguousUnitException>(() => Unit.TryParse("kg", Culture, options, out _));
+
+            Assert.That(exception!.Candidates, Does.Contain(MassUnit.SIBaseUnit));
+        }
+
+        [Test]
+        public void RejectingFirstCandidate_QuantityThrowsAmbiguousUnitException()
+        {
+            var options = ParsingOptions.Default with { AmbiguousUnitResolver = new RejectingResolver() };
+
+            Assert.Multiple(() =>
+            {
+                Assert.Throws<AmbiguousUnitException>(() => Quantity.TryParse("1 kg", Culture, options, out _));
+                Assert.Throws<AmbiguousUnitException>(() => Quantity.Parse("1 kg", Culture, options));
+            });
+        }
+
+        [Test]
+        public void QuantityResolver_ReceivesUnitText()
+        {
+            var resolver = new RecordingResolver();
+            var options = ParsingOptions.Default with { AmbiguousUnitResolver = resolver };
+
+            _ = Quantity.Parse("1 cs", Culture, options);
+
+            Assert.That(resolver.Inputs, Is.Not.Empty);
+            foreach (var input in resolver.Inputs)
+            {
+                Assert.That(input, Is.EqualTo("cs"));
+            }
+        }
+
+        [TestCase("J")]
+        [TestCase("s")]
+        [TestCase("kg·m·s⁻²")]
+        public void PreferMetricEquallyMetric_MatchesFirstMatch(string text)
+        {
+            var expected = Unit.Parse(text, Culture, ParsingOptions.FirstMatch);
+            var actual = Unit.Parse(text, Culture, ParsingOptions.PreferMetric);
+
+            Assert.That(actual, Is.SameAs(expected));
+        }
+
+        private sealed class RejectingResolver : AmbiguousUnitResolver
+        {
+            public override Preference GetPreferredUnit(string s, IUnit? a, IUnit b) => Preference.None;
+        }
+
+        private sealed class RecordingResolver : AmbiguousUnitResolver
+        {
+            public List<string> Inputs { get; } = [];
+
+            public override Preference GetPreferredUnit(string s, IUnit? a, IUnit b)
+            {
+                Inputs.Add(s);
+                return Preference.For(a ?? b);
+            }
         }
     }
 }

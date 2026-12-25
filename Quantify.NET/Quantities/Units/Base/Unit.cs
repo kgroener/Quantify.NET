@@ -50,7 +50,7 @@ namespace Quantify.NET.Quantities.Units.Base
         [Obsolete("Use the overload with ParsingOptions instead, e.g. ParsingOptions.Strict to throw when the unit is ambiguous.")]
         public static bool TryParse(string s, IFormatProvider? provider, bool throwWhenAmbiguous, [NotNullWhen(true)] out IUnit? unit)
         {
-            return TryParse(s, provider, throwWhenAmbiguous ? ParsingOptions.Strict : ParsingOptions.Default, out unit);
+            return TryParse(s, provider, throwWhenAmbiguous ? ParsingOptions.Strict : ParsingOptions.FirstMatch, out unit);
         }
 
         /// <summary>
@@ -114,39 +114,62 @@ namespace Quantify.NET.Quantities.Units.Base
         private static bool TryParseAny(string s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out IUnit? unit, out IReadOnlyList<IUnit>? unresolved)
         {
             unresolved = null;
+            unit = null;
             if (string.IsNullOrWhiteSpace(s))
             {
-                unit = null;
                 return false;
             }
 
             options ??= ParsingOptions.Default;
             var resolver = options.AmbiguousUnitResolver;
+            var unitText = s.Trim();
 
             AmbiguousUnitResolver.Preference? preference = null;
+            List<IUnit> evaluated = new();
+            List<IUnit>? unresolvedCandidates = null;
 
             // Shares the failed sub-parses (e.g. of a length unit) between the quantities that are tried
             using var scope = UnitParseScope.Enter();
             foreach (var quantity in QuantityList.GetQuantities().OrderBy(q => q.GetDimensions()).ThenByDescending(q => q.ParsePriority))
             {
-                if (quantity.TryParseUnit(s, provider, options, out var match))
+                try
                 {
-                    IUnit? previous = preference?.Unit;
-                    preference = resolver.GetPreferredUnit(s.Trim(), previous, match);
-
-                    if (preference is { Continue: false })
+                    if (quantity.TryParseUnit(s, provider, options, out var match))
                     {
-                        if (preference.Value.Unit is null)
+                        if (unresolvedCandidates is not null)
                         {
-                            unresolved = previous is not null ? [previous, match] : [];
-                            unit = null;
-                            return false;
+                            unresolvedCandidates.Add(match);
+                            continue;
                         }
 
-                        unit = preference.Value.Unit;
-                        return unit is not null;
+                        evaluated.Add(match);
+                        IUnit? previous = preference?.Unit;
+                        preference = resolver.GetPreferredUnit(unitText, previous, match);
+
+                        if (preference is { Continue: false })
+                        {
+                            if (preference.Value.Unit is null)
+                            {
+                                unresolvedCandidates = evaluated;
+                                continue;
+                            }
+
+                            unit = preference.Value.Unit;
+                            return unit is not null;
+                        }
                     }
                 }
+                catch (AmbiguousUnitException ex) when (ex.UnitText == unitText)
+                {
+                    unresolvedCandidates ??= evaluated;
+                    unresolvedCandidates.AddRange(ex.Candidates);
+                }
+            }
+
+            if (unresolvedCandidates is not null)
+            {
+                unresolved = unresolvedCandidates;
+                return false;
             }
 
             unit = preference?.Unit;

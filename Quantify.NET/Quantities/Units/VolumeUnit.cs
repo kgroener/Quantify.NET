@@ -32,7 +32,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The cubic centimeter unit
         /// </summary>
-        public static VolumeUnit CubicCentimeter { get; } = new VolumeUnit("cc", "cubic centimeter", new Rational128(1, 1000000), true);
+        public static VolumeUnit CubicCentimeter { get; } = new VolumeUnit("cc", "cubic centimeter", new Rational128(1, 1000000), false);
 
         /// <summary>
         /// The metric cup

@@ -2,6 +2,7 @@
 using Quantify.NET.Extensions.Builders;
 using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
+using Quantify.NET.Parsing;
 using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
@@ -31,7 +32,7 @@ namespace Quantify.NET.Quantities.Units
         /// <summary>
         /// The cubic centimeter unit
         /// </summary>
-        public static VolumeUnit CubicCentimeter { get; } = new VolumeUnit("cc", "cubic centimeter", new Rational128(1, 1000000), true);
+        public static VolumeUnit CubicCentimeter { get; } = new VolumeUnit("cc", "cubic centimeter", new Rational128(1, 1000000), false);
 
         /// <summary>
         /// The metric cup
@@ -527,15 +528,23 @@ namespace Quantify.NET.Quantities.Units
 
         string IUnitAtConditions.AsciiPostFix => TConditions.AsciiPostFix;
 
-        static bool IUnitMetadata<VolumeUnit<TConditions>>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeUnit<TConditions> result)
+        static bool IUnitMetadata<VolumeUnit<TConditions>>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out VolumeUnit<TConditions> result)
         {
-            return TryParseWithPostFix(s, provider, out result);
+            // The units at conditions are abbreviations with a postfix; they have no name of their own to parse.
+            if (options.Mode == ParsingOptions.ParseMode.ByName)
+            {
+                result = null;
+                return false;
+            }
+
+            return TryParseWithPostFix(s, provider, options, out result);
         }
 
         /// <summary>
         /// Parses a volume abbreviation followed by the given postfix, e.g. m^3ₙ, ln or µls.
+        /// The ASCII postfix is only accepted when <see cref="ParsingOptions.AllowAsciiSubstitution"/> is set.
         /// </summary>
-        private static bool TryParseWithPostFix(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out VolumeUnit<TConditions> result)
+        private static bool TryParseWithPostFix(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out VolumeUnit<TConditions> result)
         {
             result = null;
 
@@ -548,7 +557,7 @@ namespace Quantify.NET.Quantities.Units
             if (!s.EndsWith(postfix, StringComparison.Ordinal))
             {
                 postfix = TConditions.AsciiPostFix;
-                if (!s.EndsWith(postfix, StringComparison.Ordinal))
+                if (!options.AllowAsciiSubstitution || !s.EndsWith(postfix, StringComparison.Ordinal))
                 {
                     return false;
                 }
@@ -556,7 +565,7 @@ namespace Quantify.NET.Quantities.Units
 
             var baseText = s[..^postfix.Length];
             if (baseText.IsEmpty || char.IsWhiteSpace(baseText[^1]) ||
-                !VolumeUnit.TryParse(baseText, provider, out var baseForm) ||
+                !VolumeUnit.TryParse(baseText, provider, options, out var baseForm) ||
                 !UnitConditions.IsAbbreviation(baseText, baseForm))
             {
                 return false;
@@ -767,8 +776,9 @@ namespace Quantify.NET.Quantities.Units
         /// </summary>
         /// <remarks>
         /// A unit written with the ASCII postfix can clash with a unit of another quantity (e.g. cs is both the standard cup and the centisecond).
-        /// Parsing it as a unit of the specific type (e.g. <see cref="VolumeUnit{TConditions}"/>) is unambiguous,
-        /// whereas parsing it as a unit of any quantity (e.g. <see cref="Base.Unit.TryParse(string, IFormatProvider?, out IUnit?)"/>) throws an <see cref="Exceptions.AmbiguousUnitException"/>.
+        /// Parsing it as a unit of the specific type (e.g. <see cref="VolumeUnit{TConditions}"/>) is unambiguous, whereas parsing it as a unit of any quantity
+        /// (e.g. <see cref="Base.Unit.TryParse(string, IFormatProvider?, Parsing.ParsingOptions?, out IUnit?)"/>) is resolved by the
+        /// <see cref="Parsing.ParsingOptions.AmbiguousUnitResolver"/>, e.g. <see cref="Parsing.AmbiguousUnitResolver.Strict"/> throws an <see cref="Exceptions.AmbiguousUnitException"/>.
         /// </remarks>
         static abstract string AsciiPostFix { get; }
 

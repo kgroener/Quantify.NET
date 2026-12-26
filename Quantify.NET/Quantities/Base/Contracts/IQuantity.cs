@@ -108,21 +108,40 @@ namespace Quantify.NET.Quantities.Base.Contracts
     }
 
     /// <summary>
+    /// Represents a quantity with a value and a unit
+    /// </summary>
+    /// <typeparam name="TValue"></typeparam>
+    public interface IQuantityWithUnit<out TValue>
+        where TValue : struct, IFloatingPoint<TValue>
+    {
+        /// <summary>
+        /// The value of the quantity
+        /// </summary>
+        TValue Value { get; }
+
+        /// <summary>
+        /// The unit of the quantity
+        /// </summary>
+        IUnit Unit { get; }
+    }
+
+    /// <summary>
     ///  Represents a quantity with a value and a unit
     /// </summary>
     /// <typeparam name="TValue"></typeparam>
-    public interface IQuantity<out TValue> : IQuantity
+    public interface IQuantity<out TValue> : IQuantity, IQuantityWithUnit<TValue>
         where TValue : struct, IFloatingPoint<TValue>
     {
         /// <summary>
         ///     The value of the quantity
         /// </summary>
-        TValue Value { get; }
+        new TValue Value { get; }
 
         /// <summary>
         ///     The unit of the quantity
         /// </summary>
-        string Unit { get; }
+        [Obsolete("Use the IUnit property on IQuantityWithUnit<TValue> or TUnit typed Unit property instead.")]
+        new string Unit { get; }
 
         /// <summary>
         /// Converts this quantity to the specified unit.

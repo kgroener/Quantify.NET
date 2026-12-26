@@ -53,6 +53,10 @@ namespace #{NAMESPACE}#
         /// <inheritdoc />
         string IQuantity<#{QUANTITY_VALUE}#>.Unit => Unit.Abbreviation;
 
+        #{QUANTITY_VALUE}# IQuantityWithUnit<#{QUANTITY_VALUE}#>.Value => Value;
+        /// <inheritdoc />
+        IUnit IQuantityWithUnit<#{QUANTITY_VALUE}#>.Unit => Unit;
+
         /// <inheritdoc />
         public static #{QUANTITY_TYPE}# Of(#{QUANTITY_VALUE}# value, #{QUANTITY_UNIT}# unit)
         {
@@ -416,6 +420,7 @@ using Quantify.NET.Quantities.Units.Base;
 using Quantify.NET.Quantities.Units;
 using Quantify.NET.Quantities.Base;
 using Quantify.NET.Numerics;
+using Quantify.NET.Parsing;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -470,9 +475,11 @@ namespace #{NAMESPACE}#
                 #{UNITS}#]; 
         }
 
-        static bool IUnitMetadata<#{UNIT_NAME}#>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out #{UNIT_NAME}# result)
+        static bool IUnitMetadata<#{UNIT_NAME}#>.TryParseDeclaredUnit(ReadOnlySpan<char> s, IFormatProvider? provider, global::Quantify.NET.Parsing.ParsingOptions options, [MaybeNullWhen(false)] out #{UNIT_NAME}# result)
         {
             var compareInfo = (provider as CultureInfo ?? CultureInfo.CurrentCulture).CompareInfo;
+            var matchAbbreviation = options.Accepts(global::Quantify.NET.Parsing.ParsingOptions.ParseMode.ByAbbreviation);
+            var matchName = options.Accepts(global::Quantify.NET.Parsing.ParsingOptions.ParseMode.ByName);
             #{DECLARED_UNIT_PARSER}#
             result = null;
             return false;
@@ -1269,12 +1276,19 @@ namespace #{NAMESPACE}#
 
             var compositionGroups = unit.Compositions.Where(c => !c.Contains("None")).GroupBy(c => c.Length).ToArray();
 
-            compositeUnitParser.AppendLine($"static bool IUnitMetadata<{unit.Name}>.TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out {unit.Name} result)").Append("        ");
+            compositeUnitParser.AppendLine($"static bool IUnitMetadata<{unit.Name}>.TryParseCompositeUnit(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions options, [MaybeNullWhen(false)] out {unit.Name} result)").Append("        ");
             compositeUnitParser.AppendLine("{").Append("            ");
             if (compositionGroups.Length > 0)
             {
+                compositeUnitParser.AppendLine("if (!options.Accepts(ParsingOptions.DenominatorNotations.Canonical))").Append("            ");
+                compositeUnitParser.AppendLine("{").Append("            ");
+                compositeUnitParser.AppendLine("    result = null;").Append("            ");
+                compositeUnitParser.AppendLine("    return false;").Append("            ");
+                compositeUnitParser.AppendLine("}").Append("            ");
+                compositeUnitParser.AppendLine().Append("            ");
                 compositeUnitParser.AppendLine($"Span<Range> parts = stackalloc Range[{compositionGroups.Max(g => g.Key) + 1}];").Append("            ");
-                compositeUnitParser.AppendLine("var partCount = s.SplitAny(parts, Constants.CompositionCharacters.AsSpan());").Append("            ");
+                compositeUnitParser.AppendLine("var partCount = s.SplitAny(parts, Constants.GetCompositionCharacters(options.AllowAsciiSubstitution));").Append("            ");
+                compositeUnitParser.AppendLine("var acceptedPowerCharacters = Constants.GetPowerCharacters(options.AllowAsciiSubstitution);").Append("            ");
                 compositeUnitParser.AppendLine().Append("            ");
                 foreach (var g in compositionGroups)
                 {
@@ -1294,7 +1308,7 @@ namespace #{NAMESPACE}#
                                 compositeUnitParser.AppendLine(" && ").Append("                ");
                                 resultLine.Append(", ");
                             }
-                            compositeUnitParser.Append($"({u}.TryParseCompositeComponent(s[parts[{index}]].TrimEnd(Constants.PowerCharacters.AsSpan()), provider, out var unit{unitCount}) || {u}.TryParseCompositeComponent(s[parts[{index}]], provider, out unit{unitCount}))");
+                            compositeUnitParser.Append($"({u}.TryParseCompositeComponent(s[parts[{index}]].TrimEnd(acceptedPowerCharacters), provider, options, out var unit{unitCount}) || {u}.TryParseCompositeComponent(s[parts[{index}]], provider, options, out unit{unitCount}))");
                             resultLine.Append($"unit{unitCount}");
                             index++;
                             unitCount++;
@@ -1328,7 +1342,7 @@ namespace #{NAMESPACE}#
                     return;
                 }
 
-                declaredUnitParser.AppendLine($"if (compareInfo.Compare(s, {Escape(abbreviation)}.AsSpan(), CompareOptions.None) == 0{(name is not null ? $" || compareInfo.Compare(s, {Escape(name)}.AsSpan(), CompareOptions.None) == 0" : string.Empty)})").Append("            ");
+                declaredUnitParser.AppendLine($"if ((matchAbbreviation && compareInfo.Compare(s, {Escape(abbreviation)}.AsSpan(), CompareOptions.None) == 0){(name is not null ? $" || (matchName && compareInfo.Compare(s, {Escape(name)}.AsSpan(), CompareOptions.None) == 0)" : string.Empty)})").Append("            ");
                 declaredUnitParser.AppendLine("{").Append("                ");
                 declaredUnitParser.AppendLine($"result = {expression};").Append("                ");
                 declaredUnitParser.AppendLine("return true;").Append("            ");
@@ -1397,7 +1411,10 @@ namespace #{NAMESPACE}#
             source.AppendLine("using System.Numerics;");
             source.AppendLine("using System.Collections.Generic;");
             source.AppendLine("using System.Diagnostics.CodeAnalysis;");
+            source.AppendLine("using System.Globalization;");
+            source.AppendLine("using Quantify.NET.Parsing;");
             source.AppendLine("using Quantify.NET.Quantities;");
+            source.AppendLine("using Quantify.NET.Quantities.Base;");
             source.AppendLine("using Quantify.NET.Quantities.Base.Contracts;");
             source.AppendLine("using Quantify.NET.Quantities.Units.Base;");
             source.AppendLine("using Quantify.NET.Quantities.Units.Base.Contracts;");
@@ -1475,6 +1492,19 @@ namespace #{NAMESPACE}#
                                            public abstract bool TryParseUnit(string s, IFormatProvider? provider, [NotNullWhen(true)] out IUnit? unit);
 
                                            /// <summary>
+                                           /// Tries to parse to a unit of the given quantity from the given string representation, using the given parsing options.
+                                           /// </summary>
+                                           /// <param name="s">The string representation of the unit.</param>
+                                           /// <param name="provider">An optional format provider.</param>
+                                           /// <param name="options">The parsing options, <see cref="ParsingOptions.Default"/> when <see langword="null"/>.</param>
+                                           /// <param name="unit">The parsed unit, if successful.</param>
+                                           /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
+                                           public virtual bool TryParseUnit(string s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out IUnit? unit)
+                                           {
+                                               return TryParseUnit(s, provider, out unit);
+                                           }
+
+                                           /// <summary>
                                            /// Tries to parse a unit of the given quantity from the given string representation.
                                            /// </summary>
                                            /// <param name="s">The string representation of the unit.</param>
@@ -1482,6 +1512,19 @@ namespace #{NAMESPACE}#
                                            /// <param name="unit">The parsed unit, if successful.</param>
                                            /// <returns>True if the unit was successfully parsed; otherwise, false.</returns>
                                            public abstract bool TryParse<TValue>(string s, IFormatProvider? provider, [NotNullWhen(true)] out IQuantity<TValue>? quantity) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>;
+
+                                           /// <summary>
+                                           /// Tries to parse a quantity of the given quantity type from the given string representation, using the given parsing options for its unit.
+                                           /// </summary>
+                                           /// <param name="s">The string representation of the quantity.</param>
+                                           /// <param name="provider">An optional format provider.</param>
+                                           /// <param name="options">The parsing options, <see cref="ParsingOptions.Default"/> when <see langword="null"/>.</param>
+                                           /// <param name="quantity">The parsed quantity, if successful.</param>
+                                           /// <returns>True if the quantity was successfully parsed; otherwise, false.</returns>
+                                           public virtual bool TryParse<TValue>(string s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out IQuantity<TValue>? quantity) where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
+                                           {
+                                               return TryParse(s, provider, out quantity);
+                                           }
 
                                            /// <summary>
                                            /// Gets the dimensions of the quantity.
@@ -1527,6 +1570,34 @@ namespace #{NAMESPACE}#
                                            public override bool TryParse<TValue>(string s, IFormatProvider? provider, [NotNullWhen(true)] out IQuantity<TValue>? quantity)
                                            {
                                                return TQuantity.TryParse(s, provider, out quantity);
+                                           }
+
+                                           /// <inheritdoc/>
+                                           public override bool TryParseUnit(string s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out IUnit? unit)
+                                           {
+                                               if (TUnit.TryParse(s, provider, options, out var parsed))
+                                               {
+                                                   unit = parsed;
+                                                   return true;
+                                               }
+
+                                               unit = null;
+                                               return false;
+                                           }
+
+                                           /// <inheritdoc/>
+                                           public override bool TryParse<TValue>(string s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out IQuantity<TValue>? quantity)
+                                           {
+                                               if (QuantityHelper.TrySplit(s, provider, out var valuePart, out var unitPart) &&
+                                                   TValue.TryParse(valuePart, NumberStyles.Float | NumberStyles.AllowThousands, provider, out TValue value) &&
+                                                   TUnit.TryParse(unitPart, provider, options, out var unit))
+                                               {
+                                                   quantity = TQuantity.Create(value, unit);
+                                                   return true;
+                                               }
+
+                                               quantity = null;
+                                               return false;
                                            }
 
                                            /// <inheritdoc/>

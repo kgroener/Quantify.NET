@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Quantify.NET.Globalization;
 using Quantify.NET.Numerics;
+using Quantify.NET.Parsing;
 using Quantify.NET.Quantities.Units.Base.Composition;
 using Quantify.NET.Quantities.Units.Base.Composition.Contracts;
 
@@ -57,6 +58,48 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         /// <returns></returns>
         T Convert<T>(T value, TSelf to)
             where T : struct, IFloatingPoint<T>, IPowerFunctions<T>;
+
+        /// <summary>
+        /// Tries to parse a quantity of this unit type from a string.
+        /// </summary>
+        /// <param name="s">The string to parse.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="options">Optional parsing options.</param>
+        /// <param name="unit">The parsed unit if successful.</param>
+        /// <returns>True if parsing was successful; otherwise, false.</returns>
+        /// <exception cref="Exceptions.AmbiguousUnitException">The unit has several readings (e.g. <c>kcal/(m·h·°C)</c>) and the <see cref="ParsingOptions.AmbiguousUnitResolver"/> does not resolve them.</exception>
+        static abstract bool TryParse(string s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out TSelf? unit);
+
+        /// <summary>
+        /// Tries to parse a quantity of this unit type from a span.
+        /// </summary>
+        /// <param name="s">The span to parse.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="options">Optional parsing options.</param>
+        /// <param name="unit">The parsed unit if successful.</param>
+        /// <returns>True if parsing was successful; otherwise, false.</returns>
+        /// <exception cref="Exceptions.AmbiguousUnitException">The unit has several readings (e.g. <c>kcal/(m·h·°C)</c>) and the <see cref="ParsingOptions.AmbiguousUnitResolver"/> does not resolve them.</exception>
+        static abstract bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions? options, [NotNullWhen(true)] out TSelf? unit);
+
+        /// <summary>
+        /// Parses a quantity of this unit type from a string.
+        /// </summary>
+        /// <param name="s">The string to parse.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="options">Optional parsing options.</param>
+        /// <returns>The parsed unit.</returns>
+        /// <exception cref="Exceptions.AmbiguousUnitException">The unit has several readings (e.g. <c>kcal/(m·h·°C)</c>) and the <see cref="ParsingOptions.AmbiguousUnitResolver"/> does not resolve them.</exception>
+        static abstract TSelf Parse(string s, IFormatProvider? provider, ParsingOptions? options);
+
+        /// <summary>
+        /// Parses a quantity of this unit type from a span.
+        /// </summary>
+        /// <param name="s">The span to parse.</param>
+        /// <param name="provider">An optional format provider.</param>
+        /// <param name="options">Optional parsing options.</param>
+        /// <returns>The parsed unit.</returns>
+        /// <exception cref="Exceptions.AmbiguousUnitException">The unit has several readings (e.g. <c>kcal/(m·h·°C)</c>) and the <see cref="ParsingOptions.AmbiguousUnitResolver"/> does not resolve them.</exception>
+        static abstract TSelf Parse(ReadOnlySpan<char> s, IFormatProvider? provider, ParsingOptions? options);
     }
 
     /// <summary>
@@ -104,6 +147,11 @@ namespace Quantify.NET.Quantities.Units.Base.Contracts
         internal Rational128 FactorToBase { get; }
 
         internal Rational128 OffsetToBase { get; }
+
+        /// <summary>
+        /// Gets whether this is a metric unit, i.e. a unit that allows metric prefixes or a prefixed variant of such a unit.
+        /// </summary>
+        internal bool IsMetric { get; }
 
         internal void InitializeNameParts(UnitNameParts nameParts);
     }

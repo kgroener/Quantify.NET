@@ -1,3 +1,4 @@
+using Quantify.NET.Parsing;
 using System;
 using System.Collections.Generic;
 
@@ -16,7 +17,7 @@ namespace Quantify.NET.Quantities.Units.Base
         private static int _depth;
 
         [ThreadStatic]
-        private static Dictionary<(Type UnitType, IFormatProvider? Provider), HashSet<string>>? _failures;
+        private static Dictionary<(Type UnitType, IFormatProvider? Provider, ParsingOptions Options), HashSet<string>>? _failures;
 
         /// <summary>
         /// Enters a (possibly nested) parse scope; failures are remembered until the outermost scope is disposed.
@@ -27,14 +28,14 @@ namespace Quantify.NET.Quantities.Units.Base
             return default;
         }
 
-        public static bool HasFailed(Type unitType, ReadOnlySpan<char> text, IFormatProvider? provider)
+        public static bool HasFailed(Type unitType, ReadOnlySpan<char> text, IFormatProvider? provider, ParsingOptions options)
         {
             return _failures is { } failures
-                && failures.TryGetValue((unitType, provider), out HashSet<string>? texts)
+                && failures.TryGetValue((unitType, provider, options), out HashSet<string>? texts)
                 && texts.GetAlternateLookup<ReadOnlySpan<char>>().Contains(text);
         }
 
-        public static void AddFailure(Type unitType, string text, IFormatProvider? provider)
+        public static void AddFailure(Type unitType, string text, IFormatProvider? provider, ParsingOptions options)
         {
             if (_depth == 0)
             {
@@ -42,10 +43,10 @@ namespace Quantify.NET.Quantities.Units.Base
             }
 
             _failures ??= new();
-            if (!_failures.TryGetValue((unitType, provider), out HashSet<string>? texts))
+            if (!_failures.TryGetValue((unitType, provider, options), out HashSet<string>? texts))
             {
                 texts = new HashSet<string>(StringComparer.Ordinal);
-                _failures.Add((unitType, provider), texts);
+                _failures.Add((unitType, provider, options), texts);
             }
 
             texts.Add(text);

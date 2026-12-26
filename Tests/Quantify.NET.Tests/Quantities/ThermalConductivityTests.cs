@@ -1,7 +1,13 @@
 using System.Globalization;
 using NUnit.Framework;
+using Quantify.NET.Exceptions;
+using Quantify.NET.Parsing;
 using Quantify.NET.Quantities;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Base.Contracts;
 using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base;
+using Quantify.NET.Quantities.Units.Base.Contracts;
 
 namespace Quantify.NET.Tests.Quantities
 {
@@ -44,6 +50,13 @@ namespace Quantify.NET.Tests.Quantities
         [TestCase("W/cm.K", "W", "cm", "K")]
         [TestCase("W/(ft·°F)", "W", "ft", "°F")]
         [TestCase("mW/mm/K", "mW", "mm", "K")]
+        [TestCase("kcal/(m.h.°C)", "kcal/h", "m", "°C")]
+        [TestCase("kcal/(h.m.°C)", "kcal/h", "m", "°C")]
+        [TestCase("kcal/m.h.°C", "kcal/h", "m", "°C")]
+        [TestCase("kcal/h/m/°C", "kcal/h", "m", "°C")]
+        [TestCase("kcal/m/h/°C", "kcal/h", "m", "°C")]
+        [TestCase("kcal·h⁻¹·m⁻¹·°C⁻¹", "kcal/h", "m", "°C")]
+        [TestCase("BTU/(h.ft.°F)", "BTU/h", "ft", "°F")]
         public void ThermalConductivity_UnitParse_GroupedDenominator_CorrectUnit(string input, string power, string length, string temperature)
         {
             var expected = ThermalConductivityUnit.CreateFrom(PowerUnit.Parse(power), LengthUnit.Parse(length), TemperatureDifferenceUnit.Parse(temperature));
@@ -51,6 +64,8 @@ namespace Quantify.NET.Tests.Quantities
             Assert.That(ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture), Is.SameAs(expected));
         }
 
+        [TestCase("K/W·m")]
+        [TestCase("K·m/W")]
         [TestCase("W.K/m")]
         [TestCase("W/(m.K")]
         [TestCase("W/m.K)")]
@@ -72,6 +87,109 @@ namespace Quantify.NET.Tests.Quantities
 
             Assert.That(conductivity.Value, Is.EqualTo(401));
             Assert.That(conductivity.Unit, Is.EqualTo(ThermalConductivityUnit.SIBaseUnit));
+        }
+
+        // m is both meter and minute and h is both hour and hand, the conventional reading is kilocalorie per hour per meter per degree Celsius.
+        // Source: 1 cal = 4.184 J, so 1 kcal/(m·h·°C) = 4184 / 3600 W/(m·K)
+        [TestCase("1 kcal/(m.h.°C)")]
+        [TestCase("1 kcal/(m·h·°C)")]
+        [TestCase("1 kcal/m/h/°C")]
+        public void ThermalConductivity_Parse_AmbiguousSymbols_PrefersMetricReading(string input)
+        {
+            var conductivity = ThermalConductivity.Parse(input, CultureInfo.InvariantCulture);
+
+            Assert.That(conductivity.Unit.Name, Is.EqualTo("kilocalorie per hour meter degree Celsius"));
+            Assert.That(conductivity.ConvertTo(ThermalConductivityUnit.SIBaseUnit).Value, Is.EqualTo(4184d / 3600).Within(1E-9).Percent);
+        }
+
+        private static ThermalConductivityUnit KilocaloriePerHourMeterDegreeCelsius =>
+            ThermalConductivityUnit.CreateFrom(PowerUnit.Parse("kcal/h", CultureInfo.InvariantCulture), LengthUnit.Meter, TemperatureDifferenceUnit.Parse("°C", CultureInfo.InvariantCulture));
+
+        // "kcal/m" can only be read as kilocalorie per minute for power
+        private static ThermalConductivityUnit KilocaloriePerMinuteHandDegreeCelsius =>
+            ThermalConductivityUnit.CreateFrom(PowerUnit.Parse("kcal/m", CultureInfo.InvariantCulture), LengthUnit.Parse("h", CultureInfo.InvariantCulture), TemperatureDifferenceUnit.Parse("°C", CultureInfo.InvariantCulture));
+
+        private static readonly ParsingOptions StrictResolver = ParsingOptions.Default with { AmbiguousUnitResolver = AmbiguousUnitResolver.Strict };
+
+        [Test]
+        public void ThermalConductivity_KilocaloriePerMinuteHandDegreeCelsius_UsesMinuteAndHand()
+        {
+            var expected = ThermalConductivityUnit.CreateFrom(PowerUnit.Parse("kcal/min", CultureInfo.InvariantCulture), LengthUnit.Parse("h", CultureInfo.InvariantCulture), TemperatureDifferenceUnit.Parse("°C", CultureInfo.InvariantCulture));
+            var conductivity = ThermalConductivity<double>.Of(1d, KilocaloriePerMinuteHandDegreeCelsius);
+
+            Assert.That(conductivity.ConvertTo(expected).Value, Is.EqualTo(1d).Within(1E-9).Percent);
+            // 1 kcal/(min·hand·°C) = 4184 J / (60 s · 0.1016 m · K)
+            Assert.That(conductivity.ConvertTo(ThermalConductivityUnit.SIBaseUnit).Value, Is.EqualTo(4184d / (60 * 0.1016)).Within(1E-9).Percent);
+        }
+
+        [TestCase("kcal/(m.h.°C)")]
+        [TestCase("kcal/(m·h·°C)")]
+        [TestCase("kcal/(h·m·°C)")]
+        [TestCase("kcal/m·h·°C")]
+        [TestCase("kcal/m/h/°C")]
+        public void ThermalConductivity_UnitParse_AmbiguousSymbols_StrictResolverThrowsWithReadings(string input)
+        {
+            // The (cached) default reading must not hide the ambiguity
+            Assert.That(ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture), Is.SameAs(KilocaloriePerHourMeterDegreeCelsius));
+
+            var exception = Assert.Throws<AmbiguousUnitException>(() => ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture, StrictResolver));
+
+            Assert.That(exception!.Candidates, Is.EquivalentTo(new[] { KilocaloriePerHourMeterDegreeCelsius, KilocaloriePerMinuteHandDegreeCelsius }));
+        }
+
+        [TestCase("kcal/(m.h.°C)")]
+        [TestCase("kcal/m/h/°C")]
+        public void ThermalConductivity_UnitParse_AmbiguousSymbols_MetricResolversSelectMetricReading(string input)
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture, ParsingOptions.PreferMetric), Is.SameAs(KilocaloriePerHourMeterDegreeCelsius));
+                Assert.That(ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture, ParsingOptions.Default), Is.SameAs(KilocaloriePerHourMeterDegreeCelsius));
+            });
+        }
+
+        [TestCase("kcal/(m.h.°C)")]
+        [TestCase("kcal/(m·h·°C)")]
+        [TestCase("kcal/m/h/°C")]
+        public void ThermalConductivity_UnitParse_AmbiguousSymbols_CustomResolverSelectsReading(string input)
+        {
+            var options = ParsingOptions.Default with { AmbiguousUnitResolver = new LastCandidateResolver() };
+
+            Assert.That(ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture, options), Is.SameAs(KilocaloriePerHourMeterDegreeCelsius));
+        }
+
+        [TestCase("W/(m·K)")]
+        [TestCase("W/m/K")]
+        [TestCase("W·m⁻¹·K⁻¹")]
+        [TestCase("BTU/(h·ft·°F)")]
+        public void ThermalConductivity_UnitParse_Unambiguous_StrictResolverParses(string input)
+        {
+            Assert.That(ThermalConductivityUnit.TryParse(input, CultureInfo.InvariantCulture, ParsingOptions.Strict, out var unit), Is.True);
+            Assert.That(unit, Is.SameAs(ThermalConductivityUnit.Parse(input, CultureInfo.InvariantCulture)));
+        }
+
+        [TestCase("kcal·h⁻¹·m⁻¹·°C⁻¹")]
+        public void ThermalConductivity_UnitParse_Ambiguous_StrictResolverThrows(string input)
+        {
+            Assert.That(() => ThermalConductivityUnit.TryParse(input, CultureInfo.InvariantCulture, ParsingOptions.Strict, out var unit), Throws.Exception.TypeOf<AmbiguousUnitException>());
+        }
+
+        [Test]
+        public void ThermalConductivity_ParseAnyQuantity_AmbiguousSymbols_AppliesResolver()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.Throws<AmbiguousUnitException>(() => Unit.Parse("kcal/(m·h·°C)", CultureInfo.InvariantCulture, ParsingOptions.Strict));
+                Assert.Throws<AmbiguousUnitException>(() => Quantity.Parse("1 kcal/(m·h·°C)", CultureInfo.InvariantCulture, ParsingOptions.Strict));
+                Assert.That(Unit.Parse("kcal/(m·h·°C)", CultureInfo.InvariantCulture, ParsingOptions.FirstMatch), Is.SameAs(KilocaloriePerMinuteHandDegreeCelsius));
+                Assert.That(((IQuantityWithUnit<double>)Quantity.Parse("1 kcal/(m·h·°C)", CultureInfo.InvariantCulture, ParsingOptions.Default with { AmbiguousUnitResolver = new LastCandidateResolver() })).Unit,
+                    Is.SameAs(KilocaloriePerHourMeterDegreeCelsius));
+            });
+        }
+
+        private sealed class LastCandidateResolver : AmbiguousUnitResolver
+        {
+            public override Preference GetPreferredUnit(string s, IUnit? a, IUnit b) => new(b, true);
         }
 
         [TestCase("f", "W/(m·K)")]

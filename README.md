@@ -35,7 +35,7 @@ A library to make usages of quantities easier and safer.
 - **Complex unit builders**: Quantify.NET supports building complex units. For example, the SI unit of Power can be described as kg * m^2 / s\^-3 and can be build using Quantify.NET using `PowerUnit.Kilo.Gram.Meter.Squared.Per.Second.Cubed`.
 - **Unit conversion**: Quantify.NET can convert quantities to other units. This is done by using the `ConvertTo` method.
 - **High precision**: Quantify.NET uses rational numbers to represent quantities. This means that quantities can be represented with high precision and without rounding errors.
-- **Parsing**: Quantify.NET supports parsing of quantities and units. This can be done using the `Parse` or `TryParse` methods.
+- **Parsing**: Quantify.NET supports parsing of quantities and units. This can be done using the `Parse` or `TryParse` methods, optionally customized with [parsing options](#parsing-options).
 - **Arithmetic operations**: Quantities support arithmetic operations on quantities. This includes addition, subtraction, multiplication and division.
 - **Comparison**: Quantities can be compared with each other with respect to units. (e.g. 5 cm == 0.05 m)
 - **Formatting**: Quantities and units can be formatted using standard .NET formatting strings. This includes formatting of the value and the unit.
@@ -206,6 +206,77 @@ Unit and quantity parsing accepts the abbreviations and default English names of
 
 Plurals, spelling variants, localized names, and general composite-name expressions are not guaranteed to parse. Use abbreviations for reliable interchange; formatting a unit with `n` is intended for display and does not guarantee a parse round trip.
 
+#### Parsing options
+
+The `Parse` and `TryParse` overloads of units (e.g. `LengthUnit.Parse`, `Unit.Parse`) and quantities (`Quantity.Parse`) accept an optional `ParsingOptions` (namespace `Quantify.NET.Parsing`). When no options are supplied, `ParsingOptions.Default` is used. Options are immutable records, so use a `with` expression to derive new options:
+
+```csharp
+using Quantify.NET.Parsing;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units;
+
+// Only accept abbreviations, plain Unicode notation and parenthesized denominators
+var options = ParsingOptions.Default with
+{
+    Mode = ParsingOptions.ParseMode.ByAbbreviation,
+    AllowAsciiSubstitution = false,
+    AcceptedDenominators = ParsingOptions.DenominatorNotations.Canonical | ParsingOptions.DenominatorNotations.GroupedDenominator,
+};
+
+ThermalConductivityUnit.TryParse("W/(m·K)", null, options, out var unit);   // true
+ThermalConductivityUnit.TryParse("W/m/K", null, options, out _);            // false, solidus notation is not accepted
+LengthUnit.TryParse("kilometer", null, options, out _);                     // false, names are not accepted
+
+// Throw an AmbiguousUnitException when a unit has several readings
+ThermalConductivityUnit.Parse("kcal/(m·h·°C)", null, ParsingOptions.Strict); // m: meter or minute, h: hour or hand
+Quantity.Parse("5 cs", null, ParsingOptions.Strict);                        // centisecond of Time or HalfLife
+```
+
+|Option|Description|Default
+|---|---|---
+|`Mode`|Parse units `ByAbbreviation` (e.g. `km`), `ByName` (e.g. `kilometer`) or `ByAbbreviationOrName`. Composite units are parsed by abbreviation only.|`ByAbbreviationOrName`
+|`AllowAsciiSubstitution`|Accept ASCII substitutes for Unicode characters: `.` and `*` as separator, exponents such as `m2`, `m^2` or `s-1`, `u` for the micro prefix (`um`) and the ASCII postfix of [normal and standard volumes](#normal-and-standard-volumes) (e.g. `m3n`).|`true`
+|`AcceptedDenominators`|The accepted notations for the denominator of a composite unit (flags, see below).|`All`
+|`AmbiguousUnitResolver`|Selects the unit when the input matches several units (see below).|`PreferMetric`
+
+The `DenominatorNotations` flags can be combined:
+
+|Flag|Description|Example
+|---|---|---
+|`Canonical`|Reciprocal exponents|`W·m⁻¹·K⁻¹`
+|`Solidus`|Read from left to right, each solidus divides by the next term only|`W/m/K`
+|`GroupedDenominator`|The denominator is enclosed in parentheses|`W/(m·K)`
+|`UngroupedDenominator`|All terms after the solidus form the denominator (common in engineering)|`W/m·K`
+|`All`|All of the above|
+
+Units without a denominator (e.g. `m` or `kW·h`) are accepted in every notation, and a single-term denominator (e.g. `m/s²`) is accepted by each of the solidus notations (`Solidus`, `GroupedDenominator` and `UngroupedDenominator`).
+
+A unit can be ambiguous: it can belong to several quantities (e.g. `cs` is a centisecond of both `Time` and `HalfLife`), or a composite unit can have several readings (e.g. in `kcal/(m·h·°C)`, `m` can mean meter or minute and `h` can mean hour or hand). The `AmbiguousUnitResolver` picks one of the candidates. Candidates are offered in order of preference, starting with the least complex quantity and the reading with the fewest non-metric units. The following resolvers are predefined, each with matching preset options:
+
+|Resolver|Preset options|Behavior
+|---|---|---
+|`AmbiguousUnitResolver.PreferMetric`|`ParsingOptions.Default`, `ParsingOptions.PreferMetric`|Selects the candidate with the fewest non-metric units; when several are equally metric, the first one is selected
+|`AmbiguousUnitResolver.FirstMatch`|`ParsingOptions.FirstMatch`|Selects the first candidate
+|`AmbiguousUnitResolver.Strict`|`ParsingOptions.Strict`|Throws an `AmbiguousUnitException`. The `Strict` preset also only parses abbreviations and disables ASCII substitution
+
+To create a custom resolver, derive from `AmbiguousUnitResolver` and override `GetPreferredUnit`. It is called for each candidate `b`, with the currently preferred unit `a` (`null` for the first candidate). Return `Preference.For(unit)` to keep a preference and continue, `Preference.StopWith(unit)` to select a unit immediately, or `Preference.None` to reject the ambiguity, which throws an `AmbiguousUnitException`:
+
+```csharp
+using Quantify.NET.Parsing;
+using Quantify.NET.Quantities.Base;
+using Quantify.NET.Quantities.Units;
+using Quantify.NET.Quantities.Units.Base.Contracts;
+
+sealed class PreferHalfLifeResolver : AmbiguousUnitResolver
+{
+    public override Preference GetPreferredUnit(string s, IUnit? a, IUnit b) =>
+        b is HalfLifeUnit ? Preference.StopWith(b) : Preference.For(a ?? b);
+}
+
+var options = ParsingOptions.Default with { AmbiguousUnitResolver = new PreferHalfLifeResolver() };
+var quantity = Quantity.Parse("5 cs", null, options); // HalfLife
+```
+
 ### Arithmetic operations
 ```csharp
 
@@ -284,7 +355,7 @@ The unit format (`{U:...}` or the part after `|`) accepts the following flags, w
 |`f`|Fraction (non-reciprocal) notation|`kg/(m·s²)`
 |`*`|Asterisk (`*`) as separator|`kg*m⁻¹*s⁻²`
 
-The abbreviation formats can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`). Besides the middle dot (`·`), a period (`.`), asterisk (`*`) or multiplication sign (`×`) is accepted as separator when parsing (e.g. `kg.m⁻¹.s⁻²`). A parenthesized denominator such as `W/(m·K)` is accepted, as is the common engineering notation `W/m·K` (or `W/m.K`), where all terms after the solidus belong to the denominator; the latter is only applied when the strict left-to-right reading (`W·K/m`) is not a valid unit of the requested type. The `n` format is for display and is not guaranteed to parse back; see [Parsing](#parsing).
+The abbreviation formats can be parsed back using `Parse`/`TryParse`, including `µ` prefixes written as `u` (e.g. `um`, `m/us^2`). Besides the middle dot (`·`), a period (`.`), asterisk (`*`) or multiplication sign (`×`) is accepted as separator when parsing (e.g. `kg.m⁻¹.s⁻²`). A parenthesized denominator such as `W/(m·K)` is accepted, as is the common engineering notation `W/m·K` (or `W/m.K`), where all terms after the solidus belong to the denominator; the latter is only applied when the strict left-to-right reading (`W·K/m`) is not a valid unit of the requested type. The accepted ASCII substitutes and denominator notations can be restricted with [parsing options](#parsing-options). The `n` format is for display and is not guaranteed to parse back; see [Parsing](#parsing).
 
 #### Localized unit names
 

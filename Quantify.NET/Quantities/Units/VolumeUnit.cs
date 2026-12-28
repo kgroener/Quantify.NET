@@ -729,7 +729,7 @@ namespace Quantify.NET.Quantities.Units
         /// Gets the ratio of the volume of an (ideal) gas at <typeparamref name="TTo"/> to its volume at <typeparamref name="TFrom"/>,
         /// following from the ideal gas law: V₂ = V₁ · (p₁ / p₂) · (T₂ / T₁).
         /// </summary>
-        public static Rational128 GetVolumeRatio<TFrom, TTo>()
+        public static Rational128 GetGasVolumeRatio<TFrom, TTo>()
             where TFrom : IUnitConditions<TFrom>
             where TTo : IUnitConditions<TTo>
         {
@@ -738,15 +738,15 @@ namespace Quantify.NET.Quantities.Units
         }
 
         /// <summary>
-        /// Gets the volume ratio using the requested numeric type. Rational types use a high-precision intermediate;
+        /// Gets the gas volume ratio, based on the ideal-gas law, using the requested numeric type. Rational types use a high-precision intermediate;
         /// other types use the existing double-precision calculation.
         /// </summary>
-        public static TValue GetVolumeRatio<TValue, TFrom, TTo>()
+        public static TValue GetGasVolumeRatio<TValue, TFrom, TTo>()
             where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
             where TFrom : IUnitConditions<TFrom>
             where TTo : IUnitConditions<TTo>
         {
-            return TValue.CreateChecked(GetVolumeRatio<TFrom, TTo>());
+            return TValue.CreateChecked(GetGasVolumeRatio<TFrom, TTo>());
         }
     }
 

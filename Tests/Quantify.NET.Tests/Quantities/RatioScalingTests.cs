@@ -205,7 +205,7 @@ namespace Quantify.NET.Tests.Quantities
                     return typeof(Gauge);
                 }
 
-                if (genericQuantity.Name == "VolumeFlow`2" && index == 1)
+                if ((genericQuantity.Name == "VolumeFlow`2" || genericQuantity.Name == "Volume`2") && index == 1)
                 {
                     return typeof(StandardConditions);
                 }

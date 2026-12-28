@@ -15,9 +15,9 @@ namespace Quantify.NET.Tests.Extensions
             var floatFlow = new VolumeFlow<float, NormalConditions>(1, VolumeFlowUnit<NormalConditions>.SIBaseUnit);
             var rationalFlow = VolumeFlow<Rational128, NormalConditions>.Of(Rational128.One, VolumeFlowUnit<NormalConditions>.SIBaseUnit);
 
-            var doubleResult = doubleFlow.ConvertUsingIdealGasLaw(new StandardConditions());
-            var floatResult = floatFlow.ConvertUsingIdealGasLaw(new StandardConditions());
-            var rationalResult = rationalFlow.ConvertUsingIdealGasLaw(new StandardConditions());
+            var doubleResult = doubleFlow.ConvertUsingIdealGasLaw<NormalConditions, StandardConditions>();
+            var floatResult = floatFlow.ConvertUsingIdealGasLaw<float, NormalConditions, StandardConditions>();
+            var rationalResult = rationalFlow.ConvertUsingIdealGasLaw<Rational128, NormalConditions, StandardConditions>();
 
             Assert.Multiple(() =>
             {

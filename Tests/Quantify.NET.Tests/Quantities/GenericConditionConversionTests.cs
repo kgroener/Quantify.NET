@@ -1,6 +1,7 @@
 using System.Numerics;
 using NUnit.Framework;
 using Quantify.NET.Numerics;
+using Quantify.NET.Extensions;
 using Quantify.NET.Quantities;
 using Quantify.NET.Quantities.Units;
 
@@ -19,7 +20,7 @@ namespace Quantify.NET.Tests.Quantities
             var expected = T.CreateChecked(new Rational128(5863, 5463));
             var volume = NormalVolume<T>.Of(T.CreateChecked(1), VolumeUnit<NormalConditions>.SIBaseUnit);
 
-            var result = (StandardVolume<T>)volume;
+            var result = volume.ConvertUsingIdealGasLaw<T, StandardConditions>();
 
             Assert.That(result.Value, Is.EqualTo(expected), typeof(T).Name);
         }

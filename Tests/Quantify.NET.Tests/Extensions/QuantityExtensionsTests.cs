@@ -9,15 +9,15 @@ namespace Quantify.NET.Tests.Extensions
     public class QuantityExtensionsTests
     {
         [Test]
-        public void ToConditions_SupportsDoubleFloatAndRationalValues()
+        public void ConvertUsingIdealGasLaw_SupportsDoubleFloatAndRationalValues()
         {
             var doubleFlow = new VolumeFlow<double, NormalConditions>(1, VolumeFlowUnit<NormalConditions>.SIBaseUnit);
             var floatFlow = new VolumeFlow<float, NormalConditions>(1, VolumeFlowUnit<NormalConditions>.SIBaseUnit);
             var rationalFlow = VolumeFlow<Rational128, NormalConditions>.Of(Rational128.One, VolumeFlowUnit<NormalConditions>.SIBaseUnit);
 
-            var doubleResult = doubleFlow.ToConditions(new StandardConditions());
-            var floatResult = floatFlow.ToConditions(new StandardConditions());
-            var rationalResult = rationalFlow.ToConditions(new StandardConditions());
+            var doubleResult = doubleFlow.ConvertUsingIdealGasLaw<NormalConditions, StandardConditions>();
+            var floatResult = floatFlow.ConvertUsingIdealGasLaw<float, NormalConditions, StandardConditions>();
+            var rationalResult = rationalFlow.ConvertUsingIdealGasLaw<Rational128, NormalConditions, StandardConditions>();
 
             Assert.Multiple(() =>
             {

@@ -650,9 +650,10 @@ NormalVolumeFlow flow = gas / Time.Of(4, TimeUnit.Hour);                        
 NormalVolume perDay = flow * Time.Of(1, TimeUnit.Day);                              // 7200 m³ₙ
 Time duration = gas / flow;                                                         // 14400 s
 
-// Converting between normal and standard conditions applies the ideal gas law: V₂ = V₁ · (p₁ / p₂) · (T₂ / T₁)
-StandardVolume standard = (StandardVolume)gas;                                      // ≈ 1287.86 m³ₛ
-StandardVolumeFlow standardFlow = (StandardVolumeFlow)flow;                         // ≈ 321.97 m³ₛ·h⁻¹
+// Converting between conditions for generic volume flows uses the ideal gas law:
+// V₂ = V₁ · (p₁ / p₂) · (T₂ / T₁)
+var normalFlow = VolumeFlow<double, NormalConditions>.Of(300, VolumeFlowUnit<NormalConditions>.SIBaseUnit);
+VolumeFlow<double, StandardConditions> standardFlow = normalFlow.ConvertUsingIdealGasLaw<NormalConditions, StandardConditions>();   // ≈ 321.97 m³·s⁻¹
 ```
 
 The gas flow units of mass flow controllers are available in `NormalVolumeFlowUnits`. Although their names say "standard", they are specified at normal conditions (0 °C and 1 atm), so they are units of `NormalVolumeFlow`:

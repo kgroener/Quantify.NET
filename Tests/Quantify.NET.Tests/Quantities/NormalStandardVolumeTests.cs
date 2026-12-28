@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using Quantify.NET.Exceptions;
+using Quantify.NET.Extensions;
 using Quantify.NET.Parsing;
 using Quantify.NET.Numerics;
 using Quantify.NET.Quantities;
@@ -390,46 +391,6 @@ namespace Quantify.NET.Tests.Quantities
         }
 
         [Test]
-        public void NormalVolume_CastToStandardVolume_AppliesIdealGasLaw()
-        {
-            var volume = new NormalVolume(1, VolumeUnit<NormalConditions>.SIBaseUnit);
-
-            var result = (StandardVolume)volume;
-
-            OperatorAssert.IsExpected(result, StandardPerNormal, "m³ₛ");
-        }
-
-        [Test]
-        public void StandardVolume_CastToNormalVolume_AppliesIdealGasLaw()
-        {
-            var volume = new StandardVolume(StandardPerNormal, VolumeUnit.Liter.Standard());
-
-            var result = (NormalVolume)volume;
-
-            OperatorAssert.IsExpected(result, 1, "lₙ");
-        }
-
-        [Test]
-        public void NormalVolumeFlow_CastToStandardVolumeFlow_AppliesIdealGasLaw()
-        {
-            var volumeFlow = new NormalVolumeFlow(100, VolumeFlowUnit.CreateFrom(LengthUnit.Meter, TimeUnit.Hour).Normal());
-
-            var result = (StandardVolumeFlow)volumeFlow;
-
-            OperatorAssert.IsExpected(result, 100 * StandardPerNormal, "m³ₛ·h⁻¹");
-        }
-
-        [Test]
-        public void StandardVolumeFlow_CastToNormalVolumeFlow_AppliesIdealGasLaw()
-        {
-            var volumeFlow = new StandardVolumeFlow(StandardPerNormal, VolumeFlowUnit<StandardConditions>.SIBaseUnit);
-
-            var result = (NormalVolumeFlow)volumeFlow;
-
-            OperatorAssert.IsExpected(result, 1, "m³ₙ·s⁻¹");
-        }
-
-        [Test]
         public void GenericNormalVolume_DividedByTime_IsNormalVolumeFlow()
         {
             var left = NormalVolume<double>.Of(10d, VolumeUnit<NormalConditions>.SIBaseUnit);
@@ -451,14 +412,11 @@ namespace Quantify.NET.Tests.Quantities
             var right = Time<double>.Of(2d, TimeUnit.Hour);
 
             StandardVolume<double> result = left * right;
-            NormalVolume<double> normal = (NormalVolume<double>)result;
 
             Assert.Multiple(() =>
             {
                 Assert.That(result.Value, Is.EqualTo(600d).Within(1e-9).Percent);
                 Assert.That(result.Unit.Abbreviation, Is.EqualTo("lₛ"));
-                Assert.That(normal.Value, Is.EqualTo(600 / StandardPerNormal).Within(1e-9).Percent);
-                Assert.That(normal.Unit.Abbreviation, Is.EqualTo("lₙ"));
             });
         }
 
@@ -556,20 +514,6 @@ namespace Quantify.NET.Tests.Quantities
         }
 
         [Test]
-        public void NamedNormalVolumeFlow_CastToStandardVolumeFlow_AppliesIdealGasLaw()
-        {
-            var volumeFlow = new NormalVolumeFlow(1, NormalVolumeFlowUnits.SLPM);
-
-            var result = (StandardVolumeFlow)volumeFlow;
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.Value, Is.EqualTo(StandardPerNormal).Within(1e-9).Percent);
-                Assert.That(result.Unit.BaseForm, Is.SameAs(NormalVolumeFlowUnits.SLPM.BaseForm));
-            });
-        }
-
-        [Test]
         public void VolumeFlowUnit_AtConditions_SupportsEveryRegisteredVolumeUnit()
         {
             foreach (var volumeUnit in VolumeUnit.RegisteredUnits)
@@ -606,14 +550,6 @@ namespace Quantify.NET.Tests.Quantities
                 Assert.That(flow.Value, Is.EqualTo(1));
                 Assert.That(flow.Unit.BaseForm, Is.EqualTo(expectedFlowUnit.BaseForm));
             });
-
-            var standard = (StandardVolumeFlow)flow;
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(standard.Value, Is.EqualTo(StandardPerNormal).Within(1e-9).Percent);
-                Assert.That(standard.Unit.BaseForm, Is.EqualTo(expectedFlowUnit.BaseForm));
-            });
         }
 
         [Test]
@@ -621,10 +557,10 @@ namespace Quantify.NET.Tests.Quantities
         {
             var expected = new Rational128(5863, 5463);
             var volume = NormalVolume<Rational128>.Of(Rational128.One, VolumeUnit<NormalConditions>.SIBaseUnit);
-            var standardVolume = (StandardVolume<Rational128>)volume;
+            var standardVolume = volume.ConvertUsingIdealGasLaw<Rational128, StandardConditions>();
             var flow = VolumeFlow<Rational128, NormalConditions>.Of(Rational128.One, VolumeFlowUnit<NormalConditions>.SIBaseUnit);
-            var standardFlow = (StandardVolumeFlow<Rational128>)flow;
-            var roundTrip = (NormalVolume<Rational128>)standardVolume;
+            var standardFlow = flow.ConvertUsingIdealGasLaw<Rational128, NormalConditions, StandardConditions>();
+            var roundTrip = standardVolume.ConvertUsingIdealGasLaw<Rational128, StandardConditions, NormalConditions>();
 
             Assert.Multiple(() =>
             {

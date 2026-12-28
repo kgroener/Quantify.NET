@@ -193,14 +193,6 @@ namespace Quantify.NET.Quantities
 
             return NormalVolume.Of(left.ConvertToSIUnit().Value * right.ConvertToSIUnit().Value, VolumeUnit<NormalConditions>.SIBaseUnit);
         }
-
-        /// <summary>
-        /// Converts a normal volume flow to the standard volume flow of the same (ideal) gas flow (Qₛ = Qₙ · (pₙ / pₛ) · (Tₛ / Tₙ)).
-        /// </summary>
-        public static explicit operator StandardVolumeFlow(NormalVolumeFlow volumeFlow)
-        {
-            return StandardVolumeFlow.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<double, NormalConditions, StandardConditions>(), volumeFlow.Unit.BaseForm.Standard());
-        }
     }
 
     /// <summary>
@@ -234,14 +226,6 @@ namespace Quantify.NET.Quantities
             }
 
             return NormalVolume<TValue>.Of(left.ConvertToSIUnit().Value * right.ConvertToSIUnit().Value, VolumeUnit<NormalConditions>.SIBaseUnit);
-        }
-
-        /// <summary>
-        /// Converts a normal volume flow to the standard volume flow of the same (ideal) gas flow (Qₛ = Qₙ · (pₙ / pₛ) · (Tₛ / Tₙ)).
-        /// </summary>
-        public static explicit operator StandardVolumeFlow<TValue>(NormalVolumeFlow<TValue> volumeFlow)
-        {
-            return StandardVolumeFlow<TValue>.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<TValue, NormalConditions, StandardConditions>(), volumeFlow.Unit.BaseForm.Standard());
         }
     }
 
@@ -277,14 +261,6 @@ namespace Quantify.NET.Quantities
 
             return StandardVolume.Of(left.ConvertToSIUnit().Value * right.ConvertToSIUnit().Value, VolumeUnit<StandardConditions>.SIBaseUnit);
         }
-
-        /// <summary>
-        /// Converts a standard volume flow to the normal volume flow of the same (ideal) gas flow (Qₙ = Qₛ · (pₛ / pₙ) · (Tₙ / Tₛ)).
-        /// </summary>
-        public static explicit operator NormalVolumeFlow(StandardVolumeFlow volumeFlow)
-        {
-            return NormalVolumeFlow.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<double, StandardConditions, NormalConditions>(), volumeFlow.Unit.BaseForm.Normal());
-        }
     }
 
     /// <summary>
@@ -319,14 +295,6 @@ namespace Quantify.NET.Quantities
 
             return StandardVolume<TValue>.Of(left.ConvertToSIUnit().Value * right.ConvertToSIUnit().Value, VolumeUnit<StandardConditions>.SIBaseUnit);
         }
-
-        /// <summary>
-        /// Converts a standard volume flow to the normal volume flow of the same (ideal) gas flow (Qₙ = Qₛ · (pₛ / pₙ) · (Tₙ / Tₛ)).
-        /// </summary>
-        public static explicit operator NormalVolumeFlow<TValue>(StandardVolumeFlow<TValue> volumeFlow)
-        {
-            return NormalVolumeFlow<TValue>.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<TValue, StandardConditions, NormalConditions>(), volumeFlow.Unit.BaseForm.Normal());
-        }
     }
 
     /// <summary>
@@ -337,20 +305,5 @@ namespace Quantify.NET.Quantities
         where TValue : struct, IFloatingPoint<TValue>, IPowerFunctions<TValue>
         where TConditions : IUnitConditions<TConditions>
     {
-        /// <summary>
-        /// Converts this volume flow to the normal volume flow of the same (ideal) gas flow (Qₙ = Q · (p / pₙ) · (Tₙ / T)).
-        /// </summary>
-        public static explicit operator NormalVolumeFlow<TValue>(VolumeFlow<TValue, TConditions> volumeFlow)
-        {
-            return NormalVolumeFlow<TValue>.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<TValue, TConditions, NormalConditions>(), volumeFlow.Unit.BaseForm.Normal());
-        }
-
-        /// <summary>
-        /// Converts this volume flow to the standard volume flow of the same (ideal) gas flow (Qₛ = Q · (p / pₛ) · (Tₛ / T)).
-        /// </summary>
-        public static explicit operator StandardVolumeFlow<TValue>(VolumeFlow<TValue, TConditions> volumeFlow)
-        {
-            return StandardVolumeFlow<TValue>.Of(volumeFlow.Value * UnitConditions.GetVolumeRatio<TValue, TConditions, StandardConditions>(), volumeFlow.Unit.BaseForm.Standard());
-        }
     }
 }

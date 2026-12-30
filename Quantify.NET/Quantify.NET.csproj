@@ -12,6 +12,7 @@
 		<Description>A library to make usages of quantities easier and safer. </Description>
 		<RepositoryUrl>https://github.com/kgroener/Quantify.NET</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageTags>quantity;conversion;units</PackageTags>
 		<PackageIcon>Quantify.NET_Icon_128x128.png</PackageIcon>
 		<Nullable>enable</Nullable>

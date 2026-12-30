@@ -14,37 +14,37 @@ namespace Quantify.NET.Benchmarks.Benchmarks
     public class ColdStartBenchmarks
     {
         [Benchmark]
-        public static int Units_Length()
+        public int Units_Length()
         {
             return LengthUnit.RegisteredUnits.Count;
         }
 
         [Benchmark]
-        public static int Units_Power()
+        public int Units_Power()
         {
             return PowerUnit.RegisteredUnits.Count;
         }
 
         [Benchmark]
-        public static PowerUnit ParseUnit_Composite()
+        public PowerUnit ParseUnit_Composite()
         {
             return PowerUnit.Parse("kg·m²·s⁻³", CultureInfo.InvariantCulture);
         }
 
         [Benchmark]
-        public static Length ParseQuantity()
+        public Length ParseQuantity()
         {
             return Length.Parse("5 km", CultureInfo.InvariantCulture);
         }
 
         [Benchmark]
-        public static DensityUnit FluentCompositeUnit()
+        public DensityUnit FluentCompositeUnit()
         {
             return DensityUnit.Kilo.Gram.Per.Meter.Cubed;
         }
 
         [Benchmark]
-        public static Length ConvertTo()
+        public Length ConvertTo()
         {
             return Length.Of(5, LengthUnit.Meter).ConvertTo(LengthUnit.Foot);
         }
@@ -53,7 +53,7 @@ namespace Quantify.NET.Benchmarks.Benchmarks
         /// Includes loading the embedded German unit name resources on first use.
         /// </summary>
         [Benchmark]
-        public static string FormatLocalizedName()
+        public string FormatLocalizedName()
         {
             return Length.Of(5, LengthUnit.Kilo.Meter).ToString("|n", CultureInfo.GetCultureInfo("de-DE"));
         }
